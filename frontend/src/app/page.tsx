@@ -38,12 +38,26 @@ function mapHomepageVendor(source: Record<string, unknown>): VendorCardItem {
   };
 }
 
+function hasVendorPhoto(vendor: VendorCardItem): boolean {
+  return Boolean((vendor.coverImage || vendor.profileImage || vendor.logo || "").trim());
+}
+
 function rankVendors(vendors: VendorCardItem[]): VendorCardItem[] {
-  return [...vendors].sort((left, right) =>
-    right.rating - left.rating ||
-    (right.reviewCount || 0) - (left.reviewCount || 0) ||
-    (Date.parse(right.createdAt || "") || 0) - (Date.parse(left.createdAt || "") || 0)
-  );
+  return [...vendors].sort((left, right) => {
+    const leftRated = left.rating > 0 && (left.reviewCount || 0) > 0 ? 1 : 0;
+    const rightRated = right.rating > 0 && (right.reviewCount || 0) > 0 ? 1 : 0;
+    if (rightRated !== leftRated) return rightRated - leftRated;
+
+    const leftPhoto = hasVendorPhoto(left) ? 1 : 0;
+    const rightPhoto = hasVendorPhoto(right) ? 1 : 0;
+    if (rightPhoto !== leftPhoto) return rightPhoto - leftPhoto;
+
+    return (
+      right.rating - left.rating ||
+      (right.reviewCount || 0) - (left.reviewCount || 0) ||
+      (Date.parse(right.createdAt || "") || 0) - (Date.parse(left.createdAt || "") || 0)
+    );
+  });
 }
 
 export default function Home() {
@@ -85,7 +99,16 @@ export default function Home() {
       });
 
       const ranked = rankVendors(Array.from(uniqueVendors.values()));
-      const topRated = ranked.filter((vendor) => vendor.rating > 0 && (vendor.reviewCount || 0) > 0).slice(0, 4);
+      const ratedWithPhoto = ranked.filter(
+        (vendor) => vendor.rating > 0 && (vendor.reviewCount || 0) > 0 && hasVendorPhoto(vendor)
+      );
+      const otherWithPhoto = ranked.filter(
+        (vendor) => hasVendorPhoto(vendor) && !ratedWithPhoto.some((r) => r.id === vendor.id)
+      );
+      const fallbackRated = ranked.filter(
+        (vendor) => !ratedWithPhoto.some((r) => r.id === vendor.id) && !otherWithPhoto.some((o) => o.id === vendor.id)
+      );
+      const topRated = [...ratedWithPhoto, ...otherWithPhoto, ...fallbackRated].slice(0, 4);
       const topIds = new Set(topRated.map((vendor) => vendor.id));
 
       setAllVendors(ranked);
@@ -176,7 +199,7 @@ export default function Home() {
   return (
     <>
       <main className="pb-20 w-full overflow-x-hidden">
-        
+
         {/* Hero Section */}
         <section className="relative h-[480px] md:h-[520px] w-full flex flex-col justify-end">
           <div className="absolute inset-0 overflow-hidden rounded-b-3xl bg-charcoal">
@@ -191,7 +214,7 @@ export default function Home() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10"></div>
           </div>
-          
+
           <div className="relative z-10 max-w-7xl mx-auto w-full p-6 md:p-10 space-y-4">
             <h1 className="text-white text-4xl md:text-5xl font-extrabold tracking-tight font-display max-w-2xl">
               Where Every Wedding Begins
@@ -199,7 +222,7 @@ export default function Home() {
             <p className="text-white/90 text-lg md:text-xl max-w-xl font-light">
               Find the best wedding vendors with thousands of trusted reviews
             </p>
-            
+
             <div className="mt-6 max-w-xl">
               <AutocompleteSearch placeholder="Search for vendors, venues, or boutiques..." />
             </div>
@@ -211,7 +234,7 @@ export default function Home() {
           <div className="mb-4">
             <h2 className="text-xl md:text-2xl font-bold text-on-surface font-display">Popular Searches</h2>
           </div>
-          
+
           {/* Responsive Layout: Scrollable on mobile (< md), Full clean grid on Laptop/Desktop (>= md) */}
           <div className="flex overflow-x-auto hide-scrollbar gap-4 md:grid md:grid-cols-4 lg:grid-cols-9 md:gap-6 md:overflow-visible">
             {HOMEPAGE_CATEGORY_STRIP.map((item) => (
@@ -245,12 +268,11 @@ export default function Home() {
           {/* Grid: 4 cards on Mobile (< md), 6 cards on Laptop/Desktop (>= md) */}
           <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
             {categories.slice(0, 6).map((cat, idx) => (
-              <Link 
-                key={cat.title} 
-                href={cat.href} 
-                className={`${cat.bgColor} rounded-2xl overflow-hidden flex h-36 md:h-44 shadow-sm hover:shadow-md transition-all group ${
-                  idx >= 4 ? "hidden md:flex" : "flex"
-                }`}
+              <Link
+                key={cat.title}
+                href={cat.href}
+                className={`${cat.bgColor} rounded-2xl overflow-hidden flex h-36 md:h-44 shadow-sm hover:shadow-md transition-all group ${idx >= 4 ? "hidden md:flex" : "flex"
+                  }`}
               >
                 <div className="flex-1 p-5 md:p-6 flex flex-col justify-center">
                   <div className="flex items-center gap-1 font-bold text-on-primary-container text-lg md:text-xl font-display group-hover:text-primary transition-colors">
@@ -259,10 +281,10 @@ export default function Home() {
                   <p className="text-on-surface-variant text-xs md:text-sm mt-1.5 line-clamp-2">{cat.subtitle}</p>
                 </div>
                 <div className="w-1/2 relative overflow-hidden">
-                  <img 
-                    className="w-full h-full object-cover rounded-l-[40%] group-hover:scale-105 transition-transform duration-500" 
-                    src={cat.img} 
-                    alt={cat.alt} 
+                  <img
+                    className="w-full h-full object-cover rounded-l-[40%] group-hover:scale-105 transition-transform duration-500"
+                    src={cat.img}
+                    alt={cat.alt}
                   />
                 </div>
               </Link>
@@ -291,7 +313,7 @@ export default function Home() {
                   Top Rated Vendors
                 </h2>
               </div>
-              <Link href="/vendors" className="hidden sm:inline-flex items-center gap-1 text-sm font-bold text-[#064E43] hover:text-[#C6A568] transition-colors">
+              <Link href="/vendors" className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#064E43] hover:text-[#C6A568] transition-colors shrink-0">
                 View All <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -348,8 +370,8 @@ export default function Home() {
                   <span className="text-sm md:text-base font-medium">Get Free Interactive Checklist</span>
                 </li>
               </ul>
-              <Link 
-                href="/download" 
+              <Link
+                href="/download"
                 className="inline-block bg-white text-primary px-8 py-3.5 rounded-full font-bold text-sm shadow-lg hover:bg-gray-100 transition-all hover:scale-105 active:scale-95"
               >
                 Download App
