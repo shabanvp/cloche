@@ -8,6 +8,7 @@ import { AutocompleteSearch } from "@/components/AutocompleteSearch";
 import { DigitalInvitationsSection } from "@/components/DigitalInvitationsSection";
 import { HomepageVendorCard, VendorCardItem } from "@/components/HomepageVendorCard";
 import { PopularNearYouSection } from "@/components/PopularNearYouSection";
+import { VendorsByDistrictSection } from "@/components/VendorsByDistrictSection";
 import { PhotographersForYouSection } from "@/components/PhotographersForYouSection";
 import { WeddingPlanningJourneySection } from "@/components/WeddingPlanningJourneySection";
 import { Sparkles, Plus, ArrowRight, Star, Heart, Flame } from "lucide-react";
@@ -228,6 +229,9 @@ export default function Home() {
 
         {/* ── SECTION A: POPULAR NEAR YOU (LOCAL CITY-FILTERED DISCOVERY) ── */}
         <PopularNearYouSection vendors={allVendors} loading={vendorsLoading} error={vendorsError} />
+
+        {/* ── VENDORS BY DISTRICT (KERALA 14 DISTRICTS) ── */}
+        <VendorsByDistrictSection />
 
         {/* Wedding Categories */}
         <section className="pt-3 pb-6 md:pt-4 md:pb-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

@@ -10,6 +10,7 @@ import {
   Users,
   MapPin,
   CheckCircle2,
+  X,
 } from "lucide-react";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import { AutocompleteSearch } from "@/components/AutocompleteSearch";
@@ -46,6 +47,31 @@ const CATEGORY_FILTERS = [
 
 type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
 
+const KERALA_DISTRICT_ALIASES: Record<string, string[]> = {
+  ernakulam: ["ernakulam", "kochi", "fort kochi", "aluva", "angamaly", "edappally", "kakkanad", "tripunithura", "maradu", "panampilly"],
+  thiruvananthapuram: ["thiruvananthapuram", "trivandrum", "kovalam", "varkala", "attingal"],
+  thrissur: ["thrissur", "trichur", "guruvayur", "chalakudy", "irinjalakuda", "kunnamkulam"],
+  kozhikode: ["kozhikode", "calicut", "kappad", "vadakara", "beypore"],
+  alappuzha: ["alappuzha", "alleppey", "cherthala", "kayamkulam"],
+  kottayam: ["kottayam", "kumarakom", "pala", "changanassery"],
+  kannur: ["kannur", "thalassery", "payyanur"],
+  kollam: ["kollam", "quilon", "oachira", "ochira", "karunagappally"],
+  palakkad: ["palakkad", "palghat", "mannarkkad", "mannaarkad", "pattambi"],
+  malappuram: ["malappuram", "perinthalmanna", "perithalmanna", "koppam", "tirur", "manjeri", "kottakkal", "nilambur", "ponnani"],
+  wayanad: ["wayanad", "kalpetta"],
+  idukki: ["idukki", "munnar", "thodupuzha"],
+  pathanamthitta: ["pathanamthitta", "thiruvalla", "aranmula", "konni"],
+  kasaragod: ["kasaragod", "bekal", "kanhangad"],
+};
+
+function matchesDistrict(vendor: Boutique, districtName: string): boolean {
+  const key = districtName.trim().toLowerCase();
+  if (!key) return true;
+  const aliases = KERALA_DISTRICT_ALIASES[key] || [key];
+  const locText = `${vendor.city || ""} ${vendor.area || ""} ${(vendor as any).district || ""}`.toLowerCase();
+  return aliases.some((alias) => locText.includes(alias));
+}
+
 interface VendorsListingProps {
   boutiques: Boutique[];
 }
@@ -76,6 +102,7 @@ function normalizeImageUrl(value: any): string {
 
 export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingProps) {
   const [search, setSearch] = useState("");
+  const [activeDistrict, setActiveDistrict] = useState("");
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("All");
   const [wishlist, setWishlist] = useState<Set<string | number>>(() => new Set());
   const [boutiquesList, setBoutiquesList] = useState<Boutique[]>(initialBoutiques);
@@ -91,6 +118,12 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
     };
 
     if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramDistrict = urlParams.get("district") || urlParams.get("city") || "";
+      const paramSearch = urlParams.get("search") || "";
+      if (paramDistrict.trim()) setActiveDistrict(paramDistrict.trim());
+      if (paramSearch.trim()) setSearch(paramSearch.trim());
+
       updateWishlistSet();
       window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
 
@@ -227,6 +260,10 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
       });
     }
 
+    if (activeDistrict.trim()) {
+      result = result.filter((b) => matchesDistrict(b, activeDistrict));
+    }
+
     if (search.trim()) {
       const q = search.toLowerCase().trim();
       result = result.filter((b) => {
@@ -239,12 +276,12 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
     }
 
     return result;
-  }, [boutiquesList, activeFilter, search]);
+  }, [boutiquesList, activeFilter, activeDistrict, search]);
 
   // Reset to page 1 on search or filter change
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeFilter, search]);
+  }, [activeFilter, activeDistrict, search]);
 
   // Pagination calculation
   const ITEMS_PER_PAGE = 12;
@@ -300,6 +337,24 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
           })}
         </div>
 
+        {/* Active District Filter Chip */}
+        {activeDistrict && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 px-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C45]/10 border border-[#0F4C45]/20 px-3.5 py-1 text-xs font-bold text-[#0F4C45]">
+              <MapPin className="w-3.5 h-3.5" />
+              District: {activeDistrict}
+              <button
+                type="button"
+                onClick={() => setActiveDistrict("")}
+                aria-label={`Clear ${activeDistrict} district filter`}
+                className="ml-1 rounded-full p-0.5 hover:bg-[#0F4C45]/15 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          </div>
+        )}
+
         {/* Results summary and Page indicator */}
         {filtered.length > 0 && (
           <div className="flex items-center justify-between text-xs text-charcoal/60 mb-4 px-1">
@@ -328,8 +383,25 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
             </div>
             <h3 className="text-lg font-serif font-bold text-charcoal">No Vendors Found</h3>
             <p className="text-xs text-charcoal/60 max-w-sm mx-auto">
-              Try adjusting your search or filters.
+              {activeDistrict
+                ? `No verified vendors listed in ${activeDistrict} under the current filters yet.`
+                : "Try adjusting your search or filters."}
             </p>
+            {(activeDistrict || activeFilter !== "All" || search.trim()) && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveDistrict("");
+                    setActiveFilter("All");
+                    setSearch("");
+                  }}
+                  className="px-5 py-2 rounded-full bg-[#0F4C45] text-white text-xs font-bold hover:bg-[#0B3B2D] transition-colors cursor-pointer"
+                >
+                  Show All Kerala Vendors
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
