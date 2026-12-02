@@ -3404,7 +3404,6 @@
       ${ferr('password')}
     </div>
     <div style="margin-top:16px"><button class="btn" data-act="register">Continue to Add Shop Details${ic('arrow', 18, 'arr')}</button></div>
-    <div style="margin-top:12px"><button class="btn-o" data-act="skipToDetails" style="color:var(--emerald);border-color:var(--emerald);font-weight:600;">Browse Shop &amp; Service Fields Directly${ic('chevR', 14)}</button></div>
     ${terms}
     <p class="fine">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
     `}
@@ -3748,7 +3747,6 @@
         }
       },
       togglePw() { S.showPassword = !S.showPassword; render() },
-      skipToDetails() { go('category') },
       async login(t) {
         // Read directly from DOM to capture browser password manager autofill
         const contactEl = $('#contact');
@@ -3945,23 +3943,47 @@
             return fail(errMsg);
           }
 
-          let signRes;
-          try {
-            signRes = await sb.auth.signInWithPassword({ email: email, password: S.password });
-          } catch (e) {
-            signRes = { error: e, data: null };
+          let data = null;
+          const serverSession = regJson?.data?.supabaseSession;
+          if (serverSession?.access_token && serverSession?.refresh_token) {
+            try {
+              const setRes = await sb.auth.setSession({
+                access_token: serverSession.access_token,
+                refresh_token: serverSession.refresh_token
+              });
+              if (setRes?.data?.user) {
+                data = setRes.data;
+              }
+            } catch (e) {}
+            if (!data?.user && serverSession?.user) {
+              data = { session: serverSession, user: serverSession.user };
+            }
           }
-          if (signRes?.error || !signRes?.data?.session?.access_token || !signRes?.data?.user) {
-            const authMessage = String(signRes?.error?.message || '').toLowerCase();
-            const needsVerification = authMessage.includes('email not confirmed');
-            if (needsVerification) S.authTab = 'login';
-            const message = needsVerification
-              ? 'Your email needs verification before you can log in. Confirm your email, then return here to sign in.'
-              : (signRes?.error?.message || 'Your account was created, but Cloche could not establish a sign-in session. Please log in with your email and password.');
+          if (!data?.user && regJson?.data?.requiresEmailVerification) {
+            S.authTab = 'login';
+            const message = 'Account created! Please confirm your email from your inbox, then return here to sign in.';
             S.err.contact = message;
             return fail(message);
           }
-          const data = signRes.data;
+          if (!data?.user) {
+            let signRes;
+            try {
+              signRes = await sb.auth.signInWithPassword({ email: email, password: S.password });
+            } catch (e) {
+              signRes = { error: e, data: null };
+            }
+            if (signRes?.error || !signRes?.data?.session?.access_token || !signRes?.data?.user) {
+              const authMessage = String(signRes?.error?.message || '').toLowerCase();
+              const needsVerification = authMessage.includes('email not confirmed');
+              if (needsVerification) S.authTab = 'login';
+              const message = needsVerification
+                ? 'Your email needs verification before you can log in. Confirm your email, then return here to sign in.'
+                : (signRes?.error?.message || 'Your account was created, but Cloche could not establish a sign-in session. Please log in with your email and password.');
+              S.err.contact = message;
+              return fail(message);
+            }
+            data = signRes.data;
+          }
           S.user = data.user;
           if (p.email) S.biz.email = p.email;
           if (phone) S.biz.phone = phone;
