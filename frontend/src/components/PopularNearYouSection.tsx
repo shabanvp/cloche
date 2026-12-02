@@ -177,22 +177,12 @@ export function PopularNearYouSection({
   // Filters operate on the already loaded vendor list, so switching radius never refetches.
   const [selectedRadiusKey, setSelectedRadiusKey] = useState<string>("all");
 
-  // User location state
-  const [userLocation, setUserLocation] = useState<UserLocation>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem("cloche_user_location_v1");
-        if (saved) {
-          return JSON.parse(saved);
-        }
-      } catch (e) {}
-    }
-    return {
-      name: "Kochi",
-      lat: 9.9816,
-      lng: 76.2999,
-      isGps: false,
-    };
+  // User location state (deterministic initial state for SSR hydration; hydrated from localStorage in useEffect)
+  const [userLocation, setUserLocation] = useState<UserLocation>({
+    name: "Kochi",
+    lat: 9.9816,
+    lng: 76.2999,
+    isGps: false,
   });
 
   const [isLocating, setIsLocating] = useState(false);

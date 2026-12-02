@@ -42,13 +42,7 @@ export function VendorCategoryListing({
   const [activeSubFilter, setActiveSubFilter] = useState("all");
   const [selectedLocation, setSelectedLocation] = useState("All Locations");
   const [selectedSort, setSelectedSort] = useState("Popularity");
-  const [wishlist, setWishlist] = useState<Set<string>>(() => {
-    if (typeof window !== "undefined") {
-      const { getWishlistItems } = require("@/lib/wishlistStore");
-      return new Set(getWishlistItems().map((i: any) => String(i.id)));
-    }
-    return new Set();
-  });
+  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
   const [currentPage, setCurrentPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
 

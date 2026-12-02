@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNavBar } from "@/components/BottomNavBar";
@@ -47,6 +48,7 @@ export default async function RootLayout({
     <html
       lang="en"
       className="h-full antialiased"
+      suppressHydrationWarning
     >
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -55,7 +57,9 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
       </head>
       <body className="min-h-full flex flex-col">
-        <DelayedPageTransition />
+        <Suspense fallback={null}>
+          <DelayedPageTransition />
+        </Suspense>
         <Header session={session} />
         {children}
         <BottomNavBar />

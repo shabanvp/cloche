@@ -31,12 +31,11 @@ export async function POST(req: Request) {
       );
     }
 
-    const { url, serviceKey } = getSupabaseConfig();
-    const configError = getSupabaseConfigError({ serviceRole: true });
-
-    if (configError) {
+    const { url, serviceKey, anonKey } = getSupabaseConfig();
+    if (!url || (!serviceKey && !anonKey)) {
+      const configError = getSupabaseConfigError({ serviceRole: true, anon: true });
       return NextResponse.json(
-        { success: false, error: configError },
+        { success: false, error: configError || "Supabase configuration missing." },
         { status: 500 }
       );
     }
@@ -44,21 +43,23 @@ export async function POST(req: Request) {
     const passwordHash = hashPassword(password);
     let authUserId: string | null = null;
 
-    // 1. Check if user already exists in public.users
-    const existingRes = await fetch(
-      `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email`,
-      {
-        headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
-        cache: "no-store",
-      }
-    );
-
+    // 1. Check if user already exists in public.users when serviceKey is configured
     let existingPublicUser: { id: string; email: string } | null = null;
-    if (existingRes.ok) {
-      const rows = await existingRes.json().catch(() => []);
-      if (Array.isArray(rows) && rows.length > 0) {
-        existingPublicUser = rows[0];
-        authUserId = existingPublicUser?.id || null;
+    if (serviceKey) {
+      const existingRes = await fetch(
+        `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email`,
+        {
+          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+          cache: "no-store",
+        }
+      );
+
+      if (existingRes.ok) {
+        const rows = await existingRes.json().catch(() => []);
+        if (Array.isArray(rows) && rows.length > 0) {
+          existingPublicUser = rows[0];
+          authUserId = existingPublicUser?.id || null;
+        }
       }
     }
 
@@ -168,29 +169,93 @@ export async function POST(req: Request) {
     }
 
     // 3. User does not exist in public.users: Create in auth.users
-    const adminCreateRes = await fetch(`${url}/auth/v1/admin/users`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
-      body: JSON.stringify({
-        email: cleanEmail,
-        password,
-        email_confirm: true,
-        user_metadata: {
-          phone: cleanPhone || "",
-          role: "vendor",
+    let adminCreateRes: Response | null = null;
+    let adminData: any = {};
+    if (serviceKey) {
+      adminCreateRes = await fetch(`${url}/auth/v1/admin/users`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
         },
-      }),
-    });
+        body: JSON.stringify({
+          email: cleanEmail,
+          password,
+          email_confirm: true,
+          user_metadata: {
+            phone: cleanPhone || "",
+            role: "vendor",
+          },
+        }),
+      });
+      adminData = await adminCreateRes.json().catch(() => ({}));
+    }
 
-    const adminData = await adminCreateRes.json().catch(() => ({}));
+    const adminErrorMsg = String(adminData?.msg || adminData?.message || adminData?.error_description || "");
+    const serviceKeyRejected =
+      !serviceKey ||
+      (adminCreateRes &&
+        (adminCreateRes.status === 401 || adminCreateRes.status === 403) &&
+        /unregistered api key|invalid api key/i.test(adminErrorMsg));
 
-    if (adminCreateRes.ok && adminData?.id) {
+    if (adminCreateRes?.ok && adminData?.id) {
       authUserId = adminData.id;
-    } else {
+    } else if (serviceKeyRejected && anonKey) {
+      console.error("[PartnerSignup] SUPABASE_SERVICE_ROLE_KEY missing or rejected by Supabase; falling back to public auth signup.");
+      const signupRes = await fetch(`${url}/auth/v1/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: anonKey,
+        },
+        body: JSON.stringify({
+          email: cleanEmail,
+          password,
+          data: {
+            phone: cleanPhone || "",
+            role: "vendor",
+          },
+          options: {
+            emailRedirectTo: "https://cloche-six.vercel.app/auth/callback",
+          },
+        }),
+      });
+      const signupData = await signupRes.json().catch(() => ({}));
+      if (!signupRes.ok) {
+        const rawMsg = String(signupData?.msg || signupData?.message || signupData?.error_description || "Could not create partner account.");
+        const lower = rawMsg.toLowerCase();
+        if (lower.includes("already") || lower.includes("registered")) {
+          return NextResponse.json(
+            { success: false, error: "An account with this email already exists. Please use Vendor Log In instead." },
+            { status: 409 }
+          );
+        }
+        return NextResponse.json(
+          {
+            success: false,
+            error: lower.includes("rate limit")
+              ? "Too many signup attempts. Please wait a minute and try again."
+              : rawMsg,
+          },
+          { status: signupRes.status >= 400 ? signupRes.status : 400 }
+        );
+      }
+
+      const createdUser = signupData?.user || signupData;
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            userId: createdUser?.id || null,
+            email: cleanEmail,
+            phone: cleanPhone,
+            requiresEmailVerification: !signupData?.session,
+          },
+        },
+        { status: 201 }
+      );
+    } else if (serviceKey) {
       // If user was already in auth.users, find and update them
       const filterRes = await fetch(
         `${url}/auth/v1/admin/users?filter=${encodeURIComponent(cleanEmail)}`,
@@ -217,15 +282,20 @@ export async function POST(req: Request) {
           }),
         });
       } else {
-        const msg = String(adminData?.msg || adminData?.message || adminData?.error_description || "");
+        const msg = adminErrorMsg;
         return NextResponse.json(
           {
             success: false,
             error: msg || "Could not create partner account. Please try again.",
           },
-          { status: adminCreateRes.status >= 400 ? adminCreateRes.status : 400 }
+          { status: adminCreateRes && adminCreateRes.status >= 400 ? adminCreateRes.status : 400 }
         );
       }
+    } else {
+      return NextResponse.json(
+        { success: false, error: "Partner signup is temporarily unavailable due to server configuration." },
+        { status: 503 }
+      );
     }
 
     // 4. Ensure matching public.users row exists cleanly with hashed password

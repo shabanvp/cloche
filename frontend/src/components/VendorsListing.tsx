@@ -77,14 +77,7 @@ function normalizeImageUrl(value: any): string {
 export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingProps) {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("All");
-  const [wishlist, setWishlist] = useState<Set<string | number>>(() => {
-    if (typeof window !== "undefined") {
-      const { getWishlistItems } = require("@/lib/wishlistStore");
-      const items = getWishlistItems();
-      return new Set(items.map((i: any) => String(i.id)));
-    }
-    return new Set();
-  });
+  const [wishlist, setWishlist] = useState<Set<string | number>>(() => new Set());
   const [boutiquesList, setBoutiquesList] = useState<Boutique[]>(initialBoutiques);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -101,56 +94,90 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
       updateWishlistSet();
       window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
 
-      try {
-        // Client-side fetch backup (uses HTTP caching)
-        const loadRealDbVendors = async () => {
+      const mapListingVendor = (v: any): Boutique => {
+        const norm = normalizeCategory(v.categorySlug || v.category_slug || v.category || v.tags);
+        const catName = norm?.title || v.category || "Wedding Vendor";
+        const catSlug = v.categorySlug || v.category_slug || norm?.slug || "";
+        return {
+          id: v.id,
+          slug: v.slug || v.id,
+          boutique_name: v.name || v.boutique_name || "Wedding Vendor",
+          // Preserve the API's vendor-owned logo and cover fields explicitly.
+          // image_url is also populated for older consumers of Boutique records.
+          logo_url: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
+          profile_image: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
+          cover_image: v.coverImage || v.cover_image || "",
+          image_url: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
+          city: v.city || "",
+          area: v.state || v.district || "",
+          category: catName,
+          categorySlug: catSlug,
+          tags: catName,
+          rating: Number(v.rating || 0),
+          review_count: Number(v.reviewCount ?? v.review_count ?? 0),
+          starting_price: v.startingPrice ?? v.starting_price ?? null,
+          plan: v.plan || "Verified",
+        } as Boutique;
+      };
+
+      const loadRealDbVendors = async () => {
+        try {
+          const publicRows: any[] = [];
+          let publicAvailable = false;
+
           try {
-            const rows: any[] = [];
             for (let offset = 0; ; offset += 100) {
               const res = await fetch(`/api/v1/public/vendors?limit=100&offset=${offset}`, { cache: "no-store" });
-              const data = await res.json();
-              if (!res.ok || !data.success || !Array.isArray(data.data)) {
-                setLoadError(true);
-                setBoutiquesList([]);
-                return;
+              const data = await res.json().catch(() => null);
+              if (!res.ok || !data?.success || !Array.isArray(data.data)) {
+                break;
               }
-              rows.push(...data.data);
+              publicAvailable = true;
+              publicRows.push(...data.data);
               if (data.data.length < 100) break;
             }
-            setLoadError(false);
-            const mapped = rows.map((v: any) => {
-                const norm = normalizeCategory(v.categorySlug || v.category);
-                const catName = norm?.title || v.category || "Wedding Vendor";
-                return {
-                  id: v.id,
-                  boutique_name: v.name,
-                  // Preserve the API's vendor-owned logo and cover fields explicitly.
-                  // image_url is also populated for older consumers of Boutique records.
-                  logo_url: v.profileImage || v.logo || v.logoUrl || "",
-                  profile_image: v.profileImage || v.logo || v.logoUrl || "",
-                  cover_image: v.coverImage || v.cover_image || "",
-                  image_url: v.profileImage || v.logo || v.logoUrl || "",
-                  city: v.city,
-                  area: v.state,
-                  category: catName,
-                  tags: catName,
-                  rating: v.rating,
-                  review_count: v.reviewCount,
-                  starting_price: v.startingPrice,
-                  plan: "Verified",
-                };
-              });
-            setBoutiquesList(mapped);
-          } catch (_) {
+          } catch (_) {}
+
+          let boutiqueRows: any[] = [];
+          let boutiquesAvailable = false;
+          try {
+            const bRes = await fetch("/api/boutiques", { cache: "no-store" });
+            const bData = await bRes.json().catch(() => null);
+            if (bRes.ok && Array.isArray(bData)) {
+              boutiquesAvailable = true;
+              boutiqueRows = bData;
+            }
+          } catch (_) {}
+
+          if (!publicAvailable && !boutiquesAvailable) {
             setLoadError(true);
             setBoutiquesList([]);
-          } finally {
-            setIsLoading(false);
+            return;
           }
-        };
 
-        loadRealDbVendors();
-      } catch (_) {}
+          const uniqueMap = new Map<string, Boutique>();
+          publicRows.forEach((v) => {
+            const mapped = mapListingVendor(v);
+            uniqueMap.set(String(mapped.id), mapped);
+          });
+          boutiqueRows.forEach((b) => {
+            const idKey = String(b.id);
+            if (!uniqueMap.has(idKey)) {
+              uniqueMap.set(idKey, mapListingVendor(b));
+            }
+          });
+
+          setLoadError(false);
+          setBoutiquesList(Array.from(uniqueMap.values()));
+        } catch (_) {
+          setLoadError(true);
+          setBoutiquesList([]);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      loadRealDbVendors();
     }
 
     return () => {

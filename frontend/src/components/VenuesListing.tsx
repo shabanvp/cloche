@@ -24,17 +24,18 @@ type Filter = (typeof FILTERS)[number];
 export function VenuesListing() {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<Filter | string>("All");
-  const [wishlist, setWishlist] = useState<Set<string>>(() => {
-    if (typeof window !== "undefined") {
-      const { getWishlistItems } = require("@/lib/wishlistStore");
-      return new Set(getWishlistItems().map((i: any) => String(i.id)));
-    }
-    return new Set();
-  });
+  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
   const [allVenuesList, setAllVenuesList] = useState<any[]>(venues);
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
+    const updateWishlistSet = () => {
+      const { getWishlistItems } = require("@/lib/wishlistStore");
+      setWishlist(new Set(getWishlistItems().map((i: any) => String(i.id))));
+    };
+    updateWishlistSet();
+    window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
+
     fetch("/api/v1/public/vendors?category=venues&limit=100", { cache: "no-store" })
       .then((res) => res.json())
       .then((json) => {
@@ -62,6 +63,10 @@ export function VenuesListing() {
         }
       })
       .catch((err) => console.error("Error fetching live venue vendors:", err));
+
+    return () => {
+      window.removeEventListener("cloche_wishlist_updated", updateWishlistSet);
+    };
   }, []);
 
   const filtered = useMemo(() => {

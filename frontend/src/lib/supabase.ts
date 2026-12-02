@@ -43,19 +43,20 @@ export function isSupabaseConfigured(): boolean {
   return getSupabaseConfigError({ anon: true }) === null;
 }
 
-/**
- * Lightweight Supabase REST API Query Wrapper (Using Service Key for Administrative Writes)
- */
-export async function supabaseFetch<T = any>(
+let serviceKeyRejectedUntil = 0;
+
+function isInvalidApiKeyResponse(status: number, bodyText: string): boolean {
+  if (status !== 401 && status !== 403) return false;
+  const lower = bodyText.toLowerCase();
+  return lower.includes("unregistered api key") || lower.includes("invalid api key");
+}
+
+async function executeSupabaseRestFetch<T = any>(
+  url: string,
+  apiKey: string,
   endpoint: string,
   options: RequestInit = {}
-): Promise<{ data: T | null; error: Error | null }> {
-  const { url, serviceKey } = getSupabaseConfig();
-  const configError = getSupabaseConfigError({ serviceRole: true });
-  if (configError) {
-    return { data: null, error: new Error(configError) };
-  }
-
+): Promise<{ data: T | null; error: Error | null; status?: number; rawBody?: string }> {
   let res: Response | null = null;
   let lastErr: any = null;
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -65,8 +66,8 @@ export async function supabaseFetch<T = any>(
         cache: options.cache || "no-store",
         headers: {
           "Content-Type": "application/json",
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
+          apikey: apiKey,
+          Authorization: `Bearer ${apiKey}`,
           ...options.headers,
         },
       });
@@ -84,19 +85,83 @@ export async function supabaseFetch<T = any>(
   try {
     if (!res.ok) {
       const errText = await res.text();
-      return { data: null, error: new Error(`Supabase API error (${res.status}): ${errText}`) };
+      return {
+        data: null,
+        status: res.status,
+        rawBody: errText,
+        error: new Error(`Supabase API error (${res.status}): ${errText}`),
+      };
     }
 
     const text = await res.text();
     if (!text || text.trim().length === 0) {
-      return { data: null, error: null };
+      return { data: null, status: res.status, error: null };
     }
 
     const data = JSON.parse(text);
-    return { data, error: null };
+    return { data, status: res.status, error: null };
   } catch (err: any) {
-    return { data: null, error: err };
+    return { data: null, status: res.status, error: err };
   }
+}
+
+/**
+ * Lightweight Supabase REST API Query Wrapper (Using Service Key for Administrative Writes,
+ * with safe lower-privilege anon fallback for read-only GET queries when serviceKey is unregistered).
+ */
+export async function supabaseFetch<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data: T | null; error: Error | null }> {
+  const { url, serviceKey, anonKey } = getSupabaseConfig();
+  const method = (options.method || "GET").toUpperCase();
+  const canFallbackToAnon = method === "GET" && Boolean(anonKey);
+
+  if (!url) {
+    return { data: null, error: new Error(getSupabaseConfigError({ serviceRole: true }) || "Missing Supabase URL.") };
+  }
+
+  const useServiceKey = Boolean(serviceKey) && Date.now() >= serviceKeyRejectedUntil;
+  if (useServiceKey) {
+    const primary = await executeSupabaseRestFetch<T>(url, serviceKey, endpoint, options);
+    if (!primary.error) {
+      return { data: primary.data, error: null };
+    }
+    if (primary.status && isInvalidApiKeyResponse(primary.status, primary.rawBody || primary.error.message)) {
+      serviceKeyRejectedUntil = Date.now() + 60_000;
+      console.error("[SUPABASE] SUPABASE_SERVICE_ROLE_KEY rejected by Supabase (Unregistered/Invalid API key). Update it in environment variables.");
+      if (canFallbackToAnon) {
+        const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, options);
+        return { data: fallback.data, error: fallback.error };
+      }
+    }
+    return { data: primary.data, error: primary.error };
+  }
+
+  if (canFallbackToAnon) {
+    const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, options);
+    return { data: fallback.data, error: fallback.error };
+  }
+
+  const configError = getSupabaseConfigError({ serviceRole: true });
+  return {
+    data: null,
+    error: new Error(
+      configError ||
+        "SUPABASE_SERVICE_ROLE_KEY is rejected by Supabase (Unregistered API key). Update it in your environment variables."
+    ),
+  };
+}
+
+/**
+ * Public read-only Supabase REST API wrapper for unauthenticated/public endpoints.
+ * Prefers serviceKey when valid and automatically falls back to the public anon/publishable key.
+ */
+export async function supabasePublicFetch<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data: T | null; error: Error | null }> {
+  return supabaseFetch<T>(endpoint, { ...options, method: "GET" });
 }
 
 // ----------------------------------------------------

@@ -63,32 +63,12 @@ interface UserDashboardClientProps {
 export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {}) {
   const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab || "profile");
   const [mobileActiveTab, setMobileActiveTab] = useState<DashboardTab | null>(initialTab || null);
-  const [userName, setUserName] = useState(() => resolveUserDisplayName());
+  const [userName, setUserName] = useState("Planner");
   const firstName = userName ? userName.trim().split(" ")[0] : "Planner";
-  const [userEmail, setUserEmail] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("userEmail") || localStorage.getItem("email") || "";
-    }
-    return "";
-  });
-  const [weddingDate, setWeddingDate] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("weddingDate") || "";
-    }
-    return "";
-  });
-  const [city, setCity] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("userCity") || "";
-    }
-    return "";
-  });
-  const [phone, setPhone] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("userPhone") || "";
-    }
-    return "";
-  });
+  const [userEmail, setUserEmail] = useState("");
+  const [weddingDate, setWeddingDate] = useState("");
+  const [city, setCity] = useState("");
+  const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
   // Saved Data States
@@ -120,6 +100,19 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
   const [enquiries, setEnquiries] = useState<any[]>([]);
 
   useEffect(() => {
+    try {
+      const resolvedName = resolveUserDisplayName();
+      if (resolvedName) setUserName(resolvedName);
+      const storedEmail = localStorage.getItem("userEmail") || localStorage.getItem("email") || "";
+      if (storedEmail) setUserEmail(storedEmail);
+      const storedWeddingDate = localStorage.getItem("weddingDate") || "";
+      if (storedWeddingDate) setWeddingDate(storedWeddingDate);
+      const storedCity = localStorage.getItem("userCity") || "";
+      if (storedCity) setCity(storedCity);
+      const storedPhone = localStorage.getItem("userPhone") || "";
+      if (storedPhone) setPhone(storedPhone);
+    } catch (_) {}
+
     async function initUserDashboard() {
       try {
         // 1. Fetch fresh customer profile settings from API

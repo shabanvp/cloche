@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { supabaseFetch } from "@/lib/supabase";
+import { supabasePublicFetch } from "@/lib/supabase";
 import { mapPublicVendor } from "@/lib/vendorMapper";
 
 function normalizeImageUrl(value: any): string {
@@ -31,7 +31,7 @@ export async function GET() {
     // 1. Fetch ONLY logo media from Supabase media table (Do NOT query boutique_showcase or cover media)
     const logoMediaMap = new Map<string, string>();
     try {
-      const { data: mediaRows } = await supabaseFetch("media?select=*&order=created_at.desc");
+      const { data: mediaRows } = await supabasePublicFetch("media?select=*&order=created_at.desc");
       if (Array.isArray(mediaRows)) {
         mediaRows.forEach((m: any) => {
           const url = m.cdn_url || m.file_path;
@@ -61,7 +61,7 @@ export async function GET() {
     const seenIds = new Set<string>();
 
     // 2. Query Supabase 'boutiques' table directly using select=* to prevent PostgREST column missing errors
-    const { data: boutiques, error: bErr } = await supabaseFetch("boutiques?status=eq.active&select=*&order=created_at.desc");
+    const { data: boutiques, error: bErr } = await supabasePublicFetch("boutiques?status=eq.active&select=*&order=created_at.desc");
 
     if (!bErr && Array.isArray(boutiques) && boutiques.length > 0) {
       boutiques.forEach((b: any) => {
@@ -91,7 +91,7 @@ export async function GET() {
     }
 
     // 3. Query Supabase 'vendors' & 'vendor_profiles' for registered vendor accounts using select=*
-    const { data: vendors, error: vErr } = await supabaseFetch(
+    const { data: vendors, error: vErr } = await supabasePublicFetch(
       "vendors?deleted_at=is.null&or=(status.eq.active,publication_status.eq.published)&select=*,vendor_categories(id,name,slug),vendor_profiles(*),vendor_addresses(*),vendor_gallery(media(cdn_url))"
     );
 

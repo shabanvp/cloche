@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig, getSupabaseConfigError, supabaseFetch } from "@/lib/supabase";
+import { getSupabaseConfig, getSupabaseConfigError, supabasePublicFetch } from "@/lib/supabase";
 import { normalizeCategory } from "@/lib/categories";
 import { mapPublicVendor } from "@/lib/vendorMapper";
 
@@ -73,7 +73,7 @@ async function getCachedVendorCategories(): Promise<any[]> {
     return cachedCategories.data;
   }
   try {
-    const catRes = await supabaseFetch(`vendor_categories?select=id,name,slug`);
+    const catRes = await supabasePublicFetch(`vendor_categories?select=id,name,slug`);
     if (catRes.error) throw catRes.error;
     const data = Array.isArray(catRes.data) ? catRes.data : [];
     cachedCategories = { data, timestamp: now };
@@ -92,11 +92,13 @@ export async function GET(req: Request) {
     const city = searchParams.get("city") || "";
     const search = searchParams.get("search") || "";
     const minRating = Number(searchParams.get("rating") || 0);
-    const limit = Number(searchParams.get("limit") || 24);
+    const limit = Number(searchParams.get("limit") || 100);
     const offset = Number(searchParams.get("offset") || 0);
 
-    const { url } = getSupabaseConfig();
-    const configError = getSupabaseConfigError({ serviceRole: true });
+    const { url, serviceKey, anonKey } = getSupabaseConfig();
+    const configError = !url || (!serviceKey && !anonKey)
+      ? getSupabaseConfigError({ anon: true }) || "Missing Supabase credentials."
+      : null;
 
     if (configError) {
       return NextResponse.json(
@@ -141,12 +143,11 @@ export async function GET(req: Request) {
       filter += `&id=eq.${encodeURIComponent(vendorIdParam)}`;
     }
 
-    // This public endpoint uses the server-only service role because several related
-    // tables do not have consistent anonymous-read policies. Keep both the publication
-    // gate and selected columns explicit; never return raw Supabase rows to callers.
-    const endpoint = `vendors?${filter}&select=id,vendor_code,status,publication_status,is_verified,created_at,vendor_categories(id,name,slug),vendor_profiles(id,vendor_id,business_name,slug,tagline,about,city,state,rating,review_count,starting_price,logo_media_id,cover_media_id,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_services(id,name,base_price,pricing_type),vendor_gallery(id,media(cdn_url)),vendor_social_links(platform,url),catering_details(cuisine_types,service_types,service_locations,guest_capacity,catering_specialities)&order=created_at.desc&limit=${limit}&offset=${offset}`;
+    // Public read-only query; uses server service role when valid and safely falls back to anon key.
+    // Keep both the publication gate and selected columns explicit; never return raw Supabase rows to callers.
+    const endpoint = `vendors?${filter}&select=id,vendor_code,status,publication_status,is_verified,created_at,vendor_categories(id,name,slug),vendor_profiles(id,vendor_id,business_name,slug,tagline,about,city,state,rating,review_count,starting_price,logo_media_id,cover_media_id,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_services(id,name,base_price,pricing_type),vendor_gallery(id,media(cdn_url)),vendor_social_links(platform,url),catering_details(*)&order=created_at.desc&limit=${limit}&offset=${offset}`;
 
-    const res = await supabaseFetch(endpoint);
+    const res = await supabasePublicFetch(endpoint);
     console.log(`[DB:FETCH] public_vendors filter=${filter} rows=${Array.isArray(res.data) ? res.data.length : 0} ms=${Date.now() - startTime}`);
 
     if (res.error || !Array.isArray(res.data)) {
@@ -172,7 +173,8 @@ export async function GET(req: Request) {
       const galleryCover = gallery.length > 0 ? (gallery[0]?.media?.cdn_url || "") : "";
       const coverImg = profile.cover_media?.cdn_url || profile.cover_image || galleryCover || "";
       const logoImg = profile.logo_media?.cdn_url || profile.logo_url || coverImg || "";
-      const startingPrice = services.length > 0 ? Math.min(...services.map((s: any) => Number(s.base_price || 0)).filter((p: number) => p > 0)) : (profile.starting_price || 0);
+      const validServicePrices = services.map((s: any) => Number(s.base_price || 0)).filter((p: number) => Number.isFinite(p) && p > 0);
+      const startingPrice = validServicePrices.length > 0 ? Math.min(...validServicePrices) : (profile.starting_price || 0);
 
       const instagram = socialList.find((s: any) => s.platform === "instagram")?.url || "";
       const facebook = socialList.find((s: any) => s.platform === "facebook")?.url || "";
@@ -220,10 +222,18 @@ export async function GET(req: Request) {
         facebook,
         youtube,
         website,
-        cuisineTypes: cateringDetail.cuisine_types || profile.cuisine_types || [],
+        cuisineTypes: cateringDetail.cuisine_types || cateringDetail.cuisines_offered || profile.cuisine_types || [],
         serviceTypes: cateringDetail.service_types || profile.service_types || [],
         serviceLocations: cateringDetail.service_locations || profile.service_locations || [],
-        guestCapacity: cateringDetail.guest_capacity || profile.guest_capacity || "",
+        guestCapacity:
+          cateringDetail.guest_capacity ||
+          (cateringDetail.min_cater_capacity && cateringDetail.max_cater_capacity
+            ? `${cateringDetail.min_cater_capacity} - ${cateringDetail.max_cater_capacity} Guests`
+            : cateringDetail.max_cater_capacity
+            ? `Up to ${cateringDetail.max_cater_capacity} Guests`
+            : "") ||
+          profile.guest_capacity ||
+          "",
         cateringSpecialities: cateringDetail.catering_specialities || profile.catering_specialities || [],
         isVerified: Boolean(v.is_verified),
         membershipBadge: "Verified",
