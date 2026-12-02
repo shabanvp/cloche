@@ -8,7 +8,7 @@ import {
   Lightbulb, Info, CircleHelp, ArrowRight, Users, MessageCircle, CheckCircle2, Sparkles
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { fetchAuthenticatedVendorFromDb, getActiveVendorIdentity } from "@/lib/vendorStore";
+import { fetchAuthenticatedVendorFromDb } from "@/lib/vendorStore";
 
 type HeaderProps = {
   session?: { token: string; role?: string } | null;
@@ -108,6 +108,20 @@ export function Header({ session }: HeaderProps = {}) {
   useEffect(() => {
     let isMounted = true;
 
+    if (!session) {
+      setVendorState({
+        name: "",
+        category: "",
+        logo: "",
+        coverImage: "",
+        isVerified: false,
+        isVendor: false,
+      });
+      return () => {
+        isMounted = false;
+      };
+    }
+
     const applyVendorData = (identity: any) => {
       if (!isMounted || !identity) return;
       const bName = identity.name || identity.boutique_name || identity.business_name || "";
@@ -123,13 +137,7 @@ export function Header({ session }: HeaderProps = {}) {
       }
     };
 
-    // 1. Initial cached vendor check (synchronous)
-    const cached = getActiveVendorIdentity();
-    if (cached && (cached.name || cached.boutique_name)) {
-      applyVendorData(cached);
-    }
-
-    // 2. Fetch authenticated vendor's live database record
+    // Fetch authenticated vendor's live database record only when a real session exists
     fetchAuthenticatedVendorFromDb().then((identity) => {
       if (identity && (identity.name || identity.boutique_name)) {
         applyVendorData(identity);

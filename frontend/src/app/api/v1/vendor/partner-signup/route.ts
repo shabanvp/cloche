@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS, hashPassword, signJwtToken } from "@/lib/auth";
+import { hashPassword, signJwtToken } from "@/lib/auth";
 import {
   getSupabaseAuthHeaders,
   getSupabaseConfig,
@@ -429,7 +429,7 @@ export async function POST(req: Request) {
       }
     }
 
-    // 5. Mint immediate Cloche JWT session and cookies
+    // 5. Mint partner onboarding JWT returned in JSON only (do NOT set site-wide session cookies on signup)
     const userRoles = ["vendor", "customer"];
     const jwtToken = signJwtToken({
       userId: authUserId!,
@@ -450,7 +450,7 @@ export async function POST(req: Request) {
       isVerified: true,
     };
 
-    const response = NextResponse.json(
+    return NextResponse.json(
       {
         success: true,
         data: {
@@ -464,38 +464,6 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-
-    const maxAge = SESSION_EXPIRY_DAYS * 24 * 60 * 60;
-    response.cookies.set(AUTH_COOKIE_NAME, jwtToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge,
-      path: "/",
-    });
-    response.cookies.set("auth_token", jwtToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge,
-      path: "/",
-    });
-    response.cookies.set("user_role", "vendor", {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge,
-      path: "/",
-    });
-    response.cookies.set("user_data", encodeURIComponent(JSON.stringify(userObj)), {
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge,
-      path: "/",
-    });
-
-    return response;
   } catch (err: any) {
     console.error("[PartnerSignup] Error caught:", err?.message, err?.cause || err);
     return NextResponse.json(

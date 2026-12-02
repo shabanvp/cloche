@@ -2949,7 +2949,7 @@
 
     /* ---------- state ---------- */
     const freshState = () => ({
-      step: 'login', reached: 0, authTab: 'register', contact: '', contactShow: '', password: '', showPassword: false,
+      step: 'login', reached: 0, authTab: 'register', authToken: '', contact: '', contactShow: '', password: '', showPassword: false,
       user: null, vendor: null, slug: '', cat: 'venue', biz: { name: '', owner: '', phone: '', email: '', addr: '', city: '', state: '', pin: '', web: '', about: '' },
       ans: {}, err: {}, photos: [], docs: {}, confirm: false, ret: null, drag: false, dash: null, sheet: null,
       photoSessionReady: false, photoSessionError: '', photoVendorOnly: false
@@ -2966,7 +2966,23 @@
         CFG = { ...CFG, supabaseUrl: result.data.url, supabaseAnonKey: result.data.anonKey };
       }
       CFG_OK = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
-      if (CFG_OK) sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } });
+      if (CFG_OK) sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true, flowType: 'pkce' } });
+    }
+
+    async function partnerAuthHeaders(extra) {
+      const headers = Object.assign({}, extra || {});
+      let supaToken = '';
+      try {
+        const sess = sb ? (await sb.auth.getSession()).data?.session : null;
+        if (sess?.access_token) supaToken = sess.access_token;
+      } catch (_) {}
+      const bearer = supaToken || S.authToken || '';
+      if (bearer) headers['Authorization'] = 'Bearer ' + bearer;
+      if (S.authToken) headers['x-auth-token'] = S.authToken;
+      if (S.user?.id) headers['x-user-id'] = S.user.id;
+      const email = (S.biz?.email || S.user?.email || '').trim().toLowerCase();
+      if (email) headers['x-user-email'] = email;
+      return headers;
     }
 
     async function withBusy(btn, label, fn) {
@@ -3114,9 +3130,6 @@
         const st = await rpc('partner_get_state');
         if (st && st.has_vendor) {
           applyState(st, keep);
-          if (S.vendor) {
-            try { localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(S.vendor)); } catch (e) {}
-          }
           return st;
         }
       } catch (e) {
@@ -3126,9 +3139,6 @@
         const direct = await fetchVendorDirect(S.user.id, S.user.email);
         if (direct && direct.has_vendor) {
           applyState(direct, keep);
-          if (S.vendor) {
-            try { localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(S.vendor)); } catch (e) {}
-          }
           return direct;
         }
       }
@@ -3230,40 +3240,37 @@
         S.authTab = 'register';
       }
 
-      try {
-        const { data } = await sb.auth.getSession();
-        if (data && data.session) {
-          S.user = data.session.user;
-          // Load vendor data from DB into state without forcing screen change away from login
-          await loadAll(true);
-        } else {
-          const meRes = await fetch('/api/v1/auth/me', { credentials: 'include', cache: 'no-store' }).catch(() => null);
-          const meJson = meRes && meRes.ok ? await meRes.json().catch(() => null) : null;
-          const meUser = meJson?.data?.user;
-          if (meUser && meUser.id && (!Array.isArray(meUser.roles) || meUser.roles.includes('vendor'))) {
-            S.user = meUser;
-            await loadAll(true);
-          } else if (requestedStep === 'dashboard') {
-            const ovRes = await fetch('/api/vendor/photographer/overview', { credentials: 'include', cache: 'no-store' }).catch(() => null);
-            if (ovRes && ovRes.ok) {
-              S.photoVendorOnly = true;
-              S.photoSessionReady = true;
-            }
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-
-      // If user specifically requested a step (e.g. #dashboard) and has an active profile, go there
-      if (requestedStep) {
-        S.step = requestedStep;
-        S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-      } else if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
-        S.step = 'dashboard';
-      } else {
-        // ALWAYS start on the first page: Create account and login page!
+      // Only restore Supabase session when returning directly from OAuth callback (?code= or #access_token=)
+      const hasOAuthCallback = params.has('code') || /access_token=|refresh_token=|error_description=/.test(location.hash || '');
+      if (!hasOAuthCallback) {
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
+          });
+        } catch (_) {}
+        S.user = null;
+        S.vendor = null;
+        S.authToken = '';
         S.step = 'login';
+      } else {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session) {
+            S.user = data.session.user;
+            S.authToken = data.session.access_token || '';
+            await loadAll(true);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        if (requestedStep) {
+          S.step = requestedStep;
+          S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
+        } else if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
+          S.step = 'dashboard';
+        } else {
+          S.step = 'login';
+        }
       }
 
       if (S.step === 'dashboard' && (S.user || S.photoVendorOnly)) loadDash();
@@ -3571,7 +3578,8 @@
             fd.append('kind', 'gallery');
             if (S.user && S.user.id) fd.append('user_id', S.user.id);
             if (S.vendor && S.vendor.id) fd.append('vendor_id', S.vendor.id);
-            const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', body: fd });
+            const uploadHeaders = await partnerAuthHeaders();
+            const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', headers: uploadHeaders, body: fd });
             const data = await res.json().catch(() => ({}));
             if (res.ok && data.success && data.data) {
               S.photos.push({ id: data.data.id, path: data.data.path, src: data.data.src || data.data.url });
@@ -3643,7 +3651,8 @@
           fd.append('doc_key', isLogo ? 'logo' : k);
           if (S.user && S.user.id) fd.append('user_id', S.user.id);
           if (S.vendor && S.vendor.id) fd.append('vendor_id', S.vendor.id);
-          const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', body: fd });
+          const docHeaders = await partnerAuthHeaders();
+          const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', headers: docHeaders, body: fd });
           const data = await res.json();
           if (res.ok && data.success && data.data) {
             if (isLogo) S.docs.logo = { name: f.name, path: data.data.path, url: data.data.src || data.data.url };
@@ -3792,6 +3801,7 @@
                 const uObj = bData.data?.user || bData.user;
                 if (uObj) {
                   S.user = uObj;
+                  S.authToken = bData.data?.token || '';
                   authed = true;
                   apiVendor = bData.data?.vendor || null;
 
@@ -3826,22 +3836,11 @@
             return fail(userMsg);
           }
 
-          // Successfully authenticated! Load vendor state
+          // Successfully authenticated! Load vendor state in-memory only (do NOT leak onto main Cloche site)
           if (apiVendor) {
             S.vendor = apiVendor;
           }
           await loadAll(true);
-
-          // Save active vendor in localStorage for all Cloche components
-          const vendorStorageObj = S.vendor || {
-            id: S.user.id,
-            email: S.user.email || p.email,
-            phone: S.user.phone || p.phone,
-            role: 'vendor'
-          };
-          try {
-            localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(vendorStorageObj));
-          } catch (e) {}
 
           toast('Welcome back!');
 
@@ -3935,17 +3934,9 @@
             data = signRes.data;
           }
           S.user = data.user;
+          S.authToken = regJson?.data?.token || '';
           if (p.email) S.biz.email = p.email;
           if (phone) S.biz.phone = phone;
-
-          try {
-            localStorage.setItem('cloche_active_vendor_identity', JSON.stringify({
-              id: S.user?.id,
-              email: email,
-              phone: phone,
-              role: 'vendor'
-            }));
-          } catch (e) {}
 
           toast('Account ready!');
           await loadAll(true);
@@ -4054,10 +4045,11 @@
           }
 
           try {
+            const regHeaders = await partnerAuthHeaders({ 'Content-Type': 'application/json' });
             const regResp = await fetch('/api/v1/vendor/register', {
               method: 'POST',
               credentials: 'include',
-              headers: { 'Content-Type': 'application/json' },
+              headers: regHeaders,
               body: JSON.stringify({
                 boutique_name: b.name,
                 owner_name: b.owner,
@@ -4116,9 +4108,10 @@
             try {
               if (S.vendor && S.vendor.id) {
                 const sp = S.ans && S.ans.start ? parseInt(String(S.ans.start).replace(/\D/g, ''), 10) : null;
+                const profHeaders = await partnerAuthHeaders({ 'Content-Type': 'application/json' });
                 fetch('/api/v1/vendor/profile', {
                   method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
+                  headers: profHeaders,
                   body: JSON.stringify({ vendorId: S.vendor.id, profile: { startingPrice: sp }, categoryDetails: S.ans })
                 }).catch(() => {});
               }
@@ -4202,11 +4195,7 @@
 
           // 2. Dedicated publish API call
           try {
-            const sess = (await sb.auth.getSession()).data?.session;
-            const headers = { 'Content-Type': 'application/json' };
-            if (sess?.access_token) headers['Authorization'] = 'Bearer ' + sess.access_token;
-            if (S.user?.id) headers['x-user-id'] = S.user.id;
-            if (userEmail) headers['x-user-email'] = userEmail;
+            const headers = await partnerAuthHeaders({ 'Content-Type': 'application/json' });
 
             const res = await fetch('/api/v1/vendor/publish', {
               method: 'POST',
