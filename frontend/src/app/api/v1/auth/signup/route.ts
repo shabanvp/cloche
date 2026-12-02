@@ -7,6 +7,59 @@ import {
   signUpWithSupabaseAuth,
 } from "@/lib/supabase";
 
+async function tryRegisterCustomerViaRpc(
+  url: string,
+  apiKey: string,
+  payload: {
+    id: string;
+    email: string;
+    passwordHash: string;
+    fullName: string;
+    phone: string | null;
+  }
+): Promise<{ ok: boolean; conflict?: boolean; userId?: string; message?: string; notFound?: boolean }> {
+  const rpcRes = await fetch(`${url}/rest/v1/rpc/register_account_direct`, {
+    method: "POST",
+    headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+    body: JSON.stringify({
+      p_id: payload.id,
+      p_email: payload.email,
+      p_password_hash: payload.passwordHash,
+      p_full_name: payload.fullName,
+      p_phone: payload.phone,
+      p_role: "customer",
+    }),
+  }).catch(() => null);
+
+  if (!rpcRes) {
+    return { ok: false, message: "Database unreachable." };
+  }
+  const rpcJson = await rpcRes.json().catch(() => ({}));
+  if (!rpcRes.ok) {
+    const code = String(rpcJson?.code || "");
+    if (rpcRes.status === 404 || code === "PGRST202") {
+      return { ok: false, notFound: true, message: rpcJson?.message };
+    }
+    return { ok: false, message: rpcJson?.message || "Direct registration RPC failed." };
+  }
+  if (rpcJson?.success === false) {
+    if (rpcJson?.code === "ALREADY_EXISTS") {
+      return {
+        ok: false,
+        conflict: true,
+        message:
+          rpcJson?.message ||
+          "An account with this email address already exists. Please log in instead.",
+      };
+    }
+    return { ok: false, message: rpcJson?.message || "Could not create user account." };
+  }
+  return {
+    ok: true,
+    userId: rpcJson?.user_id ? String(rpcJson.user_id) : payload.id,
+  };
+}
+
 export async function POST(req: Request) {
   const logPrefix = "[AUTH_SIGNUP_API]";
 
@@ -33,10 +86,9 @@ export async function POST(req: Request) {
     const cleanPhone = phone ? String(phone).trim() : null;
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey || anonKey;
     const configError = getSupabaseConfigError({ anon: true });
 
-    if (configError || !apiKey) {
+    if (configError || (!serviceKey && !anonKey)) {
       return NextResponse.json(
         {
           success: false,
@@ -50,29 +102,31 @@ export async function POST(req: Request) {
       );
     }
 
-    // Step 1: Check for existing account in public.users
-    const existingRes = await fetch(
-      `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id&limit=1`,
-      {
-        headers: getSupabaseAuthHeaders(apiKey),
-        cache: "no-store",
-      }
-    ).catch(() => null);
+    // Step 1: Check for existing account in public.users when serviceKey is configured
+    if (serviceKey) {
+      const existingRes = await fetch(
+        `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id&limit=1`,
+        {
+          headers: getSupabaseAuthHeaders(serviceKey),
+          cache: "no-store",
+        }
+      ).catch(() => null);
 
-    if (existingRes?.ok) {
-      const existingRows = await existingRes.json().catch(() => []);
-      if (Array.isArray(existingRows) && existingRows.length > 0) {
-        return NextResponse.json(
-          {
-            success: false,
-            statusCode: 409,
-            error: {
-              code: "EMAIL_EXISTS",
-              message: "An account with this email address already exists. Please log in instead.",
+      if (existingRes?.ok) {
+        const existingRows = await existingRes.json().catch(() => []);
+        if (Array.isArray(existingRows) && existingRows.length > 0) {
+          return NextResponse.json(
+            {
+              success: false,
+              statusCode: 409,
+              error: {
+                code: "EMAIL_EXISTS",
+                message: "An account with this email address already exists. Please log in instead.",
+              },
             },
-          },
-          { status: 409 }
-        );
+            { status: 409 }
+          );
+        }
       }
     }
 
@@ -108,99 +162,154 @@ export async function POST(req: Request) {
       authUserId = crypto.randomUUID();
     }
 
-    // Step 3: Insert user directly as active & verified (no email verification needed)
+    const passwordHash = hashPassword(password);
     const nowIso = new Date().toISOString();
-    const userPayload: Record<string, any> = {
-      id: authUserId,
-      email: cleanEmail,
-      password_hash: hashPassword(password),
-      full_name: cleanName,
-      name: cleanName,
-      phone: cleanPhone || null,
-      is_active: true,
-      is_verified: true,
-      email_verified_at: nowIso,
-    };
+    let userId = authUserId;
+    let needsRpcFallback = !serviceKey;
 
-    let insertRes = await fetch(`${url}/rest/v1/users`, {
-      method: "POST",
-      headers: getSupabaseAuthHeaders(apiKey, {
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      }),
-      body: JSON.stringify(userPayload),
-    }).catch(() => null);
+    // Step 3: Insert user directly as active & verified via serviceKey, or fallback to SECURITY DEFINER RPC
+    if (serviceKey) {
+      const userPayload: Record<string, any> = {
+        id: authUserId,
+        email: cleanEmail,
+        password_hash: passwordHash,
+        full_name: cleanName,
+        name: cleanName,
+        phone: cleanPhone || null,
+        is_active: true,
+        is_verified: true,
+        email_verified_at: nowIso,
+      };
 
-    if (insertRes && !insertRes.ok && cleanPhone) {
-      const errText = await insertRes.clone().text().catch(() => "");
-      if (errText.includes("users_phone_key") || errText.includes("phone")) {
-        userPayload.phone = null;
-        insertRes = await fetch(`${url}/rest/v1/users`, {
-          method: "POST",
-          headers: getSupabaseAuthHeaders(apiKey, {
-            "Content-Type": "application/json",
-            Prefer: "return=representation",
-          }),
-          body: JSON.stringify(userPayload),
-        }).catch(() => null);
-      }
-    }
-
-    if (!insertRes || !insertRes.ok) {
-      const errText = insertRes ? await insertRes.text().catch(() => "") : "Database unreachable";
-      console.error(`${logPrefix} User creation failed:`, errText);
-      return NextResponse.json(
-        {
-          success: false,
-          statusCode: 500,
-          error: {
-            code: "CUSTOM_DB_INSERT_FAILED",
-            message: errText || "Could not create user account.",
-          },
-        },
-        { status: 500 }
-      );
-    }
-
-    const inserted = await insertRes.json().catch(() => []);
-    const userId = String((Array.isArray(inserted) && inserted[0]?.id) || authUserId);
-
-    // Step 4: Assign customer role
-    const roleRes = await fetch(`${url}/rest/v1/roles?name=eq.customer&select=id&limit=1`, {
-      headers: getSupabaseAuthHeaders(apiKey),
-      cache: "no-store",
-    }).catch(() => null);
-    let roleId: string | null = null;
-    if (roleRes?.ok) {
-      const roles = await roleRes.json().catch(() => []);
-      if (Array.isArray(roles) && roles[0]?.id) roleId = String(roles[0].id);
-    }
-    if (!roleId) {
-      const createRoleRes = await fetch(`${url}/rest/v1/roles`, {
+      let insertRes = await fetch(`${url}/rest/v1/users`, {
         method: "POST",
-        headers: getSupabaseAuthHeaders(apiKey, {
+        headers: getSupabaseAuthHeaders(serviceKey, {
           "Content-Type": "application/json",
           Prefer: "return=representation",
         }),
-        body: JSON.stringify({ name: "customer", description: "Customer role" }),
+        body: JSON.stringify(userPayload),
       }).catch(() => null);
-      if (createRoleRes?.ok) {
-        const created = await createRoleRes.json().catch(() => []);
-        if (Array.isArray(created) && created[0]?.id) roleId = String(created[0].id);
+
+      if (insertRes && !insertRes.ok && cleanPhone) {
+        const errText = await insertRes.clone().text().catch(() => "");
+        if (errText.includes("users_phone_key") || errText.includes("phone")) {
+          userPayload.phone = null;
+          insertRes = await fetch(`${url}/rest/v1/users`, {
+            method: "POST",
+            headers: getSupabaseAuthHeaders(serviceKey, {
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            }),
+            body: JSON.stringify(userPayload),
+          }).catch(() => null);
+        }
+      }
+
+      if (insertRes && (insertRes.status === 401 || insertRes.status === 403)) {
+        needsRpcFallback = true;
+      } else if (!insertRes || !insertRes.ok) {
+        const errText = insertRes ? await insertRes.text().catch(() => "") : "";
+        if (errText.includes("42501") || errText.toLowerCase().includes("row-level security")) {
+          needsRpcFallback = true;
+        } else {
+          console.error(`${logPrefix} User creation failed:`, errText);
+          return NextResponse.json(
+            {
+              success: false,
+              statusCode: 500,
+              error: {
+                code: "CUSTOM_DB_INSERT_FAILED",
+                message: errText || "Could not create user account.",
+              },
+            },
+            { status: 500 }
+          );
+        }
+      } else {
+        const inserted = await insertRes.json().catch(() => []);
+        userId = String((Array.isArray(inserted) && inserted[0]?.id) || authUserId);
+
+        // Assign customer role
+        const roleRes = await fetch(`${url}/rest/v1/roles?name=eq.customer&select=id&limit=1`, {
+          headers: getSupabaseAuthHeaders(serviceKey),
+          cache: "no-store",
+        }).catch(() => null);
+        let roleId: string | null = null;
+        if (roleRes?.ok) {
+          const roles = await roleRes.json().catch(() => []);
+          if (Array.isArray(roles) && roles[0]?.id) roleId = String(roles[0].id);
+        }
+        if (!roleId) {
+          const createRoleRes = await fetch(`${url}/rest/v1/roles`, {
+            method: "POST",
+            headers: getSupabaseAuthHeaders(serviceKey, {
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            }),
+            body: JSON.stringify({ name: "customer", description: "Customer role" }),
+          }).catch(() => null);
+          if (createRoleRes?.ok) {
+            const created = await createRoleRes.json().catch(() => []);
+            if (Array.isArray(created) && created[0]?.id) roleId = String(created[0].id);
+          }
+        }
+        if (roleId) {
+          await fetch(`${url}/rest/v1/user_roles`, {
+            method: "POST",
+            headers: getSupabaseAuthHeaders(serviceKey, {
+              "Content-Type": "application/json",
+              Prefer: "return=minimal",
+            }),
+            body: JSON.stringify({ user_id: userId, role_id: roleId }),
+          }).catch(() => null);
+        }
       }
     }
-    if (roleId) {
-      await fetch(`${url}/rest/v1/user_roles`, {
-        method: "POST",
-        headers: getSupabaseAuthHeaders(apiKey, {
-          "Content-Type": "application/json",
-          Prefer: "return=minimal",
-        }),
-        body: JSON.stringify({ user_id: userId, role_id: roleId }),
-      }).catch(() => null);
+
+    if (needsRpcFallback) {
+      const rpcKey = anonKey || serviceKey;
+      const rpcResult = await tryRegisterCustomerViaRpc(url, rpcKey, {
+        id: authUserId,
+        email: cleanEmail,
+        passwordHash,
+        fullName: cleanName,
+        phone: cleanPhone,
+      });
+
+      if (!rpcResult.ok) {
+        if (rpcResult.conflict) {
+          return NextResponse.json(
+            {
+              success: false,
+              statusCode: 409,
+              error: { code: "EMAIL_EXISTS", message: rpcResult.message },
+            },
+            { status: 409 }
+          );
+        }
+        const serviceHint = getSupabaseConfigError({ serviceRole: true });
+        return NextResponse.json(
+          {
+            success: false,
+            statusCode: 500,
+            error: {
+              code: "CUSTOM_DB_INSERT_FAILED",
+              message: rpcResult.notFound
+                ? serviceHint ||
+                  "Server database key lacks permission to create accounts. Configure SUPABASE_SERVICE_ROLE_KEY or apply migration 20261202000002_direct_registration_rpc.sql."
+                : rpcResult.message || "Could not create user account.",
+            },
+          },
+          { status: 500 }
+        );
+      }
+
+      if (rpcResult.userId) {
+        userId = rpcResult.userId;
+      }
     }
 
-    // Step 5: Issue immediate Cloche JWT session
+    // Step 4: Issue immediate Cloche JWT session
     const userRoles = ["customer"];
     const jwtToken = signJwtToken({
       userId,

@@ -17,3 +17,4 @@ CREATE POLICY media_select_public_storefront ON media
             )
         )
     );
+

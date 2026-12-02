@@ -6,15 +6,34 @@ export interface SupabaseConfig {
   serviceKey: string;
 }
 
+export function isPublishableSupabaseKey(key: string): boolean {
+  const trimmed = key.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("sb_publishable_")) return true;
+  if (trimmed.split(".").length >= 2) {
+    try {
+      const base64 = trimmed.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
+      if (payload?.role === "anon") return true;
+    } catch {}
+  }
+  return false;
+}
+
 export function getSupabaseConfig(): SupabaseConfig {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
-  const anonKey =
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim();
+  const anonKey = (
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
     process.env.SUPABASE_PUBLISHABLE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
-    "";
+    ""
+  ).trim();
+  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const serviceKey =
+    rawServiceKey && !isPublishableSupabaseKey(rawServiceKey) && rawServiceKey !== anonKey
+      ? rawServiceKey
+      : "";
 
   return {
     url,
@@ -25,6 +44,7 @@ export function getSupabaseConfig(): SupabaseConfig {
 
 export function getSupabaseConfigError(options: { serviceRole?: boolean; anon?: boolean } = {}): string | null {
   const { url, anonKey, serviceKey } = getSupabaseConfig();
+  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   const missing: string[] = [];
   const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
   const serverUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
@@ -32,7 +52,13 @@ export function getSupabaseConfigError(options: { serviceRole?: boolean; anon?: 
   if (publicUrl && serverUrl && publicUrl !== serverUrl) {
     missing.push("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_URL must identify the same Supabase project");
   }
-  if (options.serviceRole && !serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
+  if (options.serviceRole && !serviceKey) {
+    if (rawServiceKey && (isPublishableSupabaseKey(rawServiceKey) || (anonKey && rawServiceKey === anonKey))) {
+      missing.push("SUPABASE_SERVICE_ROLE_KEY (currently set to a public/publishable key instead of the secret or service_role key)");
+    } else {
+      missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    }
+  }
   if (options.anon && !anonKey) {
     missing.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_PUBLISHABLE_KEY, or SUPABASE_ANON_KEY");
   }
