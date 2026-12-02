@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig, getSupabaseConfigError, signInWithSupabaseAuth } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, getSupabaseConfigError, signInWithSupabaseAuth } from "@/lib/supabase";
 import { AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS, signJwtToken, verifyPassword, hashPassword } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -147,11 +147,7 @@ export async function POST(req: Request) {
       if (authResult.error && serviceKey && customUser.id) {
         await fetch(`${url}/auth/v1/admin/users/${customUser.id}`, {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({ password: password, email_confirm: true }),
         }).catch(() => null);
 

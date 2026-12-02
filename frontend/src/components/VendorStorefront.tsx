@@ -1182,6 +1182,94 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
   const rating = Number(vendor?.rating || 0).toFixed(1);
   const reviewsCount = Number(vendor?.reviews || vendor?.userReviews?.length || 0);
 
+  // Section Redirection Navigation Bar below cover image
+  const sectionsContainerRef = useRef<HTMLDivElement | null>(null);
+  const [navSections, setNavSections] = useState<Array<{ id: string; label: string }>>([]);
+  const [activeSectionId, setActiveSectionId] = useState<string>("");
+
+  useEffect(() => {
+    const container = sectionsContainerRef.current;
+    if (!container) return;
+
+    const toShortLabel = (rawText: string, isFirst: boolean): string => {
+      if (isFirst) return "Overview";
+      const text = rawText.replace(/\s+/g, " ").trim();
+      if (/pricing/i.test(text)) return "Pricing";
+      if (/collection/i.test(text)) return "Collections";
+      if (/service|live counter/i.test(text)) return "Services";
+      if (/gallery|portfolio|showcase|sample/i.test(text)) return "Gallery";
+      if (/about/i.test(text)) return "About";
+      if (/package/i.test(text)) return "Packages";
+      if (/polic/i.test(text)) return "Policies";
+      if (/amenit/i.test(text)) return "Amenities";
+      if (/review/i.test(text)) return "Reviews";
+      if (/faq|frequently asked/i.test(text)) return "FAQs";
+      if (/similar/i.test(text)) return "Similar";
+      return text.split(" ").slice(0, 2).join(" ") || "Section";
+    };
+
+    const discoverSections = () => {
+      const children = Array.from(container.children).filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && el.dataset.sectionNav !== "true"
+      );
+
+      const usedIds = new Set<string>();
+      const discovered: Array<{ id: string; label: string }> = [];
+
+      children.forEach((el, idx) => {
+        const heading = el.querySelector("h2, h3");
+        const rawText = heading?.textContent || "";
+        const label = toShortLabel(rawText, idx === 0);
+        const baseSlug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `section-${idx + 1}`;
+        let id = `storefront-${baseSlug}`;
+        if (usedIds.has(id)) {
+          id = `${id}-${idx + 1}`;
+        }
+        usedIds.add(id);
+        el.id = id;
+        discovered.push({ id, label });
+      });
+
+      setNavSections(discovered);
+      if (discovered.length > 0) {
+        setActiveSectionId((prev) =>
+          discovered.some((s) => s.id === prev) ? prev : discovered[0].id
+        );
+      }
+    };
+
+    discoverSections();
+
+    const handleScroll = () => {
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 80;
+      const offset = headerHeight + 36;
+      const children = Array.from(container.children).filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && el.dataset.sectionNav !== "true" && Boolean(el.id)
+      );
+      let currentId = children[0]?.id || "";
+      for (const el of children) {
+        if (el.getBoundingClientRect().top <= offset) {
+          currentId = el.id;
+        }
+      }
+      if (currentId) setActiveSectionId(currentId);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [categoryType, vendor?.id, similarStudios.length]);
+
+  const handleRedirectToSection = (sectionId: string) => {
+    setActiveSectionId(sectionId);
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 80;
+    const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
+
   // Handlers
   const handleOpenMessage = () => {
     setDateErrorMsg(null);
@@ -1684,7 +1772,36 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       </div>
 
 {/* ── MOBILE & DESKTOP SECTIONS CONTAINER ── */}
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-4 sm:space-y-5 pb-24 sm:pb-28 lg:pb-12">
+      <div
+        ref={sectionsContainerRef}
+        className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-4 sm:space-y-5 pb-24 sm:pb-28 lg:pb-12"
+      >
+        {/* ── SECTION REDIRECTION BAR (BELOW COVER IMAGE) ── */}
+        {navSections.length > 0 && (
+          <nav
+            data-section-nav="true"
+            aria-label="Vendor profile sections"
+            className="bg-white rounded-2xl border border-gold/15 shadow-2xs px-2.5 sm:px-3.5 py-2 flex items-center gap-1.5 sm:gap-2 overflow-x-auto hide-scrollbar"
+          >
+            {navSections.map((sec) => {
+              const isActive = activeSectionId === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => handleRedirectToSection(sec.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer border ${
+                    isActive
+                      ? "bg-[#0F4C45] text-white border-[#0F4C45] shadow-2xs"
+                      : "bg-[#FAF7F2] text-charcoal/80 border-gold/20 hover:border-[#0F4C45] hover:text-[#0F4C45]"
+                  }`}
+                >
+                  {sec.label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
         {/* ════════════════════════════════════════════════════════════════ */}
         {/* 1. VENUE STOREFRONT SECTIONS                                    */}

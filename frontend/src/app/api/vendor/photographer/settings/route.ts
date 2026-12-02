@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { hashPassword, verifyPassword } from "@/lib/auth";
-import { getSupabaseConfig, signInWithSupabaseAuth, supabaseFetch } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, signInWithSupabaseAuth, supabaseFetch } from "@/lib/supabase";
 import { requireAuthenticatedPhotographer } from "@/lib/photographerAuth";
 import {
   getPhotographerProfile,
@@ -151,11 +151,7 @@ export async function POST(req: Request) {
         if (url && serviceKey) {
           await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(authTargetId)}`, {
             method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: serviceKey,
-              Authorization: `Bearer ${serviceKey}`,
-            },
+            headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
             body: JSON.stringify({ password: newPassword, email_confirm: true }),
           }).catch(() => {});
         }

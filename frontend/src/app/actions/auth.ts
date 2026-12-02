@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { verifyJwtToken, hashPassword, verifyPassword, signJwtToken, hashSessionToken, AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS } from "@/lib/auth";
-import { getSupabaseConfig, signInWithSupabaseAuth, signUpWithSupabaseAuth } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, signInWithSupabaseAuth, signUpWithSupabaseAuth } from "@/lib/supabase";
 
 const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || "https://cloche-backend.onrender.com";
 const API_BASE_URL = rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`;
@@ -109,11 +109,7 @@ export async function login(formData: FormData) {
       if (authResult.error && url && serviceKey && user.id) {
         await fetch(`${url}/auth/v1/admin/users/${user.id}`, {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({ password: password, email_confirm: true }),
         }).catch(() => null);
       }
@@ -331,11 +327,7 @@ export async function signup(formData: FormData) {
       let authUserId: string | null = null;
       const authAdminRes = await fetch(`${url}/auth/v1/admin/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           email,
           password,
@@ -587,7 +579,7 @@ export async function resetPasswordAction(email: string, newPassword?: string) {
     }).catch(() => null);
 
     const authLookupRes = await fetch(`${url}/auth/v1/admin/users`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     }).catch(() => null);
 
     if (authLookupRes && authLookupRes.ok) {
@@ -598,11 +590,7 @@ export async function resetPasswordAction(email: string, newPassword?: string) {
       if (matched?.id) {
         await fetch(`${url}/auth/v1/admin/users/${matched.id}`, {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({ password: passwordToSet, email_confirm: true }),
         }).catch(() => null);
       }

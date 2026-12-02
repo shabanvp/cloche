@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
-import { getSupabaseConfig, deleteAdminSupabaseUser } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, deleteAdminSupabaseUser } from "@/lib/supabase";
 
 function generateSlug(text: string): string {
   const base = text
@@ -213,11 +213,7 @@ export async function POST(req: Request) {
     if (!authUserId) {
       const authAdminRes = await fetch(`${url}/auth/v1/admin/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           email: userEmail,
           password: userPassword,
@@ -242,11 +238,7 @@ export async function POST(req: Request) {
       // Keep Supabase Auth user password 100% in sync with new vendor password
       await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(targetUserId)}`, {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           password: userPassword,
           email_confirm: true,

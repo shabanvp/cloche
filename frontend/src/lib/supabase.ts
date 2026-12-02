@@ -45,6 +45,29 @@ export function isSupabaseConfigured(): boolean {
 
 let serviceKeyRejectedUntil = 0;
 
+/**
+ * Builds Supabase REST/Auth headers safely for both legacy JWT keys (eyJ...)
+ * and modern opaque keys (sb_secret_..., sb_publishable_...).
+ * Never places sb_* keys into Authorization: Bearer because GoTrue admin endpoints
+ * attempt to parse Bearer tokens as JWTs and reject them with 401 no_authorization.
+ */
+export function getSupabaseAuthHeaders(
+  apiKey: string,
+  extraHeaders: Record<string, string> = {}
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: apiKey,
+    ...extraHeaders,
+  };
+  const hasExplicitAuth = Object.keys(extraHeaders).some(
+    (k) => k.toLowerCase() === "authorization"
+  );
+  if (!hasExplicitAuth && apiKey && !apiKey.startsWith("sb_")) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
 function isInvalidApiKeyResponse(status: number, bodyText: string): boolean {
   if (status !== 401 && status !== 403) return false;
   const lower = bodyText.toLowerCase();
@@ -59,17 +82,16 @@ async function executeSupabaseRestFetch<T = any>(
 ): Promise<{ data: T | null; error: Error | null; status?: number; rawBody?: string }> {
   let res: Response | null = null;
   let lastErr: any = null;
+  const extraHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options.headers as Record<string, string> | undefined),
+  };
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       res = await fetch(`${url}/rest/v1/${endpoint}`, {
         ...options,
         cache: options.cache || "no-store",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          ...options.headers,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, extraHeaders),
       });
       break;
     } catch (err: any) {
@@ -187,11 +209,7 @@ export async function signUpWithSupabaseAuth(
     try {
       const adminRes = await fetch(`${url}/auth/v1/admin/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-        },
+        headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           email,
           password,
@@ -299,11 +317,7 @@ export async function deleteAdminSupabaseUser(authUserId: string): Promise<{ suc
   try {
     const res = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
+      headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
     });
 
     if (!res.ok) {

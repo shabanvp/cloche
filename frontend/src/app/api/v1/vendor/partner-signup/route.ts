@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
-import { getSupabaseConfig, getSupabaseConfigError } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, getSupabaseConfigError } from "@/lib/supabase";
 
 /**
  * Robust, rate-limit-free pre-registration endpoint for the Partner Onboarding flow.
@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       const existingRes = await fetch(
         `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email`,
         {
-          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+          headers: getSupabaseAuthHeaders(serviceKey),
           cache: "no-store",
         }
       );
@@ -69,11 +69,7 @@ export async function POST(req: Request) {
         `${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`,
         {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             password,
             email_confirm: true,
@@ -89,11 +85,7 @@ export async function POST(req: Request) {
       if (!adminUpdateRes.ok) {
         const adminCreateWithIdRes = await fetch(`${url}/auth/v1/admin/users`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             id: authUserId,
             email: cleanEmail,
@@ -111,7 +103,7 @@ export async function POST(req: Request) {
           const filterRes = await fetch(
             `${url}/auth/v1/admin/users?filter=${encodeURIComponent(cleanEmail)}`,
             {
-              headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+              headers: getSupabaseAuthHeaders(serviceKey),
             }
           );
           if (filterRes.ok) {
@@ -121,11 +113,7 @@ export async function POST(req: Request) {
               authUserId = String(foundUser.id);
               await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
                 method: "PUT",
-                headers: {
-                  "Content-Type": "application/json",
-                  apikey: serviceKey,
-                  Authorization: `Bearer ${serviceKey}`,
-                },
+                headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
                 body: JSON.stringify({
                   password,
                   email_confirm: true,
@@ -141,11 +129,7 @@ export async function POST(req: Request) {
       if (authUserId) {
         await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(authUserId)}`, {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             password_hash: passwordHash,
             phone: cleanPhone || null,
@@ -174,11 +158,7 @@ export async function POST(req: Request) {
     if (serviceKey) {
       adminCreateRes = await fetch(`${url}/auth/v1/admin/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-        },
+        headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           email: cleanEmail,
           password,
@@ -196,13 +176,12 @@ export async function POST(req: Request) {
     const serviceKeyRejected =
       !serviceKey ||
       (adminCreateRes &&
-        (adminCreateRes.status === 401 || adminCreateRes.status === 403) &&
-        /unregistered api key|invalid api key/i.test(adminErrorMsg));
+        (adminCreateRes.status === 401 || adminCreateRes.status === 403));
 
     if (adminCreateRes?.ok && adminData?.id) {
       authUserId = adminData.id;
     } else if (serviceKeyRejected && anonKey) {
-      console.error("[PartnerSignup] SUPABASE_SERVICE_ROLE_KEY missing or rejected by Supabase; falling back to public auth signup.");
+      console.error("[PartnerSignup] SUPABASE_SERVICE_ROLE_KEY missing or rejected by Supabase Auth Admin; falling back to public auth signup.", adminErrorMsg);
       const signupRes = await fetch(`${url}/auth/v1/signup`, {
         method: "POST",
         headers: {
@@ -260,7 +239,7 @@ export async function POST(req: Request) {
       const filterRes = await fetch(
         `${url}/auth/v1/admin/users?filter=${encodeURIComponent(cleanEmail)}`,
         {
-          headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+          headers: getSupabaseAuthHeaders(serviceKey),
         }
       );
       const filterData = await filterRes.json().catch(() => ({}));
@@ -270,11 +249,7 @@ export async function POST(req: Request) {
         authUserId = String(foundUser.id);
         await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: serviceKey,
-            Authorization: `Bearer ${serviceKey}`,
-          },
+          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             password,
             email_confirm: true,
@@ -301,12 +276,10 @@ export async function POST(req: Request) {
     // 4. Ensure matching public.users row exists cleanly with hashed password
     await fetch(`${url}/rest/v1/users?on_conflict=email`, {
       method: "POST",
-      headers: {
+      headers: getSupabaseAuthHeaders(serviceKey, {
         "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
         Prefer: "resolution=merge-duplicates,return=minimal",
-      },
+      }),
       body: JSON.stringify({
         id: authUserId,
         email: cleanEmail,
