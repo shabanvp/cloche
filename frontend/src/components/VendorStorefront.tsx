@@ -7,6 +7,7 @@ import { cleanVendorText } from "@/lib/vendorStore";
 import { useVendorOwnership } from "@/lib/vendorAuthClient";
 import { OwnerToolbar } from "@/components/vendor/storefront/OwnerToolbar";
 import { StorefrontSectionDrawer, SectionType } from "@/components/vendor/storefront/StorefrontSectionDrawer";
+import { VendorCardImage } from "@/components/VendorCardImage";
 import {
   ArrowRight,
   Sparkles,
@@ -1283,7 +1284,13 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
         {/* COMPACT HERO BANNER */}
         <div className="relative overflow-hidden bg-charcoal">
           <div className="relative h-[200px] sm:h-[240px] w-full overflow-hidden">
-            <img src={coverUrl} alt={displayName} className="w-full h-full object-cover" />
+            <VendorCardImage
+              vendorId={String(vendor?.id || displayName)}
+              businessName={displayName}
+              coverImage={coverUrl}
+              profileImage={logoUrl}
+              priority
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
           </div>
 
@@ -1423,7 +1430,14 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       <div className="hidden lg:grid max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 grid-cols-12 gap-8 items-start">
         {/* Left Column (Cover Image Card with Control Pills) */}
         <div className="col-span-7 relative w-full h-[460px] xl:h-[500px] rounded-3xl overflow-hidden shadow-xl bg-charcoal group border border-gold/20">
-          <img src={coverUrl} alt={displayName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <VendorCardImage
+            vendorId={String(vendor?.id || displayName)}
+            businessName={displayName}
+            coverImage={coverUrl}
+            profileImage={logoUrl}
+            priority
+            className="group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
           {/* Top Floating Action Buttons */}
@@ -1571,7 +1585,13 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       <div className="lg:hidden relative w-full h-[36vh] min-h-[250px] max-h-[360px] overflow-hidden bg-charcoal rounded-none">
         {/* Cover Photo */}
         <div className="relative h-full w-full overflow-hidden">
-          <img src={coverUrl} alt={displayName} className="w-full h-full object-cover" />
+          <VendorCardImage
+            vendorId={String(vendor?.id || displayName)}
+            businessName={displayName}
+            coverImage={coverUrl}
+            profileImage={logoUrl}
+            priority
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
           <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5 z-10">
             <ImageIcon className="w-3.5 h-3.5" /> {galleryPhotos.length > 0 ? `1/${galleryPhotos.length}` : "0 Photos"}
