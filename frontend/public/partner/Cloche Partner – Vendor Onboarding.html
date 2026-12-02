@@ -3236,11 +3236,19 @@
           S.user = data.session.user;
           // Load vendor data from DB into state without forcing screen change away from login
           await loadAll(true);
-        } else if (requestedStep === 'dashboard') {
-          const ovRes = await fetch('/api/vendor/photographer/overview', { credentials: 'include', cache: 'no-store' }).catch(() => null);
-          if (ovRes && ovRes.ok) {
-            S.photoVendorOnly = true;
-            S.photoSessionReady = true;
+        } else {
+          const meRes = await fetch('/api/v1/auth/me', { credentials: 'include', cache: 'no-store' }).catch(() => null);
+          const meJson = meRes && meRes.ok ? await meRes.json().catch(() => null) : null;
+          const meUser = meJson?.data?.user;
+          if (meUser && meUser.id && (!Array.isArray(meUser.roles) || meUser.roles.includes('vendor'))) {
+            S.user = meUser;
+            await loadAll(true);
+          } else if (requestedStep === 'dashboard') {
+            const ovRes = await fetch('/api/vendor/photographer/overview', { credentials: 'include', cache: 'no-store' }).catch(() => null);
+            if (ovRes && ovRes.ok) {
+              S.photoVendorOnly = true;
+              S.photoSessionReady = true;
+            }
           }
         }
       } catch (e) {
@@ -3894,11 +3902,16 @@
               data = { session: serverSession, user: serverSession.user };
             }
           }
-          if (!data?.user && regJson?.data?.requiresEmailVerification) {
-            S.authTab = 'login';
-            const message = 'Account created! Please confirm your email from your inbox, then return here to sign in.';
-            S.err.contact = message;
-            return fail(message);
+          if (!data?.user && (regJson?.data?.user || regJson?.data?.userId)) {
+            data = {
+              user: regJson.data.user || {
+                id: regJson.data.userId,
+                email: email,
+                phone: phone,
+                role: 'vendor',
+                roles: ['vendor'],
+              },
+            };
           }
           if (!data?.user) {
             let signRes;
@@ -3907,13 +3920,8 @@
             } catch (e) {
               signRes = { error: e, data: null };
             }
-            if (signRes?.error || !signRes?.data?.session?.access_token || !signRes?.data?.user) {
-              const authMessage = String(signRes?.error?.message || '').toLowerCase();
-              const needsVerification = authMessage.includes('email not confirmed');
-              if (needsVerification) S.authTab = 'login';
-              const message = needsVerification
-                ? 'Your email needs verification before you can log in. Confirm your email, then return here to sign in.'
-                : (signRes?.error?.message || 'Your account was created, but Cloche could not establish a sign-in session. Please log in with your email and password.');
+            if (signRes?.error || !signRes?.data?.user) {
+              const message = signRes?.error?.message || 'Could not establish your partner session. Please try again.';
               S.err.contact = message;
               return fail(message);
             }
@@ -4039,8 +4047,9 @@
           }
 
           try {
-            await fetch('/api/v1/vendor/register', {
+            const regResp = await fetch('/api/v1/vendor/register', {
               method: 'POST',
+              credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 boutique_name: b.name,
@@ -4055,9 +4064,18 @@
                 state: b.state,
                 pincode: b.pin || '',
                 website: bizPayload.website,
-                description: bizPayload.about
-              })
+                description: bizPayload.about,
+              }),
             });
+            const regData = await regResp.json().catch(() => null);
+            if (regResp.ok && regData?.success) {
+              if (regData.data?.vendor?.id) {
+                S.vendor = Object.assign({}, S.vendor || {}, regData.data.vendor);
+              }
+              if (regData.data?.user?.id && S.user) {
+                S.user.id = regData.data.user.id;
+              }
+            }
           } catch (apiErr) {
             console.warn('Backend API registration note:', apiErr);
           }

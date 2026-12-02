@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 import { getAuthenticatedUser } from "@/lib/rbac";
 
 export async function POST(req: Request) {
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     // Resolve vendorId if not provided
     if (!vendorId && userId) {
       const vRes = await fetch(`${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id&limit=1`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
         cache: "no-store",
       }).catch(() => null);
       if (vRes && vRes.ok) {
@@ -58,12 +58,7 @@ export async function POST(req: Request) {
     const fileBuffer = Buffer.from(await file.arrayBuffer());
     const uploadRes = await fetch(`${url}/storage/v1/object/${bucket}/${encodeURIComponent(storagePath)}`, {
       method: "POST",
-      headers: {
-        "Content-Type": file.type || (isDoc ? "application/pdf" : "image/jpeg"),
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        "x-upsert": "true",
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": file.type || (isDoc ? "application/pdf" : "image/jpeg"), "x-upsert": "true" }),
       body: fileBuffer,
     });
 
@@ -99,12 +94,7 @@ export async function POST(req: Request) {
 
     const mediaInsertRes = await fetch(`${url}/rest/v1/media`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        Prefer: "return=representation",
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
       body: JSON.stringify(mediaPayload),
     }).catch(() => null);
 

@@ -239,38 +239,8 @@ export async function signUpWithSupabaseAuth(
     }
   }
 
-  // 2. Fallback to standard signup endpoint
-  try {
-    const res = await fetch(`${url}/auth/v1/signup`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: anonKey || apiKey,
-      },
-      body: JSON.stringify({
-        email,
-        password,
-        data: dataMetadata,
-        gotrue_meta_security: {},
-        options: {
-          emailRedirectTo,
-        },
-      }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const rawMsg = data.msg || data.message || data.error_description || "Supabase Auth signup failed.";
-      const cleanMsg = rawMsg.toLowerCase().includes("rate limit")
-        ? "Signup limit reached. Please wait a minute or log in if you already have an account."
-        : rawMsg;
-      return { user: null, session: null, error: new Error(cleanMsg) };
-    }
-
-    return { user: data.user || data, session: data.session || null, error: null };
-  } catch (err: any) {
-    return { user: null, session: null, error: err };
-  }
+  // Never call /auth/v1/signup because it triggers Gmail confirmation emails when mailer_autoconfirm is disabled.
+  return { user: null, session: null, error: null };
 }
 
 export async function signInWithSupabaseAuth(

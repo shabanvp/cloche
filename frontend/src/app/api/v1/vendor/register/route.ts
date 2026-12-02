@@ -139,31 +139,31 @@ export async function POST(req: Request) {
       if (insertedVersionId) {
         await fetch(`${url}/rest/v1/vendor_profile_versions?id=eq.${encodeURIComponent(insertedVersionId)}`, {
           method: "DELETE",
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
         }).catch(() => null);
       }
       if (insertedProfileId) {
         await fetch(`${url}/rest/v1/vendor_profiles?id=eq.${encodeURIComponent(insertedProfileId)}`, {
           method: "DELETE",
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
         }).catch(() => null);
       }
       if (insertedVendorId) {
         await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(insertedVendorId)}`, {
           method: "DELETE",
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
         }).catch(() => null);
       }
       if (insertedUserRoleId) {
         await fetch(`${url}/rest/v1/user_roles?id=eq.${encodeURIComponent(insertedUserRoleId)}`, {
           method: "DELETE",
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
         }).catch(() => null);
       }
       if (insertedUserId) {
         await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(insertedUserId)}`, {
           method: "DELETE",
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
         }).catch(() => null);
       }
       if (createdAuthUserId) {
@@ -175,13 +175,13 @@ export async function POST(req: Request) {
     let checkEmailRes: Response;
     try {
       checkEmailRes = await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(userEmail)}&select=id,is_verified,vendors(id),user_roles(roles(name))`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       });
     } catch (netErr) {
       // Retry once after brief pause if transient connection reset
       await new Promise((r) => setTimeout(r, 500));
       checkEmailRes = await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(userEmail)}&select=id,is_verified,vendors(id),user_roles(roles(name))`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       });
     }
 
@@ -247,11 +247,7 @@ export async function POST(req: Request) {
 
       await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(targetUserId)}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           password_hash: passwordHash,
           is_verified: true,
@@ -276,12 +272,7 @@ export async function POST(req: Request) {
 
       const userInsertRes = await fetch(`${url}/rest/v1/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify(userPayload),
       });
 
@@ -303,7 +294,7 @@ export async function POST(req: Request) {
     console.log(`${logPrefix} Step 2: Assigning vendor role in user_roles...`);
     let roleId: string | null = null;
     const roleLookupRes = await fetch(`${url}/rest/v1/roles?name=eq.vendor&select=id`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     });
 
     if (roleLookupRes.ok) {
@@ -316,12 +307,7 @@ export async function POST(req: Request) {
     if (!roleId) {
       const createRoleRes = await fetch(`${url}/rest/v1/roles`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify({ name: "vendor", description: "VENDOR role" }),
       });
       if (createRoleRes.ok) {
@@ -335,12 +321,7 @@ export async function POST(req: Request) {
     if (roleId) {
       const userRoleRes = await fetch(`${url}/rest/v1/user_roles`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify({ user_id: targetUserId, role_id: roleId }),
       });
 
@@ -361,7 +342,7 @@ export async function POST(req: Request) {
 
     const catRes = await fetch(
       `${url}/rest/v1/vendor_categories?or=(slug.eq.${encodeURIComponent(canonicalSlug)},name.eq.${encodeURIComponent(canonicalTitle)},slug.eq.${encodeURIComponent(submittedCategory)},name.eq.${encodeURIComponent(submittedCategory)})&select=id,name,slug&limit=1`,
-      { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+      { headers: getSupabaseAuthHeaders(apiKey) }
     );
 
     if (catRes.ok) {
@@ -376,12 +357,7 @@ export async function POST(req: Request) {
       // 1. Attempt to auto-insert canonical vendor category into Supabase vendor_categories table
       const createCatRes = await fetch(`${url}/rest/v1/vendor_categories`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify({
           name: canonicalTitle,
           slug: canonicalSlug,
@@ -402,7 +378,7 @@ export async function POST(req: Request) {
       // Secondary lookup: substring match on slug in vendor_categories
       const searchCatRes = await fetch(
         `${url}/rest/v1/vendor_categories?slug=ilike.*${encodeURIComponent(canonicalSlug)}*&select=id,name,slug&limit=1`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+        { headers: getSupabaseAuthHeaders(apiKey) }
       ).catch(() => null);
 
       if (searchCatRes && searchCatRes.ok) {
@@ -435,12 +411,7 @@ export async function POST(req: Request) {
     const vendorCode = `VND-2026-${Math.floor(1000 + Math.random() * 9000)}`;
     const vendorInsertRes = await fetch(`${url}/rest/v1/vendors`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        Prefer: "return=representation",
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
       body: JSON.stringify({
         vendor_code: vendorCode,
         user_id: targetUserId,
@@ -516,12 +487,7 @@ export async function POST(req: Request) {
       const uniqueLogoPath = `cloche/vendors/logos/${newVendor.id}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const mediaRes = await fetch(`${url}/rest/v1/media`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify({
           user_id: targetUserId,
           vendor_id: newVendor.id,
@@ -548,12 +514,7 @@ export async function POST(req: Request) {
       const uniqueCoverPath = `cloche/vendors/covers/${newVendor.id}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const mediaRes = await fetch(`${url}/rest/v1/media`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify({
           user_id: targetUserId,
           vendor_id: newVendor.id,
@@ -603,12 +564,7 @@ export async function POST(req: Request) {
 
     let profileInsertRes = await fetch(`${url}/rest/v1/vendor_profiles`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        Prefer: "return=representation",
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
       body: JSON.stringify(baseProfilePayload),
     });
 
@@ -619,12 +575,7 @@ export async function POST(req: Request) {
         delete baseProfilePayload.gst_number;
         profileInsertRes = await fetch(`${url}/rest/v1/vendor_profiles`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-            Prefer: "return=representation",
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
           body: JSON.stringify(baseProfilePayload),
         });
       }
@@ -646,11 +597,7 @@ export async function POST(req: Request) {
     // Step 7: Insert Contact in vendor_contacts
     await fetch(`${url}/rest/v1/vendor_contacts`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
       body: JSON.stringify({
         vendor_id: newVendor.id,
         contact_name: owner || businessName,
@@ -665,11 +612,7 @@ export async function POST(req: Request) {
     if (address || city || district || state || pincode) {
       await fetch(`${url}/rest/v1/vendor_addresses`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           vendor_id: newVendor.id,
           address_line1: (address || "").toString().trim() || `${city || district || "City"}, ${state || "Kerala"}`,
@@ -690,11 +633,7 @@ export async function POST(req: Request) {
     for (const item of socialLinksToInsert) {
       await fetch(`${url}/rest/v1/vendor_social_links`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           vendor_id: newVendor.id,
           platform: item.platform,
@@ -707,12 +646,7 @@ export async function POST(req: Request) {
     console.log(`${logPrefix} Step 10: Inserting initial active version in vendor_profile_versions...`);
     const versionInsertRes = await fetch(`${url}/rest/v1/vendor_profile_versions`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        Prefer: "return=representation",
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
       body: JSON.stringify({
         vendor_id: newVendor.id,
         version_number: 1,
@@ -741,11 +675,7 @@ export async function POST(req: Request) {
     if (canonicalSlug === "photographers") {
       await fetch(`${url}/rest/v1/photographer_details`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           vendor_id: newVendor.id,
           candid_photography: true,
@@ -759,11 +689,7 @@ export async function POST(req: Request) {
         const resolvedOwner = owner || businessName;
         await fetch(`${url}/rest/v1/vendor_profile_version_sections`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             version_id: insertedVersionId,
             section_name: "basic_info",

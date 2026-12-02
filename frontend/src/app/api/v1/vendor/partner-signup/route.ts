@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { hashPassword } from "@/lib/auth";
+import { AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS, hashPassword, signJwtToken } from "@/lib/auth";
 import {
   getSupabaseAuthHeaders,
   getSupabaseConfig,
@@ -35,13 +35,63 @@ async function findAuthUserByEmail(
   return tryLookup(`admin/users?per_page=200`);
 }
 
+async function ensureVendorRoleAssigned(
+  url: string,
+  apiKey: string,
+  userId: string
+): Promise<void> {
+  let roleId: string | null = null;
+  const roleRes = await fetch(
+    `${url}/rest/v1/roles?name=eq.vendor&select=id&limit=1`,
+    {
+      headers: getSupabaseAuthHeaders(apiKey),
+      cache: "no-store",
+    }
+  ).catch(() => null);
+
+  if (roleRes?.ok) {
+    const roles = await roleRes.json().catch(() => []);
+    if (Array.isArray(roles) && roles[0]?.id) {
+      roleId = String(roles[0].id);
+    }
+  }
+
+  if (!roleId) {
+    const createRoleRes = await fetch(`${url}/rest/v1/roles`, {
+      method: "POST",
+      headers: getSupabaseAuthHeaders(apiKey, {
+        "Content-Type": "application/json",
+        Prefer: "return=representation",
+      }),
+      body: JSON.stringify({ name: "vendor", description: "VENDOR role" }),
+    }).catch(() => null);
+
+    if (createRoleRes?.ok) {
+      const created = await createRoleRes.json().catch(() => []);
+      if (Array.isArray(created) && created[0]?.id) {
+        roleId = String(created[0].id);
+      }
+    }
+  }
+
+  if (roleId) {
+    await fetch(`${url}/rest/v1/user_roles`, {
+      method: "POST",
+      headers: getSupabaseAuthHeaders(apiKey, {
+        "Content-Type": "application/json",
+        Prefer: "return=minimal",
+      }),
+      body: JSON.stringify({ user_id: userId, role_id: roleId }),
+    }).catch(() => null);
+  }
+}
+
 /**
- * Robust, rate-limit-free pre-registration endpoint for the Partner Onboarding flow.
- * - Creates/synchronizes confirmed Supabase Auth accounts server-side via the Admin API.
- * - Zero transactional confirmation emails -> Zero rate limits.
- * - If a vendor or user email already exists, it seamlessly synchronizes the new password
- *   and ensures vendor role/credentials are up to date, eliminating "Invalid login credentials"
- *   traps during vendor registration.
+ * Direct, verification-free partner account registration endpoint.
+ * - Never triggers confirmation emails or requires inbox email verification.
+ * - Synchronizes Supabase Auth silently only when Admin API is available (email_confirm: true).
+ * - Always provisions/updates public.users (is_verified: true), assigns vendor role,
+ *   and issues an immediate Cloche JWT session so registration never stalls.
  */
 export async function POST(req: Request) {
   try {
@@ -65,7 +115,8 @@ export async function POST(req: Request) {
     }
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    if (!url || (!serviceKey && !anonKey)) {
+    const dbKey = serviceKey || anonKey;
+    if (!url || !dbKey) {
       const configError = getSupabaseConfigError({ serviceRole: true, anon: true });
       return NextResponse.json(
         { success: false, error: configError || "Supabase configuration missing." },
@@ -74,70 +125,81 @@ export async function POST(req: Request) {
     }
 
     const passwordHash = hashPassword(password);
+    const nowIso = new Date().toISOString();
+    let existingUserRow: any = null;
     let authUserId: string | null = null;
     let adminApiUnavailable = !serviceKey;
 
-    // 1. Check if user already exists in public.users when serviceKey is configured
-    if (serviceKey) {
-      const existingRes = await fetch(
-        `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email`,
-        {
-          headers: getSupabaseAuthHeaders(serviceKey),
-          cache: "no-store",
-        }
-      ).catch(() => null);
+    // 1. Check if email already exists in public.users (along with any vendor record)
+    const existingRes = await fetch(
+      `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email,phone,vendors(id)`,
+      {
+        headers: getSupabaseAuthHeaders(dbKey),
+        cache: "no-store",
+      }
+    ).catch(() => null);
 
-      if (existingRes && existingRes.ok) {
-        const rows = await existingRes.json().catch(() => []);
-        if (Array.isArray(rows) && rows.length > 0) {
-          authUserId = rows[0]?.id || null;
+    if (existingRes?.ok) {
+      const rows = await existingRes.json().catch(() => []);
+      if (Array.isArray(rows) && rows.length > 0) {
+        existingUserRow = rows[0];
+        const hasVendor =
+          Array.isArray(existingUserRow.vendors) && existingUserRow.vendors.length > 0;
+        if (hasVendor) {
+          return NextResponse.json(
+            {
+              success: false,
+              error:
+                "An account with this email already exists. Please use Vendor Log In instead.",
+            },
+            { status: 409 }
+          );
         }
+        authUserId = existingUserRow.id ? String(existingUserRow.id) : null;
       }
     }
 
-    // 2. If user already exists in public.users, sync their password in auth.users and public.users
-    if (authUserId && serviceKey) {
-      const adminUpdateRes = await fetch(
-        `${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`,
-        {
-          method: "PUT",
-          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            password,
-            email_confirm: true,
-            user_metadata: {
-              phone: cleanPhone || "",
-              role: "vendor",
-            },
-          }),
-        }
-      ).catch(() => null);
+    // 2. Optionally provision/confirm via Supabase Admin API (NEVER calls /auth/v1/signup)
+    if (serviceKey && !adminApiUnavailable) {
+      if (authUserId) {
+        const putRes = await fetch(
+          `${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`,
+          {
+            method: "PUT",
+            headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
+            body: JSON.stringify({
+              password,
+              email_confirm: true,
+              user_metadata: { phone: cleanPhone || "", role: "vendor" },
+            }),
+          }
+        ).catch(() => null);
 
-      if (adminUpdateRes && (adminUpdateRes.status === 401 || adminUpdateRes.status === 403)) {
-        adminApiUnavailable = true;
-      } else if (!adminUpdateRes || !adminUpdateRes.ok) {
-        // User was in public.users but not in auth.users with the same ID: try creating or finding exact email match
-        const adminCreateWithIdRes = await fetch(`${url}/auth/v1/admin/users`, {
+        if (putRes && (putRes.status === 401 || putRes.status === 403)) {
+          adminApiUnavailable = true;
+        }
+      } else {
+        const createRes = await fetch(`${url}/auth/v1/admin/users`, {
           method: "POST",
           headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
-            id: authUserId,
             email: cleanEmail,
             password,
             email_confirm: true,
-            user_metadata: {
-              phone: cleanPhone || "",
-              role: "vendor",
-            },
+            user_metadata: { phone: cleanPhone || "", role: "vendor" },
           }),
         }).catch(() => null);
 
-        if (
-          adminCreateWithIdRes &&
-          (adminCreateWithIdRes.status === 401 || adminCreateWithIdRes.status === 403)
+        const adminData = createRes ? await createRes.json().catch(() => ({})) : {};
+        if (createRes?.ok && adminData?.id) {
+          authUserId = String(adminData.id);
+        } else if (
+          !createRes ||
+          createRes.status === 401 ||
+          createRes.status === 403
         ) {
           adminApiUnavailable = true;
-        } else if (!adminCreateWithIdRes || !adminCreateWithIdRes.ok) {
+        } else {
           const foundUser = await findAuthUserByEmail(url, serviceKey, cleanEmail);
           if (foundUser?.id) {
             authUserId = String(foundUser.id);
@@ -153,236 +215,181 @@ export async function POST(req: Request) {
           }
         }
       }
+    }
 
-      if (!adminApiUnavailable && authUserId) {
-        await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(authUserId)}`, {
+    // 3. Provision or update user directly in public.users (active & verified immediately)
+    if (!authUserId) {
+      authUserId = crypto.randomUUID();
+    }
+
+    const displayName = cleanEmail.split("@")[0] || "Partner";
+    if (existingUserRow?.id) {
+      const patchBody: Record<string, any> = {
+        password_hash: passwordHash,
+        is_active: true,
+        is_verified: true,
+        email_verified_at: nowIso,
+      };
+      if (cleanPhone) patchBody.phone = cleanPhone;
+
+      let patchRes = await fetch(
+        `${url}/rest/v1/users?id=eq.${encodeURIComponent(existingUserRow.id)}`,
+        {
           method: "PATCH",
-          headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
-          body: JSON.stringify({
-            password_hash: passwordHash,
-            phone: cleanPhone || null,
-            is_active: true,
-            is_verified: true,
-          }),
-        }).catch(() => null);
+          headers: getSupabaseAuthHeaders(dbKey, { "Content-Type": "application/json" }),
+          body: JSON.stringify(patchBody),
+        }
+      ).catch(() => null);
 
-        const loginCheck = await signInWithSupabaseAuth(cleanEmail, password);
-        return NextResponse.json(
+      if (patchRes && !patchRes.ok && cleanPhone) {
+        delete patchBody.phone;
+        patchRes = await fetch(
+          `${url}/rest/v1/users?id=eq.${encodeURIComponent(existingUserRow.id)}`,
           {
-            success: true,
-            data: {
-              userId: authUserId,
-              email: cleanEmail,
-              phone: cleanPhone,
-              supabaseSession: loginCheck.session || null,
-            },
-          },
-          { status: 200 }
-        );
-      }
-    }
-
-    // 3. Create or synchronize user in auth.users via Admin API when available
-    if (serviceKey && !adminApiUnavailable) {
-      const adminCreateRes = await fetch(`${url}/auth/v1/admin/users`, {
-        method: "POST",
-        headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          email: cleanEmail,
-          password,
-          email_confirm: true,
-          user_metadata: {
-            phone: cleanPhone || "",
-            role: "vendor",
-          },
-        }),
-      }).catch(() => null);
-
-      const adminData = adminCreateRes ? await adminCreateRes.json().catch(() => ({})) : {};
-      const adminErrorMsg = String(
-        adminData?.msg || adminData?.message || adminData?.error_description || ""
-      );
-
-      if (adminCreateRes?.ok && adminData?.id) {
-        authUserId = String(adminData.id);
-      } else if (
-        adminCreateRes &&
-        (adminCreateRes.status === 401 || adminCreateRes.status === 403)
-      ) {
-        adminApiUnavailable = true;
-      } else {
-        // User may already exist in auth.users without a public.users row
-        const foundUser = await findAuthUserByEmail(url, serviceKey, cleanEmail);
-        if (foundUser?.id) {
-          authUserId = String(foundUser.id);
-          const putRes = await fetch(
-            `${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`,
-            {
-              method: "PUT",
-              headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
-              body: JSON.stringify({
-                password,
-                email_confirm: true,
-                user_metadata: { phone: cleanPhone || "", role: "vendor" },
-              }),
-            }
-          ).catch(() => null);
-          if (!putRes || !putRes.ok) {
-            return NextResponse.json(
-              {
-                success: false,
-                error: "An account with this email already exists. Please use Vendor Log In instead.",
-              },
-              { status: 409 }
-            );
+            method: "PATCH",
+            headers: getSupabaseAuthHeaders(dbKey, { "Content-Type": "application/json" }),
+            body: JSON.stringify(patchBody),
           }
-        } else {
-          return NextResponse.json(
-            {
-              success: false,
-              error: adminErrorMsg || "Could not create partner account. Please try again.",
-            },
-            { status: adminCreateRes && adminCreateRes.status >= 400 ? adminCreateRes.status : 400 }
-          );
-        }
+        ).catch(() => null);
       }
-    }
 
-    // 4. Fallback to public Supabase signup if Admin API is unavailable
-    if (adminApiUnavailable) {
-      if (!anonKey) {
+      if (!patchRes || !patchRes.ok) {
+        const errText = patchRes ? await patchRes.text().catch(() => "") : "Database unreachable";
         return NextResponse.json(
-          {
-            success: false,
-            error: "Partner signup is temporarily unavailable due to server configuration.",
-          },
-          { status: 503 }
+          { success: false, error: errText || "Could not update partner account." },
+          { status: 500 }
         );
       }
+      authUserId = String(existingUserRow.id);
+    } else {
+      const insertBody: Record<string, any> = {
+        id: authUserId,
+        email: cleanEmail,
+        password_hash: passwordHash,
+        full_name: displayName,
+        name: displayName,
+        phone: cleanPhone || null,
+        is_active: true,
+        is_verified: true,
+        email_verified_at: nowIso,
+      };
 
-      const signupRes = await fetch(`${url}/auth/v1/signup`, {
+      let insertRes = await fetch(`${url}/rest/v1/users`, {
         method: "POST",
-        headers: {
+        headers: getSupabaseAuthHeaders(dbKey, {
           "Content-Type": "application/json",
-          apikey: anonKey,
-        },
-        body: JSON.stringify({
-          email: cleanEmail,
-          password,
-          data: {
-            phone: cleanPhone || "",
-            role: "vendor",
-          },
-          options: {
-            emailRedirectTo: "https://cloche-six.vercel.app/auth/callback",
-          },
+          Prefer: "return=representation",
         }),
-      });
-      const signupData = await signupRes.json().catch(() => ({}));
-      if (!signupRes.ok) {
-        const rawMsg = String(
-          signupData?.msg ||
-            signupData?.message ||
-            signupData?.error_description ||
-            "Could not create partner account."
-        );
-        const lower = rawMsg.toLowerCase();
-        if (lower.includes("already") || lower.includes("registered")) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: "An account with this email already exists. Please use Vendor Log In instead.",
-            },
-            { status: 409 }
-          );
-        }
-        return NextResponse.json(
-          {
-            success: false,
-            error: lower.includes("rate limit")
-              ? "Too many signup attempts. Please wait a minute and try again."
-              : rawMsg,
-          },
-          { status: signupRes.status >= 400 ? signupRes.status : 400 }
-        );
-      }
-
-      const createdUser = signupData?.user || signupData;
-      // Supabase returns 200 with identities: [] when the email is already registered (anti-enumeration)
-      if (Array.isArray(createdUser?.identities) && createdUser.identities.length === 0) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "An account with this email already exists. Please use Vendor Log In instead.",
-          },
-          { status: 409 }
-        );
-      }
-
-      return NextResponse.json(
-        {
-          success: true,
-          data: {
-            userId: createdUser?.id || null,
-            email: cleanEmail,
-            phone: cleanPhone,
-            requiresEmailVerification: !signupData?.session,
-            supabaseSession: signupData?.session || null,
-          },
-        },
-        { status: 201 }
-      );
-    }
-
-    // 5. Ensure matching public.users row exists cleanly with hashed password
-    if (serviceKey && authUserId) {
-      await fetch(`${url}/rest/v1/users?on_conflict=email`, {
-        method: "POST",
-        headers: getSupabaseAuthHeaders(serviceKey, {
-          "Content-Type": "application/json",
-          Prefer: "resolution=merge-duplicates,return=minimal",
-        }),
-        body: JSON.stringify({
-          id: authUserId,
-          email: cleanEmail,
-          password_hash: passwordHash,
-          phone: cleanPhone || null,
-          is_active: true,
-          is_verified: true,
-        }),
+        body: JSON.stringify(insertBody),
       }).catch(() => null);
+
+      if (insertRes && !insertRes.ok && cleanPhone) {
+        const errText = await insertRes.clone().text().catch(() => "");
+        if (errText.includes("users_phone_key") || errText.includes("phone")) {
+          insertBody.phone = null;
+          insertRes = await fetch(`${url}/rest/v1/users`, {
+            method: "POST",
+            headers: getSupabaseAuthHeaders(dbKey, {
+              "Content-Type": "application/json",
+              Prefer: "return=representation",
+            }),
+            body: JSON.stringify(insertBody),
+          }).catch(() => null);
+        }
+      }
+
+      if (!insertRes || !insertRes.ok) {
+        const errText = insertRes ? await insertRes.text().catch(() => "") : "Database unreachable";
+        return NextResponse.json(
+          { success: false, error: errText || "Could not create partner account." },
+          { status: 500 }
+        );
+      }
+
+      const inserted = await insertRes.json().catch(() => []);
+      if (Array.isArray(inserted) && inserted[0]?.id) {
+        authUserId = String(inserted[0].id);
+      }
     }
 
-    // 6. Verify credentials immediately and return session so client doesn't fail signInWithPassword
-    const loginCheck = await signInWithSupabaseAuth(cleanEmail, password);
-    if (loginCheck.error && /email not confirmed/i.test(loginCheck.error.message)) {
-      return NextResponse.json(
-        {
-          success: true,
-          data: {
-            userId: authUserId,
-            email: cleanEmail,
-            phone: cleanPhone,
-            requiresEmailVerification: true,
-            supabaseSession: null,
-          },
-        },
-        { status: 201 }
-      );
+    await ensureVendorRoleAssigned(url, dbKey, authUserId);
+
+    // 4. Obtain optional Supabase session only if Admin API was active; never fail or gate on email verification
+    let supabaseSession: any = null;
+    if (!adminApiUnavailable) {
+      const loginCheck = await signInWithSupabaseAuth(cleanEmail, password).catch(() => null);
+      if (loginCheck && !loginCheck.error && loginCheck.session?.access_token) {
+        supabaseSession = loginCheck.session;
+      }
     }
 
-    return NextResponse.json(
+    // 5. Mint immediate Cloche JWT session and cookies
+    const userRoles = ["vendor", "customer"];
+    const jwtToken = signJwtToken({
+      userId: authUserId,
+      email: cleanEmail,
+      fullName: displayName,
+      roles: userRoles,
+    });
+
+    const userObj = {
+      id: authUserId,
+      email: cleanEmail,
+      phone: cleanPhone,
+      fullName: displayName,
+      name: displayName,
+      full_name: displayName,
+      roles: userRoles,
+      role: "vendor",
+      isVerified: true,
+    };
+
+    const response = NextResponse.json(
       {
         success: true,
         data: {
-          userId: authUserId || loginCheck.user?.id || null,
+          userId: authUserId,
           email: cleanEmail,
           phone: cleanPhone,
-          supabaseSession: loginCheck.session || null,
+          token: jwtToken,
+          user: userObj,
+          supabaseSession,
         },
       },
       { status: 201 }
     );
+
+    const maxAge = SESSION_EXPIRY_DAYS * 24 * 60 * 60;
+    response.cookies.set(AUTH_COOKIE_NAME, jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("auth_token", jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("user_role", "vendor", {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("user_data", encodeURIComponent(JSON.stringify(userObj)), {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+
+    return response;
   } catch (err: any) {
     console.error("[PartnerSignup] Error caught:", err?.message, err?.cause || err);
     return NextResponse.json(

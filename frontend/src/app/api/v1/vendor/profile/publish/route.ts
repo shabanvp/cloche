@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
-import { getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 
 export async function POST(req: Request) {
   try {
@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     const targetVendorId = body.vendorId || body.vendor_id || body.targetVendorId;
 
     const vendorRes = await fetch(`${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(authUser.userId)}&select=id`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     });
 
     if (vendorRes.ok) {
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
 
     if (!vendorId && targetVendorId) {
       const vRes = await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(targetVendorId)}&select=id`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       });
       if (vRes.ok) {
         const vRows = await vRes.json();
@@ -52,13 +52,13 @@ export async function POST(req: Request) {
 
     if (!vendorId && authUser.email) {
       const uRes = await fetch(`${url}/rest/v1/users?email=ilike.${encodeURIComponent(authUser.email)}&select=id`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       });
       if (uRes.ok) {
         const uRows = await uRes.json();
         if (Array.isArray(uRows) && uRows.length > 0) {
           const vRes = await fetch(`${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(uRows[0].id)}&select=id`, {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
           });
           if (vRes.ok) {
             const vRows = await vRes.json();
@@ -80,19 +80,19 @@ export async function POST(req: Request) {
     // 2. Query Vendor Details to Validate 5 Mandatory Rules
     const [profRes, contactsRes, servicesRes, packagesRes, galleryRes] = await Promise.all([
       fetch(`${url}/rest/v1/vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&select=*`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }),
       fetch(`${url}/rest/v1/vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&select=*`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }),
       fetch(`${url}/rest/v1/vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }),
       fetch(`${url}/rest/v1/vendor_service_packages?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }),
       fetch(`${url}/rest/v1/vendor_gallery?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }),
     ]);
 
@@ -157,11 +157,7 @@ export async function POST(req: Request) {
     // 3. Update publication status and onboarding stage
     await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
       body: JSON.stringify({
         status: "active",
         publication_status: "published",
@@ -175,7 +171,7 @@ export async function POST(req: Request) {
 
     // 4. Mark latest draft version as published
     const verRes = await fetch(`${url}/rest/v1/vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendorId)}&order=version_number.desc&limit=1&select=id`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     }).catch(() => null);
 
     if (verRes && verRes.ok) {
@@ -183,11 +179,7 @@ export async function POST(req: Request) {
       if (Array.isArray(verRows) && verRows.length > 0) {
         await fetch(`${url}/rest/v1/vendor_profile_versions?id=eq.${encodeURIComponent(verRows[0].id)}`, {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({
             status: "published",
             published_at: new Date().toISOString(),

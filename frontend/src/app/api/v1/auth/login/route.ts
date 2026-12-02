@@ -46,7 +46,7 @@ export async function POST(req: Request) {
         const phoneRes = await fetch(
           `${url}/rest/v1/users?phone=ilike.%25${digits}%25&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
           {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
           const vcRes = await fetch(
             `${url}/rest/v1/vendor_contacts?phone=ilike.%25${digits}%25&select=email,vendor_id&limit=1`,
             {
-              headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+              headers: getSupabaseAuthHeaders(apiKey),
               cache: "no-store",
             }
           ).catch(() => null);
@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       let userRes = await fetch(
         `${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
         {
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
           cache: "no-store",
         }
       ).catch(() => null);
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
         userRes = await fetch(
           `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
           {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
@@ -164,11 +164,7 @@ export async function POST(req: Request) {
       const syncHash = hashPassword(password);
       await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({ password_hash: syncHash, is_active: true, is_verified: true }),
       }).catch(() => null);
     }
@@ -193,7 +189,7 @@ export async function POST(req: Request) {
     if (!customUser && cleanEmail.includes("@")) {
       const reFetchRes = await fetch(
         `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }, cache: "no-store" }
+        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
       ).catch(() => null);
       if (reFetchRes && reFetchRes.ok) {
         const rows = await reFetchRes.json();
@@ -247,7 +243,7 @@ export async function POST(req: Request) {
     if (!vendorRecord && userId) {
       const vRes = await fetch(
         `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,vendor_code,status,publication_status,category_id,onboarding_stage,vendor_profiles(business_name,slug,city,state)&limit=1`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }, cache: "no-store" }
+        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
       ).catch(() => null);
       if (vRes && vRes.ok) {
         const vRows = await vRes.json();
@@ -323,7 +319,7 @@ export async function POST(req: Request) {
     if ((requestedRole === "vendor" || requestedRole === "partner") && userId) {
       const catRes = await fetch(
         `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,vendor_categories(slug,name)&limit=1`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }, cache: "no-store" }
+        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
       ).catch(() => null);
       if (catRes && catRes.ok) {
         const rows = await catRes.json();

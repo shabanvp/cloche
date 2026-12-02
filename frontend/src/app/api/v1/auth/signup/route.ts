@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig, getSupabaseConfigError, signUpWithSupabaseAuth, deleteAdminSupabaseUser } from "@/lib/supabase";
-import { sendVerificationMail } from "@/lib/email";
+import { AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS, hashPassword, signJwtToken } from "@/lib/auth";
+import {
+  getSupabaseAuthHeaders,
+  getSupabaseConfig,
+  getSupabaseConfigError,
+  signUpWithSupabaseAuth,
+} from "@/lib/supabase";
 
 export async function POST(req: Request) {
   const logPrefix = "[AUTH_SIGNUP_API]";
@@ -14,130 +19,253 @@ export async function POST(req: Request) {
         {
           success: false,
           statusCode: 400,
-          error: { code: "VALIDATION_ERROR", message: "Email, password, and full name are required." },
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Email, password, and full name are required.",
+          },
         },
         { status: 400 }
       );
     }
 
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanName = fullName.trim();
-    const cleanPhone = phone ? phone.trim() : null;
+    const cleanEmail = String(email).trim().toLowerCase();
+    const cleanName = String(fullName).trim();
+    const cleanPhone = phone ? String(phone).trim() : null;
 
-    const { url, serviceKey } = getSupabaseConfig();
-    const configError = getSupabaseConfigError({ anon: true, serviceRole: true });
-    const apiKey = serviceKey;
+    const { url, serviceKey, anonKey } = getSupabaseConfig();
+    const apiKey = serviceKey || anonKey;
+    const configError = getSupabaseConfigError({ anon: true });
 
     if (configError || !apiKey) {
       return NextResponse.json(
-        { success: false, statusCode: 503, error: { code: "CONFIG_ERROR", message: configError || "Missing SUPABASE_SERVICE_ROLE_KEY." } },
+        {
+          success: false,
+          statusCode: 503,
+          error: {
+            code: "CONFIG_ERROR",
+            message: configError || "Supabase configuration missing.",
+          },
+        },
         { status: 503 }
       );
     }
 
-    // Step 1: Create Supabase Auth user as single source of truth for auth
-    console.log(`${logPrefix} Step 1: Creating Supabase Auth user for ${cleanEmail}...`);
-    const authResult = await signUpWithSupabaseAuth(
-      cleanEmail,
-      password,
-      { full_name: cleanName, role: "customer" },
-      "https://cloche-six.vercel.app/auth/callback"
-    );
+    // Step 1: Check for existing account in public.users
+    const existingRes = await fetch(
+      `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id&limit=1`,
+      {
+        headers: getSupabaseAuthHeaders(apiKey),
+        cache: "no-store",
+      }
+    ).catch(() => null);
 
-    if (authResult.error || !authResult.user) {
-      const errMsg = authResult.error?.message || "User creation failed.";
-      console.warn(`${logPrefix} Supabase Auth signup rejected: ${errMsg}`);
-      return NextResponse.json(
-        {
-          success: false,
-          statusCode: errMsg.toLowerCase().includes("already registered") ? 409 : 400,
-          error: {
-            code: errMsg.toLowerCase().includes("already registered") ? "EMAIL_EXISTS" : "SIGNUP_FAILED",
-            message: errMsg.toLowerCase().includes("already registered")
-              ? "An account with this email address already exists. Please log in instead."
-              : errMsg,
+    if (existingRes?.ok) {
+      const existingRows = await existingRes.json().catch(() => []);
+      if (Array.isArray(existingRows) && existingRows.length > 0) {
+        return NextResponse.json(
+          {
+            success: false,
+            statusCode: 409,
+            error: {
+              code: "EMAIL_EXISTS",
+              message: "An account with this email address already exists. Please log in instead.",
+            },
           },
-        },
-        { status: errMsg.toLowerCase().includes("already registered") ? 409 : 400 }
-      );
+          { status: 409 }
+        );
+      }
     }
 
-    const authUserId = authResult.user.id;
-    console.log(`${logPrefix} Step 1 Success: Supabase Auth user created (${authUserId}).`);
+    // Step 2: Optionally create confirmed Supabase Auth user via Admin API (never sends verification email)
+    let authUserId: string | null = null;
+    if (serviceKey) {
+      const authResult = await signUpWithSupabaseAuth(cleanEmail, password, {
+        full_name: cleanName,
+        role: "customer",
+      });
+      if (authResult.error) {
+        const errMsg = authResult.error.message || "User creation failed.";
+        if (errMsg.toLowerCase().includes("already registered")) {
+          return NextResponse.json(
+            {
+              success: false,
+              statusCode: 409,
+              error: {
+                code: "EMAIL_EXISTS",
+                message: "An account with this email address already exists. Please log in instead.",
+              },
+            },
+            { status: 409 }
+          );
+        }
+      }
+      if (authResult.user?.id) {
+        authUserId = String(authResult.user.id);
+      }
+    }
 
-    // Step 2: Execute atomic custom table database insert via RPC function
-    console.log(`${logPrefix} Step 2: Executing register_customer_atomic RPC transaction...`);
-    const rpcRes = await fetch(`${url}/rest/v1/rpc/register_customer_atomic`, {
+    if (!authUserId) {
+      authUserId = crypto.randomUUID();
+    }
+
+    // Step 3: Insert user directly as active & verified (no email verification needed)
+    const nowIso = new Date().toISOString();
+    const userPayload: Record<string, any> = {
+      id: authUserId,
+      email: cleanEmail,
+      password_hash: hashPassword(password),
+      full_name: cleanName,
+      name: cleanName,
+      phone: cleanPhone || null,
+      is_active: true,
+      is_verified: true,
+      email_verified_at: nowIso,
+    };
+
+    let insertRes = await fetch(`${url}/rest/v1/users`, {
       method: "POST",
-      headers: {
+      headers: getSupabaseAuthHeaders(apiKey, {
         "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        p_supabase_user_id: authUserId,
-        p_email: cleanEmail,
-        p_full_name: cleanName,
-        p_phone: cleanPhone,
+        Prefer: "return=representation",
       }),
-    });
+      body: JSON.stringify(userPayload),
+    }).catch(() => null);
 
-    if (!rpcRes.ok) {
-      const errText = await rpcRes.text();
-      console.error(`${logPrefix} RPC transaction failed: ${errText}. Initiating Auth user deletion...`);
+    if (insertRes && !insertRes.ok && cleanPhone) {
+      const errText = await insertRes.clone().text().catch(() => "");
+      if (errText.includes("users_phone_key") || errText.includes("phone")) {
+        userPayload.phone = null;
+        insertRes = await fetch(`${url}/rest/v1/users`, {
+          method: "POST",
+          headers: getSupabaseAuthHeaders(apiKey, {
+            "Content-Type": "application/json",
+            Prefer: "return=representation",
+          }),
+          body: JSON.stringify(userPayload),
+        }).catch(() => null);
+      }
+    }
 
-      // Clean up Supabase Auth user on custom database failure to prevent orphan accounts
-      await deleteAdminSupabaseUser(authUserId);
-
+    if (!insertRes || !insertRes.ok) {
+      const errText = insertRes ? await insertRes.text().catch(() => "") : "Database unreachable";
+      console.error(`${logPrefix} User creation failed:`, errText);
       return NextResponse.json(
         {
           success: false,
           statusCode: 500,
-          error: { code: "CUSTOM_DB_INSERT_FAILED", message: `Database setup error: ${errText}` },
+          error: {
+            code: "CUSTOM_DB_INSERT_FAILED",
+            message: errText || "Could not create user account.",
+          },
         },
         { status: 500 }
       );
     }
 
-    const rpcData = await rpcRes.json();
-    console.log(`${logPrefix} Step 2 Success: Custom DB records inserted atomically.`, rpcData);
+    const inserted = await insertRes.json().catch(() => []);
+    const userId = String((Array.isArray(inserted) && inserted[0]?.id) || authUserId);
 
-    // Step 3: Dispatch Verification Email via Brevo to ensure 100% delivery to user's Gmail inbox
-    const verificationToken = crypto.randomUUID();
-    await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(rpcData.user_id || authUserId)}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({ verification_token: verificationToken }),
+    // Step 4: Assign customer role
+    const roleRes = await fetch(`${url}/rest/v1/roles?name=eq.customer&select=id&limit=1`, {
+      headers: getSupabaseAuthHeaders(apiKey),
+      cache: "no-store",
     }).catch(() => null);
+    let roleId: string | null = null;
+    if (roleRes?.ok) {
+      const roles = await roleRes.json().catch(() => []);
+      if (Array.isArray(roles) && roles[0]?.id) roleId = String(roles[0].id);
+    }
+    if (!roleId) {
+      const createRoleRes = await fetch(`${url}/rest/v1/roles`, {
+        method: "POST",
+        headers: getSupabaseAuthHeaders(apiKey, {
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        }),
+        body: JSON.stringify({ name: "customer", description: "Customer role" }),
+      }).catch(() => null);
+      if (createRoleRes?.ok) {
+        const created = await createRoleRes.json().catch(() => []);
+        if (Array.isArray(created) && created[0]?.id) roleId = String(created[0].id);
+      }
+    }
+    if (roleId) {
+      await fetch(`${url}/rest/v1/user_roles`, {
+        method: "POST",
+        headers: getSupabaseAuthHeaders(apiKey, {
+          "Content-Type": "application/json",
+          Prefer: "return=minimal",
+        }),
+        body: JSON.stringify({ user_id: userId, role_id: roleId }),
+      }).catch(() => null);
+    }
 
-    await sendVerificationMail({
+    // Step 5: Issue immediate Cloche JWT session
+    const userRoles = ["customer"];
+    const jwtToken = signJwtToken({
+      userId,
       email: cleanEmail,
-      name: cleanName,
-      verificationToken,
-      role: "customer",
+      fullName: cleanName,
+      roles: userRoles,
     });
 
-    return NextResponse.json(
+    const userObj = {
+      id: userId,
+      supabaseUserId: authUserId,
+      email: cleanEmail,
+      fullName: cleanName,
+      name: cleanName,
+      full_name: cleanName,
+      phone: cleanPhone || "",
+      roles: userRoles,
+      role: "user",
+      isVerified: true,
+    };
+
+    const response = NextResponse.json(
       {
         success: true,
         statusCode: 201,
-        message: "Account created successfully! A confirmation email has been sent to your email inbox. Please click the link in the email to activate your account.",
+        message: "Account created successfully! Your account is active and ready to use.",
         data: {
-          user: {
-            id: rpcData.user_id || authUserId,
-            supabaseUserId: authUserId,
-            email: cleanEmail,
-            fullName: cleanName,
-            isVerified: false,
-          },
+          user: userObj,
+          token: jwtToken,
         },
       },
       { status: 201 }
     );
+
+    const maxAge = SESSION_EXPIRY_DAYS * 24 * 60 * 60;
+    response.cookies.set(AUTH_COOKIE_NAME, jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("auth_token", jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("user_role", "user", {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("user_data", encodeURIComponent(JSON.stringify(userObj)), {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+
+    return response;
   } catch (err: any) {
     console.error(`${logPrefix} CRITICAL ERROR:`, err);
     return NextResponse.json(

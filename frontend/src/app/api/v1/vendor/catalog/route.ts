@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig, fetchVendorCatalogFromDb, saveVendorCatalogItemToDb, softDeleteVendorCatalogItemFromDb } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, fetchVendorCatalogFromDb, saveVendorCatalogItemToDb, softDeleteVendorCatalogItemFromDb } from "@/lib/supabase";
 import { requireAuthenticatedVendor, vendorOwnsRecord } from "@/lib/vendorAuth";
 
 export async function GET(req: Request) {
@@ -91,7 +91,7 @@ export async function POST(req: Request) {
           if (imgUrl) {
             await fetch(`${url}/rest/v1/vendor_catalog_images`, {
               method: "POST",
-              headers: { "Content-Type": "application/json", apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+              headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
               body: JSON.stringify({
                 catalog_item_id: savedItem.id,
                 image_url: imgUrl,

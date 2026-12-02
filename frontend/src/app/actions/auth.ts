@@ -45,7 +45,7 @@ export async function login(formData: FormData) {
       let userRes = await fetch(
         `${url}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
         {
-          headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+          headers: getSupabaseAuthHeaders(apiKey),
           cache: "no-store",
         }
       ).catch(() => null);
@@ -54,7 +54,7 @@ export async function login(formData: FormData) {
         userRes = await fetch(
           `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
           {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
@@ -121,11 +121,7 @@ export async function login(formData: FormData) {
         const syncHash = hashPassword(password);
         await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(email)}`, {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({ password_hash: syncHash, is_active: true, is_verified: true }),
         }).catch(() => null);
       }
@@ -147,7 +143,7 @@ export async function login(formData: FormData) {
     if (!user && url && apiKey) {
       const reFetchRes = await fetch(
         `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }, cache: "no-store" }
+        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
       ).catch(() => null);
       if (reFetchRes && reFetchRes.ok) {
         const rows = await reFetchRes.json();
@@ -276,7 +272,7 @@ export async function login(formData: FormData) {
     if ((requestedRole === "vendor" || requestedRole === "partner") && userId) {
       const catRes = await fetch(
         `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,category_id,vendor_categories(slug,name)&limit=1`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }, cache: "no-store" }
+        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
       ).catch(() => null);
       if (catRes && catRes.ok) {
         const rows = await catRes.json();
@@ -311,7 +307,7 @@ export async function signup(formData: FormData) {
 
     if (url && apiKey) {
       const checkRes = await fetch(`${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       });
       if (checkRes.ok) {
         const existing = await checkRes.json();
@@ -361,12 +357,7 @@ export async function signup(formData: FormData) {
 
       const insertRes = await fetch(`${url}/rest/v1/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "return=representation",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
         body: JSON.stringify(userPayload),
       }).catch(() => null);
 
@@ -377,7 +368,7 @@ export async function signup(formData: FormData) {
           
           let roleId: string | null = null;
           const roleRes = await fetch(`${url}/rest/v1/roles?name=eq.${encodeURIComponent(role)}&select=id`, {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
           }).catch(() => null);
           if (roleRes && roleRes.ok) {
             const roles = await roleRes.json();
@@ -387,7 +378,7 @@ export async function signup(formData: FormData) {
           if (roleId) {
             await fetch(`${url}/rest/v1/user_roles`, {
               method: "POST",
-              headers: { "Content-Type": "application/json", apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+              headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
               body: JSON.stringify({ user_id: newUser.id, role_id: roleId }),
             }).catch(() => null);
           }
@@ -507,7 +498,7 @@ export async function getCurrentUser() {
   if (url && anonKey && (email || userId)) {
     const filter = userId ? `id=eq.${encodeURIComponent(userId)}` : `email=ilike.${encodeURIComponent(email!)}`;
     const dbRes = await fetch(`${url}/rest/v1/users?${filter}&select=id,email,full_name,name,phone`, {
-      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+      headers: getSupabaseAuthHeaders(anonKey),
       cache: "no-store",
     }).catch(() => null);
 
@@ -570,11 +561,7 @@ export async function resetPasswordAction(email: string, newPassword?: string) {
 
     await fetch(`${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
       body: JSON.stringify({ password_hash: newHash, is_active: true, is_verified: true }),
     }).catch(() => null);
 
