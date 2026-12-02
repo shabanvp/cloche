@@ -3548,7 +3548,7 @@
       return `<section class="screen"><div class="pad"><div class="narrow">${stepbar('gallery')}
   <h1 class="title">Upload your best work</h1><p class="subtitle">High quality photos help couples understand your style and offerings.</p>
   <button class="drop${S.drag ? ' over' : ''}" data-act="pick" id="drop">${ic('cloud', 44)}<b>Tap to upload photos</b><small>Add up to 20 photos (JPG, PNG)<br>Max 10 MB each</small></button>
-  <input type="file" id="photoIn" accept="image/jpeg,image/png" multiple hidden>
+  <input type="file" id="photoIn" accept="image/*" multiple hidden>
   ${S.photos.length ? `<div class="pgrid">${S.photos.map(p => `<div class="thumb">${p.svg || `<img src="${p.src}" alt="Uploaded work">`}<button class="rm" data-act="rm" data-id="${p.id}" aria-label="Remove photo">${ic('x', 13)}</button></div>`).join('')}${S.photos.length < 20 ? `<button class="thumb add" data-act="pick">${ic('plus', 24)}Add more</button>` : ''}</div>` : ''}
   </div></div><div class="sp"></div>${cta('Continue', 'gNext')}</section>`
     }
@@ -3560,7 +3560,7 @@
         const f = S.docs[d.k]; return `<div class="doc"><div class="row"><span class="ico">${ic('file', 18)}</span><div class="tt">${d.n}<span class="${f ? 'ok' : ''}">${f ? '✓ ' + esc(f.name) : (d.req ? '(Required)' : '(Optional)')}</span></div>${ic('chevR', 16)}</div>
    <div class="up"><button class="upbtn" data-act="pickDoc" data-k="${d.k}">${f ? 'Replace' : 'Upload file'}${ic('cloud', 15)}</button></div></div>`
       }).join('')}</div>
-  <input type="file" id="docIn" accept="application/pdf,image/jpeg,image/png" hidden>
+  <input type="file" id="docIn" accept="application/pdf,image/*" hidden>
   <p class="note">Accepted formats: PDF, JPG, PNG (Max 10 MB each)</p></div></div><div class="sp"></div>${cta('Continue', 'dNext')}</section>`
     }
 
@@ -3695,21 +3695,23 @@
         S.vendor = { id: (S.user && S.user.id) || ('vendor_' + Date.now()), name: S.biz.name || 'Vendor', category_key: S.cat, status: 'draft', completion: 40 };
       }
       const uid = (S.user && S.user.id) || ('vendor_' + Date.now());
-      let added = 0, skipped = 0;
+      let added = 0, skipped = 0, failed = 0, lastErr = '';
       toast('Uploading\u2026');
       for (const f of files) {
         if (S.photos.length >= 20) { toast('You can add up to 20 photos'); break }
-        if (!/^image\/(jpeg|png)$/.test(f.type) || f.size > MAX) { skipped++; continue }
+        const isValidImg = /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|avif|gif|heic|heif)$/i.test(f.name || '');
+        if (!isValidImg || f.size > MAX) { skipped++; continue }
         const path = `${uid}/${crypto.randomUUID()}.jpg`;
         let uploaded = false;
+        let uploadFile = f;
+        try { uploadFile = await toJpeg(f); } catch (_) { uploadFile = f; }
 
         // 1. Try direct client Supabase Storage upload
         try {
-          const blob = await toJpeg(f);
-          await putFile('partner-media', path, blob, 'image/jpeg');
+          await putFile('partner-media', path, uploadFile, uploadFile.type || 'image/jpeg');
           const url = mediaUrl('partner-media', path);
           try {
-            const r = await rpc('partner_register_media', { p_kind: 'gallery', p_doc_key: null, p_path: path, p_name: f.name, p_mime: 'image/jpeg', p_size: blob.size, p_url: url });
+            const r = await rpc('partner_register_media', { p_kind: 'gallery', p_doc_key: null, p_path: path, p_name: f.name, p_mime: uploadFile.type || 'image/jpeg', p_size: uploadFile.size, p_url: url });
             S.photos.push({ id: (r && (r.media_id || r.id)) || ('img_' + Date.now()), path, src: url });
             if (S.vendor && r && r.completion) S.vendor.completion = r.completion;
             uploaded = true;
@@ -3723,32 +3725,35 @@
           console.warn('Direct Supabase storage upload note, attempting server upload API:', e);
         }
 
-        // 2. Fallback to /api/v1/vendor/upload (uploads with backend service role & saves to database)
+        // 2. Fallback to /api/v1/vendor/upload (Supabase Storage + Cloudinary)
         if (!uploaded) {
           try {
-            const blob = await toJpeg(f);
             const fd = new FormData();
-            fd.append('file', blob, f.name);
+            fd.append('file', uploadFile, f.name);
             fd.append('kind', 'gallery');
             if (S.user && S.user.id) fd.append('user_id', S.user.id);
             if (S.vendor && S.vendor.id) fd.append('vendor_id', S.vendor.id);
-            const res = await fetch('/api/v1/vendor/upload', { method: 'POST', body: fd });
-            const data = await res.json();
+            const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', body: fd });
+            const data = await res.json().catch(() => ({}));
             if (res.ok && data.success && data.data) {
               S.photos.push({ id: data.data.id, path: data.data.path, src: data.data.src || data.data.url });
               uploaded = true;
               added++; render();
+            } else {
+              lastErr = data?.error?.message || data?.error || ('HTTP ' + res.status);
             }
           } catch (serverErr) {
+            lastErr = serverErr?.message || 'Upload failed';
             console.error('Server upload fallback failed:', serverErr);
           }
         }
 
         if (!uploaded) {
-          skipped++;
+          failed++;
         }
       }
-      if (skipped) toast(`${skipped} file${skipped > 1 ? 's' : ''} skipped. Use JPG or PNG under 10 MB`);
+      if (skipped) toast(`${skipped} file${skipped > 1 ? 's' : ''} skipped. Use JPG, PNG, or WebP under 10 MB`);
+      else if (failed) toast(lastErr || `${failed} photo${failed > 1 ? 's' : ''} failed to upload. Please try again.`);
       else if (added) toast(`${added} photo${added > 1 ? 's' : ''} uploaded`);
     }
     let docKey = null;
@@ -3759,7 +3764,9 @@
         S.vendor = { id: (S.user && S.user.id) || ('vendor_' + Date.now()), name: S.biz.name || 'Vendor', category_key: S.cat, status: 'draft', completion: 40 };
       }
       const isLogo = k === 'logo';
-      const ok = isLogo ? /^image\/(jpeg|png)$/.test(f.type) : /^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type);
+      const isImgDoc = /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name || '');
+      const isPdfDoc = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+      const ok = isLogo ? isImgDoc : (isPdfDoc || isImgDoc);
       if (!ok || f.size > MAX) { toast(isLogo ? 'Use a JPG or PNG under 10 MB' : 'Use a PDF, JPG or PNG under 10 MB'); return }
       toast('Uploading\u2026');
       const bucket = isLogo ? 'partner-media' : 'partner-documents';
@@ -3798,7 +3805,7 @@
           fd.append('doc_key', isLogo ? 'logo' : k);
           if (S.user && S.user.id) fd.append('user_id', S.user.id);
           if (S.vendor && S.vendor.id) fd.append('vendor_id', S.vendor.id);
-          const res = await fetch('/api/v1/vendor/upload', { method: 'POST', body: fd });
+          const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', body: fd });
           const data = await res.json();
           if (res.ok && data.success && data.data) {
             if (isLogo) S.docs.logo = { name: f.name, path: data.data.path, url: data.data.src || data.data.url };
@@ -4401,6 +4408,8 @@
                 about: S.biz.about,
                 startingPrice: parsedPrice,
                 photosCount: S.photos.length,
+                logoUrl: (S.docs && S.docs.logo && S.docs.logo.url) || '',
+                galleryUrls: (S.photos || []).map(x => x.src).filter(Boolean),
                 details: S.ans
               })
             });
