@@ -3198,6 +3198,41 @@
           return direct;
         }
       }
+      if (S.user || S.authToken) {
+        try {
+          const headers = await partnerAuthHeaders();
+          const profRes = await fetch('/api/v1/vendor/profile', { headers, credentials: 'include', cache: 'no-store' }).catch(() => null);
+          const profJson = profRes && profRes.ok ? await profRes.json().catch(() => null) : null;
+          const v = profJson?.data?.vendor;
+          if (profJson?.success && v && v.id) {
+            const p = profJson.data.profile || {};
+            const ct = Array.isArray(profJson.data.contacts) && profJson.data.contacts[0] ? profJson.data.contacts[0] : {};
+            const ad = Array.isArray(profJson.data.addresses) && profJson.data.addresses[0] ? profJson.data.addresses[0] : {};
+            const catObj = v.vendor_categories || v.category || {};
+            const catSlug = (catObj.slug || v.category_slug || v.category_key || v.category || '').toString().toLowerCase();
+            const st = {
+              has_vendor: true,
+              vendor: v,
+              category_key: catSlug,
+              step: (v.status === 'active' || v.publication_status === 'published') ? 'dashboard' : (v.category_id ? 'business' : 'category'),
+              profile: {
+                business_name: p.business_name || v.boutique_name || v.name || '',
+                slug: p.slug || v.slug || '',
+                about: p.about || v.description || '',
+                city: p.city || v.city || '',
+                state: p.state || v.district || '',
+                pincode: p.pincode || ''
+              },
+              contact: { email: ct.email || v.email || S.user?.email || '', phone: ct.phone || v.phone || '', name: ct.name || '' },
+              address: { line1: ad.address_line1 || '' }
+            };
+            applyState(st, keep);
+            return st;
+          }
+        } catch (e) {
+          console.warn('loadAll profile fallback note:', e);
+        }
+      }
       return null;
     }
     const PHOTOGRAPHER_CAT_ID = '5ea30983-409d-4263-b059-0061c3e583d3';
@@ -3887,20 +3922,28 @@
           // Successfully authenticated! Load vendor state in-memory only (do NOT leak onto main Cloche site)
           if (apiVendor) {
             S.vendor = apiVendor;
+            const catTok = (apiVendor.category_slug || apiVendor.category_key || apiVendor.category_name || '').toLowerCase();
+            if (catTok) S.cat = catTok;
+            if (apiVendor.business_name && !S.biz.name) S.biz.name = apiVendor.business_name;
+            if (apiVendor.slug && !S.slug) S.slug = apiVendor.slug;
+            if (apiVendor.city && !S.biz.city) S.biz.city = apiVendor.city;
+            if (apiVendor.state && !S.biz.state) S.biz.state = apiVendor.state;
           }
           await loadAll(true);
 
           toast('Welcome back!');
 
-          // Navigate to appropriate screen
-          if (S.vendor || S.biz.name) {
+          // Existing / published vendors go directly to Dashboard; incomplete onboarding resumes at next unfinished step
+          if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published' || (S.vendor.category_id && S.biz.name))) {
             go('dashboard');
+          } else if (S.vendor && S.vendor.category_id && !S.biz.name) {
+            go('business');
+          } else if (!S.vendor || !S.vendor.category_id) {
+            go('category');
           } else if (S.step && S.step !== 'login' && STEPS.includes(S.step)) {
             go(S.step);
-          } else if (S.cat) {
-            go('business');
           } else {
-            go('category');
+            go('dashboard');
           }
         });
       },
