@@ -3786,105 +3786,87 @@
         await withBusy(t, 'Logging in\u2026', async () => {
           let authed = false;
           let authError = null;
-
-          // 1. If email, attempt standard Supabase password login
-          if (p.email) {
-            try {
-              const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: S.password });
-              if (!error && data?.session?.access_token && data?.user) {
-                S.user = data.user;
-                authed = true;
-              } else if (error) {
-                authError = error;
-              }
-            } catch (e) {
-              authError = e;
-            }
-          }
-
-          // 2. If phone number or if email attempt not authed
-          if (!authed && p.phone) {
-            const d10 = digits10(p.phone);
-            const phVariants = [p.phone, d10, '+91' + d10];
-
-            for (const ph of phVariants) {
-              if (authed) break;
-              try {
-                const resPhone = await sb.auth.signInWithPassword({ phone: ph, password: S.password });
-                if (!resPhone.error && resPhone.data?.session?.access_token && resPhone.data?.user) {
-                  S.user = resPhone.data.user;
-                  authed = true;
-                  break;
-                }
-              } catch (e) {}
-            }
-
-            // 2b. Try phone-based synthetic partner email
-            if (!authed) {
-              try {
-                const resEmail = await sb.auth.signInWithPassword({ email: `${d10}@partner.cloche.luxury`, password: S.password });
-                if (!resEmail.error && resEmail.data?.session?.access_token && resEmail.data?.user) {
-                  S.user = resEmail.data.user;
-                  authed = true;
-                }
-              } catch (e) {}
-            }
-
-            // 2c. Check public.users table for email registered with this phone
-            if (!authed) {
-              try {
-                const uRes = await fetch(`${CFG.supabaseUrl}/rest/v1/users?phone=ilike.%25${d10}%25&select=email`, {
-                  headers: { apikey: CFG.supabaseAnonKey }
-                });
-                if (uRes.ok) {
-                  const uList = await uRes.json();
-                  if (Array.isArray(uList) && uList.length && uList[0]?.email) {
-                    const resDb = await sb.auth.signInWithPassword({ email: uList[0].email, password: S.password });
-                    if (!resDb.error && resDb.data?.session?.access_token && resDb.data?.user) {
-                      S.user = resDb.data.user;
-                      authed = true;
-                    }
-                  }
-                }
-              } catch (e) {}
-            }
-          }
-
-          // 3. Fallback to backend API login endpoint (/api/v1/auth/login)
           let apiVendor = null;
-          if (!authed) {
-            try {
-              const bRes = await fetch('/api/v1/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
-              });
-              const bData = await bRes.json();
-              if (bRes.ok && bData.success) {
-                const uObj = bData.data?.user || bData.user;
-                const sbSess = bData.data?.supabaseSession;
-                if (uObj) {
-                  S.user = uObj;
-                  S.authToken = bData.data?.token || '';
-                  authed = true;
-                  apiVendor = bData.data?.vendor || null;
-                  if (sbSess?.access_token && sbSess?.refresh_token) {
-                    try {
-                      const established = await sb.auth.setSession({
-                        access_token: sbSess.access_token,
-                        refresh_token: sbSess.refresh_token,
-                      });
-                      if (!established.error && established.data?.session?.user) {
-                        S.user = established.data.session.user;
-                      }
-                    } catch (e) {}
-                  }
+          let shouldFallbackToSupabase = false;
+
+          // 1. Call backend API login endpoint first
+          try {
+            const bRes = await fetch('/api/v1/auth/login', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
+            });
+            const bData = await bRes.json().catch(() => ({}));
+            if (bRes.ok && bData.success) {
+              const uObj = bData.data?.user || bData.user;
+              const sbSess = bData.data?.supabaseSession;
+              if (uObj) {
+                S.user = uObj;
+                S.authToken = bData.data?.token || '';
+                authed = true;
+                apiVendor = bData.data?.vendor || null;
+                if (sbSess?.access_token && sbSess?.refresh_token && sb) {
+                  try {
+                    const established = await sb.auth.setSession({
+                      access_token: sbSess.access_token,
+                      refresh_token: sbSess.refresh_token,
+                    });
+                    if (!established.error && established.data?.session?.user) {
+                      S.user = established.data.session.user;
+                    }
+                  } catch (e) {}
                 }
-              } else if (bData?.error?.message) {
-                authError = new Error(bData.error.message);
               }
-            } catch (e) {
-              console.warn('API login fallback error:', e);
+            } else if (bRes.status >= 500) {
+              shouldFallbackToSupabase = true;
+              if (bData?.error?.message) authError = new Error(bData.error.message);
+            } else if (bData?.error?.message) {
+              authError = new Error(bData.error.message);
+            }
+          } catch (e) {
+            shouldFallbackToSupabase = true;
+            console.warn('API login note:', e);
+          }
+
+          // 2. Fallback to direct Supabase Auth only if server API returned 5xx/network error
+          if (!authed && shouldFallbackToSupabase && sb) {
+            if (p.email) {
+              try {
+                const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: S.password });
+                if (!error && data?.session?.access_token && data?.user) {
+                  S.user = data.user;
+                  S.authToken = data.session.access_token;
+                  authed = true;
+                } else if (error && !authError) {
+                  authError = error;
+                }
+              } catch (e) {
+                if (!authError) authError = e;
+              }
+            } else if (p.phone) {
+              const d10 = digits10(p.phone);
+              for (const ph of [p.phone, d10, '+91' + d10]) {
+                if (authed) break;
+                try {
+                  const resPhone = await sb.auth.signInWithPassword({ phone: ph, password: S.password });
+                  if (!resPhone.error && resPhone.data?.session?.access_token && resPhone.data?.user) {
+                    S.user = resPhone.data.user;
+                    S.authToken = resPhone.data.session.access_token;
+                    authed = true;
+                  }
+                } catch (e) {}
+              }
+              if (!authed) {
+                try {
+                  const resEmail = await sb.auth.signInWithPassword({ email: `${d10}@partner.cloche.luxury`, password: S.password });
+                  if (!resEmail.error && resEmail.data?.session?.access_token && resEmail.data?.user) {
+                    S.user = resEmail.data.user;
+                    S.authToken = resEmail.data.session.access_token;
+                    authed = true;
+                  }
+                } catch (e) {}
+              }
             }
           }
 
@@ -3895,6 +3877,8 @@
               : rawMsg;
             if (userMsg.toLowerCase().includes('rate limit')) {
               userMsg = 'Too many attempts. Please wait a moment and try again.';
+            } else if (userMsg.includes('SUPABASE_SERVICE_ROLE_KEY')) {
+              userMsg = 'Server login config requires the secret SUPABASE_SERVICE_ROLE_KEY or applying migration 20261203000001_direct_login_rpc.sql.';
             }
             S.err.password = userMsg;
             return fail(userMsg);

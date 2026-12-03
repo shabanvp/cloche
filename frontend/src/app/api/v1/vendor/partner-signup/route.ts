@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { hashPassword, signJwtToken } from "@/lib/auth";
+import { hashPassword, hashPasswordBcrypt, signJwtToken } from "@/lib/auth";
 import {
   getSupabaseAuthHeaders,
   getSupabaseConfig,
@@ -390,7 +390,7 @@ export async function POST(req: Request) {
       const rpcResult = await tryRegisterViaRpc(url, rpcKey, {
         id: authUserId,
         email: cleanEmail,
-        passwordHash,
+        passwordHash: hashPasswordBcrypt(password),
         fullName: displayName,
         phone: cleanPhone,
       });

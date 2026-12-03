@@ -20,13 +20,14 @@ export async function POST(req: Request) {
     }
 
     let cleanEmail = email.trim().toLowerCase();
-    const { url, serviceKey } = getSupabaseConfig();
-    const configError = getSupabaseConfigError({ anon: true, serviceRole: true });
+    const rawIdentifier = email.trim();
+    const { url, anonKey, serviceKey } = getSupabaseConfig();
+    const configError = getSupabaseConfigError({ anon: true });
     const apiKey = serviceKey;
 
-    if (configError || !apiKey) {
+    if (!url || (!serviceKey && !anonKey)) {
       return NextResponse.json(
-        { success: false, statusCode: 503, error: { code: "CONFIG_ERROR", message: configError || "Missing SUPABASE_SERVICE_ROLE_KEY." } },
+        { success: false, statusCode: 503, error: { code: "CONFIG_ERROR", message: configError || "Authentication service unavailable." } },
         { status: 503 }
       );
     }
@@ -36,75 +37,125 @@ export async function POST(req: Request) {
     let userRoles: string[] = [];
     let isVendorAccount = false;
     let vendorRecord: any = null;
+    let rpcVerifiedPassword = false;
+    let rpcPasswordRejected = false;
+    let rpcMissing = false;
 
     // Handle mobile number format vs email format
     const isEmail = cleanEmail.includes("@");
-    if (!isEmail) {
-      const digits = cleanEmail.replace(/\D/g, "").slice(-10);
-      if (digits.length >= 10) {
-        // Query users by phone
-        const phoneRes = await fetch(
-          `${url}/rest/v1/users?phone=ilike.%25${digits}%25&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
-          {
-            headers: getSupabaseAuthHeaders(apiKey),
-            cache: "no-store",
-          }
-        ).catch(() => null);
-        if (phoneRes && phoneRes.ok) {
-          const pUsers = await phoneRes.json();
-          if (Array.isArray(pUsers) && pUsers.length > 0) {
-            customUser = pUsers[0];
-            cleanEmail = (customUser.email || "").toLowerCase();
-          }
-        }
-
-        // Also check vendor_contacts by phone if user not found yet
-        if (!customUser) {
-          const vcRes = await fetch(
-            `${url}/rest/v1/vendor_contacts?phone=ilike.%25${digits}%25&select=email,vendor_id&limit=1`,
+    if (serviceKey) {
+      if (!isEmail) {
+        const digits = cleanEmail.replace(/\D/g, "").slice(-10);
+        if (digits.length >= 10) {
+          // Query users by phone
+          const phoneRes = await fetch(
+            `${url}/rest/v1/users?phone=ilike.%25${digits}%25&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
             {
               headers: getSupabaseAuthHeaders(apiKey),
               cache: "no-store",
             }
           ).catch(() => null);
-          if (vcRes && vcRes.ok) {
-            const vcList = await vcRes.json();
-            if (Array.isArray(vcList) && vcList.length > 0 && vcList[0]?.email) {
-              cleanEmail = vcList[0].email.toLowerCase();
+          if (phoneRes && phoneRes.ok) {
+            const pUsers = await phoneRes.json();
+            if (Array.isArray(pUsers) && pUsers.length > 0) {
+              customUser = pUsers[0];
+              cleanEmail = (customUser.email || "").toLowerCase();
             }
           }
-        }
 
-        if (!customUser && !cleanEmail.includes("@")) {
-          cleanEmail = `${digits}@partner.cloche.luxury`;
+          // Also check vendor_contacts by phone if user not found yet
+          if (!customUser) {
+            const vcRes = await fetch(
+              `${url}/rest/v1/vendor_contacts?phone=ilike.%25${digits}%25&select=email,vendor_id&limit=1`,
+              {
+                headers: getSupabaseAuthHeaders(apiKey),
+                cache: "no-store",
+              }
+            ).catch(() => null);
+            if (vcRes && vcRes.ok) {
+              const vcList = await vcRes.json();
+              if (Array.isArray(vcList) && vcList.length > 0 && vcList[0]?.email) {
+                cleanEmail = vcList[0].email.toLowerCase();
+              }
+            }
+          }
+
+          if (!customUser && !cleanEmail.includes("@")) {
+            cleanEmail = `${digits}@partner.cloche.luxury`;
+          }
         }
       }
-    }
 
-    // 1. Query custom database users table by email (case-insensitive lookup)
-    if (!customUser && cleanEmail.includes("@")) {
-      let userRes = await fetch(
-        `${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
-        {
-          headers: getSupabaseAuthHeaders(apiKey),
-          cache: "no-store",
-        }
-      ).catch(() => null);
-
-      if (!userRes || !userRes.ok) {
-        userRes = await fetch(
-          `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
+      // 1. Query custom database users table by email (case-insensitive lookup)
+      if (!customUser && cleanEmail.includes("@")) {
+        let userRes = await fetch(
+          `${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
           {
             headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
+
+        if (!userRes || !userRes.ok) {
+          userRes = await fetch(
+            `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
+            {
+              headers: getSupabaseAuthHeaders(apiKey),
+              cache: "no-store",
+            }
+          ).catch(() => null);
+        }
+
+        if (userRes && userRes.ok) {
+          const users = await userRes.json();
+          if (Array.isArray(users) && users.length > 0) {
+            customUser = users[0];
+          }
+        }
+      }
+    } else if (anonKey) {
+      // Fallback when serviceKey is missing/misconfigured: verify via SECURITY DEFINER RPC
+      const rpcRes = await fetch(`${url}/rest/v1/rpc/authenticate_account_direct`, {
+        method: "POST",
+        headers: getSupabaseAuthHeaders(anonKey, { "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          p_identifier: rawIdentifier,
+          p_password: password,
+        }),
+        cache: "no-store",
+      }).catch(() => null);
+
+      if (rpcRes?.ok) {
+        const rpcData = await rpcRes.json().catch(() => null);
+        if (rpcData?.found) {
+          if (rpcData.password_valid && rpcData.user) {
+            customUser = rpcData.user;
+            cleanEmail = (rpcData.user.email || cleanEmail).toLowerCase();
+            rpcVerifiedPassword = true;
+            if (Array.isArray(rpcData.roles)) {
+              userRoles = rpcData.roles.filter((r: any) => typeof r === "string" && r);
+            }
+            if (rpcData.vendor) {
+              vendorRecord = rpcData.vendor;
+              isVendorAccount = true;
+              if (!userRoles.includes("vendor")) userRoles.push("vendor");
+            }
+          } else {
+            rpcPasswordRejected = true;
+          }
+        }
+      } else if (rpcRes) {
+        const rpcErr = await rpcRes.json().catch(() => ({}));
+        const rpcMsg = String(rpcErr?.message || "");
+        if (rpcRes.status === 404 || rpcErr?.code === "PGRST202" || rpcMsg.includes("authenticate_account_direct")) {
+          rpcMissing = true;
+        }
       }
 
-      if (userRes && userRes.ok) {
-        const users = await userRes.json();
-        if (Array.isArray(users) && users.length > 0) {
-          customUser = users[0];
+      if (!isEmail && !customUser) {
+        const digits = cleanEmail.replace(/\D/g, "").slice(-10);
+        if (digits.length >= 10) {
+          cleanEmail = `${digits}@partner.cloche.luxury`;
         }
       }
     }
@@ -140,6 +191,8 @@ export async function POST(req: Request) {
           user_roles: [{ roles: { name: "super_admin" } }, { roles: { name: "admin" } }],
         };
       }
+    } else if (rpcVerifiedPassword) {
+      isPasswordValid = true;
     } else if (customUser?.password_hash && verifyPassword(password, customUser.password_hash)) {
       isPasswordValid = true;
 
@@ -160,17 +213,33 @@ export async function POST(req: Request) {
     } else if (!authResult.error && authResult.user) {
       isPasswordValid = true;
 
-      // Sync public.users password_hash if out of sync
-      const syncHash = hashPassword(password);
-      await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}`, {
-        method: "PATCH",
-        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
-        body: JSON.stringify({ password_hash: syncHash, is_active: true, is_verified: true }),
-      }).catch(() => null);
+      // Sync public.users password_hash if out of sync when serviceKey is configured
+      if (serviceKey) {
+        const syncHash = hashPassword(password);
+        await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}`, {
+          method: "PATCH",
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+          body: JSON.stringify({ password_hash: syncHash, is_active: true, is_verified: true }),
+        }).catch(() => null);
+      }
     }
 
     // SCENARIO 1: Account Not Found
-    if (!isSystemAdminLogin && !customUser && (authResult.error || !authResult.user)) {
+    if (!isSystemAdminLogin && !customUser && !rpcPasswordRejected && (authResult.error || !authResult.user)) {
+      if (!serviceKey && rpcMissing) {
+        const serviceHint = getSupabaseConfigError({ serviceRole: true });
+        return NextResponse.json(
+          {
+            success: false,
+            statusCode: 503,
+            error: {
+              code: "CONFIG_ERROR",
+              message: serviceHint || "Missing SUPABASE_SERVICE_ROLE_KEY or direct login migration 20261203000001_direct_login_rpc.sql.",
+            },
+          },
+          { status: 503 }
+        );
+      }
       return NextResponse.json(
         { success: false, statusCode: 404, error: { code: "USER_NOT_FOUND", message: "No account found with this email address or mobile number. Please sign up first." } },
         { status: 404 }
@@ -186,7 +255,7 @@ export async function POST(req: Request) {
     }
 
     // Refetch user record if initially absent
-    if (!customUser && cleanEmail.includes("@")) {
+    if (!customUser && serviceKey && cleanEmail.includes("@")) {
       const reFetchRes = await fetch(
         `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
         { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
@@ -240,7 +309,7 @@ export async function POST(req: Request) {
     }
 
     // Query vendors table directly if not resolved via relation
-    if (!vendorRecord && userId) {
+    if (!vendorRecord && userId && serviceKey) {
       const vRes = await fetch(
         `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,vendor_code,status,publication_status,category_id,onboarding_stage,vendor_profiles(business_name,slug,city,state)&limit=1`,
         { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
@@ -317,18 +386,26 @@ export async function POST(req: Request) {
     let redirectTo = "/vendor/dashboard";
     let vendorCategory: string | null = null;
     if ((requestedRole === "vendor" || requestedRole === "partner") && userId) {
-      const catRes = await fetch(
-        `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,vendor_categories(slug,name)&limit=1`,
-        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
-      ).catch(() => null);
-      if (catRes && catRes.ok) {
-        const rows = await catRes.json();
-        const row = Array.isArray(rows) ? rows[0] : null;
-        const catObj = Array.isArray(row?.vendor_categories) ? row.vendor_categories[0] : row?.vendor_categories;
-        const tok = `${catObj?.slug || ""} ${catObj?.name || ""}`.toLowerCase();
+      if (vendorRecord?.category_slug || vendorRecord?.category_name) {
+        const tok = `${vendorRecord.category_slug || ""} ${vendorRecord.category_name || ""}`.toLowerCase();
         if (tok.includes("photograph")) {
           vendorCategory = "photographers";
           redirectTo = "/vendor/photographer";
+        }
+      } else if (serviceKey) {
+        const catRes = await fetch(
+          `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,vendor_categories(slug,name)&limit=1`,
+          { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
+        ).catch(() => null);
+        if (catRes && catRes.ok) {
+          const rows = await catRes.json();
+          const row = Array.isArray(rows) ? rows[0] : null;
+          const catObj = Array.isArray(row?.vendor_categories) ? row.vendor_categories[0] : row?.vendor_categories;
+          const tok = `${catObj?.slug || ""} ${catObj?.name || ""}`.toLowerCase();
+          if (tok.includes("photograph")) {
+            vendorCategory = "photographers";
+            redirectTo = "/vendor/photographer";
+          }
         }
       }
     }

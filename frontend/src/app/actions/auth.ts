@@ -39,8 +39,10 @@ export async function login(formData: FormData) {
     let userRoles: string[] = [];
     let isVendorAccount = false;
     let vendorRecord: any = null;
+    let rpcVerifiedPassword = false;
+    let rpcPasswordRejected = false;
 
-    // 1. Primary Authentication: Query custom database users table (case-insensitive lookup)
+    // 1. Primary Authentication: Query custom database users table (or RPC fallback if serviceKey unavailable)
     if (url && apiKey) {
       let userRes = await fetch(
         `${url}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
@@ -64,6 +66,36 @@ export async function login(formData: FormData) {
         const users = await userRes.json();
         if (Array.isArray(users) && users.length > 0) {
           user = users[0];
+        }
+      }
+    } else if (url && anonKey) {
+      const rpcRes = await fetch(`${url}/rest/v1/rpc/authenticate_account_direct`, {
+        method: "POST",
+        headers: getSupabaseAuthHeaders(anonKey, { "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          p_identifier: email,
+          p_password: password,
+        }),
+        cache: "no-store",
+      }).catch(() => null);
+
+      if (rpcRes?.ok) {
+        const rpcData = await rpcRes.json().catch(() => null);
+        if (rpcData?.found) {
+          if (rpcData.password_valid && rpcData.user) {
+            user = rpcData.user;
+            rpcVerifiedPassword = true;
+            if (Array.isArray(rpcData.roles)) {
+              userRoles = rpcData.roles.filter((r: any) => typeof r === "string" && r);
+            }
+            if (rpcData.vendor) {
+              vendorRecord = rpcData.vendor;
+              isVendorAccount = true;
+              if (!userRoles.includes("vendor")) userRoles.push("vendor");
+            }
+          } else {
+            rpcPasswordRejected = true;
+          }
         }
       }
     }
@@ -102,6 +134,8 @@ export async function login(formData: FormData) {
           user_roles: [{ roles: { name: "super_admin" } }, { roles: { name: "admin" } }],
         };
       }
+    } else if (rpcVerifiedPassword) {
+      isPasswordValid = true;
     } else if (user?.password_hash && verifyPassword(password, user.password_hash)) {
       isPasswordValid = true;
 
@@ -128,7 +162,7 @@ export async function login(formData: FormData) {
     }
 
     // SCENARIO 1: User exists nowhere
-    if (!isSystemAdminLogin && !user && (authResult.error || !authResult.user)) {
+    if (!isSystemAdminLogin && !user && !rpcPasswordRejected && (authResult.error || !authResult.user)) {
       console.warn(`[AUTH_DEBUG:FAIL] Email: "${email}" | Reason: USER_NOT_FOUND`);
       return { success: false, error: "No account found with this email address. Please sign up first." };
     }

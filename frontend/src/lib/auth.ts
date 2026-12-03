@@ -37,6 +37,10 @@ export function hashPassword(password: string): string {
   return `${salt}:${hash}`;
 }
 
+export function hashPasswordBcrypt(password: string): string {
+  return bcrypt.hashSync(password, 10);
+}
+
 /**
  * Verify a plain-text password against a stored hash (PBKDF2 or Bcrypt)
  */
