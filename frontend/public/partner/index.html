@@ -3321,7 +3321,8 @@
     function getVendorCategoryRoute() {
       const vc = S.vendor && (S.vendor.vendor_categories || S.vendor.category);
       const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
-      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, typeof (S.vendor && S.vendor.category) === 'string' ? S.vendor.category : '', vcObj && vcObj.slug, vcObj && vcObj.name]
+      const hasVendorCat = Boolean(S.vendor && (S.vendor.category_id || vcObj || S.vendor.category || S.vendor.category_slug || S.vendor.category_key));
+      const tok = [hasVendorCat ? S.cat : '', S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, typeof (S.vendor && S.vendor.category) === 'string' ? S.vendor.category : '', vcObj && vcObj.slug, vcObj && vcObj.name]
         .filter(Boolean).join(' ').toLowerCase();
       const cid = String((S.vendor && S.vendor.category_id) || (vcObj && vcObj.id) || '');
       if (tok.includes('photograph') || cid === PHOTOGRAPHER_CAT_ID) return '/vendor/photographer';
@@ -4077,7 +4078,7 @@
             if (apiSnap) applyState(apiSnap, true);
             else S.vendor = apiVendor;
             const catTok = (apiVendor.category_slug || apiVendor.category_key || apiVendor.category_name || '').toLowerCase();
-            if (catTok && !S.cat) S.cat = catTok;
+            if (catTok) S.cat = catTok;
             if (apiVendor.business_name && !S.biz.name) S.biz.name = apiVendor.business_name;
             if (apiVendor.slug && !S.slug) S.slug = apiVendor.slug;
             if (apiVendor.city && !S.biz.city) S.biz.city = apiVendor.city;

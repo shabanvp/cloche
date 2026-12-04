@@ -332,18 +332,52 @@ export async function POST(req: Request) {
       if (!userRoles.includes("admin")) userRoles.push("admin");
     }
 
-    // Query vendors table directly if not resolved via relation
-    if ((!vendorRecord || !vendorRecord.category_id) && userId && serviceKey) {
-      const vRes = await fetch(
-        `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,vendor_code,status,publication_status,category_id,onboarding_stage,deleted_at,vendor_categories(id,slug,name),vendor_profiles(business_name,slug,city,state)&limit=1`,
-        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
-      ).catch(() => null);
-      if (vRes && vRes.ok) {
-        const vRows = await vRes.json();
-        if (Array.isArray(vRows) && vRows.length > 0) {
-          vendorRecord = formatLoginVendor(vRows[0]);
-          isVendorAccount = Boolean(vendorRecord);
-          if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
+    // Query vendors table directly if not resolved via relation (check customUser id, auth user id, and vendor_contacts email)
+    if ((!vendorRecord || !vendorRecord.category_id) && serviceKey) {
+      const candidateUserIds = [userId, authResult?.user?.id].filter(
+        (id, idx, arr): id is string => Boolean(id) && arr.indexOf(id) === idx
+      );
+      const vendorSelect =
+        "id,vendor_code,status,publication_status,category_id,onboarding_stage,deleted_at,vendor_categories(id,slug,name),vendor_profiles(business_name,slug,city,state)";
+
+      for (const uid of candidateUserIds) {
+        const vRes = await fetch(
+          `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(uid)}&deleted_at=is.null&select=${vendorSelect}&limit=1`,
+          { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
+        ).catch(() => null);
+        if (vRes && vRes.ok) {
+          const vRows = await vRes.json();
+          if (Array.isArray(vRows) && vRows.length > 0 && (!vendorRecord || vRows[0].category_id)) {
+            vendorRecord = formatLoginVendor(vRows[0]);
+            isVendorAccount = Boolean(vendorRecord);
+            if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
+            if (vendorRecord?.category_id) break;
+          }
+        }
+      }
+
+      if ((!vendorRecord || !vendorRecord.category_id) && cleanEmail.includes("@")) {
+        const vcEmailRes = await fetch(
+          `${url}/rest/v1/vendor_contacts?email=ilike.${encodeURIComponent(cleanEmail)}&select=vendor_id&limit=1`,
+          { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
+        ).catch(() => null);
+        if (vcEmailRes && vcEmailRes.ok) {
+          const vcRows = await vcEmailRes.json().catch(() => []);
+          const linkedVendorId = Array.isArray(vcRows) ? vcRows[0]?.vendor_id : null;
+          if (linkedVendorId) {
+            const vByContactRes = await fetch(
+              `${url}/rest/v1/vendors?id=eq.${encodeURIComponent(linkedVendorId)}&deleted_at=is.null&select=${vendorSelect}&limit=1`,
+              { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
+            ).catch(() => null);
+            if (vByContactRes && vByContactRes.ok) {
+              const vRows = await vByContactRes.json().catch(() => []);
+              if (Array.isArray(vRows) && vRows.length > 0 && (!vendorRecord || vRows[0].category_id)) {
+                vendorRecord = formatLoginVendor(vRows[0]);
+                isVendorAccount = Boolean(vendorRecord);
+                if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
+              }
+            }
+          }
         }
       }
     }
