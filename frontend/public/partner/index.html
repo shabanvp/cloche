@@ -3032,9 +3032,10 @@
 
         if (vRows && vRows.length > 0) {
           const v = vRows[0];
-          const vp = (Array.isArray(v.vendor_profiles) && v.vendor_profiles[0]) || {};
-          const cat = (v.vendor_categories && (v.vendor_categories.slug || v.vendor_categories.name)) || '';
-          const targetStep = (v.status === 'active' || v.publication_status === 'published') ? 'dashboard' : 'business';
+          const vp = (Array.isArray(v.vendor_profiles) ? v.vendor_profiles[0] : v.vendor_profiles) || {};
+          const vcObj = Array.isArray(v.vendor_categories) ? v.vendor_categories[0] : v.vendor_categories;
+          const cat = (vcObj && (vcObj.slug || vcObj.name)) || '';
+          const targetStep = (v.category_id || cat || v.status === 'active' || v.publication_status === 'published') ? 'dashboard' : 'business';
           return {
             has_vendor: true,
             vendor: v,
@@ -3073,7 +3074,10 @@
         }
         return;
       }
-      S.vendor = st.vendor; S.cat = st.category_key || S.cat; S.ans = Object.assign({}, S.ans, st.details || {});
+      const stVc = st.vendor && st.vendor.vendor_categories;
+      const stVcObj = Array.isArray(stVc) ? stVc[0] : stVc;
+      const stCatKey = st.category_key || (stVcObj && (stVcObj.slug || stVcObj.name)) || '';
+      S.vendor = st.vendor; S.cat = stCatKey || S.cat; S.ans = Object.assign({}, S.ans, st.details || {});
       const pr = st.profile || {}, ad = st.address || {}, ct = st.contact || {};
       S.slug = pr.slug || '';
       S.biz = {
@@ -3101,10 +3105,38 @@
       if (st.logo) S.docs.logo = { name: st.logo.name, path: st.logo.path, url: st.logo.url || S.docs.logo?.url };
       if (!keep) {
         S.confirm = false;
-        const s = (st.vendor && (st.vendor.status === 'active' || st.vendor.publication_status === 'published')) ? 'dashboard' : (STEPS.includes(st.step) ? st.step : 'category');
+        const hasCat = Boolean(st.vendor && (st.vendor.category_id || stCatKey));
+        const s = (st.vendor && (st.vendor.status === 'active' || st.vendor.publication_status === 'published' || (hasCat && (pr.business_name || st.vendor.onboarding_stage === 'completed')))) ? 'dashboard' : (STEPS.includes(st.step) ? st.step : (hasCat ? 'business' : 'category'));
         S.step = s;
         S.reached = Math.max(STEPS.indexOf(s), 0);
       }
+    }
+    function buildStateFromVendorRecord(v, fallbackEmail) {
+      if (!v || !v.id) return null;
+      const vp = (Array.isArray(v.vendor_profiles) ? v.vendor_profiles[0] : v.vendor_profiles) || {};
+      const vcObj = Array.isArray(v.vendor_categories) ? v.vendor_categories[0] : v.vendor_categories;
+      const cat = (vcObj && (vcObj.slug || vcObj.name)) || v.category_key || v.category_slug || '';
+      const hasCat = Boolean(v.category_id || cat);
+      const targetStep = (hasCat || v.status === 'active' || v.publication_status === 'published') ? 'dashboard' : 'business';
+      return {
+        has_vendor: true,
+        vendor: v,
+        category_key: cat,
+        step: targetStep,
+        profile: {
+          business_name: vp.business_name || v.boutique_name || v.name || '',
+          slug: vp.slug || '',
+          about: vp.about || '',
+          city: vp.city || '',
+          state: vp.state || '',
+          pincode: vp.pincode || '',
+        },
+        contact: {
+          email: fallbackEmail || '',
+          phone: '',
+          name: v.owner_name || v.ownerName || ''
+        }
+      };
     }
     async function loadAll(keep = false) {
       try {
@@ -3129,6 +3161,51 @@
           return direct;
         }
       }
+      try {
+        const profRes = await fetch('/api/v1/vendor/profile', { credentials: 'include', cache: 'no-store' });
+        if (profRes.ok) {
+          const profJson = await profRes.json().catch(() => null);
+          const d = profJson && profJson.data;
+          if (profJson && profJson.success && d && d.vendor && d.vendor.id) {
+            const c = Array.isArray(d.contacts) && d.contacts[0] ? d.contacts[0] : {};
+            const a = Array.isArray(d.addresses) && d.addresses[0] ? d.addresses[0] : {};
+            const p = d.profile || {};
+            const catObj = d.vendor.category || null;
+            const catKey = (typeof catObj === 'object' && catObj !== null) ? (catObj.slug || catObj.name || '') : (typeof catObj === 'string' ? catObj : '');
+            const mergedVendor = {
+              id: d.vendor.id,
+              vendor_code: d.vendor.vendorCode || d.vendor.vendor_code,
+              status: d.vendor.status,
+              publication_status: d.vendor.publicationStatus || d.vendor.publication_status,
+              onboarding_stage: d.vendor.onboardingStage || d.vendor.onboarding_stage,
+              category_id: (typeof catObj === 'object' && catObj !== null ? catObj.id : null) || d.vendor.category_id || (catKey ? 'resolved' : null),
+              vendor_categories: catObj,
+              vendor_profiles: p,
+            };
+            const snap = {
+              has_vendor: true,
+              vendor: mergedVendor,
+              category_key: catKey,
+              step: (mergedVendor.category_id || catKey) ? 'dashboard' : 'category',
+              profile: {
+                business_name: p.business_name || d.vendor.boutique_name || d.vendor.name || '',
+                slug: p.slug || '',
+                about: p.about || '',
+                city: p.city || a.city || '',
+                state: p.state || a.state || '',
+                pincode: p.pincode || a.pincode || '',
+              },
+              address: { line1: a.address_line1 || '' },
+              contact: { email: c.email || S.user?.email || '', phone: c.phone || '', name: c.contact_name || d.vendor.owner_name || '' }
+            };
+            applyState(snap, keep);
+            if (S.vendor) {
+              try { localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(S.vendor)); } catch (e) {}
+            }
+            return snap;
+          }
+        }
+      } catch (e) {}
       return null;
     }
     const PHOTOGRAPHER_CAT_ID = '5ea30983-409d-4263-b059-0061c3e583d3';
@@ -3151,22 +3228,22 @@
       return tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID;
     }
     function getVendorCategoryRoute() {
-      const vc = S.vendor && S.vendor.vendor_categories;
-      const vcObj = Array.isArray(vc) ? vc[0] : vc;
-      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category, vcObj && vcObj.slug, vcObj && vcObj.name]
+      const vc = S.vendor && (S.vendor.vendor_categories || S.vendor.category);
+      const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
+      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, typeof (S.vendor && S.vendor.category) === 'string' ? S.vendor.category : '', vcObj && vcObj.slug, vcObj && vcObj.name]
         .filter(Boolean).join(' ').toLowerCase();
-      const cid = String((S.vendor && S.vendor.category_id) || '');
+      const cid = String((S.vendor && S.vendor.category_id) || (vcObj && vcObj.id) || '');
       if (tok.includes('photograph') || cid === PHOTOGRAPHER_CAT_ID) return '/vendor/photographer';
       if (tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID) return '/vendor/mehendi';
-      if (tok.includes('makeup') || tok.includes('beauty')) return '/vendor/makeup';
-      if (tok.includes('bridal') || tok.includes('lehenga') || tok.includes('gown')) return '/vendor/brides-story';
-      if (tok.includes('groom') || tok.includes('sherwani') || tok.includes('bandhgala')) return '/vendor/grooms-story';
-      if (tok.includes('studio') || tok.includes('wedding-story')) return '/vendor/wedding-story';
-      if (tok.includes('venue') || tok.includes('banquet') || tok.includes('palace') || tok.includes('resort')) return '/vendor/venues';
-      if (tok.includes('cater') || tok.includes('food')) return '/vendor/catering';
-      if (tok.includes('decor')) return '/vendor/decor';
-      if (tok.includes('jewel')) return '/vendor/jewellery';
-      if (tok.includes('invit') || tok.includes('card')) return '/vendor/invitations';
+      if (tok.includes('makeup') || tok.includes('beauty') || cid === '06260436-4efe-488f-afe2-4f41e3d9d0f1') return '/vendor/makeup';
+      if (tok.includes('bridal') || tok.includes('lehenga') || tok.includes('gown') || tok.includes('boutique') || cid === '2c7e34e1-5945-473b-95ea-a1db34c6c01b') return '/vendor/brides-story';
+      if (tok.includes('groom') || tok.includes('sherwani') || tok.includes('bandhgala') || cid === '83d80c46-baae-464a-865e-5a5601890401') return '/vendor/grooms-story';
+      if (tok.includes('studio') || tok.includes('wedding-story') || cid === '3c71464e-89cd-4ffe-aaeb-ae6e95bcacff') return '/vendor/wedding-story';
+      if (tok.includes('venue') || tok.includes('banquet') || tok.includes('palace') || tok.includes('resort') || cid === 'c48253f9-f7e8-4cea-b296-22a4cf8890dc') return '/vendor/venues';
+      if (tok.includes('cater') || tok.includes('food') || cid === 'a4332a96-8f1f-4a64-bf96-2a9ad53d40b7') return '/vendor/catering';
+      if (tok.includes('decor') || tok.includes('planner') || cid === '697350dd-7410-461f-a8de-d0c44c315411' || cid === '0a02500f-575a-4730-8f04-826048891db6' || cid === 'b32e1241-eb9c-4cb4-8a26-327dfbc83085') return '/vendor/decor';
+      if (tok.includes('jewel') || cid === '5466a413-0225-4622-833f-ef71edc2331a' || cid === '59264ef6-683d-4092-90c9-42fec2ca3900') return '/vendor/jewellery';
+      if (tok.includes('invit') || tok.includes('card') || cid === 'f00cf9ac-0f5b-4703-8806-4d25103ecf9b' || cid === '048a9853-dfc2-4d41-ad9f-237e5ef1ff3d') return '/vendor/invitations';
       return null;
     }
     let _photoBridgeInFlight = false;
@@ -3252,6 +3329,10 @@
         ensureMehendiSession();
         return;
       }
+      if (getVendorCategoryRoute()) {
+        if (S.step === 'dashboard') render();
+        return;
+      }
       try { const d = await rpc('partner_dashboard'); S.dash = d; applyState(d.state, true) } catch (e) { toast(e.message) }
       if (S.step === 'dashboard') render();
     }
@@ -3317,16 +3398,16 @@
       if (requestedStep && requestedStep !== 'dashboard') {
         S.step = requestedStep;
         S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-      } else if (S.vendor && S.vendor.category_id && (S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
+      } else if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute())) {
         S.step = 'dashboard';
       } else if (S.user) {
         // Logged-in user whose vendor onboarding is not finished -> send to category selection or business
-        if (!S.vendor || !S.vendor.category_id || !S.cat) {
+        if (!S.vendor || (!S.vendor.category_id && !getVendorCategoryRoute()) || !S.cat) {
           S.step = 'category';
         } else if (!S.biz.name) {
           S.step = 'business';
         } else {
-          S.step = 'category';
+          S.step = 'dashboard';
         }
       } else {
         // ALWAYS start on the first page: Create account and login page!
@@ -3857,40 +3938,42 @@
             }
           }
 
-          // 3. Fallback to backend API login endpoint (/api/v1/auth/login)
+          // 3. Synchronize Next.js session cookies & fetch authoritative vendor record (/api/v1/auth/login)
           let apiVendor = null;
-          if (!authed) {
-            try {
-              const bRes = await fetch('/api/v1/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
-              });
-              const bData = await bRes.json();
-              if (bRes.ok && bData.success) {
-                const uObj = bData.data?.user || bData.user;
-                if (uObj) {
-                  S.user = uObj;
-                  authed = true;
-                  apiVendor = bData.data?.vendor || null;
+          try {
+            const bRes = await fetch('/api/v1/auth/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
+            });
+            const bData = await bRes.json().catch(() => null);
+            if (bRes.ok && bData && bData.success) {
+              const uObj = bData.data?.user || bData.user;
+              if (uObj) {
+                if (!S.user) S.user = uObj;
+                authed = true;
+                apiVendor = bData.data?.vendor || null;
 
-                  // Set client Supabase session if returned
-                  const sbSess = bData.data?.supabaseSession;
-                  if (sbSess?.access_token && sbSess?.refresh_token) {
-                    try {
+                // Set client Supabase session if not already active
+                const sbSess = bData.data?.supabaseSession;
+                if (sbSess?.access_token && sbSess?.refresh_token) {
+                  try {
+                    const cur = await sb.auth.getSession();
+                    if (!cur?.data?.session?.access_token) {
                       await sb.auth.setSession({
                         access_token: sbSess.access_token,
                         refresh_token: sbSess.refresh_token
                       });
-                    } catch (e) {}
-                  }
+                    }
+                  } catch (e) {}
                 }
-              } else if (bData?.error?.message) {
-                authError = new Error(bData.error.message);
               }
-            } catch (e) {
-              console.warn('API login fallback error:', e);
+            } else if (!authed && bData?.error?.message) {
+              authError = new Error(bData.error.message);
             }
+          } catch (e) {
+            if (!authed) console.warn('API login fallback error:', e);
           }
 
           if (!authed) {
@@ -3907,9 +3990,15 @@
 
           // Successfully authenticated! Load vendor state
           if (apiVendor) {
-            S.vendor = apiVendor;
+            const apiSnap = buildStateFromVendorRecord(apiVendor, p.email || S.user?.email);
+            if (apiSnap) applyState(apiSnap, true);
+            else S.vendor = apiVendor;
           }
           await loadAll(true);
+          if (apiVendor && (!S.vendor || (!S.vendor.category_id && apiVendor.category_id))) {
+            const apiSnap = buildStateFromVendorRecord(apiVendor, p.email || S.user?.email);
+            if (apiSnap) applyState(apiSnap, true);
+          }
 
           // Save active vendor in localStorage for all Cloche components
           const vendorStorageObj = S.vendor || {
@@ -3924,8 +4013,8 @@
 
           toast('Welcome back!');
 
-          // Navigate to appropriate screen
-          if (S.vendor && S.vendor.category_id && (S.vendor.status === 'active' || S.vendor.publication_status === 'published') && S.biz.name) {
+          // Existing registered vendors with a saved category must go directly to their dashboard
+          if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute())) {
             go('dashboard');
           } else if (!S.vendor || !S.vendor.category_id || !S.cat) {
             go('category');
