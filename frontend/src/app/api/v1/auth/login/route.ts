@@ -11,7 +11,23 @@ import {
 import { AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS, signJwtToken, verifyPassword, hashPassword } from "@/lib/auth";
 
 const USER_LOGIN_SELECT =
-  "id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,vendor_code,status,publication_status,category_id,onboarding_stage,deleted_at,vendor_categories(id,slug,name),vendor_profiles(business_name,slug,city,state)),user_roles(roles(name))";
+  "id,supabase_user_id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,vendor_code,status,publication_status,category_id,onboarding_stage,deleted_at,vendor_categories(id,slug,name),vendor_profiles(business_name,slug,city,state)),user_roles(roles(name))";
+
+function pickPreferredVendorRow(rows: any[]): any | null {
+  const activeRows = (Array.isArray(rows) ? rows : []).filter((v) => v && !v.deleted_at);
+  if (activeRows.length === 0) return null;
+  const score = (v: any) =>
+    (v.publication_status === "published" ? 8 : 0) +
+    (v.status === "active" ? 4 : 0) +
+    (v.category_id ? 2 : 0) +
+    (v.onboarding_stage === "completed" ? 1 : 0);
+  return [...activeRows].sort((a, b) => score(b) - score(a))[0] || null;
+}
+
+function normalizePhoneDigits10(val: unknown): string {
+  const d = String(val || "").replace(/\D/g, "");
+  return d.length >= 10 ? d.slice(-10) : d;
+}
 
 function formatLoginVendor(raw: any): any | null {
   if (!raw || raw.deleted_at) return null;
@@ -181,25 +197,32 @@ export async function POST(req: Request) {
       if (!isEmail) {
         const digits = cleanEmail.replace(/\D/g, "").slice(-10);
         if (digits.length >= 10) {
+          const tail5 = digits.slice(-5);
           const phoneRes = await fetchWithPrivilegedFallback(
-            `rest/v1/users?phone=ilike.%25${digits}%25&select=${USER_LOGIN_SELECT}`
+            `rest/v1/users?or=(phone.ilike.%25${digits}%25,phone.ilike.%25${tail5}%25)&select=${USER_LOGIN_SELECT}&limit=10`
           );
           if (phoneRes && phoneRes.ok) {
             const pUsers = await phoneRes.json();
-            if (Array.isArray(pUsers) && pUsers.length > 0) {
-              customUser = pUsers[0];
+            const matched = (Array.isArray(pUsers) ? pUsers : []).filter(
+              (u: any) => normalizePhoneDigits10(u?.phone) === digits
+            );
+            if (matched.length > 0) {
+              customUser = matched.find((u: any) => Array.isArray(u.vendors) && u.vendors.some((v: any) => !v?.deleted_at)) || matched[0];
               cleanEmail = (customUser.email || "").toLowerCase();
             }
           }
 
           if (!customUser && !serviceKeyRejected) {
             const vcRes = await fetchWithPrivilegedFallback(
-              `rest/v1/vendor_contacts?phone=ilike.%25${digits}%25&select=email,vendor_id&limit=1`
+              `rest/v1/vendor_contacts?or=(phone.ilike.%25${digits}%25,phone.ilike.%25${tail5}%25)&select=email,phone,vendor_id&limit=10`
             );
             if (vcRes && vcRes.ok) {
               const vcList = await vcRes.json();
-              if (Array.isArray(vcList) && vcList.length > 0 && vcList[0]?.email) {
-                cleanEmail = vcList[0].email.toLowerCase();
+              const matchedVc = (Array.isArray(vcList) ? vcList : []).find(
+                (c: any) => normalizePhoneDigits10(c?.phone) === digits && c?.email
+              );
+              if (matchedVc?.email) {
+                cleanEmail = matchedVc.email.toLowerCase();
               }
             }
           }
@@ -213,19 +236,19 @@ export async function POST(req: Request) {
       // 1. Query custom database users table by email (case-insensitive lookup)
       if (!customUser && cleanEmail.includes("@") && !serviceKeyRejected) {
         let userRes = await fetchWithPrivilegedFallback(
-          `rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}`
+          `rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}&limit=5`
         );
 
         if (userRes && !userRes.ok && !serviceKeyRejected) {
           userRes = await fetchWithPrivilegedFallback(
-            `rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}`
+            `rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}&limit=5`
           );
         }
 
         if (userRes && userRes.ok) {
           const users = await userRes.json();
           if (Array.isArray(users) && users.length > 0) {
-            customUser = users[0];
+            customUser = users.find((u: any) => Array.isArray(u.vendors) && u.vendors.some((v: any) => !v?.deleted_at)) || users[0];
           }
         }
       }
@@ -378,7 +401,7 @@ export async function POST(req: Request) {
 
     // Role Resolution
     if (customUser && Array.isArray(customUser.vendors) && customUser.vendors.length > 0) {
-      const activeVendor = customUser.vendors.find((v: any) => !v?.deleted_at);
+      const activeVendor = pickPreferredVendorRow(customUser.vendors);
       if (activeVendor) {
         isVendorAccount = true;
         vendorRecord = formatLoginVendor(activeVendor);
@@ -394,7 +417,7 @@ export async function POST(req: Request) {
 
     // Query vendors table directly if not resolved via relation (supports valid serviceKey, authenticated user RLS JWT, and anon fallback)
     if (!vendorRecord || !vendorRecord.category_id) {
-      const candidateUserIds = [userId, authResult?.user?.id].filter(
+      const candidateUserIds = [userId, customUser?.supabase_user_id, authResult?.user?.id].filter(
         (id, idx, arr): id is string => Boolean(id) && arr.indexOf(id) === idx
       );
       const vendorSelect =
@@ -403,43 +426,52 @@ export async function POST(req: Request) {
 
       for (const uid of candidateUserIds) {
         const vRes = await supabaseFetch<any[]>(
-          `vendors?user_id=eq.${encodeURIComponent(uid)}&deleted_at=is.null&select=${vendorSelect}&limit=1`,
+          `vendors?user_id=eq.${encodeURIComponent(uid)}&deleted_at=is.null&select=${vendorSelect}&limit=10`,
           {},
           userJwt
         );
         if (vRes.error) {
           vendorLookupFailed = true;
           vendorLookupError = vendorLookupError || vRes.error.message;
-        } else if (Array.isArray(vRes.data) && vRes.data.length > 0 && (!vendorRecord || vRes.data[0].category_id)) {
-          vendorRecord = formatLoginVendor(vRes.data[0]);
-          isVendorAccount = Boolean(vendorRecord);
-          if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
-          if (vendorRecord?.category_id) break;
+        } else if (Array.isArray(vRes.data) && vRes.data.length > 0) {
+          const best = pickPreferredVendorRow(vRes.data);
+          if (best && (!vendorRecord || best.category_id)) {
+            vendorRecord = formatLoginVendor(best);
+            isVendorAccount = Boolean(vendorRecord);
+            if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
+            if (vendorRecord?.category_id) break;
+          }
         }
       }
 
       if ((!vendorRecord || !vendorRecord.category_id) && cleanEmail.includes("@")) {
         const vcEmailRes = await supabaseFetch<any[]>(
-          `vendor_contacts?email=ilike.${encodeURIComponent(cleanEmail)}&select=vendor_id&limit=1`,
+          `vendor_contacts?email=ilike.${encodeURIComponent(cleanEmail)}&select=vendor_id&limit=10`,
           {},
           userJwt
         );
         if (vcEmailRes.error) {
           vendorLookupFailed = true;
           vendorLookupError = vendorLookupError || vcEmailRes.error.message;
-        } else if (Array.isArray(vcEmailRes.data) && vcEmailRes.data[0]?.vendor_id) {
-          const vByContactRes = await supabaseFetch<any[]>(
-            `vendors?id=eq.${encodeURIComponent(vcEmailRes.data[0].vendor_id)}&deleted_at=is.null&select=${vendorSelect}&limit=1`,
-            {},
-            userJwt
-          );
-          if (vByContactRes.error) {
-            vendorLookupFailed = true;
-            vendorLookupError = vendorLookupError || vByContactRes.error.message;
-          } else if (Array.isArray(vByContactRes.data) && vByContactRes.data.length > 0 && (!vendorRecord || vByContactRes.data[0].category_id)) {
-            vendorRecord = formatLoginVendor(vByContactRes.data[0]);
-            isVendorAccount = Boolean(vendorRecord);
-            if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
+        } else if (Array.isArray(vcEmailRes.data) && vcEmailRes.data.length > 0) {
+          const cVendorIds = vcEmailRes.data.map((r: any) => r?.vendor_id).filter(Boolean);
+          if (cVendorIds.length > 0) {
+            const vByContactRes = await supabaseFetch<any[]>(
+              `vendors?id=in.(${cVendorIds.map((id: string) => encodeURIComponent(id)).join(",")})&deleted_at=is.null&select=${vendorSelect}&limit=10`,
+              {},
+              userJwt
+            );
+            if (vByContactRes.error) {
+              vendorLookupFailed = true;
+              vendorLookupError = vendorLookupError || vByContactRes.error.message;
+            } else if (Array.isArray(vByContactRes.data) && vByContactRes.data.length > 0) {
+              const bestContactVendor = pickPreferredVendorRow(vByContactRes.data);
+              if (bestContactVendor && (!vendorRecord || bestContactVendor.category_id)) {
+                vendorRecord = formatLoginVendor(bestContactVendor);
+                isVendorAccount = Boolean(vendorRecord);
+                if (isVendorAccount && !userRoles.includes("vendor")) userRoles.push("vendor");
+              }
+            }
           }
         }
       }
@@ -525,7 +557,10 @@ export async function POST(req: Request) {
           tok = `${catObj?.slug || ""} ${catObj?.name || ""}`.toLowerCase();
         }
       }
-      if (tok.includes("photograph")) {
+      if (tok.includes("videograph")) {
+        vendorCategory = "videographers";
+        redirectTo = "/vendor/dashboard";
+      } else if (tok.includes("photograph")) {
         vendorCategory = "photographers";
         redirectTo = "/vendor/photographer";
       } else if (tok.includes("mehendi") || tok.includes("mehndi") || tok.includes("henna")) {

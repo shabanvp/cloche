@@ -76,52 +76,73 @@ export async function requireAuthenticatedVendor(req: Request): Promise<VendorAu
 
   console.log(`[VendorAuth] Resolving vendor identity: userId=${userId}, email=${email}`);
 
-  // 1. Query vendors by user_id or id
+  const pickBestVendorId = (rows: any[] | null | undefined): string | null => {
+    const list = (Array.isArray(rows) ? rows : []).filter((r) => r && r.id && !r.deleted_at);
+    if (list.length === 0) return null;
+    const score = (v: any) =>
+      (v.publication_status === "published" ? 8 : 0) +
+      (v.status === "active" ? 4 : 0) +
+      (v.category_id ? 2 : 0);
+    return [...list].sort((a, b) => score(b) - score(a))[0]?.id || null;
+  };
+
+  const vendorSelectFields = "id,status,publication_status,category_id,deleted_at";
+
+  // 1. Query vendors by user_id or id (prefer active/published/categorized record over abandoned drafts)
   const filter = `or=(user_id.eq.${encodeURIComponent(userId)},id.eq.${encodeURIComponent(userId)})`;
   let vendorRes = await supabaseFetch<any[]>(
-    `vendors?${filter}&deleted_at=is.null&select=id&limit=1`,
+    `vendors?${filter}&deleted_at=is.null&select=${vendorSelectFields}&limit=10`,
     {},
     sbToken
   );
 
-  // 2. Fallback: resolve public.users by id, supabase_user_id, or email -> vendors.user_id
-  if (!vendorRes.error && (!Array.isArray(vendorRes.data) || vendorRes.data.length === 0)) {
+  // 2. Fallback: resolve public.users by id, supabase_user_id, or email -> vendors.user_id / supabase_user_id
+  if (!vendorRes.error && !pickBestVendorId(vendorRes.data)) {
     const userFilter = email
       ? `or=(id.eq.${encodeURIComponent(userId)},supabase_user_id.eq.${encodeURIComponent(userId)},email.ilike.${encodeURIComponent(email)})`
       : `or=(id.eq.${encodeURIComponent(userId)},supabase_user_id.eq.${encodeURIComponent(userId)})`;
     const userRes = await supabaseFetch<any[]>(
-      `users?${userFilter}&select=id&limit=1`,
+      `users?${userFilter}&select=id,supabase_user_id&limit=10`,
       {},
       sbToken
     );
 
     if (userRes.error) {
       vendorRes = { data: null, error: userRes.error };
-    } else if (Array.isArray(userRes.data) && userRes.data[0]?.id) {
-      const dbUserId = userRes.data[0].id;
-      vendorRes = await supabaseFetch<any[]>(
-        `vendors?user_id=eq.${encodeURIComponent(dbUserId)}&deleted_at=is.null&select=id&limit=1`,
-        {},
-        sbToken
-      );
+    } else if (Array.isArray(userRes.data) && userRes.data.length > 0) {
+      const candidateIds = userRes.data
+        .flatMap((u: any) => [u?.id, u?.supabase_user_id])
+        .filter((id: any, idx: number, arr: any[]) => Boolean(id) && arr.indexOf(id) === idx);
+      if (candidateIds.length > 0) {
+        vendorRes = await supabaseFetch<any[]>(
+          `vendors?user_id=in.(${candidateIds.map((id: string) => encodeURIComponent(id)).join(",")})&deleted_at=is.null&select=${vendorSelectFields}&limit=10`,
+          {},
+          sbToken
+        );
+      }
     }
   }
 
   // 3. Secondary fallback: check vendor_contacts email -> vendor_id
-  if (!vendorRes.error && (!Array.isArray(vendorRes.data) || vendorRes.data.length === 0) && email) {
+  if (!vendorRes.error && !pickBestVendorId(vendorRes.data) && email) {
     const contactRes = await supabaseFetch<any[]>(
-      `vendor_contacts?email=ilike.${encodeURIComponent(email)}&select=vendor_id&limit=1`,
+      `vendor_contacts?email=ilike.${encodeURIComponent(email)}&select=vendor_id&limit=10`,
       {},
       sbToken
     );
     if (contactRes.error) {
       vendorRes = { data: null, error: contactRes.error };
-    } else if (Array.isArray(contactRes.data) && contactRes.data[0]?.vendor_id) {
-      vendorRes = await supabaseFetch<any[]>(
-        `vendors?id=eq.${encodeURIComponent(contactRes.data[0].vendor_id)}&deleted_at=is.null&select=id&limit=1`,
-        {},
-        sbToken
-      );
+    } else if (Array.isArray(contactRes.data) && contactRes.data.length > 0) {
+      const cVendorIds = contactRes.data
+        .map((c: any) => c?.vendor_id)
+        .filter((id: any, idx: number, arr: any[]) => Boolean(id) && arr.indexOf(id) === idx);
+      if (cVendorIds.length > 0) {
+        vendorRes = await supabaseFetch<any[]>(
+          `vendors?id=in.(${cVendorIds.map((id: string) => encodeURIComponent(id)).join(",")})&deleted_at=is.null&select=${vendorSelectFields}&limit=10`,
+          {},
+          sbToken
+        );
+      }
     }
   }
 
@@ -134,7 +155,8 @@ export async function requireAuthenticatedVendor(req: Request): Promise<VendorAu
     };
   }
 
-  if (!Array.isArray(vendorRes.data) || !vendorRes.data[0]?.id) {
+  const resolvedVendorId = pickBestVendorId(vendorRes.data);
+  if (!resolvedVendorId) {
     console.warn(`[VendorAuth] No vendor record found for user_id=${userId}, email=${email}`);
     return {
       user: null,
@@ -143,7 +165,7 @@ export async function requireAuthenticatedVendor(req: Request): Promise<VendorAu
     };
   }
 
-  const vendorId = vendorRes.data[0].id;
+  const vendorId = resolvedVendorId;
   console.log(`[VendorAuth] Successfully authenticated vendor: userId=${userId}, vendorId=${vendorId}`);
 
   return {
