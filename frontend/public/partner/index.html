@@ -2958,7 +2958,8 @@
       step: 'login', reached: 0, authTab: 'register', authToken: '', contact: '', contactShow: '', password: '', showPassword: false,
       user: null, vendor: null, slug: '', cat: 'venue', biz: { name: '', owner: '', phone: '', email: '', addr: '', city: '', state: '', pin: '', web: '', about: '' },
       ans: {}, err: {}, photos: [], docs: {}, confirm: false, ret: null, drag: false, dash: null, sheet: null,
-      photoSessionReady: false, photoSessionError: '', photoVendorOnly: false
+      photoSessionReady: false, photoSessionError: '', photoVendorOnly: false,
+      profileLoadError: '', loginVendorError: '', profileConfirmedNotFound: false, isNewRegistration: false
     });
     let S = freshState();
     let CFG = window.CLOCHE_CONFIG || {};
@@ -2973,6 +2974,38 @@
       }
       CFG_OK = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
       if (CFG_OK) sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true, flowType: 'pkce' } });
+    }
+
+    function savePartnerSbSession(sess) {
+      if (!sess || !sess.access_token || !sess.refresh_token) return;
+      try {
+        sessionStorage.setItem('cloche_partner_sb_session', JSON.stringify({
+          access_token: sess.access_token,
+          refresh_token: sess.refresh_token,
+          expires_at: sess.expires_at || 0
+        }));
+      } catch (_) {}
+    }
+    async function restorePartnerSbSession() {
+      if (!sb) return null;
+      try {
+        const cur = await sb.auth.getSession();
+        if (cur?.data?.session?.access_token) return cur.data.session;
+        const raw = sessionStorage.getItem('cloche_partner_sb_session');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed?.access_token && parsed?.refresh_token) {
+          const restored = await sb.auth.setSession({
+            access_token: parsed.access_token,
+            refresh_token: parsed.refresh_token
+          });
+          if (!restored?.error && restored?.data?.session) {
+            savePartnerSbSession(restored.data.session);
+            return restored.data.session;
+          }
+        }
+      } catch (_) {}
+      return null;
     }
 
     async function partnerAuthHeaders(extra) {
@@ -3152,6 +3185,56 @@
       return null;
     }
 
+    function normalizePartnerCatKey(raw, cid) {
+      const idMap = {
+        'c48253f9-f7e8-4cea-b296-22a4cf8890dc': 'venue',
+        'a399b49f-cb4a-43cf-ae1b-0412adf1def6': 'venue',
+        '5ea30983-409d-4263-b059-0061c3e583d3': 'photographer',
+        'f31182bb-8edb-4356-8a80-fc3ba8e3557b': 'photographer',
+        '04b8ec8d-547b-4496-8f19-29e5a1266cc3': 'videographer',
+        '2c7e34e1-5945-473b-95ea-a1db34c6c01b': 'bridal',
+        '2dbc5693-441e-4862-9665-14b84f0a3224': 'bridal',
+        '320dd9e4-a7ae-462a-9c07-ce87e9a9775a': 'bridal',
+        'ef5e9695-ab30-4956-b313-a036c9734259': 'bridal',
+        '83d80c46-baae-464a-865e-5a5601890401': 'groom',
+        'b16079a5-4317-4edd-ba04-a2a8ac34f017': 'groom',
+        '3c71464e-89cd-4ffe-aaeb-ae6e95bcacff': 'studio',
+        'b227bbd5-394c-4eb6-bc69-c26c9d7319d4': 'studio',
+        '697350dd-7410-461f-a8de-d0c44c315411': 'decorator',
+        '2aa8b8c6-c08d-4b85-9dc7-dfbbd85d935c': 'decorator',
+        'e91a6f1d-b52c-47a8-8efe-1da6940da8a9': 'decorator',
+        '06260436-4efe-488f-afe2-4f41e3d9d0f1': 'makeup',
+        '6b83da0e-0a96-4d6c-acd4-b1f6156fcbdc': 'makeup',
+        '554d5532-9201-4af5-be43-41e9c1775b0f': 'mehendi',
+        '1b8af477-920d-43e8-8c20-a191e934f170': 'mehendi',
+        '5466a413-0225-4622-833f-ef71edc2331a': 'jewellery',
+        '59264ef6-683d-4092-90c9-42fec2ca3900': 'jewellery',
+        'f00cf9ac-0f5b-4703-8806-4d25103ecf9b': 'invitation',
+        '048a9853-dfc2-4d41-ad9f-237e5ef1ff3d': 'invitation',
+        '0a02500f-575a-4730-8f04-826048891db6': 'planner',
+        'b32e1241-eb9c-4cb4-8a26-327dfbc83085': 'planner',
+        'a4332a96-8f1f-4a64-bf96-2a9ad53d40b7': 'caterer',
+        'd4136a98-75f1-4b6d-8cc6-ce0804a44c96': 'caterer'
+      };
+      if (cid && idMap[String(cid)]) return idMap[String(cid)];
+      const t = String(raw || '').trim().toLowerCase();
+      if (!t) return '';
+      if (t.includes('videograph')) return 'videographer';
+      if (t.includes('photograph')) return 'photographer';
+      if (t.includes('mehendi') || t.includes('mehndi') || t.includes('henna')) return 'mehendi';
+      if (t.includes('makeup') || t.includes('beauty')) return 'makeup';
+      if (t.includes('bridal') || t.includes('lehenga') || t.includes('gown') || t.includes('boutique')) return 'bridal';
+      if (t.includes('groom') || t.includes('sherwani') || t.includes('bandhgala')) return 'groom';
+      if (t.includes('studio') || t.includes('wedding-story')) return 'studio';
+      if (t.includes('venue') || t.includes('banquet') || t.includes('palace') || t.includes('resort')) return 'venue';
+      if (t.includes('cater') || t.includes('food')) return 'caterer';
+      if (t.includes('planner')) return 'planner';
+      if (t.includes('decor')) return 'decorator';
+      if (t.includes('jewel')) return 'jewellery';
+      if (t.includes('invit') || t.includes('e-invite') || t.includes('card')) return 'invitation';
+      return t;
+    }
+
     /* Copy a server state snapshot into the UI state. keep=true leaves the current screen alone. */
     function applyState(st, keep) {
       const u = S.user || {};
@@ -3164,10 +3247,11 @@
         }
         return;
       }
-      const stVc = st.vendor && st.vendor.vendor_categories;
-      const stVcObj = Array.isArray(stVc) ? stVc[0] : stVc;
-      const stCatKey = st.category_key || (stVcObj && (stVcObj.slug || stVcObj.name)) || '';
-      S.vendor = st.vendor; S.cat = stCatKey || S.cat; S.ans = Object.assign({}, S.ans, st.details || {});
+      const stVc = st.vendor && (st.vendor.vendor_categories || st.vendor.category);
+      const stVcObj = Array.isArray(stVc) ? stVc[0] : (typeof stVc === 'object' ? stVc : null);
+      const stCatKey = st.category_key || (stVcObj && (stVcObj.slug || stVcObj.name)) || (st.vendor && (st.vendor.category_slug || st.vendor.category_key || st.vendor.category_name || (typeof st.vendor.category === 'string' ? st.vendor.category : ''))) || '';
+      const normCat = normalizePartnerCatKey(stCatKey, st.vendor && st.vendor.category_id);
+      S.vendor = st.vendor; S.cat = normCat || stCatKey || S.cat; S.ans = Object.assign({}, S.ans, st.details || {});
       const pr = st.profile || {}, ad = st.address || {}, ct = st.contact || {};
       S.slug = pr.slug || '';
       S.biz = {
@@ -3228,12 +3312,31 @@
         }
       };
     }
+    function hasExplicitVendorCategory(v) {
+      if (!v) return false;
+      const vc = v.vendor_categories || v.category;
+      const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
+      return Boolean(
+        v.category_id ||
+        (vcObj && (vcObj.id || vcObj.slug || vcObj.name)) ||
+        (typeof v.category === 'string' && v.category.trim()) ||
+        v.category_slug ||
+        v.category_key ||
+        v.category_name
+      );
+    }
     async function loadAll(keep = false) {
+      S.profileLoadError = '';
+      S.profileConfirmedNotFound = false;
+      let bestPartial = null;
       try {
         const st = await rpc('partner_get_state');
         if (st && st.has_vendor) {
-          applyState(st, keep);
-          return st;
+          if (hasExplicitVendorCategory(st.vendor)) {
+            applyState(st, keep);
+            return st;
+          }
+          bestPartial = st;
         }
       } catch (e) {
         console.warn('loadAll note:', e);
@@ -3241,17 +3344,25 @@
       if (S.user) {
         const direct = await fetchVendorDirect(S.user.id, S.user.email);
         if (direct && direct.has_vendor) {
-          applyState(direct, keep);
-          return direct;
+          if (hasExplicitVendorCategory(direct.vendor)) {
+            applyState(direct, keep);
+            return direct;
+          }
+          bestPartial = bestPartial || direct;
         }
       }
       if (S.user || S.authToken) {
         try {
           const headers = await partnerAuthHeaders();
           const profRes = await fetch('/api/v1/vendor/profile', { headers, credentials: 'include', cache: 'no-store' }).catch(() => null);
+          const profJson = profRes ? await profRes.json().catch(() => null) : null;
           if (profRes && profRes.ok) {
-            const profJson = await profRes.json().catch(() => null);
             const d = profJson && profJson.data;
+            if (d && (d.lookupStatus === 'error' || d.lookupStatus === 'unauthorized')) {
+              S.profileLoadError = 'Unable to load your vendor profile right now. Please try again.';
+              if (bestPartial) { applyState(bestPartial, keep); return bestPartial; }
+              return null;
+            }
             const v = d && d.vendor;
             if (profJson && profJson.success && v && v.id) {
               const p = d.profile || {};
@@ -3260,7 +3371,7 @@
               const catObj = v.vendor_categories || v.category || null;
               const catKey = (typeof catObj === 'object' && catObj !== null)
                 ? (catObj.slug || catObj.name || '')
-                : String(catObj || v.category_slug || v.category_key || '');
+                : String(catObj || v.category_slug || v.category_key || v.category_name || '');
               const mergedVendor = Object.assign({}, v, {
                 vendor_code: v.vendorCode || v.vendor_code,
                 publication_status: v.publicationStatus || v.publication_status,
@@ -3272,7 +3383,7 @@
               const st = {
                 has_vendor: true,
                 vendor: mergedVendor,
-                category_key: catKey.toString().toLowerCase(),
+                category_key: normalizePartnerCatKey(catKey, mergedVendor.category_id) || catKey.toString().toLowerCase(),
                 step: (mergedVendor.category_id || catKey) ? 'dashboard' : 'category',
                 profile: {
                   business_name: p.business_name || v.boutique_name || v.name || '',
@@ -3289,31 +3400,46 @@
                   name: c.contact_name || c.name || v.owner_name || ''
                 }
               };
+              S.profileLoadError = '';
+              S.profileConfirmedNotFound = false;
               applyState(st, keep);
               return st;
             }
+            if (d && d.vendor === null && d.lookupStatus === 'not_found' && !bestPartial) {
+              S.profileConfirmedNotFound = true;
+            }
+          } else if (profRes && profRes.status === 404 && profJson && profJson.error && profJson.error.code === 'VENDOR_NOT_FOUND' && !bestPartial) {
+            S.profileConfirmedNotFound = true;
+          } else {
+            S.profileLoadError = (profJson && profJson.error && profJson.error.message) || 'Unable to load your vendor profile right now. Please retry.';
           }
         } catch (e) {
           console.warn('loadAll profile fallback note:', e);
+          S.profileLoadError = 'Unable to connect to load your vendor profile. Please retry.';
         }
+      }
+      if (bestPartial) {
+        applyState(bestPartial, keep);
+        return bestPartial;
       }
       return null;
     }
     const PHOTOGRAPHER_CAT_ID = '5ea30983-409d-4263-b059-0061c3e583d3';
+    const PHOTOGRAPHER_ALT_CAT_ID = 'f31182bb-8edb-4356-8a80-fc3ba8e3557b';
     function isPhotographerPartner() {
       const vc = S.vendor && S.vendor.vendor_categories;
       const vcObj = Array.isArray(vc) ? vc[0] : vc;
-      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category, vcObj && vcObj.slug, vcObj && vcObj.name]
+      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category_name, S.vendor && S.vendor.category, vcObj && vcObj.slug, vcObj && vcObj.name]
         .filter(Boolean).join(' ').toLowerCase();
       const cid = String((S.vendor && S.vendor.category_id) || '');
-      return tok.includes('photograph') || cid === PHOTOGRAPHER_CAT_ID;
+      return (!tok.includes('videograph') && tok.includes('photograph')) || cid === PHOTOGRAPHER_CAT_ID || cid === PHOTOGRAPHER_ALT_CAT_ID;
     }
     const MEHENDI_CAT_ID = '554d5532-9201-4af5-be43-41e9c1775b0f';
     const MEHENDI_ALT_CAT_ID = '1b8af477-920d-43e8-8c20-a191e934f170';
     function isMehendiPartner() {
       const vc = S.vendor && S.vendor.vendor_categories;
       const vcObj = Array.isArray(vc) ? vc[0] : vc;
-      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category, vcObj && vcObj.slug, vcObj && vcObj.name]
+      const tok = [S.cat, S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category_name, S.vendor && S.vendor.category, vcObj && vcObj.slug, vcObj && vcObj.name]
         .filter(Boolean).join(' ').toLowerCase();
       const cid = String((S.vendor && S.vendor.category_id) || '');
       return tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID;
@@ -3321,21 +3447,22 @@
     function getVendorCategoryRoute() {
       const vc = S.vendor && (S.vendor.vendor_categories || S.vendor.category);
       const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
-      const hasVendorCat = Boolean(S.vendor && (S.vendor.category_id || vcObj || S.vendor.category || S.vendor.category_slug || S.vendor.category_key));
-      const tok = [hasVendorCat ? S.cat : '', S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, typeof (S.vendor && S.vendor.category) === 'string' ? S.vendor.category : '', vcObj && vcObj.slug, vcObj && vcObj.name]
+      const hasVendorCat = Boolean(S.vendor && (S.vendor.category_id || vcObj || S.vendor.category || S.vendor.category_slug || S.vendor.category_key || S.vendor.category_name));
+      const tok = [hasVendorCat ? S.cat : '', S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category_name, typeof (S.vendor && S.vendor.category) === 'string' ? S.vendor.category : '', vcObj && vcObj.slug, vcObj && vcObj.name]
         .filter(Boolean).join(' ').toLowerCase();
       const cid = String((S.vendor && S.vendor.category_id) || (vcObj && vcObj.id) || '');
-      if (tok.includes('photograph') || cid === PHOTOGRAPHER_CAT_ID) return '/vendor/photographer';
+      if (tok.includes('videograph') || cid === '04b8ec8d-547b-4496-8f19-29e5a1266cc3') return null;
+      if (tok.includes('photograph') || cid === PHOTOGRAPHER_CAT_ID || cid === PHOTOGRAPHER_ALT_CAT_ID) return '/vendor/photographer';
       if (tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID) return '/vendor/mehendi';
-      if (tok.includes('makeup') || tok.includes('beauty') || cid === '06260436-4efe-488f-afe2-4f41e3d9d0f1') return '/vendor/makeup';
-      if (tok.includes('bridal') || tok.includes('lehenga') || tok.includes('gown') || tok.includes('boutique') || cid === '2c7e34e1-5945-473b-95ea-a1db34c6c01b') return '/vendor/brides-story';
-      if (tok.includes('groom') || tok.includes('sherwani') || tok.includes('bandhgala') || cid === '83d80c46-baae-464a-865e-5a5601890401') return '/vendor/grooms-story';
-      if (tok.includes('studio') || tok.includes('wedding-story') || cid === '3c71464e-89cd-4ffe-aaeb-ae6e95bcacff') return '/vendor/wedding-story';
-      if (tok.includes('venue') || tok.includes('banquet') || tok.includes('palace') || tok.includes('resort') || cid === 'c48253f9-f7e8-4cea-b296-22a4cf8890dc') return '/vendor/venues';
-      if (tok.includes('cater') || tok.includes('food') || cid === 'a4332a96-8f1f-4a64-bf96-2a9ad53d40b7') return '/vendor/catering';
-      if (tok.includes('decor') || tok.includes('planner') || cid === '697350dd-7410-461f-a8de-d0c44c315411' || cid === '0a02500f-575a-4730-8f04-826048891db6' || cid === 'b32e1241-eb9c-4cb4-8a26-327dfbc83085') return '/vendor/decor';
+      if (tok.includes('makeup') || tok.includes('beauty') || cid === '06260436-4efe-488f-afe2-4f41e3d9d0f1' || cid === '6b83da0e-0a96-4d6c-acd4-b1f6156fcbdc') return '/vendor/makeup';
+      if (tok.includes('bridal') || tok.includes('lehenga') || tok.includes('gown') || tok.includes('boutique') || cid === '2c7e34e1-5945-473b-95ea-a1db34c6c01b' || cid === '2dbc5693-441e-4862-9665-14b84f0a3224' || cid === '320dd9e4-a7ae-462a-9c07-ce87e9a9775a' || cid === 'ef5e9695-ab30-4956-b313-a036c9734259') return '/vendor/brides-story';
+      if (tok.includes('groom') || tok.includes('sherwani') || tok.includes('bandhgala') || cid === '83d80c46-baae-464a-865e-5a5601890401' || cid === 'b16079a5-4317-4edd-ba04-a2a8ac34f017') return '/vendor/grooms-story';
+      if (tok.includes('studio') || tok.includes('wedding-story') || cid === '3c71464e-89cd-4ffe-aaeb-ae6e95bcacff' || cid === 'b227bbd5-394c-4eb6-bc69-c26c9d7319d4') return '/vendor/wedding-story';
+      if (tok.includes('venue') || tok.includes('banquet') || tok.includes('palace') || tok.includes('resort') || cid === 'c48253f9-f7e8-4cea-b296-22a4cf8890dc' || cid === 'a399b49f-cb4a-43cf-ae1b-0412adf1def6') return '/vendor/venues';
+      if (tok.includes('cater') || tok.includes('food') || cid === 'a4332a96-8f1f-4a64-bf96-2a9ad53d40b7' || cid === 'd4136a98-75f1-4b6d-8cc6-ce0804a44c96') return '/vendor/catering';
+      if (tok.includes('decor') || tok.includes('planner') || cid === '697350dd-7410-461f-a8de-d0c44c315411' || cid === '2aa8b8c6-c08d-4b85-9dc7-dfbbd85d935c' || cid === 'e91a6f1d-b52c-47a8-8efe-1da6940da8a9' || cid === '0a02500f-575a-4730-8f04-826048891db6' || cid === 'b32e1241-eb9c-4cb4-8a26-327dfbc83085') return '/vendor/decor';
       if (tok.includes('jewel') || cid === '5466a413-0225-4622-833f-ef71edc2331a' || cid === '59264ef6-683d-4092-90c9-42fec2ca3900') return '/vendor/jewellery';
-      if (tok.includes('invit') || tok.includes('card') || cid === 'f00cf9ac-0f5b-4703-8806-4d25103ecf9b' || cid === '048a9853-dfc2-4d41-ad9f-237e5ef1ff3d') return '/vendor/invitations';
+      if (tok.includes('invit') || tok.includes('e-invite') || tok.includes('card') || cid === 'f00cf9ac-0f5b-4703-8806-4d25103ecf9b' || cid === '048a9853-dfc2-4d41-ad9f-237e5ef1ff3d') return '/vendor/invitations';
       return null;
     }
     let _photoBridgeInFlight = false;
@@ -3402,21 +3529,49 @@
         return;
       }
       try {
-        let session = await getActivePartnerSession();
-        let d;
-        try {
-          d = await rpc('partner_dashboard');
-        } catch (err) {
-          if (!/jwt|expired|token|session/i.test((err && err.message) || '')) throw err;
-          session = await refreshPartnerSession(session);
-          d = await rpc('partner_dashboard');
+        const curSess = sb ? (await sb.auth.getSession()).data?.session : null;
+        if (curSess) {
+          let session = await getActivePartnerSession();
+          let d;
+          try {
+            d = await rpc('partner_dashboard');
+          } catch (err) {
+            if (!/jwt|expired|token|session/i.test((err && err.message) || '')) throw err;
+            session = await refreshPartnerSession(session);
+            d = await rpc('partner_dashboard');
+          }
+          S.user = session.user || S.user;
+          S.dash = d;
+          applyState(d.state, true);
+        } else if (S.user) {
+          // Authenticated via Next.js session (e.g., Videographer/Rental or page refresh): load leads/metrics without requiring Supabase GoTrue RPC
+          let leadsList = [];
+          try {
+            const headers = await partnerAuthHeaders();
+            const lRes = await fetch('/api/v1/vendor/leads?limit=5', { headers, credentials: 'include', cache: 'no-store' }).catch(() => null);
+            const lJson = lRes && lRes.ok ? await lRes.json().catch(() => null) : null;
+            if (lJson?.success && Array.isArray(lJson.data?.leads || lJson.data)) {
+              leadsList = lJson.data.leads || lJson.data;
+            }
+          } catch (_) {}
+          S.dash = S.dash || {
+            leads_week: leadsList.length,
+            pending: leadsList.filter(x => x.status === 'new').length,
+            saved: 0,
+            views_week: 0,
+            recent: leadsList.slice(0, 5),
+            state: S.vendor ? { has_vendor: true, vendor: S.vendor, category_key: S.cat, profile: { business_name: S.biz.name, slug: S.slug, city: S.biz.city, state: S.biz.state, pincode: S.biz.pin, about: S.biz.about } } : null
+          };
+        } else {
+          redirectPartnerToLogin();
+          return;
         }
-        S.user = session.user || S.user;
-        S.dash = d;
-        applyState(d.state, true);
       } catch (e) {
-        if (isPartnerSessionExpired(e)) redirectPartnerToLogin();
-        else toast(e.message);
+        if (isPartnerSessionExpired(e) && !S.user) {
+          redirectPartnerToLogin();
+        } else {
+          S.dash = S.dash || { leads_week: 0, pending: 0, saved: 0, views_week: 0, recent: [] };
+        }
       }
       if (S.step === 'dashboard') render();
     }
@@ -3465,10 +3620,13 @@
         S.err.password = 'Your session expired. Log in again to continue.';
       }
 
-      // Only restore Supabase session when returning directly from OAuth callback (?code= or #access_token=)
-      // Never auto-login from saved browser cookies/localStorage or /api/v1/auth/me
+      // Restore session when returning from OAuth callback OR when the partner explicitly logged in during this browser session
       const hasOAuthCallback = params.has('code') || /access_token=|refresh_token=/.test(location.hash || '');
-      if (!hasOAuthCallback) {
+      let hasExplicitPartnerSession = false;
+      try { hasExplicitPartnerSession = localStorage.getItem('cloche_partner_logged_in') === '1'; } catch (_) {}
+      const forceLoginScreen = params.get('tab') === 'login' || params.get('mode') === 'login' || params.get('session') === 'expired';
+
+      if (!hasOAuthCallback && (!hasExplicitPartnerSession || forceLoginScreen)) {
         try {
           Object.keys(localStorage).forEach(k => {
             if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
@@ -3480,28 +3638,60 @@
         S.step = 'login';
       } else {
         try {
+          if (hasOAuthCallback) {
+            try { localStorage.setItem('cloche_partner_logged_in', '1'); } catch (_) {}
+          }
+          await restorePartnerSbSession();
           const { data } = await sb.auth.getSession();
           if (data && data.session) {
             S.user = data.session.user;
-            S.authToken = data.session.access_token || '';
+            savePartnerSbSession(data.session);
+          }
+          try { S.authToken = sessionStorage.getItem('cloche_partner_token') || (data?.session?.access_token || ''); } catch (_) {}
+          if (!S.user) {
+            const meHeaders = S.authToken ? { Authorization: 'Bearer ' + S.authToken } : {};
+            const meRes = await fetch('/api/v1/auth/me', { headers: meHeaders, credentials: 'include', cache: 'no-store' }).catch(() => null);
+            const meJson = meRes && meRes.ok ? await meRes.json().catch(() => null) : null;
+            const meUser = meJson && meJson.data && meJson.data.user;
+            const meRoles = Array.isArray(meUser?.roles) ? meUser.roles : [];
+            if (meUser && (meRoles.includes('vendor') || meRoles.includes('partner') || meUser.role === 'vendor')) {
+              S.user = meUser;
+            }
+          }
+          if (S.user || S.authToken) {
             await loadAll(true);
           }
         } catch (e) {
           console.error(e);
+          S.profileLoadError = 'Unable to restore your partner dashboard. Please retry.';
         }
-        if (requestedStep && requestedStep !== 'dashboard') {
-          S.step = requestedStep;
-          S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-        } else if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
-          S.step = 'dashboard';
-        } else if (S.user) {
-          if (!S.vendor || (!S.vendor.category_id && !getVendorCategoryRoute()) || !S.cat) {
-            S.step = 'category';
-          } else if (!S.biz.name) {
-            S.step = 'business';
+        if (S.vendor && S.vendor.id && (hasExplicitVendorCategory(S.vendor) || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
+          if (requestedStep && requestedStep !== 'dashboard' && requestedStep !== 'category') {
+            S.step = requestedStep;
+            S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
           } else {
             S.step = 'dashboard';
           }
+        } else if (S.vendor && S.vendor.id) {
+          console.error('[PartnerAuth] Existing vendor record missing category metadata during boot:', S.vendor);
+          S.loginVendorError = 'Your vendor profile exists, but category metadata could not be resolved. Please retry or contact support.';
+          S.authTab = 'login';
+          S.step = 'login';
+        } else if (S.profileLoadError) {
+          S.loginVendorError = S.profileLoadError;
+          S.authTab = 'login';
+          S.step = 'login';
+        } else if (S.user && (S.profileConfirmedNotFound || (requestedStep && requestedStep !== 'dashboard'))) {
+          if (requestedStep && requestedStep !== 'dashboard') {
+            S.step = requestedStep;
+            S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
+          } else {
+            S.step = 'category';
+          }
+        } else if (S.user) {
+          S.loginVendorError = 'Unable to confirm your vendor profile right now. Please retry.';
+          S.authTab = 'login';
+          S.step = 'login';
         } else {
           S.step = 'login';
         }
@@ -3540,7 +3730,16 @@
       return `<section class="screen split login">
   <div class="hero">${scene(11, 'arch', 'dawn')}${brand('lg')}</div>
   <div class="login-body">
-    ${u ? `
+    ${S.loginVendorError ? `
+    <div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:12px;padding:14px;margin-bottom:16px;color:#991B1B">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">${esc(S.loginVendorError)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" data-act="retryVendorLookup" style="padding:7px 14px;font-size:12px;height:auto">Retry Opening Dashboard</button>
+        <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Sign out</button>
+      </div>
+    </div>
+    ` : ''}
+    ${u && !S.loginVendorError ? `
     <div style="background:var(--soft);border:1px solid var(--emerald);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
       <div>
         <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600">Currently Logged In</div>
@@ -3625,7 +3824,8 @@
     }
 
     function vQuestions() {
-      const c = CATS.find(x => x.k === S.cat), fs = QS[S.cat];
+      const c = CATS.find(x => x.k === S.cat) || { k: S.cat || 'vendor', n: S.cat || 'Vendor Business', biz: 'business' };
+      const fs = QS[S.cat] || [];
       const fld = f => {
         const lab = `<label class="lbl2">${f.label}${f.req ? ' <span class="req">*</span>' : ' <span class="opt">(Optional)</span>'}</label>`;
         let inner = ''; const v = S.ans[f.id];
@@ -3661,7 +3861,8 @@
     }
 
     function vReview() {
-      const c = CATS.find(x => x.k === S.cat), b = S.biz, a = S.ans, fs = QS[S.cat];
+      const c = CATS.find(x => x.k === S.cat) || { k: S.cat || 'vendor', n: S.cat || 'Vendor Business', biz: 'business' };
+      const b = S.biz, a = S.ans, fs = QS[S.cat] || [];
       const first = fs.find(f => f.t === 'select'), second = fs.filter(f => f.t === 'select')[1];
       const det = [a[first && first.id], a[second && second.id]].filter(Boolean).join(' · ') || 'Details added';
       const sub = (Array.isArray(a.spaces) && a.spaces.length) ? a.spaces.join(', ') : '';
@@ -3938,7 +4139,7 @@
       },
       headerLogin() {
         if (S.user) {
-          go(S.vendor || S.biz.name ? 'dashboard' : (S.cat ? 'business' : 'category'));
+          ACT.routeAuthenticatedPartner(false);
         } else {
           S.authTab = 'login';
           S.step = 'login';
@@ -3947,16 +4148,53 @@
           if (c) c.focus();
         }
       },
-      continueSession() {
-        if (S.vendor || S.biz.name) {
-          go('dashboard');
-        } else if (S.step && S.step !== 'login' && STEPS.includes(S.step)) {
-          go(S.step);
-        } else if (S.cat) {
-          go('business');
-        } else {
-          go('category');
+      routeAuthenticatedPartner(isRegistrationFlow = false) {
+        if (S.vendor && S.vendor.id) {
+          if (hasExplicitVendorCategory(S.vendor) || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published') {
+            S.loginVendorError = '';
+            go('dashboard');
+            return;
+          }
+          // State E: Vendor record exists in DB yet category metadata is missing/inconsistent
+          console.error('[PartnerAuth] Existing vendor record missing category metadata:', S.vendor);
+          S.loginVendorError = 'Your vendor profile exists, but category metadata could not be loaded. Please retry or contact Cloche support.';
+          S.authTab = 'login';
+          S.step = 'login';
+          render();
+          toast(S.loginVendorError);
+          return;
         }
+        // State C: API/DB lookup error — never redirect authenticated vendor to category registration!
+        if (S.profileLoadError) {
+          S.loginVendorError = S.profileLoadError;
+          S.authTab = 'login';
+          S.step = 'login';
+          render();
+          toast(S.loginVendorError);
+          return;
+        }
+        // State D: Confirmed genuine account without any vendor record yet -> continue registration
+        S.loginVendorError = '';
+        if (isRegistrationFlow || S.isNewRegistration || S.profileConfirmedNotFound === true) {
+          go('category');
+        } else {
+          S.loginVendorError = 'Unable to confirm your vendor profile right now. Please retry.';
+          S.authTab = 'login';
+          S.step = 'login';
+          render();
+          toast(S.loginVendorError);
+        }
+      },
+      async retryVendorLookup(t) {
+        await withBusy(t, 'Loading dashboard\u2026', async () => {
+          S.loginVendorError = '';
+          S.profileLoadError = '';
+          await loadAll(true);
+          ACT.routeAuthenticatedPartner(false);
+        });
+      },
+      continueSession() {
+        ACT.routeAuthenticatedPartner(false);
       },
       togglePw() { S.showPassword = !S.showPassword; render() },
       async login(t) {
@@ -3970,14 +4208,20 @@
         if (!p) { S.err.contact = 'Enter a valid email or mobile number'; return fail('Enter a valid email or mobile number'); }
         if (!S.password) { S.err.password = 'Enter your password'; return fail('Enter your password'); }
         S.err = {};
+        S.profileLoadError = '';
+        S.loginVendorError = '';
+        S.profileConfirmedNotFound = false;
+        S.isNewRegistration = false;
 
         await withBusy(t, 'Logging in\u2026', async () => {
           let authed = false;
           let authError = null;
           let apiVendor = null;
+          let apiLookupStatus = null;
+          let apiLookupError = '';
           let shouldFallbackToSupabase = false;
 
-          // 1. Call backend API login endpoint first (supports both custom DB users and Supabase Auth)
+          // 1. Call backend API login endpoint first (supports custom DB users, direct RPC fallback, and Supabase Auth)
           try {
             const bRes = await fetch('/api/v1/auth/login', {
               method: 'POST',
@@ -3994,7 +4238,10 @@
                 S.authToken = bData.data?.token || '';
                 authed = true;
                 apiVendor = bData.data?.vendor || null;
+                apiLookupStatus = bData.data?.vendorLookupStatus || null;
+                apiLookupError = bData.data?.vendorLookupError || '';
                 if (sbSess?.access_token && sbSess?.refresh_token && sb) {
+                  savePartnerSbSession(sbSess);
                   try {
                     const established = await sb.auth.setSession({
                       access_token: sbSess.access_token,
@@ -4025,6 +4272,7 @@
                 if (!error && data?.session?.access_token && data?.user) {
                   S.user = data.user;
                   S.authToken = data.session.access_token;
+                  savePartnerSbSession(data.session);
                   authed = true;
                 } else if (error && !authError) {
                   authError = error;
@@ -4041,6 +4289,7 @@
                   if (!resPhone.error && resPhone.data?.session?.access_token && resPhone.data?.user) {
                     S.user = resPhone.data.user;
                     S.authToken = resPhone.data.session.access_token;
+                    savePartnerSbSession(resPhone.data.session);
                     authed = true;
                   }
                 } catch (e) {}
@@ -4051,6 +4300,7 @@
                   if (!resEmail.error && resEmail.data?.session?.access_token && resEmail.data?.user) {
                     S.user = resEmail.data.user;
                     S.authToken = resEmail.data.session.access_token;
+                    savePartnerSbSession(resEmail.data.session);
                     authed = true;
                   }
                 } catch (e) {}
@@ -4066,13 +4316,19 @@
             if (userMsg.toLowerCase().includes('rate limit')) {
               userMsg = 'Too many attempts. Please wait a moment and try again.';
             } else if (userMsg.includes('SUPABASE_SERVICE_ROLE_KEY')) {
-              userMsg = 'Server login config requires the secret SUPABASE_SERVICE_ROLE_KEY or applying migration 20261203000001_direct_login_rpc.sql.';
+              userMsg = 'Server login config requires SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY or applying migration 20261203000001_direct_login_rpc.sql.';
             }
             S.err.password = userMsg;
             return fail(userMsg);
           }
 
-          // Successfully authenticated! Load vendor state in-memory only (do NOT leak onto main Cloche site)
+          // Mark explicit partner session so page refresh keeps authenticated vendor on their dashboard
+          try {
+            localStorage.setItem('cloche_partner_logged_in', '1');
+            if (S.authToken) sessionStorage.setItem('cloche_partner_token', S.authToken);
+          } catch (_) {}
+
+          // Successfully authenticated! Hydrate vendor state
           if (apiVendor) {
             const apiSnap = buildStateFromVendorRecord(apiVendor, p.email || S.user?.email);
             if (apiSnap) applyState(apiSnap, true);
@@ -4085,25 +4341,23 @@
             if (apiVendor.state && !S.biz.state) S.biz.state = apiVendor.state;
           }
           await loadAll(true);
-          if (apiVendor && (!S.vendor || (!S.vendor.category_id && apiVendor.category_id))) {
+          if (apiVendor && (!S.vendor || (!hasExplicitVendorCategory(S.vendor) && hasExplicitVendorCategory(apiVendor)))) {
             const apiSnap = buildStateFromVendorRecord(apiVendor, p.email || S.user?.email);
             if (apiSnap) applyState(apiSnap, true);
           }
-
-          toast('Welcome back!');
-
-          // Existing registered vendors with a saved category must go directly to their dashboard
-          if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
-            go('dashboard');
-          } else if (S.vendor && S.vendor.category_id && !S.biz.name) {
-            go('business');
-          } else if (!S.vendor || !S.vendor.category_id) {
-            go('category');
-          } else if (S.step && S.step !== 'login' && STEPS.includes(S.step)) {
-            go(S.step);
-          } else {
-            go('dashboard');
+          if (S.vendor && S.vendor.id) {
+            S.profileLoadError = '';
+            S.profileConfirmedNotFound = false;
+          } else if (apiLookupStatus === 'not_found' && !S.profileLoadError) {
+            S.profileConfirmedNotFound = true;
+          } else if (!S.profileLoadError && (apiLookupStatus === 'error' || shouldFallbackToSupabase || !S.profileConfirmedNotFound)) {
+            S.profileLoadError = apiLookupError || 'Unable to load your vendor profile right now. Please retry.';
           }
+
+          if (!S.profileLoadError && !(S.vendor && S.vendor.id && !hasExplicitVendorCategory(S.vendor))) {
+            toast('Welcome back!');
+          }
+          ACT.routeAuthenticatedPartner(false);
         });
       },
       async register(t) {
@@ -4145,6 +4399,7 @@
           let data = null;
           const serverSession = regJson?.data?.supabaseSession;
           if (serverSession?.access_token && serverSession?.refresh_token) {
+            savePartnerSbSession(serverSession);
             try {
               const setRes = await sb.auth.setSession({
                 access_token: serverSession.access_token,
@@ -4185,6 +4440,11 @@
           }
           S.user = data.user;
           S.authToken = regJson?.data?.token || '';
+          S.isNewRegistration = true;
+          try {
+            localStorage.setItem('cloche_partner_logged_in', '1');
+            if (S.authToken) sessionStorage.setItem('cloche_partner_token', S.authToken);
+          } catch (_) {}
           if (p.email) S.biz.email = p.email;
           if (phone) S.biz.phone = phone;
 
@@ -4533,9 +4793,18 @@
       menu(t, e) { e.stopPropagation(); $('#menu').classList.toggle('open') },
       async signout() {
         try { await sb.auth.signOut(); } catch (e) {}
-        try { localStorage.removeItem('cloche_active_vendor_identity'); } catch (e) {}
-        try { fetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => {}); } catch (e) {}
+        try {
+          localStorage.removeItem('cloche_active_vendor_identity');
+          localStorage.removeItem('cloche_partner_logged_in');
+          sessionStorage.removeItem('cloche_partner_token');
+          sessionStorage.removeItem('cloche_partner_sb_session');
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
+          });
+        } catch (e) {}
+        try { await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {}); } catch (e) {}
         S = freshState();
+        S.authTab = 'login';
         try { history.pushState({ s: 'login' }, '', '#login'); } catch (e) {}
         render();
         window.scrollTo(0, 0);
