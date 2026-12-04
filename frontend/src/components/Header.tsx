@@ -21,6 +21,8 @@ export function Header({ session }: HeaderProps = {}) {
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
   const isPhotographerPortal =
     pathname === "/vendor/photographer" || pathname?.startsWith("/vendor/photographer/");
+  const isVendorRegistration =
+    pathname === "/vendor/register" || pathname?.startsWith("/vendor/register/");
 
   useEffect(() => {
     document.body.classList.toggle("mobile-menu-open", isMobileMenuOpen);
@@ -183,7 +185,7 @@ export function Header({ session }: HeaderProps = {}) {
     };
   }, [session]);
 
-  if (isAuthRoute || isPhotographerPortal) return null;
+  if (isAuthRoute || isPhotographerPortal || isVendorRegistration) return null;
 
   let profileLink = "/dashboard";
   if (vendorState.isVendor || session?.role === "vendor" || session?.role === "partner") {
