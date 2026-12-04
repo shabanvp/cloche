@@ -3245,89 +3245,58 @@
           return direct;
         }
       }
-<<<<<<< HEAD
-      try {
-        const profRes = await fetch('/api/v1/vendor/profile', { credentials: 'include', cache: 'no-store' });
-        if (profRes.ok) {
-          const profJson = await profRes.json().catch(() => null);
-          const d = profJson && profJson.data;
-          if (profJson && profJson.success && d && d.vendor && d.vendor.id) {
-            const c = Array.isArray(d.contacts) && d.contacts[0] ? d.contacts[0] : {};
-            const a = Array.isArray(d.addresses) && d.addresses[0] ? d.addresses[0] : {};
-            const p = d.profile || {};
-            const catObj = d.vendor.category || null;
-            const catKey = (typeof catObj === 'object' && catObj !== null) ? (catObj.slug || catObj.name || '') : (typeof catObj === 'string' ? catObj : '');
-            const mergedVendor = {
-              id: d.vendor.id,
-              vendor_code: d.vendor.vendorCode || d.vendor.vendor_code,
-              status: d.vendor.status,
-              publication_status: d.vendor.publicationStatus || d.vendor.publication_status,
-              onboarding_stage: d.vendor.onboardingStage || d.vendor.onboarding_stage,
-              category_id: (typeof catObj === 'object' && catObj !== null ? catObj.id : null) || d.vendor.category_id || (catKey ? 'resolved' : null),
-              vendor_categories: catObj,
-              vendor_profiles: p,
-            };
-            const snap = {
-              has_vendor: true,
-              vendor: mergedVendor,
-              category_key: catKey,
-              step: (mergedVendor.category_id || catKey) ? 'dashboard' : 'category',
-              profile: {
-                business_name: p.business_name || d.vendor.boutique_name || d.vendor.name || '',
-                slug: p.slug || '',
-                about: p.about || '',
-                city: p.city || a.city || '',
-                state: p.state || a.state || '',
-                pincode: p.pincode || a.pincode || '',
-              },
-              address: { line1: a.address_line1 || '' },
-              contact: { email: c.email || S.user?.email || '', phone: c.phone || '', name: c.contact_name || d.vendor.owner_name || '' }
-            };
-            applyState(snap, keep);
-            if (S.vendor) {
-              try { localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(S.vendor)); } catch (e) {}
-            }
-            return snap;
-          }
-        }
-      } catch (e) {}
-=======
       if (S.user || S.authToken) {
         try {
           const headers = await partnerAuthHeaders();
           const profRes = await fetch('/api/v1/vendor/profile', { headers, credentials: 'include', cache: 'no-store' }).catch(() => null);
-          const profJson = profRes && profRes.ok ? await profRes.json().catch(() => null) : null;
-          const v = profJson?.data?.vendor;
-          if (profJson?.success && v && v.id) {
-            const p = profJson.data.profile || {};
-            const ct = Array.isArray(profJson.data.contacts) && profJson.data.contacts[0] ? profJson.data.contacts[0] : {};
-            const ad = Array.isArray(profJson.data.addresses) && profJson.data.addresses[0] ? profJson.data.addresses[0] : {};
-            const catObj = v.vendor_categories || v.category || {};
-            const catSlug = (catObj.slug || v.category_slug || v.category_key || v.category || '').toString().toLowerCase();
-            const st = {
-              has_vendor: true,
-              vendor: v,
-              category_key: catSlug,
-              step: (v.status === 'active' || v.publication_status === 'published') ? 'dashboard' : (v.category_id ? 'business' : 'category'),
-              profile: {
-                business_name: p.business_name || v.boutique_name || v.name || '',
-                slug: p.slug || v.slug || '',
-                about: p.about || v.description || '',
-                city: p.city || v.city || '',
-                state: p.state || v.district || '',
-                pincode: p.pincode || ''
-              },
-              contact: { email: ct.email || v.email || S.user?.email || '', phone: ct.phone || v.phone || '', name: ct.name || '' },
-              address: { line1: ad.address_line1 || '' }
-            };
-            applyState(st, keep);
-            return st;
+          if (profRes && profRes.ok) {
+            const profJson = await profRes.json().catch(() => null);
+            const d = profJson && profJson.data;
+            const v = d && d.vendor;
+            if (profJson && profJson.success && v && v.id) {
+              const p = d.profile || {};
+              const c = Array.isArray(d.contacts) && d.contacts[0] ? d.contacts[0] : {};
+              const a = Array.isArray(d.addresses) && d.addresses[0] ? d.addresses[0] : {};
+              const catObj = v.vendor_categories || v.category || null;
+              const catKey = (typeof catObj === 'object' && catObj !== null)
+                ? (catObj.slug || catObj.name || '')
+                : String(catObj || v.category_slug || v.category_key || '');
+              const mergedVendor = Object.assign({}, v, {
+                vendor_code: v.vendorCode || v.vendor_code,
+                publication_status: v.publicationStatus || v.publication_status,
+                onboarding_stage: v.onboardingStage || v.onboarding_stage,
+                category_id: (typeof catObj === 'object' && catObj !== null ? catObj.id : null) || v.category_id || (catKey ? 'resolved' : null),
+                vendor_categories: catObj,
+                vendor_profiles: p,
+              });
+              const st = {
+                has_vendor: true,
+                vendor: mergedVendor,
+                category_key: catKey.toString().toLowerCase(),
+                step: (mergedVendor.category_id || catKey) ? 'dashboard' : 'category',
+                profile: {
+                  business_name: p.business_name || v.boutique_name || v.name || '',
+                  slug: p.slug || v.slug || '',
+                  about: p.about || v.description || '',
+                  city: p.city || a.city || v.city || '',
+                  state: p.state || a.state || v.district || '',
+                  pincode: p.pincode || a.pincode || ''
+                },
+                address: { line1: a.address_line1 || '' },
+                contact: {
+                  email: c.email || v.email || S.user?.email || '',
+                  phone: c.phone || v.phone || '',
+                  name: c.contact_name || c.name || v.owner_name || ''
+                }
+              };
+              applyState(st, keep);
+              return st;
+            }
           }
         } catch (e) {
           console.warn('loadAll profile fallback note:', e);
         }
       }
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
       return null;
     }
     const PHOTOGRAPHER_CAT_ID = '5ea30983-409d-4263-b059-0061c3e583d3';
@@ -3427,13 +3396,10 @@
         ensureMehendiSession();
         return;
       }
-<<<<<<< HEAD
       if (getVendorCategoryRoute()) {
         if (S.step === 'dashboard') render();
         return;
       }
-      try { const d = await rpc('partner_dashboard'); S.dash = d; applyState(d.state, true) } catch (e) { toast(e.message) }
-=======
       try {
         let session = await getActivePartnerSession();
         let d;
@@ -3451,7 +3417,6 @@
         if (isPartnerSessionExpired(e)) redirectPartnerToLogin();
         else toast(e.message);
       }
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
       if (S.step === 'dashboard') render();
     }
     setInterval(() => { if (S.user && S.step === 'dashboard' && !S.sheet && !document.hidden && !isPhotographerPartner() && !isMehendiPartner() && !S.photoVendorOnly) loadDash() }, 60000);
@@ -3499,25 +3464,6 @@
         S.err.password = 'Your session expired. Log in again to continue.';
       }
 
-<<<<<<< HEAD
-      // If user specifically requested a step (e.g. #dashboard) and has an active profile, go there
-      if (requestedStep && requestedStep !== 'dashboard') {
-        S.step = requestedStep;
-        S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-      } else if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute())) {
-        S.step = 'dashboard';
-      } else if (S.user) {
-        // Logged-in user whose vendor onboarding is not finished -> send to category selection or business
-        if (!S.vendor || (!S.vendor.category_id && !getVendorCategoryRoute()) || !S.cat) {
-          S.step = 'category';
-        } else if (!S.biz.name) {
-          S.step = 'business';
-        } else {
-          S.step = 'dashboard';
-        }
-      } else {
-        // ALWAYS start on the first page: Create account and login page!
-=======
       // Only restore Supabase session when returning directly from OAuth callback (?code= or #access_token=)
       // Never auto-login from saved browser cookies/localStorage or /api/v1/auth/me
       const hasOAuthCallback = params.has('code') || /access_token=|refresh_token=/.test(location.hash || '');
@@ -3530,7 +3476,6 @@
         S.user = null;
         S.vendor = null;
         S.authToken = '';
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
         S.step = 'login';
       } else {
         try {
@@ -3546,15 +3491,15 @@
         if (requestedStep && requestedStep !== 'dashboard') {
           S.step = requestedStep;
           S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-        } else if (S.vendor && S.vendor.category_id && (S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
+        } else if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
           S.step = 'dashboard';
         } else if (S.user) {
-          if (!S.vendor || !S.vendor.category_id || !S.cat) {
+          if (!S.vendor || (!S.vendor.category_id && !getVendorCategoryRoute()) || !S.cat) {
             S.step = 'category';
           } else if (!S.biz.name) {
             S.step = 'business';
           } else {
-            S.step = 'category';
+            S.step = 'dashboard';
           }
         } else {
           S.step = 'login';
@@ -4028,99 +3973,6 @@
         await withBusy(t, 'Logging in\u2026', async () => {
           let authed = false;
           let authError = null;
-<<<<<<< HEAD
-
-          // 1. If email, attempt standard Supabase password login
-          if (p.email) {
-            try {
-              const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: S.password });
-              if (!error && (data?.user || data?.session)) {
-                S.user = data.user || data.session?.user;
-                authed = true;
-              } else if (error) {
-                authError = error;
-              }
-            } catch (e) {
-              authError = e;
-            }
-          }
-
-          // 2. If phone number or if email attempt not authed
-          if (!authed && p.phone) {
-            const d10 = digits10(p.phone);
-            const phVariants = [p.phone, d10, '+91' + d10];
-
-            for (const ph of phVariants) {
-              if (authed) break;
-              try {
-                const resPhone = await sb.auth.signInWithPassword({ phone: ph, password: S.password });
-                if (!resPhone.error && (resPhone.data?.user || resPhone.data?.session)) {
-                  S.user = resPhone.data.user || resPhone.data.session?.user;
-                  authed = true;
-                  break;
-                }
-              } catch (e) {}
-            }
-
-            // 2b. Try phone-based synthetic partner email
-            if (!authed) {
-              try {
-                const resEmail = await sb.auth.signInWithPassword({ email: `${d10}@partner.cloche.luxury`, password: S.password });
-                if (!resEmail.error && (resEmail.data?.user || resEmail.data?.session)) {
-                  S.user = resEmail.data.user || resEmail.data.session?.user;
-                  authed = true;
-                }
-              } catch (e) {}
-            }
-
-            // 2c. Check public.users table for email registered with this phone
-            if (!authed) {
-              try {
-                const uRes = await fetch(`${CFG.supabaseUrl}/rest/v1/users?phone=ilike.%25${d10}%25&select=email`, {
-                  headers: { apikey: CFG.supabaseAnonKey }
-                });
-                if (uRes.ok) {
-                  const uList = await uRes.json();
-                  if (Array.isArray(uList) && uList.length && uList[0]?.email) {
-                    const resDb = await sb.auth.signInWithPassword({ email: uList[0].email, password: S.password });
-                    if (!resDb.error && (resDb.data?.user || resDb.data?.session)) {
-                      S.user = resDb.data.user || resDb.data.session?.user;
-                      authed = true;
-                    }
-                  }
-                }
-              } catch (e) {}
-            }
-          }
-
-          // 3. Synchronize Next.js session cookies & fetch authoritative vendor record (/api/v1/auth/login)
-          let apiVendor = null;
-          try {
-            const bRes = await fetch('/api/v1/auth/login', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              credentials: 'include',
-              body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
-            });
-            const bData = await bRes.json().catch(() => null);
-            if (bRes.ok && bData && bData.success) {
-              const uObj = bData.data?.user || bData.user;
-              if (uObj) {
-                if (!S.user) S.user = uObj;
-                authed = true;
-                apiVendor = bData.data?.vendor || null;
-
-                // Set client Supabase session if not already active
-                const sbSess = bData.data?.supabaseSession;
-                if (sbSess?.access_token && sbSess?.refresh_token) {
-                  try {
-                    const cur = await sb.auth.getSession();
-                    if (!cur?.data?.session?.access_token) {
-                      await sb.auth.setSession({
-                        access_token: sbSess.access_token,
-                        refresh_token: sbSess.refresh_token
-                      });
-=======
           let apiVendor = null;
           let shouldFallbackToSupabase = false;
 
@@ -4149,15 +4001,10 @@
                     });
                     if (!established.error && established.data?.session?.user) {
                       S.user = established.data.session.user;
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
                     }
                   } catch (e) {}
                 }
               }
-<<<<<<< HEAD
-            } else if (!authed && bData?.error?.message) {
-              authError = new Error(bData.error.message);
-=======
             } else if (bRes.status >= 500) {
               shouldFallbackToSupabase = true;
               if (bData?.error?.message) authError = new Error(bData.error.message);
@@ -4207,10 +4054,7 @@
                   }
                 } catch (e) {}
               }
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
             }
-          } catch (e) {
-            if (!authed) console.warn('API login fallback error:', e);
           }
 
           if (!authed) {
@@ -4229,19 +4073,15 @@
 
           // Successfully authenticated! Load vendor state in-memory only (do NOT leak onto main Cloche site)
           if (apiVendor) {
-<<<<<<< HEAD
             const apiSnap = buildStateFromVendorRecord(apiVendor, p.email || S.user?.email);
             if (apiSnap) applyState(apiSnap, true);
             else S.vendor = apiVendor;
-=======
-            S.vendor = apiVendor;
             const catTok = (apiVendor.category_slug || apiVendor.category_key || apiVendor.category_name || '').toLowerCase();
-            if (catTok) S.cat = catTok;
+            if (catTok && !S.cat) S.cat = catTok;
             if (apiVendor.business_name && !S.biz.name) S.biz.name = apiVendor.business_name;
             if (apiVendor.slug && !S.slug) S.slug = apiVendor.slug;
             if (apiVendor.city && !S.biz.city) S.biz.city = apiVendor.city;
             if (apiVendor.state && !S.biz.state) S.biz.state = apiVendor.state;
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
           }
           await loadAll(true);
           if (apiVendor && (!S.vendor || (!S.vendor.category_id && apiVendor.category_id))) {
@@ -4251,13 +4091,8 @@
 
           toast('Welcome back!');
 
-<<<<<<< HEAD
           // Existing registered vendors with a saved category must go directly to their dashboard
-          if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute())) {
-=======
-          // Existing / published vendors go directly to Dashboard; incomplete onboarding resumes at next unfinished step
-          if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published' || (S.vendor.category_id && S.biz.name))) {
->>>>>>> edafee72612781555a4b7f6da085c7bbd008b51a
+          if (S.vendor && (S.vendor.category_id || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
             go('dashboard');
           } else if (S.vendor && S.vendor.category_id && !S.biz.name) {
             go('business');
