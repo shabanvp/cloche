@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
-import { getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 
 export async function GET(req: Request) {
   try {
@@ -17,8 +17,9 @@ export async function GET(req: Request) {
       );
     }
 
-    const { url, anonKey } = getSupabaseConfig();
-    if (!url || !anonKey) {
+    const { url, serviceKey, anonKey } = getSupabaseConfig();
+    const dbKey = serviceKey || anonKey;
+    if (!url || !dbKey) {
       return NextResponse.json(
         {
           success: true,
@@ -33,7 +34,7 @@ export async function GET(req: Request) {
     const userRes = await fetch(
       `${url}/rest/v1/users?id=eq.${encodeURIComponent(authUser.userId)}&select=id,email,full_name,name,phone,avatar_url,is_verified,created_at`,
       {
-        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+        headers: getSupabaseAuthHeaders(dbKey),
       }
     ).catch(() => null);
 

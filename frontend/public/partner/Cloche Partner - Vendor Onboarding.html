@@ -16,8 +16,7 @@
   <script>
     /* ====== FILL THESE IN (Supabase → Project Settings → API) ====== */
     window.CLOCHE_CONFIG = {
-      supabaseUrl: 'https://fumfjbcixcudjrnezfjl.supabase.co',
-      supabaseAnonKey: 'sb_publishable_mT0aQeCWtVzWNDCtpuA-pQ_M3rUNV53',  // publishable key (safe in browser code)
+      // Loaded from the same-origin runtime configuration endpoint.
       siteUrl: 'https://cloche.luxury',
       termsUrl: '/content/vendor-agreement',           // link to Partner Terms & Conditions
       vendorUrl: '/v/{slug}'  // public vendor page on your site; {slug} is replaced
@@ -2950,15 +2949,41 @@
 
     /* ---------- state ---------- */
     const freshState = () => ({
-      step: 'login', reached: 0, authTab: 'register', contact: '', contactShow: '', password: '', showPassword: false,
+      step: 'login', reached: 0, authTab: 'register', authToken: '', contact: '', contactShow: '', password: '', showPassword: false,
       user: null, vendor: null, slug: '', cat: 'venue', biz: { name: '', owner: '', phone: '', email: '', addr: '', city: '', state: '', pin: '', web: '', about: '' },
       ans: {}, err: {}, photos: [], docs: {}, confirm: false, ret: null, drag: false, dash: null, sheet: null,
       photoSessionReady: false, photoSessionError: '', photoVendorOnly: false
     });
     let S = freshState();
-    const CFG = window.CLOCHE_CONFIG || {};
-    const CFG_OK = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
-    const sb = CFG_OK ? supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }) : null;
+    let CFG = window.CLOCHE_CONFIG || {};
+    let CFG_OK = false;
+    let sb = null;
+    async function loadSupabaseConfig() {
+      if (!(CFG.supabaseUrl && CFG.supabaseAnonKey)) {
+        const response = await fetch('/api/v1/public/supabase-config', { cache: 'no-store' });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success || !result.data) throw new Error('Supabase runtime configuration unavailable.');
+        CFG = { ...CFG, supabaseUrl: result.data.url, supabaseAnonKey: result.data.anonKey };
+      }
+      CFG_OK = !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
+      if (CFG_OK) sb = supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true, flowType: 'pkce' } });
+    }
+
+    async function partnerAuthHeaders(extra) {
+      const headers = Object.assign({}, extra || {});
+      let supaToken = '';
+      try {
+        const sess = sb ? (await sb.auth.getSession()).data?.session : null;
+        if (sess?.access_token) supaToken = sess.access_token;
+      } catch (_) {}
+      const bearer = supaToken || S.authToken || '';
+      if (bearer) headers['Authorization'] = 'Bearer ' + bearer;
+      if (S.authToken) headers['x-auth-token'] = S.authToken;
+      if (S.user?.id) headers['x-user-id'] = S.user.id;
+      const email = (S.biz?.email || S.user?.email || '').trim().toLowerCase();
+      if (email) headers['x-user-email'] = email;
+      return headers;
+    }
 
     async function withBusy(btn, label, fn) {
       if (btn && btn.dataset.busy) return;
@@ -3105,9 +3130,6 @@
         const st = await rpc('partner_get_state');
         if (st && st.has_vendor) {
           applyState(st, keep);
-          if (S.vendor) {
-            try { localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(S.vendor)); } catch (e) {}
-          }
           return st;
         }
       } catch (e) {
@@ -3117,10 +3139,42 @@
         const direct = await fetchVendorDirect(S.user.id, S.user.email);
         if (direct && direct.has_vendor) {
           applyState(direct, keep);
-          if (S.vendor) {
-            try { localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(S.vendor)); } catch (e) {}
-          }
           return direct;
+        }
+      }
+      if (S.user || S.authToken) {
+        try {
+          const headers = await partnerAuthHeaders();
+          const profRes = await fetch('/api/v1/vendor/profile', { headers, credentials: 'include', cache: 'no-store' }).catch(() => null);
+          const profJson = profRes && profRes.ok ? await profRes.json().catch(() => null) : null;
+          const v = profJson?.data?.vendor;
+          if (profJson?.success && v && v.id) {
+            const p = profJson.data.profile || {};
+            const ct = Array.isArray(profJson.data.contacts) && profJson.data.contacts[0] ? profJson.data.contacts[0] : {};
+            const ad = Array.isArray(profJson.data.addresses) && profJson.data.addresses[0] ? profJson.data.addresses[0] : {};
+            const catObj = v.vendor_categories || v.category || {};
+            const catSlug = (catObj.slug || v.category_slug || v.category_key || v.category || '').toString().toLowerCase();
+            const st = {
+              has_vendor: true,
+              vendor: v,
+              category_key: catSlug,
+              step: (v.status === 'active' || v.publication_status === 'published') ? 'dashboard' : (v.category_id ? 'business' : 'category'),
+              profile: {
+                business_name: p.business_name || v.boutique_name || v.name || '',
+                slug: p.slug || v.slug || '',
+                about: p.about || v.description || '',
+                city: p.city || v.city || '',
+                state: p.state || v.district || '',
+                pincode: p.pincode || ''
+              },
+              contact: { email: ct.email || v.email || S.user?.email || '', phone: ct.phone || v.phone || '', name: ct.name || '' },
+              address: { line1: ad.address_line1 || '' }
+            };
+            applyState(st, keep);
+            return st;
+          }
+        } catch (e) {
+          console.warn('loadAll profile fallback note:', e);
         }
       }
       return null;
@@ -3203,8 +3257,9 @@
     }
     function setupView() {
       return `<section class="screen"><div class="setup">${brand('md')}<h1>Connect your Supabase project</h1>
-  <p class="subtitle" style="max-width:none">Open <code>index.html</code> and fill in <code>supabaseUrl</code> and <code>supabaseAnonKey</code> inside <code>window.CLOCHE_CONFIG</code>, then reload.</p></div></section>`}
+  <p class="subtitle" style="max-width:none">Supabase configuration is unavailable. Check the Vercel Supabase URL and public publishable key settings, then reload.</p></div></section>`}
     async function boot() {
+      try { await loadSupabaseConfig(); } catch (_) { app.innerHTML = setupView(); return }
       if (!CFG_OK) { app.innerHTML = setupView(); return }
       app.innerHTML = '<section class="screen"><div class="loading">Loading\u2026</div></section>';
 
@@ -3220,32 +3275,37 @@
         S.authTab = 'register';
       }
 
-      try {
-        const { data } = await sb.auth.getSession();
-        if (data && data.session) {
-          S.user = data.session.user;
-          // Load vendor data from DB into state without forcing screen change away from login
-          await loadAll(true);
-        } else if (requestedStep === 'dashboard') {
-          const ovRes = await fetch('/api/vendor/photographer/overview', { credentials: 'include', cache: 'no-store' }).catch(() => null);
-          if (ovRes && ovRes.ok) {
-            S.photoVendorOnly = true;
-            S.photoSessionReady = true;
-          }
-        }
-      } catch (e) {
-        console.error(e);
-      }
-
-      // If user specifically requested a step (e.g. #dashboard) and has an active profile, go there
-      if (requestedStep) {
-        S.step = requestedStep;
-        S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-      } else if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
-        S.step = 'dashboard';
-      } else {
-        // ALWAYS start on the first page: Create account and login page!
+      // Only restore Supabase session when returning directly from OAuth callback (?code= or #access_token=)
+      const hasOAuthCallback = params.has('code') || /access_token=|refresh_token=|error_description=/.test(location.hash || '');
+      if (!hasOAuthCallback) {
+        try {
+          Object.keys(localStorage).forEach(k => {
+            if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
+          });
+        } catch (_) {}
+        S.user = null;
+        S.vendor = null;
+        S.authToken = '';
         S.step = 'login';
+      } else {
+        try {
+          const { data } = await sb.auth.getSession();
+          if (data && data.session) {
+            S.user = data.session.user;
+            S.authToken = data.session.access_token || '';
+            await loadAll(true);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+        if (requestedStep) {
+          S.step = requestedStep;
+          S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
+        } else if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
+          S.step = 'dashboard';
+        } else {
+          S.step = 'login';
+        }
       }
 
       if (S.step === 'dashboard' && (S.user || S.photoVendorOnly)) loadDash();
@@ -3331,7 +3391,6 @@
       ${ferr('password')}
     </div>
     <div style="margin-top:16px"><button class="btn" data-act="register">Continue to Add Shop Details${ic('arrow', 18, 'arr')}</button></div>
-    <div style="margin-top:12px"><button class="btn-o" data-act="skipToDetails" style="color:var(--emerald);border-color:var(--emerald);font-weight:600;">Browse Shop &amp; Service Fields Directly${ic('chevR', 14)}</button></div>
     ${terms}
     <p class="fine">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
     `}
@@ -3386,7 +3445,7 @@
       return `<section class="screen"><div class="pad"><div class="narrow">${stepbar('gallery')}
   <h1 class="title">Upload your best work</h1><p class="subtitle">High quality photos help couples understand your style and offerings.</p>
   <button class="drop${S.drag ? ' over' : ''}" data-act="pick" id="drop">${ic('cloud', 44)}<b>Tap to upload photos</b><small>Add up to 20 photos (JPG, PNG)<br>Max 10 MB each</small></button>
-  <input type="file" id="photoIn" accept="image/jpeg,image/png" multiple hidden>
+  <input type="file" id="photoIn" accept="image/*" multiple hidden>
   ${S.photos.length ? `<div class="pgrid">${S.photos.map(p => `<div class="thumb">${p.svg || `<img src="${p.src}" alt="Uploaded work">`}<button class="rm" data-act="rm" data-id="${p.id}" aria-label="Remove photo">${ic('x', 13)}</button></div>`).join('')}${S.photos.length < 20 ? `<button class="thumb add" data-act="pick">${ic('plus', 24)}Add more</button>` : ''}</div>` : ''}
   </div></div><div class="sp"></div>${cta('Continue', 'gNext')}</section>`
     }
@@ -3398,7 +3457,7 @@
         const f = S.docs[d.k]; return `<div class="doc"><div class="row"><span class="ico">${ic('file', 18)}</span><div class="tt">${d.n}<span class="${f ? 'ok' : ''}">${f ? '✓ ' + esc(f.name) : (d.req ? '(Required)' : '(Optional)')}</span></div>${ic('chevR', 16)}</div>
    <div class="up"><button class="upbtn" data-act="pickDoc" data-k="${d.k}">${f ? 'Replace' : 'Upload file'}${ic('cloud', 15)}</button></div></div>`
       }).join('')}</div>
-  <input type="file" id="docIn" accept="application/pdf,image/jpeg,image/png" hidden>
+  <input type="file" id="docIn" accept="application/pdf,image/*" hidden>
   <p class="note">Accepted formats: PDF, JPG, PNG (Max 10 MB each)</p></div></div><div class="sp"></div>${cta('Continue', 'dNext')}</section>`
     }
 
@@ -3516,21 +3575,23 @@
         S.vendor = { id: (S.user && S.user.id) || ('vendor_' + Date.now()), name: S.biz.name || 'Vendor', category_key: S.cat, status: 'draft', completion: 40 };
       }
       const uid = (S.user && S.user.id) || ('vendor_' + Date.now());
-      let added = 0, skipped = 0;
+      let added = 0, skipped = 0, failed = 0, lastErr = '';
       toast('Uploading\u2026');
       for (const f of files) {
         if (S.photos.length >= 20) { toast('You can add up to 20 photos'); break }
-        if (!/^image\/(jpeg|png)$/.test(f.type) || f.size > MAX) { skipped++; continue }
+        const isValidImg = /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|avif|gif|heic|heif)$/i.test(f.name || '');
+        if (!isValidImg || f.size > MAX) { skipped++; continue }
         const path = `${uid}/${crypto.randomUUID()}.jpg`;
         let uploaded = false;
+        let uploadFile = f;
+        try { uploadFile = await toJpeg(f); } catch (_) { uploadFile = f; }
 
         // 1. Try direct client Supabase Storage upload
         try {
-          const blob = await toJpeg(f);
-          await putFile('partner-media', path, blob, 'image/jpeg');
+          await putFile('partner-media', path, uploadFile, uploadFile.type || 'image/jpeg');
           const url = mediaUrl('partner-media', path);
           try {
-            const r = await rpc('partner_register_media', { p_kind: 'gallery', p_doc_key: null, p_path: path, p_name: f.name, p_mime: 'image/jpeg', p_size: blob.size, p_url: url });
+            const r = await rpc('partner_register_media', { p_kind: 'gallery', p_doc_key: null, p_path: path, p_name: f.name, p_mime: uploadFile.type || 'image/jpeg', p_size: uploadFile.size, p_url: url });
             S.photos.push({ id: (r && (r.media_id || r.id)) || ('img_' + Date.now()), path, src: url });
             if (S.vendor && r && r.completion) S.vendor.completion = r.completion;
             uploaded = true;
@@ -3544,32 +3605,36 @@
           console.warn('Direct Supabase storage upload note, attempting server upload API:', e);
         }
 
-        // 2. Fallback to /api/v1/vendor/upload (uploads with backend service role & saves to database)
+        // 2. Fallback to /api/v1/vendor/upload (Supabase Storage + Cloudinary)
         if (!uploaded) {
           try {
-            const blob = await toJpeg(f);
             const fd = new FormData();
-            fd.append('file', blob, f.name);
+            fd.append('file', uploadFile, f.name);
             fd.append('kind', 'gallery');
             if (S.user && S.user.id) fd.append('user_id', S.user.id);
             if (S.vendor && S.vendor.id) fd.append('vendor_id', S.vendor.id);
-            const res = await fetch('/api/v1/vendor/upload', { method: 'POST', body: fd });
-            const data = await res.json();
+            const uploadHeaders = await partnerAuthHeaders();
+            const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', headers: uploadHeaders, body: fd });
+            const data = await res.json().catch(() => ({}));
             if (res.ok && data.success && data.data) {
               S.photos.push({ id: data.data.id, path: data.data.path, src: data.data.src || data.data.url });
               uploaded = true;
               added++; render();
+            } else {
+              lastErr = data?.error?.message || data?.error || ('HTTP ' + res.status);
             }
           } catch (serverErr) {
+            lastErr = serverErr?.message || 'Upload failed';
             console.error('Server upload fallback failed:', serverErr);
           }
         }
 
         if (!uploaded) {
-          skipped++;
+          failed++;
         }
       }
-      if (skipped) toast(`${skipped} file${skipped > 1 ? 's' : ''} skipped. Use JPG or PNG under 10 MB`);
+      if (skipped) toast(`${skipped} file${skipped > 1 ? 's' : ''} skipped. Use JPG, PNG, or WebP under 10 MB`);
+      else if (failed) toast(lastErr || `${failed} photo${failed > 1 ? 's' : ''} failed to upload. Please try again.`);
       else if (added) toast(`${added} photo${added > 1 ? 's' : ''} uploaded`);
     }
     let docKey = null;
@@ -3580,7 +3645,9 @@
         S.vendor = { id: (S.user && S.user.id) || ('vendor_' + Date.now()), name: S.biz.name || 'Vendor', category_key: S.cat, status: 'draft', completion: 40 };
       }
       const isLogo = k === 'logo';
-      const ok = isLogo ? /^image\/(jpeg|png)$/.test(f.type) : /^(application\/pdf|image\/jpeg|image\/png)$/.test(f.type);
+      const isImgDoc = /^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|avif|gif)$/i.test(f.name || '');
+      const isPdfDoc = f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '');
+      const ok = isLogo ? isImgDoc : (isPdfDoc || isImgDoc);
       if (!ok || f.size > MAX) { toast(isLogo ? 'Use a JPG or PNG under 10 MB' : 'Use a PDF, JPG or PNG under 10 MB'); return }
       toast('Uploading\u2026');
       const bucket = isLogo ? 'partner-media' : 'partner-documents';
@@ -3619,7 +3686,8 @@
           fd.append('doc_key', isLogo ? 'logo' : k);
           if (S.user && S.user.id) fd.append('user_id', S.user.id);
           if (S.vendor && S.vendor.id) fd.append('vendor_id', S.vendor.id);
-          const res = await fetch('/api/v1/vendor/upload', { method: 'POST', body: fd });
+          const docHeaders = await partnerAuthHeaders();
+          const res = await fetch('/api/v1/vendor/upload', { method: 'POST', credentials: 'include', headers: docHeaders, body: fd });
           const data = await res.json();
           if (res.ok && data.success && data.data) {
             if (isLogo) S.docs.logo = { name: f.name, path: data.data.path, url: data.data.src || data.data.url };
@@ -3675,7 +3743,6 @@
         }
       },
       togglePw() { S.showPassword = !S.showPassword; render() },
-      skipToDetails() { go('category') },
       async login(t) {
         // Read directly from DOM to capture browser password manager autofill
         const contactEl = $('#contact');
@@ -3691,103 +3758,84 @@
         await withBusy(t, 'Logging in\u2026', async () => {
           let authed = false;
           let authError = null;
-
-          // 1. If email, attempt standard Supabase password login
-          if (p.email) {
-            try {
-              const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: S.password });
-              if (!error && (data?.user || data?.session)) {
-                S.user = data.user || data.session?.user;
-                authed = true;
-              } else if (error) {
-                authError = error;
-              }
-            } catch (e) {
-              authError = e;
-            }
-          }
-
-          // 2. If phone number or if email attempt not authed
-          if (!authed && p.phone) {
-            const d10 = digits10(p.phone);
-            const phVariants = [p.phone, d10, '+91' + d10];
-
-            for (const ph of phVariants) {
-              if (authed) break;
-              try {
-                const resPhone = await sb.auth.signInWithPassword({ phone: ph, password: S.password });
-                if (!resPhone.error && (resPhone.data?.user || resPhone.data?.session)) {
-                  S.user = resPhone.data.user || resPhone.data.session?.user;
-                  authed = true;
-                  break;
-                }
-              } catch (e) {}
-            }
-
-            // 2b. Try phone-based synthetic partner email
-            if (!authed) {
-              try {
-                const resEmail = await sb.auth.signInWithPassword({ email: `${d10}@partner.cloche.luxury`, password: S.password });
-                if (!resEmail.error && (resEmail.data?.user || resEmail.data?.session)) {
-                  S.user = resEmail.data.user || resEmail.data.session?.user;
-                  authed = true;
-                }
-              } catch (e) {}
-            }
-
-            // 2c. Check public.users table for email registered with this phone
-            if (!authed) {
-              try {
-                const uRes = await fetch(`${CFG.supabaseUrl}/rest/v1/users?phone=ilike.%25${d10}%25&select=email`, {
-                  headers: { apikey: CFG.supabaseAnonKey }
-                });
-                if (uRes.ok) {
-                  const uList = await uRes.json();
-                  if (Array.isArray(uList) && uList.length && uList[0]?.email) {
-                    const resDb = await sb.auth.signInWithPassword({ email: uList[0].email, password: S.password });
-                    if (!resDb.error && (resDb.data?.user || resDb.data?.session)) {
-                      S.user = resDb.data.user || resDb.data.session?.user;
-                      authed = true;
-                    }
-                  }
-                }
-              } catch (e) {}
-            }
-          }
-
-          // 3. Fallback to backend API login endpoint (/api/v1/auth/login)
           let apiVendor = null;
-          if (!authed) {
-            try {
-              const bRes = await fetch('/api/v1/auth/login', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
-              });
-              const bData = await bRes.json();
-              if (bRes.ok && bData.success) {
-                const uObj = bData.data?.user || bData.user;
-                if (uObj) {
-                  S.user = uObj;
-                  authed = true;
-                  apiVendor = bData.data?.vendor || null;
+          let shouldFallbackToSupabase = false;
 
-                  // Set client Supabase session if returned
-                  const sbSess = bData.data?.supabaseSession;
-                  if (sbSess?.access_token && sbSess?.refresh_token) {
-                    try {
-                      await sb.auth.setSession({
-                        access_token: sbSess.access_token,
-                        refresh_token: sbSess.refresh_token
-                      });
-                    } catch (e) {}
-                  }
+          // 1. Call backend API login endpoint first
+          try {
+            const bRes = await fetch('/api/v1/auth/login', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email: p.email || p.phone || S.contact, password: S.password, role: 'vendor' })
+            });
+            const bData = await bRes.json().catch(() => ({}));
+            if (bRes.ok && bData.success) {
+              const uObj = bData.data?.user || bData.user;
+              const sbSess = bData.data?.supabaseSession;
+              if (uObj) {
+                S.user = uObj;
+                S.authToken = bData.data?.token || '';
+                authed = true;
+                apiVendor = bData.data?.vendor || null;
+                if (sbSess?.access_token && sbSess?.refresh_token && sb) {
+                  try {
+                    await sb.auth.setSession({
+                      access_token: sbSess.access_token,
+                      refresh_token: sbSess.refresh_token
+                    });
+                  } catch (e) {}
                 }
-              } else if (bData?.error?.message) {
-                authError = new Error(bData.error.message);
               }
-            } catch (e) {
-              console.warn('API login fallback error:', e);
+            } else if (bRes.status >= 500) {
+              shouldFallbackToSupabase = true;
+              if (bData?.error?.message) authError = new Error(bData.error.message);
+            } else if (bData?.error?.message) {
+              authError = new Error(bData.error.message);
+            }
+          } catch (e) {
+            shouldFallbackToSupabase = true;
+            console.warn('API login note:', e);
+          }
+
+          // 2. Fallback to direct Supabase Auth only if server API returned 5xx/network error
+          if (!authed && shouldFallbackToSupabase && sb) {
+            if (p.email) {
+              try {
+                const { data, error } = await sb.auth.signInWithPassword({ email: p.email, password: S.password });
+                if (!error && (data?.user || data?.session)) {
+                  S.user = data.user || data.session?.user;
+                  S.authToken = data.session?.access_token || '';
+                  authed = true;
+                } else if (error && !authError) {
+                  authError = error;
+                }
+              } catch (e) {
+                if (!authError) authError = e;
+              }
+            } else if (p.phone) {
+              const d10 = digits10(p.phone);
+              for (const ph of [p.phone, d10, '+91' + d10]) {
+                if (authed) break;
+                try {
+                  const resPhone = await sb.auth.signInWithPassword({ phone: ph, password: S.password });
+                  if (!resPhone.error && (resPhone.data?.user || resPhone.data?.session)) {
+                    S.user = resPhone.data.user || resPhone.data.session?.user;
+                    S.authToken = resPhone.data.session?.access_token || '';
+                    authed = true;
+                  }
+                } catch (e) {}
+              }
+              if (!authed) {
+                try {
+                  const resEmail = await sb.auth.signInWithPassword({ email: `${d10}@partner.cloche.luxury`, password: S.password });
+                  if (!resEmail.error && (resEmail.data?.user || resEmail.data?.session)) {
+                    S.user = resEmail.data.user || resEmail.data.session?.user;
+                    S.authToken = resEmail.data.session?.access_token || '';
+                    authed = true;
+                  }
+                } catch (e) {}
+              }
             }
           }
 
@@ -3798,39 +3846,38 @@
               : rawMsg;
             if (userMsg.toLowerCase().includes('rate limit')) {
               userMsg = 'Too many attempts. Please wait a moment and try again.';
+            } else if (userMsg.includes('SUPABASE_SERVICE_ROLE_KEY')) {
+              userMsg = 'Server login config requires the secret SUPABASE_SERVICE_ROLE_KEY or applying migration 20261203000001_direct_login_rpc.sql.';
             }
             S.err.password = userMsg;
             return fail(userMsg);
           }
 
-          // Successfully authenticated! Load vendor state
+          // Successfully authenticated! Load vendor state in-memory only (do NOT leak onto main Cloche site)
           if (apiVendor) {
             S.vendor = apiVendor;
+            const catTok = (apiVendor.category_slug || apiVendor.category_key || apiVendor.category_name || '').toLowerCase();
+            if (catTok) S.cat = catTok;
+            if (apiVendor.business_name && !S.biz.name) S.biz.name = apiVendor.business_name;
+            if (apiVendor.slug && !S.slug) S.slug = apiVendor.slug;
+            if (apiVendor.city && !S.biz.city) S.biz.city = apiVendor.city;
+            if (apiVendor.state && !S.biz.state) S.biz.state = apiVendor.state;
           }
           await loadAll(true);
 
-          // Save active vendor in localStorage for all Cloche components
-          const vendorStorageObj = S.vendor || {
-            id: S.user.id,
-            email: S.user.email || p.email,
-            phone: S.user.phone || p.phone,
-            role: 'vendor'
-          };
-          try {
-            localStorage.setItem('cloche_active_vendor_identity', JSON.stringify(vendorStorageObj));
-          } catch (e) {}
-
           toast('Welcome back!');
 
-          // Navigate to appropriate screen
-          if (S.vendor || S.biz.name) {
+          // Existing / published vendors go directly to Dashboard; incomplete onboarding resumes at next unfinished step
+          if (S.vendor && (S.vendor.status === 'active' || S.vendor.publication_status === 'published' || (S.vendor.category_id && S.biz.name))) {
             go('dashboard');
+          } else if (S.vendor && S.vendor.category_id && !S.biz.name) {
+            go('business');
+          } else if (!S.vendor || !S.vendor.category_id) {
+            go('category');
           } else if (S.step && S.step !== 'login' && STEPS.includes(S.step)) {
             go(S.step);
-          } else if (S.cat) {
-            go('business');
           } else {
-            go('category');
+            go('dashboard');
           }
         });
       },
@@ -3871,25 +3918,50 @@
           }
 
           let data = null;
-          try {
-            const signRes = await sb.auth.signInWithPassword({ email: email, password: S.password });
-            if (signRes?.data?.user) data = signRes.data;
-          } catch (e) {}
-          if (!data?.user && regJson?.data?.userId) {
-            data = { user: { id: regJson.data.userId, email: email, phone: phone } };
+          const serverSession = regJson?.data?.supabaseSession;
+          if (serverSession?.access_token && serverSession?.refresh_token) {
+            try {
+              const setRes = await sb.auth.setSession({
+                access_token: serverSession.access_token,
+                refresh_token: serverSession.refresh_token,
+              });
+              if (setRes?.data?.user) {
+                data = setRes.data;
+              }
+            } catch (e) {}
+            if (!data?.user && serverSession?.user) {
+              data = { session: serverSession, user: serverSession.user };
+            }
           }
-          S.user = data.user || (data.session && data.session.user);
+          if (!data?.user && (regJson?.data?.user || regJson?.data?.userId)) {
+            data = {
+              user: regJson.data.user || {
+                id: regJson.data.userId,
+                email: email,
+                phone: phone,
+                role: 'vendor',
+                roles: ['vendor'],
+              },
+            };
+          }
+          if (!data?.user) {
+            let signRes;
+            try {
+              signRes = await sb.auth.signInWithPassword({ email: email, password: S.password });
+            } catch (e) {
+              signRes = { error: e, data: null };
+            }
+            if (signRes?.error || !signRes?.data?.user) {
+              const message = signRes?.error?.message || 'Could not establish your partner session. Please try again.';
+              S.err.contact = message;
+              return fail(message);
+            }
+            data = signRes.data;
+          }
+          S.user = data.user;
+          S.authToken = regJson?.data?.token || '';
           if (p.email) S.biz.email = p.email;
           if (phone) S.biz.phone = phone;
-
-          try {
-            localStorage.setItem('cloche_active_vendor_identity', JSON.stringify({
-              id: S.user?.id,
-              email: email,
-              phone: phone,
-              role: 'vendor'
-            }));
-          } catch (e) {}
 
           toast('Account ready!');
           await loadAll(true);
@@ -3998,9 +4070,11 @@
           }
 
           try {
-            await fetch('/api/v1/vendor/register', {
+            const regHeaders = await partnerAuthHeaders({ 'Content-Type': 'application/json' });
+            const regResp = await fetch('/api/v1/vendor/register', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              credentials: 'include',
+              headers: regHeaders,
               body: JSON.stringify({
                 boutique_name: b.name,
                 owner_name: b.owner,
@@ -4014,9 +4088,18 @@
                 state: b.state,
                 pincode: b.pin || '',
                 website: bizPayload.website,
-                description: bizPayload.about
-              })
+                description: bizPayload.about,
+              }),
             });
+            const regData = await regResp.json().catch(() => null);
+            if (regResp.ok && regData?.success) {
+              if (regData.data?.vendor?.id) {
+                S.vendor = Object.assign({}, S.vendor || {}, regData.data.vendor);
+              }
+              if (regData.data?.user?.id && S.user) {
+                S.user.id = regData.data.user.id;
+              }
+            }
           } catch (apiErr) {
             console.warn('Backend API registration note:', apiErr);
           }
@@ -4050,9 +4133,10 @@
             try {
               if (S.vendor && S.vendor.id) {
                 const sp = S.ans && S.ans.start ? parseInt(String(S.ans.start).replace(/\D/g, ''), 10) : null;
+                const profHeaders = await partnerAuthHeaders({ 'Content-Type': 'application/json' });
                 fetch('/api/v1/vendor/profile', {
                   method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
+                  headers: profHeaders,
                   body: JSON.stringify({ vendorId: S.vendor.id, profile: { startingPrice: sp }, categoryDetails: S.ans })
                 }).catch(() => {});
               }
@@ -4136,11 +4220,7 @@
 
           // 2. Dedicated publish API call
           try {
-            const sess = (await sb.auth.getSession()).data?.session;
-            const headers = { 'Content-Type': 'application/json' };
-            if (sess?.access_token) headers['Authorization'] = 'Bearer ' + sess.access_token;
-            if (S.user?.id) headers['x-user-id'] = S.user.id;
-            if (userEmail) headers['x-user-email'] = userEmail;
+            const headers = await partnerAuthHeaders({ 'Content-Type': 'application/json' });
 
             const res = await fetch('/api/v1/vendor/publish', {
               method: 'POST',
@@ -4160,6 +4240,8 @@
                 about: S.biz.about,
                 startingPrice: parsedPrice,
                 photosCount: S.photos.length,
+                logoUrl: (S.docs && S.docs.logo && S.docs.logo.url) || '',
+                galleryUrls: (S.photos || []).map(x => x.src).filter(Boolean),
                 details: S.ans
               })
             });

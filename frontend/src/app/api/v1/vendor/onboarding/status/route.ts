@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
-import { getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 
 export async function GET(req: Request) {
   try {
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
     const vendorRes = await fetch(
       `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(authUser.userId)}&select=id,vendor_code,status,publication_status,onboarding_stage,profile_completion_percentage,is_verified,is_kyc_verified,vendor_categories(name,slug),vendor_profiles(*)`,
       {
-        headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` },
+        headers: getSupabaseAuthHeaders(anonKey),
       }
     );
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 import { requireAuthenticatedVendor } from "@/lib/vendorAuth";
 
 function getCategoryTable(categorySlug: string): string {
@@ -40,7 +40,7 @@ export async function GET(req: Request) {
     }
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey || anonKey;
+    const apiKey = serviceKey;
 
     if (!url || !apiKey) {
       return NextResponse.json(
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
 
     const vendorRes = await fetch(
       `${url}/rest/v1/vendors?id=eq.${encodeURIComponent(auth.vendorId)}&select=*,vendor_profiles(*,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_contacts(*),vendor_addresses(*),vendor_categories(id,name,slug),vendor_social_links(*)`,
-      { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+      { headers: getSupabaseAuthHeaders(apiKey) }
     );
 
     const vendors = vendorRes.ok ? await vendorRes.json() : [];
@@ -67,7 +67,7 @@ export async function GET(req: Request) {
 
     if ((!rawProfile || !rawProfile.business_name) && vendor.id) {
       const pDirectRes = await fetch(`${url}/rest/v1/vendor_profiles?vendor_id=eq.${encodeURIComponent(vendor.id)}&select=*`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }
+        headers: getSupabaseAuthHeaders(apiKey)
       }).catch(() => null);
       if (pDirectRes && pDirectRes.ok) {
         const pRows = await pDirectRes.json();
@@ -90,7 +90,7 @@ export async function GET(req: Request) {
 
     if ((!logoUrl || !coverUrl) && vendor.id) {
       const mediaRes = await fetch(`${url}/rest/v1/media?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=created_at.desc`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }).catch(() => null);
 
       if (mediaRes && mediaRes.ok) {
@@ -115,7 +115,7 @@ export async function GET(req: Request) {
     let galleryUrls: string[] = [];
     if (vendor.id) {
       const gRes = await fetch(`${url}/rest/v1/vendor_gallery?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=sort_order.asc,created_at.desc&select=*,media(*)`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }).catch(() => null);
       if (gRes && gRes.ok) {
         const gRows = await gRes.json();
@@ -137,7 +137,7 @@ export async function GET(req: Request) {
     let categoryDetails: any = null;
     if (vendor.id) {
       const extRes = await fetch(`${url}/rest/v1/${extensionTable}?vendor_id=eq.${encodeURIComponent(vendor.id)}&select=*`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }).catch(() => null);
 
       if (extRes && extRes.ok) {
@@ -151,7 +151,7 @@ export async function GET(req: Request) {
     // 3. Fetch current profile versions metadata
     let versions: any[] = [];
     const verRes = await fetch(`${url}/rest/v1/vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=version_number.desc&select=*`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     }).catch(() => null);
 
     if (verRes && verRes.ok) {
@@ -164,7 +164,7 @@ export async function GET(req: Request) {
     if (vendor.id) {
       const subRes = await fetch(
         `${url}/rest/v1/vendor_subscriptions?vendor_id=eq.${encodeURIComponent(vendor.id)}&status=eq.active&select=*,plan:subscription_plans(name,code)&order=created_at.desc&limit=1`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+        { headers: getSupabaseAuthHeaders(apiKey) }
       ).catch(() => null);
       if (subRes && subRes.ok) {
         const subs = await subRes.json();
@@ -240,7 +240,7 @@ export async function PUT(req: Request) {
     if (auth.response) return auth.response;
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey || anonKey;
+    const apiKey = serviceKey;
 
     if (!url || !apiKey) {
       return NextResponse.json(
@@ -275,7 +275,7 @@ export async function PUT(req: Request) {
 
     // 1. Fetch authenticated vendor core record
     const vendorRes = await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(auth.vendorId)}&select=id,user_id,publication_status,category_id`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     });
 
     if (!vendorRes.ok) {
@@ -319,7 +319,7 @@ export async function PUT(req: Request) {
     let categorySlug = "general";
     if (vendor.category_id) {
       const categoryRes = await fetch(`${url}/rest/v1/vendor_categories?id=eq.${encodeURIComponent(vendor.category_id)}&select=slug`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+        headers: getSupabaseAuthHeaders(apiKey),
       }).catch(() => null);
       if (categoryRes && categoryRes.ok) {
         const categories = await categoryRes.json();
@@ -341,12 +341,7 @@ export async function PUT(req: Request) {
         const uniqueLogoPath = `cloche/vendors/logos/${vendorId}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         const mediaRes = await fetch(`${url}/rest/v1/media`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-            Prefer: "return=representation",
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
           body: JSON.stringify({
             user_id: vendor.user_id,
             vendor_id: vendorId,
@@ -376,12 +371,7 @@ export async function PUT(req: Request) {
         const uniqueCoverPath = `cloche/vendors/covers/${vendorId}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         const mediaRes = await fetch(`${url}/rest/v1/media`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-            Prefer: "return=representation",
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
           body: JSON.stringify({
             user_id: vendor.user_id,
             vendor_id: vendorId,
@@ -426,7 +416,7 @@ export async function PUT(req: Request) {
       // Fetch existing gallery items for vendor to handle deletions and duplicates
       const existingGalleryRes = await fetch(
         `${url}/rest/v1/vendor_gallery?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,media_id,media!inner(id,cdn_url,file_path)`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+        { headers: getSupabaseAuthHeaders(apiKey) }
       ).catch(() => null);
 
       const existingGalleryItems: any[] = (existingGalleryRes && existingGalleryRes.ok) ? await existingGalleryRes.json() : [];
@@ -441,7 +431,7 @@ export async function PUT(req: Request) {
         if (!validGalleryUrls.includes(existingUrl)) {
           await fetch(`${url}/rest/v1/vendor_gallery?id=eq.${encodeURIComponent(item.id)}`, {
             method: "DELETE",
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
           }).catch(() => null);
         }
       }
@@ -452,7 +442,7 @@ export async function PUT(req: Request) {
         if (!existingUrlToItemMap.has(gUrl)) {
           let mId: string | null = null;
           const checkMediaRes = await fetch(`${url}/rest/v1/media?vendor_id=eq.${encodeURIComponent(vendorId)}&cdn_url=eq.${encodeURIComponent(gUrl)}&select=id`, {
-            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+            headers: getSupabaseAuthHeaders(apiKey),
           }).catch(() => null);
 
           if (checkMediaRes && checkMediaRes.ok) {
@@ -464,12 +454,7 @@ export async function PUT(req: Request) {
             const uniquePath = `cloche/vendors/gallery/${vendorId}/${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
             const newMediaRes = await fetch(`${url}/rest/v1/media`, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                apikey: apiKey,
-                Authorization: `Bearer ${apiKey}`,
-                Prefer: "return=representation",
-              },
+              headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
               body: JSON.stringify({
                 user_id: vendor.user_id,
                 vendor_id: vendorId,
@@ -492,12 +477,7 @@ export async function PUT(req: Request) {
           if (mId) {
             await fetch(`${url}/rest/v1/vendor_gallery`, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                apikey: apiKey,
-                Authorization: `Bearer ${apiKey}`,
-                Prefer: "return=representation",
-              },
+              headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
               body: JSON.stringify({
                 vendor_id: vendorId,
                 media_id: mId,
@@ -516,7 +496,7 @@ export async function PUT(req: Request) {
       // Check if profile row exists for this vendor
       const checkProfileRes = await fetch(
         `${url}/rest/v1/vendor_profiles?or=(vendor_id.eq.${encodeURIComponent(vendorId)},id.eq.${encodeURIComponent(vendorId)})&select=id,vendor_id,business_name`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+        { headers: getSupabaseAuthHeaders(apiKey) }
       ).catch(() => null);
 
       let existingProfileRow: any = null;
@@ -567,11 +547,7 @@ export async function PUT(req: Request) {
 
           patchRes = await fetch(`${url}/rest/v1/vendor_profiles?${filter}`, {
             method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: apiKey,
-              Authorization: `Bearer ${apiKey}`,
-            },
+            headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
             body: JSON.stringify(currentPayload),
           });
         } else {
@@ -583,12 +559,7 @@ export async function PUT(req: Request) {
           };
           patchRes = await fetch(`${url}/rest/v1/vendor_profiles`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: apiKey,
-              Authorization: `Bearer ${apiKey}`,
-              Prefer: "resolution=merge-duplicates",
-            },
+            headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }),
             body: JSON.stringify(newProfilePayload),
           });
         }
@@ -611,7 +582,7 @@ export async function PUT(req: Request) {
 
       // Read back updated row directly from Supabase DB to verify persistence
       const readbackRes = await fetch(`${url}/rest/v1/vendor_profiles?or=(vendor_id.eq.${encodeURIComponent(vendorId)},id.eq.${encodeURIComponent(vendorId)})&select=*`, {
-        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` }
+        headers: getSupabaseAuthHeaders(apiKey)
       }).catch(() => null);
       if (readbackRes && readbackRes.ok) {
         const rbRows = await readbackRes.json();
@@ -637,23 +608,14 @@ export async function PUT(req: Request) {
 
       await fetch(`${url}/rest/v1/vendor_contacts`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "resolution=merge-duplicates",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }),
         body: JSON.stringify(contactPayload),
       }).catch(() => null);
 
       if (ownerVal) {
         await fetch(`${url}/rest/v1/vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            apikey: apiKey,
-            Authorization: `Bearer ${apiKey}`,
-          },
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
           body: JSON.stringify({ contact_name: ownerVal }),
         }).catch(() => null);
       }
@@ -662,12 +624,7 @@ export async function PUT(req: Request) {
     if (address && typeof address === "object") {
       await fetch(`${url}/rest/v1/vendor_addresses`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "resolution=merge-duplicates",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }),
         body: JSON.stringify({
           vendor_id: vendorId,
           address_line1: address.addressLine1 || address.address || null,
@@ -689,12 +646,7 @@ export async function PUT(req: Request) {
     for (const link of socialLinks) {
       await fetch(`${url}/rest/v1/vendor_social_links`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "resolution=merge-duplicates",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }),
         body: JSON.stringify({
           vendor_id: vendorId,
           platform: link.platform,
@@ -872,7 +824,7 @@ export async function PUT(req: Request) {
       // Check if extension row exists in Supabase for this vendor
       const checkExtRes = await fetch(
         `${url}/rest/v1/${extensionTable}?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,vendor_id`,
-        { headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` } }
+        { headers: getSupabaseAuthHeaders(apiKey) }
       ).catch(() => null);
 
       let extExists = false;
@@ -887,21 +839,13 @@ export async function PUT(req: Request) {
         if (extExists) {
           res = await fetch(`${url}/rest/v1/${extensionTable}?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
             method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: apiKey,
-              Authorization: `Bearer ${apiKey}`,
-            },
+            headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
             body: JSON.stringify(currentExtPayload),
           }).catch((err) => null);
         } else {
           res = await fetch(`${url}/rest/v1/${extensionTable}`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: apiKey,
-              Authorization: `Bearer ${apiKey}`,
-            },
+            headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
             body: JSON.stringify(currentExtPayload),
           }).catch((err) => null);
         }
@@ -925,12 +869,7 @@ export async function PUT(req: Request) {
     const nextVersionNum = Math.floor(Date.now() / 1000);
     const verRes = await fetch(`${url}/rest/v1/vendor_profile_versions`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        Prefer: "return=representation",
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "return=representation" }),
       body: JSON.stringify({
         vendor_id: vendorId,
         version_number: nextVersionNum,
@@ -974,12 +913,7 @@ export async function PUT(req: Request) {
 
       await fetch(`${url}/rest/v1/vendor_profile_version_sections`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-          Prefer: "resolution=merge-duplicates",
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" }),
         body: JSON.stringify({
           version_id: versionId,
           section_name: "category_details",
@@ -1012,11 +946,7 @@ export async function PUT(req: Request) {
 
     await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
       body: JSON.stringify(vendorPatchPayload),
     });
 

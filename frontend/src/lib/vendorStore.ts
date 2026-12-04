@@ -679,6 +679,17 @@ export async function fetchAuthenticatedVendorFromDb(): Promise<VendorProfileDat
         } else {
           const errJson = await res.json().catch(() => ({}));
           console.error("[vendorStore] Profile API error:", res.status, errJson);
+          if (res.status === 401 || res.status === 403) {
+            return {
+              id: "",
+              name: "",
+              boutique_name: "",
+              category: "",
+              district: "",
+              city: "",
+              profile_completion_percentage: 0,
+            };
+          }
         }
       } catch (err) {
         console.error("[vendorStore] Failed to fetch authenticated vendor profile from DB:", err);

@@ -1,164 +1,139 @@
 "use client";
 
+import React from "react";
 import Link from "next/link";
-import { 
-  Building2, 
-  Camera, 
-  Shirt, 
-  Sparkles, 
-  Mail, 
-  ArrowRight, 
-  CheckCircle2, 
-  Compass,
-  CheckSquare
+import {
+  Search,
+  Columns2,
+  CalendarCheck,
+  Heart,
+  ArrowRight,
+  ChevronRight,
 } from "lucide-react";
 
 interface JourneyStep {
   number: string;
   title: string;
-  category: string;
   description: string;
   icon: React.ElementType;
   href: string;
-  ctaText: string;
 }
 
 const JOURNEY_STEPS: JourneyStep[] = [
   {
-    number: "01",
-    title: "Reserve Your Dream Venue",
-    category: "Step 1: The Foundation",
-    description: "Lock in Kerala's finest banquet halls, heritage palaces, or beachside destination lawns.",
-    icon: Building2,
+    number: "1",
+    title: "Explore",
+    description: "Discover vendors and venues",
+    icon: Search,
+    href: "/vendors",
+  },
+  {
+    number: "2",
+    title: "Compare",
+    description: "Check profiles, packages & reviews",
+    icon: Columns2,
     href: "/venues",
-    ctaText: "Browse Venues",
   },
   {
-    number: "02",
-    title: "Book Photo & Cinema",
-    category: "Step 2: Storytelling",
-    description: "Secure candid cinematographers and photographers to immortalize every ceremonial glance.",
-    icon: Camera,
-    href: "/photographers",
-    ctaText: "Find Studios",
+    number: "3",
+    title: "Book",
+    description: "Connect and finalize easily",
+    icon: CalendarCheck,
+    href: "/user/dashboard/checklist",
   },
   {
-    number: "03",
-    title: "Curate Wedding Couture",
-    category: "Step 3: Attire & Styling",
-    description: "Explore bridal lehengas, Kanchipuram silks, bespoke groom sherwanis, and bridal makeup.",
-    icon: Shirt,
-    href: "/categories/bridal-studio",
-    ctaText: "Explore Studios",
-  },
-  {
-    number: "04",
-    title: "Stage Decor & Sadya Feasts",
-    category: "Step 4: Ambiance & Food",
-    description: "Coordinate floral mandaps, ambient lighting, and traditional Kerala wedding catering feasts.",
-    icon: Sparkles,
-    href: "/categories/decor-planning",
-    ctaText: "Plan Decor & Food",
-  },
-  {
-    number: "05",
-    title: "Send Signature Invites",
-    category: "Step 5: The Announcement",
-    description: "Craft bespoke stationery suites and animated digital video invitations with live RSVP.",
-    icon: Mail,
-    href: "/digital-invitations",
-    ctaText: "Design Invites",
+    number: "4",
+    title: "Celebrate",
+    description: "Bring your dream wedding to life",
+    icon: Heart,
+    href: "/real-weddings",
   },
 ];
 
 export function WeddingPlanningJourneySection() {
   return (
-    <section className="pt-5 pb-7 md:pt-6 md:pb-9">
+    <section
+      className="pt-3 pb-6 md:pt-4 md:pb-8"
+      aria-labelledby="wedding-journey-heading"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-6 space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-0.5 rounded-full bg-white border border-[#C6A568]/20 text-[#064E43] text-xs font-bold tracking-wider uppercase shadow-2xs">
-            <Compass className="w-3.5 h-3.5 text-[#C6A568]" /> Planning Roadmap
+        <div className="rounded-2xl border border-[#E3E2D5] bg-[#F5F5ED] shadow-xs overflow-hidden flex flex-col lg:flex-row lg:items-stretch">
+          {/* Intro Header Panel (Top banner on mobile, curved left panel on desktop) */}
+          <div className="bg-[#E9EFE5] border-b border-[#DCE4D7] lg:border-b-0 px-5 py-4 sm:px-7 sm:py-5 lg:w-[270px] xl:w-[295px] lg:shrink-0 lg:rounded-r-[44px] flex flex-col justify-center text-left">
+            <h2
+              id="wedding-journey-heading"
+              className="font-display text-lg sm:text-2xl lg:text-[25px] font-bold text-[#0F4C3A] leading-tight"
+            >
+              Your Wedding
+              <br className="hidden lg:inline" /> Planning Journey
+            </h2>
+            <p className="mt-1 text-xs sm:text-[13px] text-[#3B4A42] leading-snug max-w-md">
+              Plan, book and celebrate — all in a few simple steps.
+            </p>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif text-[#242321]">
-            Your Wedding Planning Journey
-          </h2>
-          <p className="text-xs sm:text-sm text-[#242321]/65 leading-relaxed">
-            From discovering your premier venue to the final invitation send-out — simplify your wedding timeline with Cloche
-          </p>
-        </div>
 
-        {/* 5-Step Journey Horizontal Grid / Mobile Swipe */}
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {JOURNEY_STEPS.map((step, idx) => {
-            const Icon = step.icon;
-            return (
-              <div
-                key={step.number}
-                className="relative bg-white rounded-2xl p-5 border border-[#C6A568]/20 hover:border-[#064E43] transition-all shadow-xs hover:shadow-md group flex flex-col justify-between"
-              >
-                <div>
-                  {/* Step Header with Number & Icon */}
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="font-serif font-black text-xl text-[#064E43]/40 group-hover:text-[#064E43] transition-colors">
-                      {step.number}
-                    </span>
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#C6A568]/25 text-[#064E43] flex items-center justify-center shadow-2xs group-hover:bg-[#064E43] group-hover:text-white transition-colors">
-                      <Icon className="w-5 h-5" />
-                    </div>
-                  </div>
-
-                  <span className="text-[10.5px] font-bold text-[#C6A568] uppercase tracking-wider block mb-1">
-                    {step.category}
-                  </span>
-
-                  <h3 className="font-serif font-bold text-base text-[#242321] group-hover:text-[#064E43] transition-colors leading-snug mb-2">
-                    {step.title}
-                  </h3>
-
-                  <p className="text-xs text-[#242321]/65 leading-relaxed mb-4">
-                    {step.description}
-                  </p>
-                </div>
-
-                {/* Direct Category Route Link */}
+          {/* Mobile & Tablet Stepper List (< lg) */}
+          <div className="divide-y divide-[#E7E5D8] lg:hidden">
+            {JOURNEY_STEPS.map((step) => {
+              const Icon = step.icon;
+              return (
                 <Link
+                  key={step.number}
                   href={step.href}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#064E43] group-hover:text-[#C6A568] transition-colors pt-2 border-t border-black/5"
+                  className="group flex items-center gap-3.5 px-4 py-3.5 sm:px-6 hover:bg-[#EFEFE4] active:bg-[#EAEAD9] transition-colors"
                 >
-                  <span>{step.ctaText}</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                  <div className="w-10 h-10 rounded-full bg-[#FBE5B6] border border-[#EFE0B8] flex items-center justify-center text-[#1C1C17] shadow-2xs shrink-0 group-hover:bg-[#F7DA99] transition-colors">
+                    <Icon className="w-4.5 h-4.5 stroke-[1.85]" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-sm font-bold text-[#1C1C17] group-hover:text-[#0F4C3A] transition-colors">
+                      {step.number}. {step.title}
+                    </h3>
+                    <p className="text-xs text-[#494740] leading-snug truncate">
+                      {step.description}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="w-4 h-4 text-[#8C8A7B] shrink-0 group-hover:text-[#0F4C3A] group-hover:translate-x-0.5 transition-all"
+                  />
                 </Link>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Bottom Checklist Banner */}
-        <div className="mt-8 p-4 sm:p-5 rounded-2xl bg-[#064E43] text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
-          <div className="flex items-center gap-3.5 text-center sm:text-left">
-            <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-[#C6A568] shrink-0">
-              <CheckSquare className="w-5 h-5" />
-            </div>
-            <div>
-              <h4 className="font-serif font-bold text-sm sm:text-base text-white">
-                Want a personalized interactive wedding checklist?
-              </h4>
-              <p className="text-xs text-white/70">
-                Track appointments, budgets, and vendor milestones in real-time.
-              </p>
-            </div>
+              );
+            })}
           </div>
 
-          <Link
-            href="/user/dashboard/checklist"
-            className="px-5 py-2.5 rounded-full bg-[#C6A568] hover:bg-[#D4B66E] text-[#064E43] font-bold text-xs transition-all shadow-sm shrink-0 whitespace-nowrap"
-          >
-            Open Wedding Checklist
-          </Link>
-        </div>
+          {/* Laptop / Desktop Horizontal 4-Step Flow (>= lg) */}
+          <div className="hidden lg:flex flex-1 px-7 py-6 items-center justify-between gap-2">
+            {JOURNEY_STEPS.map((step, idx) => {
+              const Icon = step.icon;
+              return (
+                <React.Fragment key={step.number}>
+                  <Link
+                    href={step.href}
+                    className="group flex flex-col items-center text-center flex-1 px-1 transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    <div className="w-12 h-12 rounded-full bg-[#FBE5B6] border border-[#EFE0B8] flex items-center justify-center text-[#1C1C17] shadow-2xs group-hover:bg-[#F7DA99] transition-colors">
+                      <Icon className="w-5 h-5 stroke-[1.75]" />
+                    </div>
+                    <h3 className="mt-2.5 text-sm font-bold text-[#1C1C17] group-hover:text-[#0F4C3A] transition-colors">
+                      {step.number}. {step.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[#494740] leading-snug max-w-[165px]">
+                      {step.description}
+                    </p>
+                  </Link>
 
+                  {idx < JOURNEY_STEPS.length - 1 && (
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="w-4 h-4 text-[#B5B3A4] shrink-0"
+                    />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );

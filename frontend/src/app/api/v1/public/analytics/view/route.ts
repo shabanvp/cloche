@@ -58,8 +58,13 @@ export async function POST(req: Request) {
     });
 
     if (insertRes.error) {
-      console.error("[ANALYTICS:VIEW] Database Insert Error:", insertRes.error.message);
-      return NextResponse.json({ success: false, error: insertRes.error.message }, { status: 500 });
+      const msg = insertRes.error.message || "";
+      if (/unregistered api key|invalid api key|row-level security|permission denied/i.test(msg)) {
+        console.warn("[ANALYTICS:VIEW] Skipping view write due to auth/RLS configuration:", msg);
+        return NextResponse.json({ success: false, tracked: false }, { status: 202 });
+      }
+      console.error("[ANALYTICS:VIEW] Database Insert Error:", msg);
+      return NextResponse.json({ success: false, error: msg }, { status: 500 });
     }
 
     console.log(`[ANALYTICS:VIEW] Recorded new profile view for vendor ${vendor_id} from IP ${ip}`);

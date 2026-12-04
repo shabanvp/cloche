@@ -6,22 +6,34 @@ export interface SupabaseConfig {
   serviceKey: string;
 }
 
+export function isPublishableSupabaseKey(key: string): boolean {
+  const trimmed = key.trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith("sb_publishable_")) return true;
+  if (trimmed.split(".").length >= 2) {
+    try {
+      const base64 = trimmed.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(Buffer.from(base64, "base64").toString("utf8"));
+      if (payload?.role === "anon") return true;
+    } catch {}
+  }
+  return false;
+}
+
 export function getSupabaseConfig(): SupabaseConfig {
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    process.env.SUPABASE_URL ||
-    "https://fumfjbcixcudjrnezfjl.supabase.co";
-
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim();
+  const anonKey = (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    ""
+  ).trim();
+  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   const serviceKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    "sb_secret_UrI6GZ8y25k5U8HheVLKnQ_LRbo08ox";
-
-  const anonKey =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    serviceKey;
+    rawServiceKey && !isPublishableSupabaseKey(rawServiceKey) && rawServiceKey !== anonKey
+      ? rawServiceKey
+      : "";
 
   return {
     url,
@@ -30,36 +42,82 @@ export function getSupabaseConfig(): SupabaseConfig {
   };
 }
 
-export function isSupabaseConfigured(): boolean {
-  const config = getSupabaseConfig();
-  return Boolean(config.url && (config.serviceKey || config.anonKey));
+export function getSupabaseConfigError(options: { serviceRole?: boolean; anon?: boolean } = {}): string | null {
+  const { url, anonKey, serviceKey } = getSupabaseConfig();
+  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const missing: string[] = [];
+  const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const serverUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  if (!url) missing.push("NEXT_PUBLIC_SUPABASE_URL or SUPABASE_URL");
+  if (publicUrl && serverUrl && publicUrl !== serverUrl) {
+    missing.push("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_URL must identify the same Supabase project");
+  }
+  if (options.serviceRole && !serviceKey) {
+    if (rawServiceKey && (isPublishableSupabaseKey(rawServiceKey) || (anonKey && rawServiceKey === anonKey))) {
+      missing.push("SUPABASE_SERVICE_ROLE_KEY (currently set to a public/publishable key instead of the secret or service_role key)");
+    } else {
+      missing.push("SUPABASE_SERVICE_ROLE_KEY");
+    }
+  }
+  if (options.anon && !anonKey) {
+    missing.push("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_PUBLISHABLE_KEY, or SUPABASE_ANON_KEY");
+  }
+  return missing.length ? `Missing required Supabase environment variable(s): ${missing.join(", ")}.` : null;
 }
 
+export function isSupabaseConfigured(): boolean {
+  return getSupabaseConfigError({ anon: true }) === null;
+}
+
+let serviceKeyRejectedUntil = 0;
+
 /**
- * Lightweight Supabase REST API Query Wrapper (Using Service Key for Administrative Writes)
+ * Builds Supabase REST/Auth headers safely for both legacy JWT keys (eyJ...)
+ * and modern opaque keys (sb_secret_..., sb_publishable_...).
+ * Never places sb_* keys into Authorization: Bearer because GoTrue admin endpoints
+ * attempt to parse Bearer tokens as JWTs and reject them with 401 no_authorization.
  */
-export async function supabaseFetch<T = any>(
+export function getSupabaseAuthHeaders(
+  apiKey: string,
+  extraHeaders: Record<string, string> = {}
+): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: apiKey,
+    ...extraHeaders,
+  };
+  const hasExplicitAuth = Object.keys(extraHeaders).some(
+    (k) => k.toLowerCase() === "authorization"
+  );
+  if (!hasExplicitAuth && apiKey && !apiKey.startsWith("sb_")) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+  return headers;
+}
+
+function isInvalidApiKeyResponse(status: number, bodyText: string): boolean {
+  if (status !== 401 && status !== 403) return false;
+  const lower = bodyText.toLowerCase();
+  return lower.includes("unregistered api key") || lower.includes("invalid api key");
+}
+
+async function executeSupabaseRestFetch<T = any>(
+  url: string,
+  apiKey: string,
   endpoint: string,
   options: RequestInit = {}
-): Promise<{ data: T | null; error: Error | null }> {
-  const { url, serviceKey } = getSupabaseConfig();
-  if (!url || !serviceKey) {
-    return { data: null, error: new Error("Supabase is not configured yet.") };
-  }
-
+): Promise<{ data: T | null; error: Error | null; status?: number; rawBody?: string }> {
   let res: Response | null = null;
   let lastErr: any = null;
+  const extraHeaders: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options.headers as Record<string, string> | undefined),
+  };
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       res = await fetch(`${url}/rest/v1/${endpoint}`, {
         ...options,
         cache: options.cache || "no-store",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          ...options.headers,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, extraHeaders),
       });
       break;
     } catch (err: any) {
@@ -75,19 +133,83 @@ export async function supabaseFetch<T = any>(
   try {
     if (!res.ok) {
       const errText = await res.text();
-      return { data: null, error: new Error(`Supabase API error (${res.status}): ${errText}`) };
+      return {
+        data: null,
+        status: res.status,
+        rawBody: errText,
+        error: new Error(`Supabase API error (${res.status}): ${errText}`),
+      };
     }
 
     const text = await res.text();
     if (!text || text.trim().length === 0) {
-      return { data: null, error: null };
+      return { data: null, status: res.status, error: null };
     }
 
     const data = JSON.parse(text);
-    return { data, error: null };
+    return { data, status: res.status, error: null };
   } catch (err: any) {
-    return { data: null, error: err };
+    return { data: null, status: res.status, error: err };
   }
+}
+
+/**
+ * Lightweight Supabase REST API Query Wrapper (Using Service Key for Administrative Writes,
+ * with safe lower-privilege anon fallback for read-only GET queries when serviceKey is unregistered).
+ */
+export async function supabaseFetch<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data: T | null; error: Error | null }> {
+  const { url, serviceKey, anonKey } = getSupabaseConfig();
+  const method = (options.method || "GET").toUpperCase();
+  const canFallbackToAnon = method === "GET" && Boolean(anonKey);
+
+  if (!url) {
+    return { data: null, error: new Error(getSupabaseConfigError({ serviceRole: true }) || "Missing Supabase URL.") };
+  }
+
+  const useServiceKey = Boolean(serviceKey) && Date.now() >= serviceKeyRejectedUntil;
+  if (useServiceKey) {
+    const primary = await executeSupabaseRestFetch<T>(url, serviceKey, endpoint, options);
+    if (!primary.error) {
+      return { data: primary.data, error: null };
+    }
+    if (primary.status && isInvalidApiKeyResponse(primary.status, primary.rawBody || primary.error.message)) {
+      serviceKeyRejectedUntil = Date.now() + 60_000;
+      console.error("[SUPABASE] SUPABASE_SERVICE_ROLE_KEY rejected by Supabase (Unregistered/Invalid API key). Update it in environment variables.");
+      if (canFallbackToAnon) {
+        const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, options);
+        return { data: fallback.data, error: fallback.error };
+      }
+    }
+    return { data: primary.data, error: primary.error };
+  }
+
+  if (canFallbackToAnon) {
+    const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, options);
+    return { data: fallback.data, error: fallback.error };
+  }
+
+  const configError = getSupabaseConfigError({ serviceRole: true });
+  return {
+    data: null,
+    error: new Error(
+      configError ||
+        "SUPABASE_SERVICE_ROLE_KEY is rejected by Supabase (Unregistered API key). Update it in your environment variables."
+    ),
+  };
+}
+
+/**
+ * Public read-only Supabase REST API wrapper for unauthenticated/public endpoints.
+ * Prefers serviceKey when valid and automatically falls back to the public anon/publishable key.
+ */
+export async function supabasePublicFetch<T = any>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<{ data: T | null; error: Error | null }> {
+  return supabaseFetch<T>(endpoint, { ...options, method: "GET" });
 }
 
 // ----------------------------------------------------
@@ -101,9 +223,10 @@ export async function signUpWithSupabaseAuth(
   emailRedirectTo: string = "https://cloche-six.vercel.app/auth/callback"
 ): Promise<{ user: any | null; session: any | null; error: Error | null }> {
   const { url, anonKey, serviceKey } = getSupabaseConfig();
-  const apiKey = serviceKey || anonKey;
-  if (!url || !apiKey) {
-    return { user: null, session: null, error: new Error("Supabase credentials unconfigured.") };
+  const apiKey = anonKey;
+  const configError = getSupabaseConfigError({ anon: true });
+  if (configError || !apiKey) {
+    return { user: null, session: null, error: new Error(configError || "Missing required Supabase API key.") };
   }
 
   // 1. Prefer Admin API creation with email_confirm: true when serviceKey is available.
@@ -112,11 +235,7 @@ export async function signUpWithSupabaseAuth(
     try {
       const adminRes = await fetch(`${url}/auth/v1/admin/users`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-        },
+        headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({
           email,
           password,
@@ -146,38 +265,8 @@ export async function signUpWithSupabaseAuth(
     }
   }
 
-  // 2. Fallback to standard signup endpoint
-  try {
-    const res = await fetch(`${url}/auth/v1/signup`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: anonKey || apiKey,
-      },
-      body: JSON.stringify({
-        email,
-        password,
-        data: dataMetadata,
-        gotrue_meta_security: {},
-        options: {
-          emailRedirectTo,
-        },
-      }),
-    });
-
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const rawMsg = data.msg || data.message || data.error_description || "Supabase Auth signup failed.";
-      const cleanMsg = rawMsg.toLowerCase().includes("rate limit")
-        ? "Signup limit reached. Please wait a minute or log in if you already have an account."
-        : rawMsg;
-      return { user: null, session: null, error: new Error(cleanMsg) };
-    }
-
-    return { user: data.user || data, session: data.session || null, error: null };
-  } catch (err: any) {
-    return { user: null, session: null, error: err };
-  }
+  // Never call /auth/v1/signup because it triggers Gmail confirmation emails when mailer_autoconfirm is disabled.
+  return { user: null, session: null, error: null };
 }
 
 export async function signInWithSupabaseAuth(
@@ -185,8 +274,9 @@ export async function signInWithSupabaseAuth(
   password: string
 ): Promise<{ user: any | null; session: any | null; error: Error | null }> {
   const { url, anonKey } = getSupabaseConfig();
-  if (!url || !anonKey) {
-    return { user: null, session: null, error: new Error("Supabase credentials unconfigured.") };
+  const configError = getSupabaseConfigError({ anon: true });
+  if (configError) {
+    return { user: null, session: null, error: new Error(configError) };
   }
 
   try {
@@ -215,18 +305,15 @@ export async function signInWithSupabaseAuth(
 
 export async function deleteAdminSupabaseUser(authUserId: string): Promise<{ success: boolean; error: Error | null }> {
   const { url, serviceKey } = getSupabaseConfig();
-  if (!url || !serviceKey || !authUserId) {
-    return { success: false, error: new Error("Missing parameters for admin user deletion.") };
+  const configError = getSupabaseConfigError({ serviceRole: true });
+  if (configError || !authUserId) {
+    return { success: false, error: new Error(configError || "Missing auth user ID for admin deletion.") };
   }
 
   try {
     const res = await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(authUserId)}`, {
       method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: serviceKey,
-        Authorization: `Bearer ${serviceKey}`,
-      },
+      headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
     });
 
     if (!res.ok) {
@@ -245,8 +332,9 @@ export async function resendSupabaseAuthEmail(
   emailRedirectTo: string = "https://cloche-six.vercel.app/auth/callback"
 ): Promise<{ success: boolean; error: Error | null }> {
   const { url, anonKey } = getSupabaseConfig();
-  if (!url || !anonKey) {
-    return { success: false, error: new Error("Supabase credentials unconfigured.") };
+  const configError = getSupabaseConfigError({ anon: true });
+  if (configError) {
+    return { success: false, error: new Error(configError) };
   }
 
   try {
@@ -747,9 +835,8 @@ export async function convertQuoteToBookingInDb(quotationId: string, vendorId: s
 }
 
 export async function recordLedgerPaymentInDb(paymentData: Record<string, any>) {
-  const { url, serviceKey, anonKey } = getSupabaseConfig();
-  const apiKey = serviceKey || anonKey;
-  if (!url || !apiKey) return { data: null, error: new Error("Credentials unconfigured.") };
+  const configError = getSupabaseConfigError({ serviceRole: true });
+  if (configError) return { data: null, error: new Error(configError) };
 
   return supabaseFetch(`payment_records`, {
     method: "POST",
@@ -1280,7 +1367,9 @@ function mediaUrl(row: any) {
 
 async function resolvePublicVendor(identifier: string, options?: { includeNonActive?: boolean }) {
   const id = encodeURIComponent(identifier);
-  const statusFilter = options?.includeNonActive ? "" : "&status=eq.active";
+  const statusFilter = options?.includeNonActive
+    ? ""
+    : "&status=eq.active&publication_status=eq.published";
 
   if (UUID_RE.test(identifier)) {
     const byId = await supabaseFetch(`vendors?id=eq.${id}&deleted_at=is.null${statusFilter}&select=*,vendor_categories(name,slug)`);

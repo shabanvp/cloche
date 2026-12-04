@@ -10,6 +10,7 @@ import {
   Users,
   MapPin,
   CheckCircle2,
+  X,
 } from "lucide-react";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import { AutocompleteSearch } from "@/components/AutocompleteSearch";
@@ -17,11 +18,12 @@ import { Boutique } from "@/types";
 import { normalizeCategory } from "@/lib/categories";
 import { VendorCardImage } from "@/components/VendorCardImage";
 import { PaginationControls } from "@/components/PaginationControls";
+import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
 
 // Authoritative category resolution using verified registered database category
 function resolveCategory(boutique: Boutique): string {
   const norm = normalizeCategory((boutique as any).category || (boutique as any).category_id || boutique.tags);
-  return norm?.title || (boutique as any).category || boutique.tags || "Wedding Vendor";
+  return formatCategory(norm?.title || (boutique as any).category || boutique.tags);
 }
 
 function resolveDetailHref(boutique: Boutique): string {
@@ -44,6 +46,31 @@ const CATEGORY_FILTERS = [
 ] as const;
 
 type CategoryFilter = (typeof CATEGORY_FILTERS)[number];
+
+const KERALA_DISTRICT_ALIASES: Record<string, string[]> = {
+  ernakulam: ["ernakulam", "kochi", "fort kochi", "aluva", "angamaly", "edappally", "kakkanad", "tripunithura", "maradu", "panampilly"],
+  thiruvananthapuram: ["thiruvananthapuram", "trivandrum", "kovalam", "varkala", "attingal"],
+  thrissur: ["thrissur", "trichur", "guruvayur", "chalakudy", "irinjalakuda", "kunnamkulam"],
+  kozhikode: ["kozhikode", "calicut", "kappad", "vadakara", "beypore"],
+  alappuzha: ["alappuzha", "alleppey", "cherthala", "kayamkulam"],
+  kottayam: ["kottayam", "kumarakom", "pala", "changanassery"],
+  kannur: ["kannur", "thalassery", "payyanur"],
+  kollam: ["kollam", "quilon", "oachira", "ochira", "karunagappally"],
+  palakkad: ["palakkad", "palghat", "mannarkkad", "mannaarkad", "pattambi"],
+  malappuram: ["malappuram", "perinthalmanna", "perithalmanna", "koppam", "tirur", "manjeri", "kottakkal", "nilambur", "ponnani"],
+  wayanad: ["wayanad", "kalpetta"],
+  idukki: ["idukki", "munnar", "thodupuzha"],
+  pathanamthitta: ["pathanamthitta", "thiruvalla", "aranmula", "konni"],
+  kasaragod: ["kasaragod", "bekal", "kanhangad"],
+};
+
+function matchesDistrict(vendor: Boutique, districtName: string): boolean {
+  const key = districtName.trim().toLowerCase();
+  if (!key) return true;
+  const aliases = KERALA_DISTRICT_ALIASES[key] || [key];
+  const locText = `${vendor.city || ""} ${vendor.area || ""} ${(vendor as any).district || ""}`.toLowerCase();
+  return aliases.some((alias) => locText.includes(alias));
+}
 
 interface VendorsListingProps {
   boutiques: Boutique[];
@@ -75,16 +102,12 @@ function normalizeImageUrl(value: any): string {
 
 export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingProps) {
   const [search, setSearch] = useState("");
+  const [activeDistrict, setActiveDistrict] = useState("");
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("All");
-  const [wishlist, setWishlist] = useState<Set<string | number>>(() => {
-    if (typeof window !== "undefined") {
-      const { getWishlistItems } = require("@/lib/wishlistStore");
-      const items = getWishlistItems();
-      return new Set(items.map((i: any) => String(i.id)));
-    }
-    return new Set();
-  });
+  const [wishlist, setWishlist] = useState<Set<string | number>>(() => new Set());
   const [boutiquesList, setBoutiquesList] = useState<Boutique[]>(initialBoutiques);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
@@ -95,60 +118,99 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
     };
 
     if (typeof window !== "undefined") {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramDistrict = urlParams.get("district") || urlParams.get("city") || "";
+      const paramSearch = urlParams.get("search") || "";
+      if (paramDistrict.trim()) setActiveDistrict(paramDistrict.trim());
+      if (paramSearch.trim()) setSearch(paramSearch.trim());
+
       updateWishlistSet();
       window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
 
-      try {
-        // Client-side fetch backup (uses HTTP caching)
-        const loadRealDbVendors = async () => {
-          const mergedMap = new Map<string, any>();
-          const seenNames = new Set<string>();
-          let dbItems = initialBoutiques || [];
+      const mapListingVendor = (v: any): Boutique => {
+        const norm = normalizeCategory(v.categorySlug || v.category_slug || v.category || v.tags);
+        const catName = norm?.title || v.category || "Wedding Vendor";
+        const catSlug = v.categorySlug || v.category_slug || norm?.slug || "";
+        return {
+          id: v.id,
+          slug: v.slug || v.id,
+          boutique_name: v.name || v.boutique_name || "Wedding Vendor",
+          // Preserve the API's vendor-owned logo and cover fields explicitly.
+          // image_url is also populated for older consumers of Boutique records.
+          logo_url: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
+          profile_image: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
+          cover_image: v.coverImage || v.cover_image || "",
+          image_url: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
+          city: v.city || "",
+          area: v.state || v.district || "",
+          category: catName,
+          categorySlug: catSlug,
+          tags: catName,
+          rating: Number(v.rating || 0),
+          review_count: Number(v.reviewCount ?? v.review_count ?? 0),
+          starting_price: v.startingPrice ?? v.starting_price ?? null,
+          plan: v.plan || "Verified",
+        } as Boutique;
+      };
+
+      const loadRealDbVendors = async () => {
+        try {
+          const publicRows: any[] = [];
+          let publicAvailable = false;
 
           try {
-            const res = await fetch("/api/v1/public/vendors?limit=100", { cache: "no-store" });
-            const data = await res.json();
-            if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-              const mapped = data.data.map((v: any) => {
-                const norm = normalizeCategory(v.categorySlug || v.category);
-                const catName = norm?.title || v.category || "Wedding Vendor";
-                return {
-                  id: v.id,
-                  boutique_name: v.name,
-                  // Preserve the API's vendor-owned logo and cover fields explicitly.
-                  // image_url is also populated for older consumers of Boutique records.
-                  logo_url: v.profileImage || v.logo || v.logoUrl || "",
-                  profile_image: v.profileImage || v.logo || v.logoUrl || "",
-                  cover_image: v.coverImage || v.cover_image || "",
-                  image_url: v.profileImage || v.logo || v.logoUrl || "",
-                  city: v.city,
-                  area: v.state,
-                  category: catName,
-                  tags: catName,
-                  rating: v.rating,
-                  review_count: v.reviewCount,
-                  starting_price: v.startingPrice,
-                  plan: "Verified",
-                };
-              });
-              dbItems = [...mapped, ...dbItems];
+            for (let offset = 0; ; offset += 100) {
+              const res = await fetch(`/api/v1/public/vendors?limit=100&offset=${offset}`, { cache: "no-store" });
+              const data = await res.json().catch(() => null);
+              if (!res.ok || !data?.success || !Array.isArray(data.data)) {
+                break;
+              }
+              publicAvailable = true;
+              publicRows.push(...data.data);
+              if (data.data.length < 100) break;
             }
           } catch (_) {}
 
-          for (const item of dbItems) {
-            const id = String(item.id);
-            const name = (item.boutique_name || (item as any).name || "").trim().toLowerCase();
-            if (!mergedMap.has(id) && (!name || !seenNames.has(name))) {
-              mergedMap.set(id, item);
-              if (name) seenNames.add(name);
+          let boutiqueRows: any[] = [];
+          let boutiquesAvailable = false;
+          try {
+            const bRes = await fetch("/api/boutiques", { cache: "no-store" });
+            const bData = await bRes.json().catch(() => null);
+            if (bRes.ok && Array.isArray(bData)) {
+              boutiquesAvailable = true;
+              boutiqueRows = bData;
             }
+          } catch (_) {}
+
+          if (!publicAvailable && !boutiquesAvailable) {
+            setLoadError(true);
+            setBoutiquesList([]);
+            return;
           }
 
-          setBoutiquesList(Array.from(mergedMap.values()));
-        };
+          const uniqueMap = new Map<string, Boutique>();
+          publicRows.forEach((v) => {
+            const mapped = mapListingVendor(v);
+            uniqueMap.set(String(mapped.id), mapped);
+          });
+          boutiqueRows.forEach((b) => {
+            const idKey = String(b.id);
+            if (!uniqueMap.has(idKey)) {
+              uniqueMap.set(idKey, mapListingVendor(b));
+            }
+          });
 
-        loadRealDbVendors();
-      } catch (_) {}
+          setLoadError(false);
+          setBoutiquesList(Array.from(uniqueMap.values()));
+        } catch (_) {
+          setLoadError(true);
+          setBoutiquesList([]);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+
+      loadRealDbVendors();
     }
 
     return () => {
@@ -178,29 +240,28 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
     let result = boutiquesList;
 
     if (activeFilter !== "All") {
-      const matchMap: Record<CategoryFilter, string> = {
-        All: "",
-        Photographers: "photo",
+      const categorySlugByFilter: Record<Exclude<CategoryFilter, "All">, string> = {
+        Photographers: "photographers",
         Makeup: "makeup",
-        Decor: "decor",
-        Planners: "planner",
-        Catering: "cater",
-        Jewellery: "jewel",
-        "Bridal Wear": "bridal",
-        "Groom Wear": "groom",
+        Decor: "decor-planning",
+        Planners: "wedding-planners",
+        Catering: "caterers",
+        Jewellery: "jewellery",
+        "Bridal Wear": "bridal-studio",
+        "Groom Wear": "groom-studio",
         Mehendi: "mehendi",
-        Venues: "venue",
-        Invitations: "invitat",
+        Venues: "venues",
+        Invitations: "invitation-designers",
       };
-      const matchTerm = matchMap[activeFilter];
-      if (matchTerm) {
-        result = result.filter((b) => {
-          const tags = (b.tags || "").toLowerCase();
-          const name = (b.boutique_name || (b as any).name || "").toLowerCase();
-          const category = (b.category || "").toLowerCase();
-          return tags.includes(matchTerm) || name.includes(matchTerm) || category.includes(matchTerm);
-        });
-      }
+      const targetSlug = categorySlugByFilter[activeFilter];
+      result = result.filter((b) => {
+        const normalized = normalizeCategory((b as any).categorySlug || (b as any).category_slug || b.category || b.tags);
+        return normalized?.slug === targetSlug;
+      });
+    }
+
+    if (activeDistrict.trim()) {
+      result = result.filter((b) => matchesDistrict(b, activeDistrict));
     }
 
     if (search.trim()) {
@@ -215,12 +276,12 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
     }
 
     return result;
-  }, [boutiquesList, activeFilter, search]);
+  }, [boutiquesList, activeFilter, activeDistrict, search]);
 
   // Reset to page 1 on search or filter change
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeFilter, search]);
+  }, [activeFilter, activeDistrict, search]);
 
   // Pagination calculation
   const ITEMS_PER_PAGE = 12;
@@ -249,7 +310,7 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <AutocompleteSearch placeholder="Search vendors..." className="w-full max-w-sm sm:max-w-md md:w-[420px] lg:w-[480px]" />
+          <AutocompleteSearch placeholder="Search vendors..." className="w-full max-w-sm sm:max-w-md md:w-[420px] lg:w-[480px]" onQueryChange={setSearch} />
         </div>
       </header>
 
@@ -276,6 +337,24 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
           })}
         </div>
 
+        {/* Active District Filter Chip */}
+        {activeDistrict && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 px-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C45]/10 border border-[#0F4C45]/20 px-3.5 py-1 text-xs font-bold text-[#0F4C45]">
+              <MapPin className="w-3.5 h-3.5" />
+              District: {activeDistrict}
+              <button
+                type="button"
+                onClick={() => setActiveDistrict("")}
+                aria-label={`Clear ${activeDistrict} district filter`}
+                className="ml-1 rounded-full p-0.5 hover:bg-[#0F4C45]/15 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </span>
+          </div>
+        )}
+
         {/* Results summary and Page indicator */}
         {filtered.length > 0 && (
           <div className="flex items-center justify-between text-xs text-charcoal/60 mb-4 px-1">
@@ -290,15 +369,39 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
         )}
 
         {/* Vendor Cards Listing Grid */}
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-gold/15 shadow-sm my-8" role="status">Loading vendors…</div>
+        ) : loadError ? (
+          <div className="bg-white rounded-3xl p-12 text-center border border-amber-200 shadow-sm my-8" role="alert">
+            <h3 className="text-lg font-serif font-bold text-charcoal">Vendor listings are unavailable</h3>
+            <p className="text-xs text-charcoal/60 max-w-sm mx-auto">Please try again in a moment.</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-gold/15 shadow-sm space-y-3 my-8">
             <div className="w-14 h-14 bg-[#0F4C45]/10 text-[#0F4C45] rounded-full flex items-center justify-center mx-auto">
               <Users className="w-7 h-7" />
             </div>
             <h3 className="text-lg font-serif font-bold text-charcoal">No Vendors Found</h3>
             <p className="text-xs text-charcoal/60 max-w-sm mx-auto">
-              Try adjusting your search or filters.
+              {activeDistrict
+                ? `No verified vendors listed in ${activeDistrict} under the current filters yet.`
+                : "Try adjusting your search or filters."}
             </p>
+            {(activeDistrict || activeFilter !== "All" || search.trim()) && (
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveDistrict("");
+                    setActiveFilter("All");
+                    setSearch("");
+                  }}
+                  className="px-5 py-2 rounded-full bg-[#0F4C45] text-white text-xs font-bold hover:bg-[#0B3B2D] transition-colors cursor-pointer"
+                >
+                  Show All Kerala Vendors
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
@@ -310,15 +413,10 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
 
               // Strictly resolve LOGO image ONLY (Do NOT request or load cover images)
               const bName = boutique.boutique_name || (boutique as any).name || "Wedding Vendor";
-              const locationText = `${boutique.city || "Kochi"}${boutique.area ? `, ${boutique.area}` : ""}`;
-              const startingPrice =
-                (boutique as any).starting_price ||
-                (boutique as any).startingPrice ||
-                "Contact for pricing";
+              const locationText = formatLocation(`${boutique.city || "Kochi"}${boutique.area ? `, ${boutique.area}` : ""}`);
+              const startingPrice = formatPrice((boutique as any).starting_price || (boutique as any).startingPrice);
 
-              const overlayTag = category.includes("Venue")
-                ? (boutique.id.toString().length % 2 === 0 ? "Outdoor" : "Indoor")
-                : category;
+              const overlayTag = category;
 
               return (
                 <Link
@@ -368,7 +466,7 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
                               {Number(boutique.rating).toFixed(1)}
                             </span>
                             <span className="text-charcoal/50">
-                              ({(boutique as any).review_count ?? (boutique as any).reviewCount ?? 0} reviews)
+                              ({formatReviews((boutique as any).review_count ?? (boutique as any).reviewCount)})
                             </span>
                           </>
                         ) : (
@@ -380,13 +478,13 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
 
                       <p className="text-xs text-charcoal/60 flex items-center gap-1 truncate pt-0.5">
                         <MapPin className="h-3.5 w-3.5 text-charcoal/40 shrink-0" />
-                        <span>{locationText}</span>
+                        <span>{formatLocation(locationText)}</span>
                       </p>
                     </div>
 
                     <div className="pt-2 border-t border-gold/10 flex items-center justify-between">
                       <div>
-                        <span className="text-[10px] text-charcoal/50 block">Starts from</span>
+                        <span className="text-[10px] text-charcoal/50 block">Pricing</span>
                         <span className="text-sm font-bold text-[#0F4C45]">{startingPrice}</span>
                       </div>
                       <span className="text-xs font-bold text-[#0F4C45] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">

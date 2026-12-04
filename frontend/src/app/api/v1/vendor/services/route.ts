@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig, fetchVendorServicesFromDb, saveVendorServiceToDb, softDeleteVendorServiceFromDb } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig, fetchVendorServicesFromDb, saveVendorServiceToDb, softDeleteVendorServiceFromDb } from "@/lib/supabase";
 import { requireAuthenticatedVendor, vendorOwnsRecord } from "@/lib/vendorAuth";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -96,14 +96,14 @@ export async function POST(req: Request) {
     // Save image gallery if provided
     if (Array.isArray(images) && images.length > 0 && createdService?.id) {
       const { url, serviceKey, anonKey } = getSupabaseConfig();
-      const apiKey = serviceKey || anonKey;
+      const apiKey = serviceKey;
       if (url && apiKey) {
         for (let i = 0; i < images.length; i++) {
           const imgUrl = typeof images[i] === "string" ? images[i] : images[i].image_url;
           if (imgUrl) {
             await fetch(`${url}/rest/v1/vendor_service_images`, {
               method: "POST",
-              headers: { "Content-Type": "application/json", apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+              headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
               body: JSON.stringify({
                 service_id: createdService.id,
                 image_url: imgUrl,

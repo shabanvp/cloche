@@ -1,38 +1,40 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNavBar } from "@/components/BottomNavBar";
 import { getSession } from "@/app/actions/auth";
 import { DelayedPageTransition } from "@/components/DelayedPageTransition";
+import { SITE_URL } from "@/lib/pageMetadata";
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(`${SITE_URL}/`),
   title: {
-    default: "CLOCHE - Your Wedding, Your Way",
+    default: "Kerala Wedding Marketplace",
     template: "%s | CLOCHE",
   },
-  description: "Find the best wedding vendors, luxury boutiques, venues, and inspirations with thousands of trusted reviews.",
+  description: "Discover wedding professionals, venues, and inspiration across Kerala.",
+  alternates: { canonical: SITE_URL },
   openGraph: {
-    title: "CLOCHE - Kerala's Favourite Wedding Planning Platform",
-    description: "Find the best wedding vendors, luxury boutiques, venues, and inspirations with thousands of trusted reviews.",
-    url: "https://cloche.luxury",
-    siteName: "Cloche Weddings",
+    title: "Kerala Wedding Marketplace",
+    description: "Discover wedding professionals, venues, and inspiration across Kerala.",
+    url: SITE_URL,
+    siteName: "CLOCHE",
     locale: "en_IN",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "CLOCHE - Your Wedding, Your Way",
-    description: "Find the best wedding vendors, luxury boutiques, venues, and inspirations with thousands of trusted reviews.",
+    title: "Kerala Wedding Marketplace | CLOCHE",
+    description: "Discover wedding professionals, venues, and inspiration across Kerala.",
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
 };
 
 export default async function RootLayout({
@@ -46,12 +48,18 @@ export default async function RootLayout({
     <html
       lang="en"
       className="h-full antialiased"
+      suppressHydrationWarning
     >
       <head>
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/google-font-display -- display=block is required for ligature icon fonts. */}
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
       </head>
       <body className="min-h-full flex flex-col">
-        <DelayedPageTransition />
+        <Suspense fallback={null}>
+          <DelayedPageTransition />
+        </Suspense>
         <Header session={session} />
         {children}
         <BottomNavBar />

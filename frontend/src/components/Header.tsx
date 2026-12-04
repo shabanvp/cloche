@@ -8,7 +8,7 @@ import {
   Lightbulb, Info, CircleHelp, ArrowRight, Users, MessageCircle, CheckCircle2, Sparkles
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { fetchAuthenticatedVendorFromDb, getActiveVendorIdentity } from "@/lib/vendorStore";
+import { fetchAuthenticatedVendorFromDb } from "@/lib/vendorStore";
 
 type HeaderProps = {
   session?: { token: string; role?: string } | null;
@@ -108,6 +108,20 @@ export function Header({ session }: HeaderProps = {}) {
   useEffect(() => {
     let isMounted = true;
 
+    if (!session) {
+      setVendorState({
+        name: "",
+        category: "",
+        logo: "",
+        coverImage: "",
+        isVerified: false,
+        isVendor: false,
+      });
+      return () => {
+        isMounted = false;
+      };
+    }
+
     const applyVendorData = (identity: any) => {
       if (!isMounted || !identity) return;
       const bName = identity.name || identity.boutique_name || identity.business_name || "";
@@ -123,13 +137,7 @@ export function Header({ session }: HeaderProps = {}) {
       }
     };
 
-    // 1. Initial cached vendor check (synchronous)
-    const cached = getActiveVendorIdentity();
-    if (cached && (cached.name || cached.boutique_name)) {
-      applyVendorData(cached);
-    }
-
-    // 2. Fetch authenticated vendor's live database record
+    // Fetch authenticated vendor's live database record only when a real session exists
     fetchAuthenticatedVendorFromDb().then((identity) => {
       if (identity && (identity.name || identity.boutique_name)) {
         applyVendorData(identity);
@@ -188,11 +196,11 @@ export function Header({ session }: HeaderProps = {}) {
     { label: "Home", href: "/", icon: Home },
     { label: "Messages", href: "/messages", icon: MessageSquare },
     { label: "Venues", href: "/venues", icon: MapPin },
-    { label: "Vendors", href: "/boutiques", icon: Users },
+    { label: "Vendors", href: "/vendors", icon: Users },
     { label: "Inspiration", href: "/inspiration", icon: Lightbulb },
     { label: "Real Weddings", href: "/real-weddings", icon: BookHeart },
     { label: "Deals", href: "/deals", icon: Sparkles },
-    { label: "Aura AI Assistant", href: "/genie", icon: Sparkles },
+    { label: "Aura AI Assistant", href: "/aura", icon: Sparkles },
   ];
 
   const companyLinks = [
@@ -266,14 +274,14 @@ export function Header({ session }: HeaderProps = {}) {
         {/* Desktop Links */}
         <nav className="hidden lg:flex items-center gap-5 xl:gap-8 font-semibold text-[14px] xl:text-[15px]">
           <Link href="/venues" className={`transition-colors ${isActiveLink("/venues") ? "text-gold font-bold" : "hover:text-gold"}`}>Venues</Link>
-          <Link href="/boutiques" className={`transition-colors ${isActiveLink("/boutiques") ? "text-gold font-bold" : "hover:text-gold"}`}>Vendors</Link>
+          <Link href="/vendors" className={`transition-colors ${isActiveLink("/vendors") ? "text-gold font-bold" : "hover:text-gold"}`}>Vendors</Link>
           <Link href="/inspiration" className={`transition-colors ${isActiveLink("/inspiration") ? "text-gold font-bold" : "hover:text-gold"}`}>Inspiration</Link>
           <Link href="/real-weddings" className={`transition-colors ${isActiveLink("/real-weddings") ? "text-gold font-bold" : "hover:text-gold"}`}>Real Weddings</Link>
           <Link href="/deals" className={`transition-colors ${isActiveLink("/deals") ? "text-gold font-bold" : "hover:text-gold"}`}>Deals</Link>
           <Link 
-            href="/genie" 
+            href="/aura" 
             className={`transition-colors inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-gold/30 bg-white/5 hover:bg-white/10 ${
-              isActiveLink("/genie") || isActiveLink("/aura") ? "text-gold font-bold border-gold shadow-xs" : "text-white/90 hover:text-gold"
+              isActiveLink("/aura") ? "text-gold font-bold border-gold shadow-xs" : "text-white/90 hover:text-gold"
             }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-gold animate-pulse" />
@@ -307,6 +315,7 @@ export function Header({ session }: HeaderProps = {}) {
 
           <button 
             className="lg:hidden text-white hover:text-gold transition-colors"
+            aria-label="Open navigation menu"
             onClick={() => {
               setIsMobileMenuOpen(true);
             }}

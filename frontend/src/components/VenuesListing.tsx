@@ -16,6 +16,7 @@ import { getAllVenues, VenueDetail, venues } from "@/lib/venueData";
 import { useEffect } from "react";
 import { getCategoryFallbackImage } from "@/lib/categories";
 import { PaginationControls } from "@/components/PaginationControls";
+import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
 
 const FILTERS = ["All", "Outdoor", "Indoor", "Destination", "Luxury"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -23,17 +24,18 @@ type Filter = (typeof FILTERS)[number];
 export function VenuesListing() {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<Filter | string>("All");
-  const [wishlist, setWishlist] = useState<Set<string>>(() => {
-    if (typeof window !== "undefined") {
-      const { getWishlistItems } = require("@/lib/wishlistStore");
-      return new Set(getWishlistItems().map((i: any) => String(i.id)));
-    }
-    return new Set();
-  });
+  const [wishlist, setWishlist] = useState<Set<string>>(() => new Set());
   const [allVenuesList, setAllVenuesList] = useState<any[]>(venues);
   const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
+    const updateWishlistSet = () => {
+      const { getWishlistItems } = require("@/lib/wishlistStore");
+      setWishlist(new Set(getWishlistItems().map((i: any) => String(i.id))));
+    };
+    updateWishlistSet();
+    window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
+
     fetch("/api/v1/public/vendors?category=venues&limit=100", { cache: "no-store" })
       .then((res) => res.json())
       .then((json) => {
@@ -44,12 +46,13 @@ export function VenuesListing() {
             name: dbV.name,
             image: dbV.coverImage || dbV.logo || fallbackImg,
             image_url: dbV.coverImage || dbV.logo || fallbackImg,
-            location: dbV.city || dbV.state || "Kerala, India",
+            location: formatLocation(dbV.city, dbV.district),
             rating: dbV.rating || 4.9,
-            reviews: dbV.reviewCount || 0,
-            review_count: dbV.reviewCount || 0,
-            price_per_plate: dbV.startingPrice || "₹1,200 / plate",
-            startingPrice: dbV.startingPrice || "₹1,200 / plate",
+            reviews: dbV.reviewCount ?? 0,
+            review_count: dbV.reviewCount ?? 0,
+            price_per_plate: formatPrice(dbV.startingPrice),
+            startingPrice: formatPrice(dbV.startingPrice),
+            category: formatCategory(dbV.category),
             max_capacity: 1000,
             venue_type: "Banquet Hall & Lawns",
           }));
@@ -60,6 +63,10 @@ export function VenuesListing() {
         }
       })
       .catch((err) => console.error("Error fetching live venue vendors:", err));
+
+    return () => {
+      window.removeEventListener("cloche_wishlist_updated", updateWishlistSet);
+    };
   }, []);
 
   const filtered = useMemo(() => {
@@ -267,7 +274,7 @@ export function VenuesListing() {
                   {venue.name}
                 </p>
                 <p className="mt-0.5 text-[12px] truncate" style={{ color: "#7A6E65" }}>
-                  {venue.location}
+                  {formatLocation(venue.location)}
                 </p>
                 <div className="mt-2 flex items-center gap-1.5">
                   <Star
@@ -278,7 +285,7 @@ export function VenuesListing() {
                     {venue.rating}
                   </span>
                   <span className="text-[12px]" style={{ color: "#9A8D7D" }}>
-                    ({venue.reviews ?? venue.review_count ?? 0})
+                    ({formatReviews(venue.reviews ?? venue.review_count)})
                   </span>
                 </div>
               </div>

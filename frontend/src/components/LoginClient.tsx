@@ -112,7 +112,7 @@ export function LoginClient() {
       {showRegisteredMsg && (
         <div className="flex items-center gap-2 rounded-xl border border-emerald/30 bg-emerald/10 p-3.5 text-xs font-semibold text-[#0F4C45] animate-in fade-in">
           <span className="material-symbols-outlined text-[18px]">mark_email_unread</span>
-          <span>Account created! A verification link has been sent to your email. Please check your inbox and verify before logging in.</span>
+          <span>Account created successfully! Your account is active — log in below to continue.</span>
         </div>
       )}
 

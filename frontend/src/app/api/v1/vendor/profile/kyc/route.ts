@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
-import { getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     const { gstNumber, panNumber, identityDocUrl } = body;
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey || anonKey;
+    const apiKey = serviceKey;
 
     if (!url || !apiKey) {
       return NextResponse.json(
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
 
     // 1. Resolve Vendor Identity
     const vendorRes = await fetch(`${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(authUser.userId)}&select=id`, {
-      headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
+      headers: getSupabaseAuthHeaders(apiKey),
     });
 
     if (!vendorRes.ok) {
@@ -50,11 +50,7 @@ export async function POST(req: Request) {
     // 2. Mark vendor as KYC verified in vendors & vendor_profiles
     await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
       body: JSON.stringify({
         is_kyc_verified: true,
         is_verified: true,
@@ -64,11 +60,7 @@ export async function POST(req: Request) {
     if (gstNumber) {
       await fetch(`${url}/rest/v1/vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          apikey: apiKey,
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
         body: JSON.stringify({ gst_number: gstNumber }),
       }).catch(() => null);
     }

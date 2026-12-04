@@ -15,16 +15,15 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Supabase accessToken is required." }, { status: 400 });
     }
 
-    const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey || anonKey;
-    if (!url || !apiKey) {
-      return NextResponse.json({ error: "Supabase configuration missing." }, { status: 500 });
+    const { url, anonKey } = getSupabaseConfig();
+    if (!url || !anonKey) {
+      return NextResponse.json({ error: "Missing required Supabase environment variables: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or legacy anon-key equivalent)." }, { status: 503 });
     }
 
     // Verify Supabase session token
     const authUserRes = await fetch(`${url}/auth/v1/user`, {
       headers: {
-        apikey: anonKey || apiKey,
+        apikey: anonKey,
         Authorization: `Bearer ${accessToken}`,
       },
       cache: "no-store",
@@ -87,6 +86,11 @@ export async function POST(req: Request) {
 
     if (!vendorRow) {
       return NextResponse.json({ error: "No vendor record linked to this account." }, { status: 404 });
+    }
+
+    const vendorOwnerId = String(vendorRow.user_id || "");
+    if (vendorOwnerId !== resolvedUserId && vendorOwnerId !== authUserId) {
+      return NextResponse.json({ error: "This vendor profile is not linked to the authenticated account." }, { status: 403 });
     }
 
     const cat = Array.isArray(vendorRow.vendor_categories)

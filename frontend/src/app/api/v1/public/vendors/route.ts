@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getSupabaseConfig, supabaseFetch } from "@/lib/supabase";
+import { getSupabaseConfig, getSupabaseConfigError, supabasePublicFetch } from "@/lib/supabase";
 import { normalizeCategory } from "@/lib/categories";
+import { mapPublicVendor } from "@/lib/vendorMapper";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -72,12 +73,14 @@ async function getCachedVendorCategories(): Promise<any[]> {
     return cachedCategories.data;
   }
   try {
-    const catRes = await supabaseFetch(`vendor_categories?select=id,name,slug`);
+    const catRes = await supabasePublicFetch(`vendor_categories?select=id,name,slug`);
+    if (catRes.error) throw catRes.error;
     const data = Array.isArray(catRes.data) ? catRes.data : [];
     cachedCategories = { data, timestamp: now };
     return data;
   } catch (err) {
-    return cachedCategories?.data || [];
+    if (cachedCategories?.data) return cachedCategories.data;
+    throw err;
   }
 }
 
@@ -89,29 +92,28 @@ export async function GET(req: Request) {
     const city = searchParams.get("city") || "";
     const search = searchParams.get("search") || "";
     const minRating = Number(searchParams.get("rating") || 0);
-    const limit = Number(searchParams.get("limit") || 24);
+    const limit = Number(searchParams.get("limit") || 100);
     const offset = Number(searchParams.get("offset") || 0);
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey || anonKey;
+    const configError = !url || (!serviceKey && !anonKey)
+      ? getSupabaseConfigError({ anon: true }) || "Missing Supabase credentials."
+      : null;
 
-    if (!url || !apiKey) {
+    if (configError) {
       return NextResponse.json(
-        { success: false, statusCode: 500, error: { code: "CONFIG_ERROR", message: "Database credentials unconfigured." } },
-        { status: 500 }
+        { success: false, statusCode: 503, error: { code: "CONFIG_ERROR", message: configError } },
+        { status: 503 }
       );
     }
 
-    // Build PostgREST query: Active vendors are visible on public pages
-    let filter = `deleted_at=is.null&or=(status.eq.active,publication_status.eq.published)`;
+    // A vendor is public only after both account approval and profile publication.
+    let filter = `deleted_at=is.null&status=eq.active&publication_status=eq.published`;
     
     // Add category filter if provided
     if (categorySlug && categorySlug.toLowerCase() !== "all") {
       const targetNorm = normalizeCategory(categorySlug);
       const targetCanonicalSlug = targetNorm?.slug || categorySlug.toLowerCase().trim();
-      if (targetCanonicalSlug === "photographers") {
-        filter = `deleted_at=is.null&status=eq.active&publication_status=eq.published`;
-      }
       const matchingSlugs = getMatchingSlugs(targetCanonicalSlug);
       const allCats = await getCachedVendorCategories();
       const matchedCatIds = allCats
@@ -141,15 +143,18 @@ export async function GET(req: Request) {
       filter += `&id=eq.${encodeURIComponent(vendorIdParam)}`;
     }
 
-    const endpoint = `vendors?${filter}&select=id,vendor_code,status,publication_status,is_verified,is_kyc_verified,created_at,vendor_categories(id,name,slug),vendor_profiles(*,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_contacts(*),vendor_services(id,name,base_price,pricing_type),vendor_gallery(id,media(cdn_url,file_path)),vendor_social_links(*),catering_details(*)&order=created_at.desc&limit=${limit}&offset=${offset}`;
+    // Public read-only query; uses server service role when valid and safely falls back to anon key.
+    // Keep both the publication gate and selected columns explicit; never return raw Supabase rows to callers.
+    const endpoint = `vendors?${filter}&select=id,vendor_code,status,publication_status,is_verified,created_at,vendor_categories(id,name,slug),vendor_profiles(id,vendor_id,business_name,slug,tagline,about,city,state,rating,review_count,starting_price,logo_media_id,cover_media_id,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_services(id,name,base_price,pricing_type),vendor_gallery(id,media(cdn_url)),vendor_social_links(platform,url),catering_details(*)&order=created_at.desc&limit=${limit}&offset=${offset}`;
 
-    const res = await supabaseFetch(endpoint);
+    const res = await supabasePublicFetch(endpoint);
     console.log(`[DB:FETCH] public_vendors filter=${filter} rows=${Array.isArray(res.data) ? res.data.length : 0} ms=${Date.now() - startTime}`);
 
     if (res.error || !Array.isArray(res.data)) {
+      console.error("[PUBLIC_VENDORS_API] Supabase query failed:", res.error?.message || "Invalid response");
       return NextResponse.json(
-        { success: true, statusCode: 200, data: [], count: 0 },
-        { status: 200 }
+        { success: false, statusCode: 502, error: { code: "VENDOR_QUERY_FAILED", message: "Vendor listings are temporarily unavailable." } },
+        { status: 502 }
       );
     }
 
@@ -160,66 +165,78 @@ export async function GET(req: Request) {
           : v.vendor_profiles && typeof v.vendor_profiles === "object"
           ? v.vendor_profiles
           : {};
-      const contact =
-        Array.isArray(v.vendor_contacts) && v.vendor_contacts.length > 0
-          ? v.vendor_contacts[0]
-          : v.vendor_contacts && typeof v.vendor_contacts === "object"
-          ? v.vendor_contacts
-          : {};
       const gallery = Array.isArray(v.vendor_gallery) ? v.vendor_gallery : [];
       const services = Array.isArray(v.vendor_services) ? v.vendor_services : [];
       const socialList = Array.isArray(v.vendor_social_links) ? v.vendor_social_links : [];
       const cateringDetail = Array.isArray(v.catering_details) && v.catering_details.length > 0 ? v.catering_details[0] : {};
 
-      const vNorm = normalizeCategory(v.vendor_categories?.slug || v.vendor_categories?.name || v.category_id);
-      const catTitle = vNorm?.title || v.vendor_categories?.name || "Vendor";
-      const catSlug = vNorm?.slug || v.vendor_categories?.slug || "general";
-
       const galleryCover = gallery.length > 0 ? (gallery[0]?.media?.cdn_url || "") : "";
       const coverImg = profile.cover_media?.cdn_url || profile.cover_image || galleryCover || "";
       const logoImg = profile.logo_media?.cdn_url || profile.logo_url || coverImg || "";
-      const startingPrice = services.length > 0 ? Math.min(...services.map((s: any) => Number(s.base_price || 0)).filter((p: number) => p > 0)) : (profile.starting_price || 0);
+      const validServicePrices = services.map((s: any) => Number(s.base_price || 0)).filter((p: number) => Number.isFinite(p) && p > 0);
+      const startingPrice = validServicePrices.length > 0 ? Math.min(...validServicePrices) : (profile.starting_price || 0);
 
-      const instagram = socialList.find((s: any) => s.platform === "instagram")?.url || contact.instagram || "";
-      const facebook = socialList.find((s: any) => s.platform === "facebook")?.url || contact.facebook || "";
-      const youtube = socialList.find((s: any) => s.platform === "youtube")?.url || contact.youtube || "";
-      const website = socialList.find((s: any) => s.platform === "website")?.url || contact.website || "";
+      const instagram = socialList.find((s: any) => s.platform === "instagram")?.url || "";
+      const facebook = socialList.find((s: any) => s.platform === "facebook")?.url || "";
+      const youtube = socialList.find((s: any) => s.platform === "youtube")?.url || "";
+      const website = socialList.find((s: any) => s.platform === "website")?.url || "";
+
+      const mapped = mapPublicVendor({
+        ...v,
+        vendor_profiles: profile,
+        vendor_services: services,
+        id: v.id,
+        vendorCode: v.vendor_code,
+        slug: profile.slug || v.vendor_code || v.id,
+        name: profile.business_name,
+        city: profile.city,
+        district: profile.district,
+        state: profile.state,
+        rating: profile.rating,
+        reviewCount: profile.review_count,
+        startingPrice: startingPrice > 0 ? startingPrice : profile.starting_price,
+        logo: logoImg,
+        coverImage: coverImg,
+      });
 
       return {
         id: v.id,
         vendorCode: v.vendor_code,
-        slug: profile.slug || v.vendor_code || v.id,
+        slug: mapped.slug,
         name: profile.business_name || "Unnamed Vendor",
-        category: catTitle,
-        categorySlug: catSlug,
-        city: profile.city || "Kochi",
-        state: profile.state || "Kerala",
-        rating: Number(profile.rating ?? 0),
-        reviewCount: Number(profile.review_count ?? 0),
-        startingPrice: startingPrice > 0 ? `₹${startingPrice.toLocaleString("en-IN")}` : "Contact for pricing",
+        category: mapped.category,
+        categorySlug: mapped.categorySlug,
+        city: mapped.city,
+        district: mapped.district,
+        state: mapped.state,
+        rating: mapped.rating,
+        reviewCount: mapped.reviewCount,
+        startingPrice: mapped.startingPrice,
         logo: logoImg,
         logoUrl: logoImg,
         profileImage: logoImg,
         coverImage: coverImg,
         about: profile.about || "",
         tagline: profile.tagline || "",
-        colorTheme: profile.color_theme || "emerald",
-        galleryLayout: profile.gallery_layout || "grid",
-        introVideo: profile.intro_video_url || "",
         instagram,
         facebook,
         youtube,
         website,
-        cuisineTypes: cateringDetail.cuisine_types || profile.cuisine_types || [],
+        cuisineTypes: cateringDetail.cuisine_types || cateringDetail.cuisines_offered || profile.cuisine_types || [],
         serviceTypes: cateringDetail.service_types || profile.service_types || [],
         serviceLocations: cateringDetail.service_locations || profile.service_locations || [],
-        guestCapacity: cateringDetail.guest_capacity || profile.guest_capacity || "",
+        guestCapacity:
+          cateringDetail.guest_capacity ||
+          (cateringDetail.min_cater_capacity && cateringDetail.max_cater_capacity
+            ? `${cateringDetail.min_cater_capacity} - ${cateringDetail.max_cater_capacity} Guests`
+            : cateringDetail.max_cater_capacity
+            ? `Up to ${cateringDetail.max_cater_capacity} Guests`
+            : "") ||
+          profile.guest_capacity ||
+          "",
         cateringSpecialities: cateringDetail.catering_specialities || profile.catering_specialities || [],
-        isVerified: Boolean(v.is_verified || v.is_kyc_verified),
-        membershipBadge: v.plan || profile.plan || "Verified",
-        isFeatured: Boolean(v.is_featured || profile.is_featured),
-        phone: contact.phone || "",
-        whatsapp: contact.whatsapp || "",
+        isVerified: Boolean(v.is_verified),
+        membershipBadge: "Verified",
       };
     });
 
@@ -256,8 +273,8 @@ export async function GET(req: Request) {
   } catch (err: any) {
     console.error("[PUBLIC_VENDORS_API] Error:", err);
     return NextResponse.json(
-      { success: false, statusCode: 500, error: { code: "SERVER_ERROR", message: err.message } },
-      { status: 500 }
+      { success: false, statusCode: 502, error: { code: "VENDOR_QUERY_FAILED", message: "Vendor listings are temporarily unavailable." } },
+      { status: 502 }
     );
   }
 }

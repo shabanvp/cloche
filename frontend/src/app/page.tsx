@@ -8,170 +8,125 @@ import { AutocompleteSearch } from "@/components/AutocompleteSearch";
 import { DigitalInvitationsSection } from "@/components/DigitalInvitationsSection";
 import { HomepageVendorCard, VendorCardItem } from "@/components/HomepageVendorCard";
 import { PopularNearYouSection } from "@/components/PopularNearYouSection";
+import { VendorsByDistrictSection } from "@/components/VendorsByDistrictSection";
 import { PhotographersForYouSection } from "@/components/PhotographersForYouSection";
 import { WeddingPlanningJourneySection } from "@/components/WeddingPlanningJourneySection";
 import { Sparkles, Plus, ArrowRight, Star, Heart, Flame } from "lucide-react";
-import { HOMEPAGE_CATEGORY_STRIP, normalizeCategory } from "@/lib/categories";
+import { HOMEPAGE_CATEGORY_STRIP } from "@/lib/categories";
 import { VendorCardSkeleton } from "@/components/skeletons/VendorCardSkeleton";
 import { WeddingInspirationSection } from "@/components/WeddingInspirationSection";
+import { formatLocation, formatPrice } from "@/lib/format";
+import { mapPublicVendor } from "@/lib/vendorMapper";
 
 export const dynamic = "force-dynamic";
 
-function mapBoutiqueVendor(b: any): VendorCardItem {
-  const norm = normalizeCategory(b.category);
-  const rawPrice = b.starting_price || b.startingPrice;
-  const amount = Number(String(rawPrice || "").replace(/[^\d.]/g, ""));
-  const startingPrice = !rawPrice ? "Contact for pricing" : typeof rawPrice === "string" && rawPrice.startsWith("â‚¹")
-    ? rawPrice : !isNaN(amount) && amount > 0 ? `â‚¹${amount.toLocaleString("en-IN")}` : String(rawPrice);
+function mapHomepageVendor(source: Record<string, unknown>): VendorCardItem {
+  const vendor = mapPublicVendor(source);
   return {
-    id: String(b.id), slug: b.slug || String(b.id), name: b.name || b.boutique_name || "Luxury Boutique",
-    category: norm?.title || b.category || "Wedding Vendor", categorySlug: norm?.slug || b.categorySlug || "vendors",
-    city: b.city || "Kerala", rating: Number(b.rating || 0), reviewCount: Number(b.review_count || 0),
-    startingPrice, coverImage: b.cover_image || "", profileImage: b.profile_image || b.logo || "",
+    id: String(vendor.id),
+    slug: String(vendor.slug),
+    name: String(vendor.name),
+    category: String(vendor.category),
+    categorySlug: String(vendor.categorySlug),
+    city: formatLocation(vendor.city, vendor.district),
+    rating: Number(vendor.rating || 0),
+    reviewCount: Number(vendor.reviewCount || 0),
+    createdAt: String(vendor.created_at || vendor.createdAt || ""),
+    startingPrice: formatPrice(vendor.startingPrice),
+    coverImage: String(vendor.coverImage || ""),
+    profileImage: String(vendor.profileImage || vendor.logo || ""),
   };
+}
+
+function hasVendorPhoto(vendor: VendorCardItem): boolean {
+  return Boolean((vendor.coverImage || vendor.profileImage || vendor.logo || "").trim());
+}
+
+function rankVendors(vendors: VendorCardItem[]): VendorCardItem[] {
+  return [...vendors].sort((left, right) => {
+    const leftRated = left.rating > 0 && (left.reviewCount || 0) > 0 ? 1 : 0;
+    const rightRated = right.rating > 0 && (right.reviewCount || 0) > 0 ? 1 : 0;
+    if (rightRated !== leftRated) return rightRated - leftRated;
+
+    const leftPhoto = hasVendorPhoto(left) ? 1 : 0;
+    const rightPhoto = hasVendorPhoto(right) ? 1 : 0;
+    if (rightPhoto !== leftPhoto) return rightPhoto - leftPhoto;
+
+    return (
+      right.rating - left.rating ||
+      (right.reviewCount || 0) - (left.reviewCount || 0) ||
+      (Date.parse(right.createdAt || "") || 0) - (Date.parse(left.createdAt || "") || 0)
+    );
+  });
 }
 
 export default function Home() {
   const [allVendors, setAllVendors] = useState<VendorCardItem[]>([]);
-  const [trendingVendors, setTrendingVendors] = useState<VendorCardItem[]>([]);
-  const [featuredVendors, setFeaturedVendors] = useState<VendorCardItem[]>([]);
+  const [topRatedVendors, setTopRatedVendors] = useState<VendorCardItem[]>([]);
+  const [moreVendors, setMoreVendors] = useState<VendorCardItem[]>([]);
   const [vendorsLoading, setVendorsLoading] = useState(true);
-  // Fetch real registered vendors and boutiques concurrently.
+  const [vendorsError, setVendorsError] = useState(false);
+  // Fetch the public vendor catalog and legacy boutique catalog concurrently.
   useEffect(() => {
     let isMounted = true;
 
     async function loadData() {
-      try {
-        const boutiquesRequest = fetch("/api/boutiques")
-          .then(async (response) => {
-            if (!response.ok) return null;
-            const rows: any[] = await response.clone().json();
-            if (isMounted && Array.isArray(rows) && rows.length > 0) {
-              const quickVendors = rows.map(mapBoutiqueVendor);
-              setAllVendors(quickVendors);
-              setTrendingVendors(quickVendors.slice(0, 4));
-              setVendorsLoading(false);
-            }
-            return response;
-          })
-          .catch(() => null);
-        const vRes = await fetch("/api/v1/public/vendors?limit=16").catch(() => null);
+      const results = await Promise.allSettled([
+        fetch("/api/v1/public/vendors?limit=100").then(async (response) => {
+          if (!response.ok) throw new Error("Public vendor request failed");
+          return response.json();
+        }),
+        fetch("/api/boutiques").then(async (response) => {
+          if (!response.ok) throw new Error("Boutique request failed");
+          return response.json();
+        }),
+      ]);
 
-        if (!isMounted) return;
+      if (!isMounted) return;
+      const publicData = results[0].status === "fulfilled" && results[0].value?.success && Array.isArray(results[0].value.data)
+        ? results[0].value.data.map((vendor: Record<string, unknown>) => mapHomepageVendor(vendor))
+        : [];
+      const boutiqueData = results[1].status === "fulfilled" && Array.isArray(results[1].value)
+        ? results[1].value.map((vendor: Record<string, unknown>) => mapHomepageVendor(vendor))
+        : [];
+      const sourceAvailable = publicData.length > 0 || boutiqueData.length > 0 ||
+        (results[0].status === "fulfilled" && results[0].value?.success) ||
+        (results[1].status === "fulfilled" && Array.isArray(results[1].value));
 
-        // Process vendors & boutiques
-        let allPublicVendors: VendorCardItem[] = [];
-        if (vRes) {
-          try {
-            const data = await vRes.json();
-            if (data.success && Array.isArray(data.data) && data.data.length > 0) {
-              allPublicVendors = data.data.map((v: any) => {
-                const norm = normalizeCategory(v.categorySlug || v.category);
-                const catTitle = norm?.title || v.category || "Wedding Expert";
-                const catSlug = norm?.slug || v.categorySlug || "vendors";
+      const uniqueVendors = new Map<string, VendorCardItem>();
+      [...publicData, ...boutiqueData].forEach((vendor) => {
+        if (!uniqueVendors.has(vendor.id)) uniqueVendors.set(vendor.id, vendor);
+      });
 
-                return {
-                  id: v.id,
-                  slug: v.slug || v.id,
-                  name: v.name || "Verified Vendor",
-                  category: catTitle,
-                  categorySlug: catSlug,
-                  city: v.city || "Kerala",
-                  rating: Number(v.rating || 0),
-                  reviewCount: Number(v.reviewCount || 0),
-                  startingPrice: v.startingPrice || "Contact for pricing",
-                  coverImage: v.coverImage || "",
-                  profileImage: v.profileImage || v.logo || "",
-                };
-              });
-            }
-          } catch (e) {}
-        }
+      const ranked = rankVendors(Array.from(uniqueVendors.values()));
+      const ratedWithPhoto = ranked.filter(
+        (vendor) => vendor.rating > 0 && (vendor.reviewCount || 0) > 0 && hasVendorPhoto(vendor)
+      );
+      const otherWithPhoto = ranked.filter(
+        (vendor) => hasVendorPhoto(vendor) && !ratedWithPhoto.some((r) => r.id === vendor.id)
+      );
+      const fallbackRated = ranked.filter(
+        (vendor) => !ratedWithPhoto.some((r) => r.id === vendor.id) && !otherWithPhoto.some((o) => o.id === vendor.id)
+      );
+      const topRated = [...ratedWithPhoto, ...otherWithPhoto, ...fallbackRated].slice(0, 4);
+      const topIds = new Set(topRated.map((vendor) => vendor.id));
 
-        // Let Popular Near You render as soon as the primary vendor API responds.
-        // Boutique enrichment continues in parallel afterward.
-        if (allPublicVendors.length > 0) {
-          setAllVendors(allPublicVendors);
-          setTrendingVendors(allPublicVendors.slice(0, 4));
-          setFeaturedVendors(allPublicVendors.slice(4, 8));
-        }
-        if (allPublicVendors.length > 0) setVendorsLoading(false);
-
-        const bRes = await boutiquesRequest;
-        if (!isMounted) return;
-
-        let boutiqueVendors: VendorCardItem[] = [];
-        if (bRes) {
-          try {
-            const bData = await bRes.json();
-            if (Array.isArray(bData) && bData.length > 0) {
-              boutiqueVendors = bData.map((b: any) => {
-                const norm = normalizeCategory(b.category);
-                const catTitle = norm?.title || b.category || "Wedding Vendor";
-                const catSlug = norm?.slug || b.categorySlug || "vendors";
-
-                return {
-                  id: String(b.id),
-                  slug: b.slug || String(b.id),
-                  name: b.name || b.boutique_name || "Luxury Boutique",
-                  category: catTitle,
-                  categorySlug: catSlug,
-                  city: b.city || "Kerala",
-                  rating: Number(b.rating || 0),
-                  reviewCount: Number(b.review_count || 0),
-                  startingPrice: (() => {
-                    const raw = b.starting_price || b.startingPrice;
-                    if (!raw) return "Contact for pricing";
-                    if (typeof raw === "string" && raw.startsWith("₹")) return raw;
-                    const num = Number(String(raw).replace(/[^\d.]/g, ""));
-                    return !isNaN(num) && num > 0 ? `₹${num.toLocaleString("en-IN")}` : String(raw);
-                  })(),
-                  coverImage: b.cover_image || "",
-                  profileImage: b.profile_image || b.logo || "",
-                };
-              });
-            }
-          } catch (e) {}
-        }
-
-        // Set Trending Vendors (Top 4)
-        const trending = allPublicVendors.length > 0 ? allPublicVendors.slice(0, 4) : boutiqueVendors.slice(0, 4);
-        setTrendingVendors(trending);
-
-        // Deduplicate Featured Vendors
-        const trendingIds = new Set(trending.map((t) => String(t.id).toLowerCase()));
-        const trendingSlugs = new Set(trending.map((t) => (t.slug || "").toLowerCase()));
-
-        const candidates = [...allPublicVendors.slice(4), ...boutiqueVendors];
-        const deduplicatedFeatured = candidates.filter(
-          (v) => !trendingIds.has(String(v.id).toLowerCase()) && !trendingSlugs.has((v.slug || "").toLowerCase())
-        );
-
-        setFeaturedVendors(deduplicatedFeatured.slice(0, 4));
-
-        // Combined unique list for Popular Near You local discovery
-        const combinedMap = new Map<string, VendorCardItem>();
-        [...allPublicVendors, ...boutiqueVendors].forEach((v) => {
-          if (!combinedMap.has(v.id)) {
-            combinedMap.set(v.id, v);
-          }
-        });
-        setAllVendors(Array.from(combinedMap.values()));
-
-      } catch (err) {
-        console.error("Failed to load homepage data:", err);
-      } finally {
-        if (isMounted) {
-          setVendorsLoading(false);
-        }
-      }
+      setAllVendors(ranked);
+      setTopRatedVendors(topRated);
+      setMoreVendors(ranked.filter((vendor) => !topIds.has(vendor.id)).slice(0, 4));
+      setVendorsError(!sourceAvailable);
+      setVendorsLoading(false);
     }
 
-    loadData();
+    loadData().catch((error) => {
+      console.error("Failed to load homepage vendor data:", error);
+      if (isMounted) {
+        setVendorsError(true);
+        setVendorsLoading(false);
+      }
+    });
 
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, []);
 
   const categories = [
@@ -244,7 +199,7 @@ export default function Home() {
   return (
     <>
       <main className="pb-20 w-full overflow-x-hidden">
-        
+
         {/* Hero Section */}
         <section className="relative h-[480px] md:h-[520px] w-full flex flex-col justify-end">
           <div className="absolute inset-0 overflow-hidden rounded-b-3xl bg-charcoal">
@@ -259,7 +214,7 @@ export default function Home() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/10"></div>
           </div>
-          
+
           <div className="relative z-10 max-w-7xl mx-auto w-full p-6 md:p-10 space-y-4">
             <h1 className="text-white text-4xl md:text-5xl font-extrabold tracking-tight font-display max-w-2xl">
               Where Every Wedding Begins
@@ -267,7 +222,7 @@ export default function Home() {
             <p className="text-white/90 text-lg md:text-xl max-w-xl font-light">
               Find the best wedding vendors with thousands of trusted reviews
             </p>
-            
+
             <div className="mt-6 max-w-xl">
               <AutocompleteSearch placeholder="Search for vendors, venues, or boutiques..." />
             </div>
@@ -279,7 +234,7 @@ export default function Home() {
           <div className="mb-4">
             <h2 className="text-xl md:text-2xl font-bold text-on-surface font-display">Popular Searches</h2>
           </div>
-          
+
           {/* Responsive Layout: Scrollable on mobile (< md), Full clean grid on Laptop/Desktop (>= md) */}
           <div className="flex overflow-x-auto hide-scrollbar gap-4 md:grid md:grid-cols-4 lg:grid-cols-9 md:gap-6 md:overflow-visible">
             {HOMEPAGE_CATEGORY_STRIP.map((item) => (
@@ -296,7 +251,10 @@ export default function Home() {
         </section>
 
         {/* ── SECTION A: POPULAR NEAR YOU (LOCAL CITY-FILTERED DISCOVERY) ── */}
-        <PopularNearYouSection vendors={allVendors} loading={vendorsLoading} />
+        <PopularNearYouSection vendors={allVendors} loading={vendorsLoading} error={vendorsError} />
+
+        {/* ── VENDORS BY DISTRICT (KERALA 14 DISTRICTS) ── */}
+        <VendorsByDistrictSection />
 
         {/* Wedding Categories */}
         <section className="pt-3 pb-6 md:pt-4 md:pb-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -310,12 +268,11 @@ export default function Home() {
           {/* Grid: 4 cards on Mobile (< md), 6 cards on Laptop/Desktop (>= md) */}
           <div className="space-y-4 md:space-y-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-6">
             {categories.slice(0, 6).map((cat, idx) => (
-              <Link 
-                key={cat.title} 
-                href={cat.href} 
-                className={`${cat.bgColor} rounded-2xl overflow-hidden flex h-36 md:h-44 shadow-sm hover:shadow-md transition-all group ${
-                  idx >= 4 ? "hidden md:flex" : "flex"
-                }`}
+              <Link
+                key={cat.title}
+                href={cat.href}
+                className={`${cat.bgColor} rounded-2xl overflow-hidden flex h-36 md:h-44 shadow-sm hover:shadow-md transition-all group ${idx >= 4 ? "hidden md:flex" : "flex"
+                  }`}
               >
                 <div className="flex-1 p-5 md:p-6 flex flex-col justify-center">
                   <div className="flex items-center gap-1 font-bold text-on-primary-container text-lg md:text-xl font-display group-hover:text-primary transition-colors">
@@ -324,10 +281,10 @@ export default function Home() {
                   <p className="text-on-surface-variant text-xs md:text-sm mt-1.5 line-clamp-2">{cat.subtitle}</p>
                 </div>
                 <div className="w-1/2 relative overflow-hidden">
-                  <img 
-                    className="w-full h-full object-cover rounded-l-[40%] group-hover:scale-105 transition-transform duration-500" 
-                    src={cat.img} 
-                    alt={cat.alt} 
+                  <img
+                    className="w-full h-full object-cover rounded-l-[40%] group-hover:scale-105 transition-transform duration-500"
+                    src={cat.img}
+                    alt={cat.alt}
                   />
                 </div>
               </Link>
@@ -345,18 +302,18 @@ export default function Home() {
         <AdBanner placement="Homepage Between Categories" />
 
         {/* ── TRENDING THIS WEEK SECTION (STANDARDIZED WITH HOMEPAGE VENDOR CARDS) ── */}
-        <section className="pt-3 pb-6 md:pt-4 md:pb-8">
+        {(vendorsLoading || vendorsError || topRatedVendors.length > 0) && <section className="pt-3 pb-6 md:pt-4 md:pb-8">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="mb-4 flex justify-between items-end">
               <div>
                 <span className="text-[11px] font-bold text-[#C6A568] uppercase tracking-wider block mb-1">
-                  Verified Top Rated
+                  Ranked by ratings, reviews, and listing recency
                 </span>
                 <h2 className="text-2xl md:text-3xl font-bold text-charcoal font-display">
-                  Trending This Week
+                  Top Rated Vendors
                 </h2>
               </div>
-              <Link href="/boutiques" className="hidden sm:inline-flex items-center gap-1 text-sm font-bold text-[#064E43] hover:text-[#C6A568] transition-colors">
+              <Link href="/vendors" className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#064E43] hover:text-[#C6A568] transition-colors shrink-0">
                 View All <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -367,20 +324,21 @@ export default function Home() {
                   <VendorCardSkeleton key={i} />
                 ))}
               </div>
-            ) : trendingVendors.length > 0 ? (
+            ) : vendorsError ? (
+              <p role="status" className="rounded-xl bg-amber-50 p-5 text-center text-sm text-amber-900">We couldn’t load vendors right now. Please try again shortly.</p>
+            ) : topRatedVendors.length > 0 ? (
               <div className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-4 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible pb-2">
-                {trendingVendors.map((vendor, index) => (
+                {topRatedVendors.map((vendor, index) => (
                   <HomepageVendorCard
                     key={vendor.id}
                     vendor={vendor}
                     rankBadge={index + 1}
-                    isTrending={true}
                   />
                 ))}
               </div>
             ) : null}
           </div>
-        </section>
+        </section>}
 
         {/* Digital Wedding Invitations Section */}
         <DigitalInvitationsSection />
@@ -412,8 +370,8 @@ export default function Home() {
                   <span className="text-sm md:text-base font-medium">Get Free Interactive Checklist</span>
                 </li>
               </ul>
-              <Link 
-                href="/download" 
+              <Link
+                href="/download"
                 className="inline-block bg-white text-primary px-8 py-3.5 rounded-full font-bold text-sm shadow-lg hover:bg-gray-100 transition-all hover:scale-105 active:scale-95"
               >
                 Download App
@@ -429,15 +387,15 @@ export default function Home() {
         </section>
 
         {/* ── REAL FEATURED VENDORS (STANDARDIZED WITH HOMEPAGE VENDOR CARDS) ── */}
-        <section className="pt-3 pb-6 md:pt-4 md:pb-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {(vendorsLoading || vendorsError || moreVendors.length > 0) && <section className="pt-3 pb-6 md:pt-4 md:pb-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex justify-between items-end">
             <div>
               <span className="text-[11px] font-bold text-[#C6A568] uppercase tracking-wider block mb-1">
-                Handpicked Excellence
+                Ranked by ratings, reviews, and listing recency
               </span>
-              <h2 className="text-2xl font-bold text-on-surface font-display">Featured Vendors</h2>
+              <h2 className="text-2xl font-bold text-on-surface font-display">More Wedding Professionals</h2>
             </div>
-            <Link href="/boutiques" className="text-primary text-sm font-bold hover:underline flex items-center gap-1">
+            <Link href="/vendors" className="text-primary text-sm font-bold hover:underline flex items-center gap-1">
               View All <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -448,21 +406,16 @@ export default function Home() {
                 <VendorCardSkeleton key={i} />
               ))}
             </div>
-          ) : featuredVendors.length > 0 ? (
+          ) : vendorsError ? (
+            <p role="status" className="rounded-xl bg-amber-50 p-5 text-center text-sm text-amber-900">We couldn’t load more listings right now. Please try again shortly.</p>
+          ) : moreVendors.length > 0 ? (
             <div className="flex overflow-x-auto hide-scrollbar snap-x snap-mandatory gap-4 md:grid md:grid-cols-4 md:gap-6 md:overflow-visible pb-2">
-              {featuredVendors.map((vendor) => (
+              {moreVendors.map((vendor) => (
                 <HomepageVendorCard key={vendor.id} vendor={vendor} />
               ))}
             </div>
-          ) : (
-            <div className="py-8 text-center bg-white rounded-2xl border border-gold/15 max-w-md mx-auto">
-              <p className="text-xs text-charcoal/60">Explore verified boutiques and registered wedding venues.</p>
-              <Link href="/boutiques" className="inline-block mt-3 bg-[#064E43] text-white text-xs font-bold px-5 py-2 rounded-full">
-                Browse Directory
-              </Link>
-            </div>
-          )}
-        </section>
+          ) : null}
+        </section>}
 
         {/* ── SECTION C: WEDDING PLANNING JOURNEY (USEFUL STEP-BY-STEP ROADMAP) ── */}
         <WeddingPlanningJourneySection />

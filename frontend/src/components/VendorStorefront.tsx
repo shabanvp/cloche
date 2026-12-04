@@ -7,6 +7,7 @@ import { cleanVendorText } from "@/lib/vendorStore";
 import { useVendorOwnership } from "@/lib/vendorAuthClient";
 import { OwnerToolbar } from "@/components/vendor/storefront/OwnerToolbar";
 import { StorefrontSectionDrawer, SectionType } from "@/components/vendor/storefront/StorefrontSectionDrawer";
+import { VendorCardImage } from "@/components/VendorCardImage";
 import {
   ArrowRight,
   Sparkles,
@@ -161,7 +162,7 @@ export function getCategoryListingHref(categoryType: VendorCategoryType): string
     case "invitation":
       return "/invitations";
     default:
-      return "/boutiques";
+      return "/vendors";
   }
 }
 
@@ -802,11 +803,27 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
 
   const tagline = vendor?.tagline || vendor?.subtitle || sf.tagline || "";
   const categoryLabel = vendor?.categoryLabel || vendor?.category || "Wedding Partner";
-  const location =
+  const rawLocation =
     vendor?.address ||
     vendor?.location ||
     [vendor?.city, vendor?.state].filter(Boolean).join(", ") ||
     "";
+  const location = useMemo(() => {
+    const parts = String(rawLocation)
+      .split(",")
+      .map((p) => p.trim())
+      .filter(Boolean);
+    const seen = new Set<string>();
+    const unique: string[] = [];
+    for (const part of parts) {
+      const key = part.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        unique.push(part);
+      }
+    }
+    return unique.join(", ");
+  }, [rawLocation]);
 
   const about = vendor?.about || vendor?.description || sf.about || "";
 
@@ -1181,6 +1198,95 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
   const rating = Number(vendor?.rating || 0).toFixed(1);
   const reviewsCount = Number(vendor?.reviews || vendor?.userReviews?.length || 0);
 
+  // Section Redirection Navigation Bar below cover image
+  const sectionsContainerRef = useRef<HTMLDivElement | null>(null);
+  const [navSections, setNavSections] = useState<Array<{ id: string; label: string }>>([]);
+  const [activeSectionId, setActiveSectionId] = useState<string>("");
+
+  useEffect(() => {
+    const container = sectionsContainerRef.current;
+    if (!container) return;
+
+    const toShortLabel = (rawText: string, isFirst: boolean): string => {
+      if (isFirst) return "Overview";
+      const text = rawText.replace(/\s+/g, " ").trim();
+      if (/pricing/i.test(text)) return "Pricing";
+      if (/collection/i.test(text)) return "Collections";
+      if (/service|live counter/i.test(text)) return "Services";
+      if (/gallery|portfolio|showcase|sample/i.test(text)) return "Gallery";
+      if (/about/i.test(text)) return "About";
+      if (/package/i.test(text)) return "Packages";
+      if (/polic/i.test(text)) return "Policies";
+      if (/amenit/i.test(text)) return "Amenities";
+      if (/review/i.test(text)) return "Reviews";
+      if (/faq|frequently asked/i.test(text)) return "FAQs";
+      if (/similar/i.test(text)) return "Similar";
+      return text.split(" ").slice(0, 2).join(" ") || "Section";
+    };
+
+    const discoverSections = () => {
+      const children = Array.from(container.children).filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && el.dataset.sectionNav !== "true"
+      );
+
+      const usedIds = new Set<string>();
+      const discovered: Array<{ id: string; label: string }> = [];
+
+      children.forEach((el, idx) => {
+        const heading = el.querySelector("h2, h3");
+        const rawText = heading?.textContent || "";
+        const label = toShortLabel(rawText, idx === 0);
+        const baseSlug = label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || `section-${idx + 1}`;
+        let id = `storefront-${baseSlug}`;
+        if (usedIds.has(id)) {
+          id = `${id}-${idx + 1}`;
+        }
+        usedIds.add(id);
+        el.id = id;
+        discovered.push({ id, label });
+      });
+
+      setNavSections(discovered);
+      if (discovered.length > 0) {
+        setActiveSectionId((prev) =>
+          discovered.some((s) => s.id === prev) ? prev : discovered[0].id
+        );
+      }
+    };
+
+    discoverSections();
+
+    const handleScroll = () => {
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 80;
+      const offset = headerHeight + 36;
+      const children = Array.from(container.children).filter(
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement && el.dataset.sectionNav !== "true" && Boolean(el.id)
+      );
+      let currentId = children[0]?.id || "";
+      for (const el of children) {
+        if (el.getBoundingClientRect().top <= offset) {
+          currentId = el.id;
+        }
+      }
+      if (currentId) setActiveSectionId(currentId);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [categoryType, vendor?.id, similarStudios.length]);
+
+  const handleRedirectToSection = (sectionId: string) => {
+    setActiveSectionId(sectionId);
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 80;
+    const navHeight = document.querySelector('nav[data-section-nav="true"]')?.getBoundingClientRect().height || 52;
+    const top = target.getBoundingClientRect().top + window.scrollY - headerHeight - navHeight - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+  };
+
   // Handlers
   const handleOpenMessage = () => {
     setDateErrorMsg(null);
@@ -1283,7 +1389,13 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
         {/* COMPACT HERO BANNER */}
         <div className="relative overflow-hidden bg-charcoal">
           <div className="relative h-[200px] sm:h-[240px] w-full overflow-hidden">
-            <img src={coverUrl} alt={displayName} className="w-full h-full object-cover" />
+            <VendorCardImage
+              vendorId={String(vendor?.id || displayName)}
+              businessName={displayName}
+              coverImage={coverUrl}
+              profileImage={logoUrl}
+              priority
+            />
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
           </div>
 
@@ -1423,13 +1535,20 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       <div className="hidden lg:grid max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 grid-cols-12 gap-8 items-start">
         {/* Left Column (Cover Image Card with Control Pills) */}
         <div className="col-span-7 relative w-full h-[460px] xl:h-[500px] rounded-3xl overflow-hidden shadow-xl bg-charcoal group border border-gold/20">
-          <img src={coverUrl} alt={displayName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <VendorCardImage
+            vendorId={String(vendor?.id || displayName)}
+            businessName={displayName}
+            coverImage={coverUrl}
+            profileImage={logoUrl}
+            priority
+            className="group-hover:scale-105 transition-transform duration-500"
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
 
           {/* Top Floating Action Buttons */}
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
             <Link
-              href={previewMode ? "#" : "/boutiques"}
+              href={previewMode ? "#" : "/vendors"}
               className="w-10 h-10 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors flex items-center justify-center border border-white/20"
               aria-label="Back"
             >
@@ -1567,19 +1686,36 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
         </div>
       </div>
 
-      {/* MOBILE COMPACT HERO LAYOUT (100% TRUE FULL-BLEED EDGE-TO-EDGE AT THE VERY TOP) */}
-      <div className="lg:hidden relative w-full h-[36vh] min-h-[250px] max-h-[360px] overflow-hidden bg-charcoal rounded-none">
+      {/* MOBILE COMPACT HERO LAYOUT (CLEAN COVER + FULL CONTROLS) */}
+      <div className="lg:hidden relative w-full aspect-[4/3] sm:aspect-[16/9] max-h-[340px] overflow-hidden bg-[#104E45]">
         {/* Cover Photo */}
         <div className="relative h-full w-full overflow-hidden">
-          <img src={coverUrl} alt={displayName} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-          <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-md text-white text-xs font-bold px-3 py-1 rounded-full border border-white/20 flex items-center gap-1.5 z-10">
-            <ImageIcon className="w-3.5 h-3.5" /> {galleryPhotos.length > 0 ? `1/${galleryPhotos.length}` : "0 Photos"}
+          <VendorCardImage
+            vendorId={String(vendor?.id || displayName)}
+            businessName={displayName}
+            coverImage={coverUrl}
+            profileImage={logoUrl}
+            priority
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 pointer-events-none" />
+
+          {galleryPhotos.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowAllPhotosModal(true)}
+              className="absolute bottom-3 left-3.5 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1.5 rounded-full border border-white/20 flex items-center gap-1.5 z-10 cursor-pointer"
+            >
+              <ImageIcon className="w-3.5 h-3.5" /> View Photos ({galleryPhotos.length})
+            </button>
+          )}
+
+          <div className="absolute bottom-3 right-3.5 bg-black/60 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1.5 rounded-full border border-white/20 flex items-center gap-1 z-10">
+            {galleryPhotos.length > 0 ? `1/${galleryPhotos.length}` : "1/1"}
           </div>
         </div>
 
         {/* Top Action Bar */}
-        <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
+        <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between z-10">
           <button
             type="button"
             onClick={() => {
@@ -1598,6 +1734,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleShare}
               className="bg-black/50 hover:bg-black/70 backdrop-blur-md text-white p-2.5 rounded-full border border-white/20 transition-all cursor-pointer"
               title="Share Storefront"
@@ -1605,6 +1742,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
               <Share2 className="w-4 h-4" />
             </button>
             <button
+              type="button"
               onClick={() => setIsWishlisted(!isWishlisted)}
               className="bg-black/50 hover:bg-black/70 backdrop-blur-md text-white p-2.5 rounded-full border border-white/20 transition-all cursor-pointer"
               title="Save to Wishlist"
@@ -1615,35 +1753,68 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
         </div>
       </div>
 
-      {/* ── MOBILE OVERLAPPING HEADER CARD (WEDMEGOOD STYLE REFERENCE) ── */}
-      <div className="lg:hidden relative -mt-7 mx-3.5 sm:mx-4 z-20">
-        <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-gold/15 space-y-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <h1 className="font-serif font-bold text-lg sm:text-xl text-charcoal leading-snug break-words">{displayName}</h1>
+      {/* ── MOBILE CLEAN HEADER CARD (WELL-ALIGNED BELOW COVER IMAGE) ── */}
+      <div className="lg:hidden mt-3 mx-3.5 sm:mx-4">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-md border border-gold/15 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <span className="px-3 py-1 rounded-full bg-[#FAF7F2] border border-gold/20 text-[10px] font-extrabold text-[#0F4C45] uppercase tracking-wider">
+              {categoryLabel || "WEDDING PARTNER"}
+            </span>
+            <div className="relative h-9 w-9 rounded-lg overflow-hidden bg-[#0F4C45] border border-gold/20 shadow-2xs flex items-center justify-center text-white shrink-0">
+              {logoUrl ? (
+                <img src={logoUrl} alt={displayName} className="w-full h-full object-cover" />
+              ) : (
+                <span className="font-serif text-xs font-bold tracking-wider">{initials}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h1 className="font-serif font-bold text-xl sm:text-2xl text-charcoal leading-snug break-words">{displayName}</h1>
+                <CheckCircle2 className="h-4.5 w-4.5 shrink-0 fill-[#0F4C45] text-white" />
+              </div>
+              {(vendor?.ownerName || vendor?.owner_name) && (
+                <p className="text-xs text-charcoal/60 font-medium flex items-center gap-1 mt-1">
+                  <User className="h-3.5 w-3.5 text-[#0F4C45] shrink-0" /> Owner / Managed by {vendor.ownerName || vendor.owner_name}
+                </p>
+              )}
+            </div>
             <button
+              type="button"
               onClick={() => setIsWishlisted(!isWishlisted)}
-              className="text-charcoal/40 hover:text-rose-500 transition-colors p-1 cursor-pointer shrink-0"
+              className="text-charcoal/40 hover:text-rose-500 transition-colors p-1.5 cursor-pointer shrink-0"
               title="Bookmark"
             >
               <Heart className={`w-5 h-5 ${isWishlisted ? "text-rose-500 fill-rose-500" : ""}`} />
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-bold">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
             {reviewsList.length > 0 ? (
-              <div className="flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-emerald-200/60">
+              <div className="flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/60">
                 <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600 shrink-0" />
                 <span>{averageRatingScore.toFixed(1)}</span>
                 <span className="font-medium text-emerald-900/70">({reviewsList.length} {reviewsList.length === 1 ? "Review" : "Reviews"})</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-md border border-emerald-200/60">
+              <div className="flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200/60">
                 <Sparkles className="w-3.5 h-3.5 text-[#C8A96A] shrink-0" />
                 <span className="font-semibold text-emerald-900/80">New Partner</span>
               </div>
             )}
-            <span className="text-charcoal/30">•</span>
-            <span className="text-emerald-700 bg-emerald-50/80 px-2 py-0.5 rounded text-[11px] font-semibold">✓ Verified Partner</span>
+            <span className="text-emerald-700 bg-emerald-50/80 px-2.5 py-1 rounded-md text-[11px] font-semibold">✓ Verified Partner</span>
+          </div>
+
+          <div className="rounded-xl bg-[#FAF7F2] border border-gold/15 px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[10px] text-charcoal/60 uppercase tracking-wider font-bold">Starting Price</div>
+              <div className="text-base sm:text-lg font-serif font-bold text-[#0F4C45] truncate">
+                {vendor?.startingPriceLabel || vendor?.startingPrice || "Contact for pricing"}
+              </div>
+            </div>
+            <span className="text-[11px] text-charcoal/60 font-medium shrink-0">Per Event / Package</span>
           </div>
 
           <div className="flex items-center justify-between text-xs text-charcoal/70 pt-2 border-t border-gold/10 gap-2">
@@ -1655,16 +1826,45 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
               href={previewMode ? "#" : (googleMaps || `https://maps.google.com/?q=${encodeURIComponent(address || location)}`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2.5 py-1 rounded-lg bg-[#FAF7F2] border border-gold/20 text-[#0F4C45] font-extrabold text-[10px] sm:text-[11px] flex items-center gap-1 hover:bg-gold/15 transition-colors shrink-0 whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-gold/20 text-[#0F4C45] font-extrabold text-[11px] flex items-center gap-1 hover:bg-gold/15 transition-colors shrink-0 whitespace-nowrap"
             >
-              <Compass className="w-3 h-3 text-[#0F4C45]" /> Directions
+              <Compass className="w-3.5 h-3.5 text-[#0F4C45]" /> Directions
             </a>
           </div>
         </div>
       </div>
 
-{/* ── MOBILE & DESKTOP SECTIONS CONTAINER ── */}
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-4 sm:space-y-5 pb-24 sm:pb-28 lg:pb-12">
+      {/* ── MOBILE & DESKTOP SECTIONS CONTAINER ── */}
+      <div
+        ref={sectionsContainerRef}
+        className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 mt-4 sm:mt-6 space-y-4 sm:space-y-5 pb-28 sm:pb-32 lg:pb-12"
+      >
+        {/* ── STICKY SECTION REDIRECTION BAR ── */}
+        {navSections.length > 0 && (
+          <nav
+            data-section-nav="true"
+            aria-label="Vendor profile sections"
+            className="sticky top-[64px] md:top-[114px] lg:top-[126px] z-30 bg-white/95 backdrop-blur-md rounded-2xl border border-gold/20 shadow-xs px-3 py-2 flex items-center gap-2 overflow-x-auto hide-scrollbar scroll-px-3"
+          >
+            {navSections.map((sec) => {
+              const isActive = activeSectionId === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => handleRedirectToSection(sec.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 cursor-pointer border ${
+                    isActive
+                      ? "bg-[#0F4C45] text-white border-[#0F4C45] shadow-2xs"
+                      : "bg-[#FAF7F2] text-charcoal/80 border-gold/20 hover:border-[#0F4C45] hover:text-[#0F4C45]"
+                  }`}
+                >
+                  {sec.label}
+                </button>
+              );
+            })}
+          </nav>
+        )}
 
         {/* ════════════════════════════════════════════════════════════════ */}
         {/* 1. VENUE STOREFRONT SECTIONS                                    */}
@@ -1698,7 +1898,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. PRICING INFORMATION */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <span>Pricing Information</span>
                 <span className="text-xs font-bold text-[#0F4C45] bg-[#FAF7F2] px-3 py-1 rounded-full border border-gold/20">
@@ -1773,27 +1973,27 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <div className="flex items-center gap-2">
                   <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Gallery &amp; Venue Spaces</h2>
                   {galleryPhotos.length > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-gold/15 text-[#0F4C45] text-xs font-extrabold">
-                      {galleryPhotos.length} photos
+                    <span className="px-2.5 py-0.5 rounded-full bg-gold/15 text-[#0F4C45] text-xs font-extrabold whitespace-nowrap shrink-0">
+                      {galleryPhotos.length} {galleryPhotos.length === 1 ? "photo" : "photos"}
                     </span>
                   )}
                 </div>
                 {galleryPhotos.length > 0 && (
                   <button
                     onClick={() => setShowAllPhotosModal(true)}
-                    className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     View All Photos <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div
                       key={i}
@@ -1825,7 +2025,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <div className="border-b border-gold/10 pb-3 space-y-1">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">About</h2>
                 <div className="text-xs font-bold text-[#0F4C45]">
@@ -1838,7 +2038,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
                     {about}
                   </p>
                   {about.length > 180 && (
-                    <button onClick={() => setIsAboutExpanded(!isAboutExpanded)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                    <button onClick={() => setIsAboutExpanded(!isAboutExpanded)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                       {isAboutExpanded ? "Read Less ▲" : "Read More >"}
                     </button>
                   )}
@@ -1864,7 +2064,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Policies</h2>
@@ -1878,7 +2078,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. AMENITIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Amenities</h2>
               {venueDetails.amenities.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
@@ -1899,7 +2099,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 7. PACKAGES / EVENT SPACES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Packages &amp; Halls</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1956,8 +2156,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 8. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Customer Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -1999,7 +2199,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 9. FAQS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Frequently Asked Questions</h2>
               {venueDetails.faqs.length > 0 ? (
                 <div className="space-y-3">
@@ -2020,7 +2220,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 10. SIMILAR VENUES */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Venues</h2>
                 <Link href="/categories/venues" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -2093,7 +2293,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. COLLECTIONS (HORIZONTAL SLIDER) */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <div>
                   <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">{studioCategoryConfig.collectionsTitle}</h2>
@@ -2162,7 +2362,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. PRICING */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Groom Wear Rental &amp; Custom Pricing</h2>
               {vendorServicesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -2190,17 +2390,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Portfolio &amp; Real Grooms</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All Photos ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Groom Look" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -2219,7 +2419,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Studio &amp; Craftsmen</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -2233,7 +2433,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Groom Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2266,7 +2466,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 7. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Rental &amp; Fitting Policies</h2>
@@ -2280,7 +2480,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 8. AMENITIES / SERVICES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Studio Amenities &amp; Services</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-bold text-charcoal">
                 <div className="p-3 rounded-xl bg-[#FAF7F2] border border-gold/15 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#0F4C45]" /> VIP Trial Fitting Room</div>
@@ -2291,8 +2491,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 9. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -2324,7 +2524,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 10. SIMILAR GROOM STUDIOS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Groom Studios</h2>
                 <Link href="/categories/groom-studio" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -2387,7 +2587,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. COLLECTIONS (HORIZONTAL SLIDER) */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <div>
                   <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">{studioCategoryConfig.collectionsTitle}</h2>
@@ -2456,7 +2656,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. PRICING */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Rental &amp; Couture Pricing</h2>
               {vendorServicesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -2484,17 +2684,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Portfolio &amp; Real Brides</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All Photos ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Bridal Look" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -2513,7 +2713,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Studio &amp; Bridal Heritage</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -2527,7 +2727,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Combo Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2560,7 +2760,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 7. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Bridal Trial &amp; Fitting Policies</h2>
@@ -2574,7 +2774,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 8. AMENITIES / SERVICES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Amenities &amp; Services</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-bold text-charcoal">
                 <div className="p-3 rounded-xl bg-[#FAF7F2] border border-gold/15 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#0F4C45]" /> Private Bridal Trial Lounge</div>
@@ -2585,8 +2785,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 9. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -2618,7 +2818,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 10. SIMILAR BRIDAL STUDIOS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Bridal Studios</h2>
                 <Link href="/categories/bridal-studio" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -2681,7 +2881,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. COLLECTIONS (HORIZONTAL SLIDER) */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <div>
                   <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">{studioCategoryConfig.collectionsTitle}</h2>
@@ -2750,7 +2950,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. PRICING */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Couple Rental &amp; Couture Pricing</h2>
               {vendorServicesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -2778,17 +2978,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Portfolio &amp; Real Couples</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All Photos ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Couple Look" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -2807,7 +3007,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Studio &amp; Master Craftsmen</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -2821,7 +3021,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Couple Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2854,7 +3054,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 7. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Fitting &amp; Rental Policies</h2>
@@ -2868,7 +3068,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 8. AMENITIES / SERVICES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Studio Amenities &amp; Services</h2>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-bold text-charcoal">
                 <div className="p-3 rounded-xl bg-[#FAF7F2] border border-gold/15 flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#0F4C45]" /> Private Couple Fitting Lounge</div>
@@ -2879,8 +3079,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 9. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -2912,7 +3112,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 10. SIMILAR WEDDING STUDIOS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Wedding Studios</h2>
                 <Link href="/categories/wedding-studio" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -2953,7 +3153,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
         {categoryType === "photographer" && (
           <>
             {/* 1. OVERVIEW */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <div>
                 <h3 className="font-serif font-bold text-lg sm:text-xl text-charcoal">
                   Wedding Photography &amp; Cinematography
@@ -3005,27 +3205,27 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <div className="flex items-center gap-2">
                   <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Portfolio &amp; Wedding Highlights</h2>
                   {galleryPhotos.length > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-gold/15 text-[#0F4C45] text-xs font-extrabold">
-                      {galleryPhotos.length} photos
+                    <span className="px-2.5 py-0.5 rounded-full bg-gold/15 text-[#0F4C45] text-xs font-extrabold whitespace-nowrap shrink-0">
+                      {galleryPhotos.length} {galleryPhotos.length === 1 ? "photo" : "photos"}
                     </span>
                   )}
                 </div>
                 {galleryPhotos.length > 0 && (
                   <button
                     onClick={() => setShowAllPhotosModal(true)}
-                    className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     View All Photos <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div
                       key={i}
@@ -3057,7 +3257,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. WEDDING FILMS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">
                 Wedding Films &amp; Teasers
               </h2>
@@ -3100,7 +3300,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. PRICING */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-2.5">
                 <span>Photography &amp; Film Pricing</span>
                 <span className="text-xs font-bold text-[#0F4C45] bg-[#FAF7F2] px-3 py-1 rounded-full border border-gold/20">
@@ -3136,7 +3336,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Team &amp; Equipment</h2>
               {about ? (
                 <div className="space-y-3">
@@ -3188,7 +3388,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Wedding Photography Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3202,7 +3402,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
                       : price || "Custom Quote";
                     const feats = Array.isArray(pkg.features) ? pkg.features : [];
                     return (
-                      <div key={pkg.id || idx} className="p-4.5 rounded-xl bg-[#FAF7F2] border border-gold/20 space-y-2.5 flex flex-col justify-between">
+                      <div key={pkg.id || idx} className="p-4 rounded-xl bg-[#FAF7F2] border border-gold/20 space-y-2.5 flex flex-col justify-between">
                         <div className="space-y-1.5">
                           {Boolean(pkg.is_popular || pkg.isPopular) && (
                             <span className="text-[10px] font-bold uppercase tracking-wider bg-[#0F4C45]/10 text-[#0F4C45] px-2.5 py-0.5 rounded-full inline-block">
@@ -3271,8 +3471,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 7. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -3310,7 +3510,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 8. FAQS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Frequently Asked Questions</h2>
               {vendorFaqsList.length > 0 ? (
                 <div className="space-y-3">
@@ -3331,7 +3531,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 9. SIMILAR PHOTOGRAPHERS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Photographers</h2>
                 <Link href="/categories/photographers" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -3394,7 +3594,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. SERVICES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Services</h2>
               {vendorServicesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -3424,17 +3624,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Bridal Transformations Gallery</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Bridal Transformation" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -3453,7 +3653,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Artist &amp; Hygiene Standards</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -3467,7 +3667,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Makeup Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3500,7 +3700,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Booking &amp; Travel Policies</h2>
@@ -3513,8 +3713,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 7. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -3546,7 +3746,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 8. FAQS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Frequently Asked Questions</h2>
               {vendorFaqsList.length > 0 ? (
                 <div className="space-y-3">
@@ -3567,7 +3767,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 9. SIMILAR MAKEUP ARTISTS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Makeup Artists</h2>
                 <Link href="/categories/makeup" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -3630,7 +3830,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. SERVICES / LIVE COUNTERS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Live Counters &amp; Food Stalls</h2>
               {vendorServicesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -3658,17 +3858,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Catering Menus &amp; Food Portfolio</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All Photos ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[4/3] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Catering Menu" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -3687,7 +3887,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Catering &amp; Hygiene Standards</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -3701,7 +3901,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Catering Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3734,8 +3934,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -3767,7 +3967,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 7. FAQS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Frequently Asked Questions</h2>
               {vendorFaqsList.length > 0 ? (
                 <div className="space-y-3">
@@ -3788,7 +3988,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 8. SIMILAR CATERERS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Caterers</h2>
                 <Link href="/categories/caterers" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -3851,7 +4051,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. SERVICES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Floral &amp; Stage Design Services</h2>
               {vendorServicesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -3879,17 +4079,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. GALLERY / PORTFOLIO */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Decor Portfolio &amp; Event Gallery</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All Photos ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[4/3] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Decor Setup" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -3908,7 +4108,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Decor Studio &amp; Craftsmen</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -3922,7 +4122,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. PACKAGES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2.5">Decor Packages</h2>
               {vendorPackagesList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -3955,8 +4155,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -3988,7 +4188,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 7. SIMILAR DECORATORS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Decorators</h2>
                 <Link href="/categories/decorators" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -4051,7 +4251,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. COLLECTIONS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Jewellery Collections</h2>
               {boutiqueCollectionsList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -4077,17 +4277,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. GALLERY / SHOWCASE */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Jewellery Showcase &amp; Real Brides</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[3/4] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Jewellery Piece" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -4106,7 +4306,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Showroom &amp; Purity Standards</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -4120,7 +4320,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Rental &amp; Deposit Policies</h2>
@@ -4133,8 +4333,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -4166,7 +4366,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 7. SIMILAR JEWELLERY */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Jewellery Stores</h2>
                 <Link href="/categories/jewellery" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
@@ -4229,7 +4429,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. CARD COLLECTIONS */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
               <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Invitation Card Collections</h2>
               {boutiqueCollectionsList.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -4255,17 +4455,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 3. GALLERY / SAMPLES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">Invitation Card Samples</h2>
                 {galleryPhotos.length > 0 && (
-                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer">
+                  <button onClick={() => setShowAllPhotosModal(true)} className="text-xs font-extrabold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0">
                     View All ({galleryPhotos.length}) <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 )}
               </div>
               {galleryPhotos.length > 0 ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className={galleryPhotos.length === 1 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : "grid grid-cols-2 sm:grid-cols-4 gap-2.5"}>
                   {galleryPhotos.slice(0, 4).map((photo, i) => (
                     <div key={i} onClick={() => setLightboxIndex(i)} className="relative aspect-[4/3] rounded-xl overflow-hidden border border-gold/20 shadow-2xs cursor-pointer group bg-gray-100">
                       <img src={photo.url} alt="Invitation Card" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
@@ -4284,7 +4484,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 4. ABOUT */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3">
               <h2 className="font-serif text-lg font-bold text-charcoal border-b border-gold/10 pb-2">About Printing Press &amp; Designers</h2>
               {about ? (
                 <p className="text-xs sm:text-sm text-charcoal/80 leading-relaxed font-sans">{about}</p>
@@ -4298,7 +4498,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 5. POLICIES */}
-            <div className="bg-white rounded-2xl p-4.5 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-3.5">
               <div className="flex items-center gap-2 border-b border-gold/10 pb-2.5">
                 <FileText className="w-4.5 h-4.5 text-[#C8A96A]" />
                 <h2 className="font-serif text-lg font-bold text-charcoal">Order &amp; Turnaround Policies</h2>
@@ -4311,8 +4511,8 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 6. REVIEWS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-3">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/10 pb-3">
                 <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">
                   Reviews {reviewsList.length > 0 ? `(${reviewsList.length})` : ""}
                 </h2>
@@ -4344,7 +4544,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
 
             {/* 7. SIMILAR INVITATION VENDORS */}
-            <section className="bg-white p-4.5 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
+            <section className="bg-white p-4 sm:p-6 rounded-2xl border border-gold/15 shadow-2xs space-y-4">
               <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
                 <h2 className="font-serif font-bold text-lg sm:text-xl text-charcoal">Similar Invitation Vendors</h2>
                 <Link href="/categories/invitations" className="text-xs font-bold text-[#0F4C45] hover:underline">View All</Link>
