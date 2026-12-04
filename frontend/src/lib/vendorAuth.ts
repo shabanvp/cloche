@@ -235,8 +235,41 @@ export async function resolveAccountVendorProfile(
           );
           if (vByContactRes.error) {
             lastError = vByContactRes.error;
-          } else {
-            const picked = pickPreferredVendorRow(vByContactRes.data);
+          } else if (Array.isArray(vByContactRes.data) && vByContactRes.data.length > 0) {
+            const unverifiedOwnerIds = uniqNonEmpty(
+              vByContactRes.data
+                .map((v: any) => v?.user_id)
+                .filter((id: any) => id && !candidateUserIds.includes(String(id)))
+            );
+            if (unverifiedOwnerIds.length > 0) {
+              const ownerRes = await supabaseFetch<any[]>(
+                `users?id=in.(${unverifiedOwnerIds.map((id) => encodeURIComponent(id)).join(",")})&select=id,supabase_user_id,email,phone&limit=20`,
+                {},
+                params.sbToken
+              );
+              if (ownerRes.error) {
+                lastError = ownerRes.error;
+              } else if (Array.isArray(ownerRes.data)) {
+                for (const owner of ownerRes.data) {
+                  const oId = owner?.id ? String(owner.id) : "";
+                  const oSupaId = owner?.supabase_user_id ? String(owner.supabase_user_id) : "";
+                  const oEmail = String(owner?.email || "").trim().toLowerCase();
+                  const oPhone = normalizePhoneDigits10(owner?.phone);
+                  const sharesIdentity =
+                    (oSupaId && candidateUserIds.includes(oSupaId)) ||
+                    (oEmail && candidateEmails.includes(oEmail)) ||
+                    (oPhone && candidatePhones.includes(oPhone));
+                  if (sharesIdentity && oId && !candidateUserIds.includes(oId)) {
+                    candidateUserIds.push(oId);
+                  }
+                }
+              }
+            }
+
+            const ownedContactVendors = vByContactRes.data.filter(
+              (v: any) => !v?.user_id || candidateUserIds.includes(String(v.user_id))
+            );
+            const picked = pickPreferredVendorRow(ownedContactVendors);
             if (picked && (!bestVendor || picked.category_id)) {
               bestVendor = picked;
             }
