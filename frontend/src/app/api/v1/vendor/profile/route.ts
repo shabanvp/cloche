@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAuthHeaders, getSupabaseConfig, supabaseFetch } from "@/lib/supabase";
-import { extractSupabaseBearerToken, requireAuthenticatedVendor } from "@/lib/vendorAuth";
+import { extractSupabaseBearerToken, requireAuthenticatedVendor, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 
 function getCategoryTable(categorySlug: string): string {
   const slug = (categorySlug || "").toLowerCase();
@@ -96,8 +96,14 @@ export async function GET(req: Request) {
     const category = Array.isArray(vendor.vendor_categories)
       ? (vendor.vendor_categories[0] || null)
       : (vendor.vendor_categories || null);
+    const resolvedCategory = resolveVendorCategoryAndDashboard(vendor);
+    const normalizedCategoryObj = category || (
+      (resolvedCategory.categoryId || resolvedCategory.categorySlug || resolvedCategory.categoryName)
+        ? { id: resolvedCategory.categoryId, slug: resolvedCategory.categorySlug, name: resolvedCategory.categoryName }
+        : null
+    );
     const socialLinks = Array.isArray(vendor.vendor_social_links) ? vendor.vendor_social_links : [];
-    const categorySlug = category?.slug || vendor.category || "general";
+    const categorySlug = resolvedCategory.categorySlug || category?.slug || vendor.category || "general";
     const extensionTable = getCategoryTable(categorySlug);
 
     let logoUrl = rawProfile.logo_media?.cdn_url || rawProfile.logo_url || "";
@@ -213,7 +219,11 @@ export async function GET(req: Request) {
             profileCompletionPercentage: vendor.profile_completion_percentage,
             isVerified: vendor.is_verified,
             isKycVerified: vendor.is_kyc_verified,
-            category,
+            category_id: resolvedCategory.categoryId || vendor.category_id || null,
+            category_slug: resolvedCategory.categorySlug || category?.slug || null,
+            category_name: resolvedCategory.categoryName || category?.name || null,
+            dashboard_route: resolvedCategory.dashboardRoute,
+            category: normalizedCategoryObj,
             plan: resolvedPlanName,
             planCode: resolvedPlanCode,
             isSubscribed: Boolean(activePlan),

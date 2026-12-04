@@ -3340,6 +3340,7 @@
       const vc = v.vendor_categories || v.category;
       const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
       return Boolean(
+        v.dashboard_route ||
         v.category_id ||
         (vcObj && (vcObj.id || vcObj.slug || vcObj.name)) ||
         (typeof v.category === 'string' && v.category.trim()) ||
@@ -3400,6 +3401,9 @@
                 publication_status: v.publicationStatus || v.publication_status,
                 onboarding_stage: v.onboardingStage || v.onboarding_stage,
                 category_id: (typeof catObj === 'object' && catObj !== null ? catObj.id : null) || v.category_id || (catKey ? 'resolved' : null),
+                category_slug: v.category_slug || (typeof catObj === 'object' && catObj !== null ? catObj.slug : null) || null,
+                category_name: v.category_name || (typeof catObj === 'object' && catObj !== null ? catObj.name : null) || null,
+                dashboard_route: v.dashboard_route ?? null,
                 vendor_categories: catObj,
                 vendor_profiles: p,
               });
@@ -3468,6 +3472,9 @@
       return tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID;
     }
     function getVendorCategoryRoute() {
+      if (S.vendor && typeof S.vendor.dashboard_route === 'string' && S.vendor.dashboard_route.startsWith('/')) {
+        return S.vendor.dashboard_route;
+      }
       const vc = S.vendor && (S.vendor.vendor_categories || S.vendor.category);
       const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
       const hasVendorCat = Boolean(S.vendor && (S.vendor.category_id || vcObj || S.vendor.category || S.vendor.category_slug || S.vendor.category_key || S.vendor.category_name));
@@ -4385,6 +4392,11 @@
           if (apiVendor && (!S.vendor || (!hasExplicitVendorCategory(S.vendor) && hasExplicitVendorCategory(apiVendor)))) {
             const apiSnap = buildStateFromVendorRecord(apiVendor, p.email || S.user?.email);
             if (apiSnap) applyState(apiSnap, true);
+          } else if (apiVendor && S.vendor) {
+            if (!S.vendor.dashboard_route && apiVendor.dashboard_route) S.vendor.dashboard_route = apiVendor.dashboard_route;
+            if (!S.vendor.category_slug && apiVendor.category_slug) S.vendor.category_slug = apiVendor.category_slug;
+            if (!S.vendor.category_name && apiVendor.category_name) S.vendor.category_name = apiVendor.category_name;
+            if (!S.vendor.category_id && apiVendor.category_id) S.vendor.category_id = apiVendor.category_id;
           }
           if (S.vendor && S.vendor.id) {
             S.profileLoadError = '';

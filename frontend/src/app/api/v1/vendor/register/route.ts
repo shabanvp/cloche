@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { hashPassword } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/rbac";
 import { getSupabaseAuthHeaders, getSupabaseConfig, deleteAdminSupabaseUser } from "@/lib/supabase";
 
 function generateSlug(text: string): string {
@@ -172,36 +173,43 @@ export async function POST(req: Request) {
     };
 
     // Step 1: Check if user or vendor already exists for this email (with resilience against transient network resets)
+    const reqAuthUser = getAuthenticatedUser(req as any);
     let checkEmailRes: Response;
     try {
-      checkEmailRes = await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(userEmail)}&select=id,is_verified,vendors(id),user_roles(roles(name))`, {
+      checkEmailRes = await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(userEmail)}&select=id,is_verified,vendors(id,deleted_at),user_roles(roles(name))`, {
         headers: getSupabaseAuthHeaders(apiKey),
       });
     } catch (netErr) {
       // Retry once after brief pause if transient connection reset
       await new Promise((r) => setTimeout(r, 500));
-      checkEmailRes = await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(userEmail)}&select=id,is_verified,vendors(id),user_roles(roles(name))`, {
+      checkEmailRes = await fetch(`${url}/rest/v1/users?email=eq.${encodeURIComponent(userEmail)}&select=id,is_verified,vendors(id,deleted_at),user_roles(roles(name))`, {
         headers: getSupabaseAuthHeaders(apiKey),
       });
     }
 
     let existingUser: any = null;
+    let isPartnerOnboardingContinuation = false;
 
     if (checkEmailRes.ok) {
       const existingUsers = await checkEmailRes.json();
       if (Array.isArray(existingUsers) && existingUsers.length > 0) {
         existingUser = existingUsers[0];
-        const hasVendorRecord = Array.isArray(existingUser.vendors) && existingUser.vendors.length > 0;
+        const hasVendorRecord = Array.isArray(existingUser.vendors) && existingUser.vendors.some((v: any) => !v?.deleted_at);
         const roles = Array.isArray(existingUser.user_roles)
           ? existingUser.user_roles.map((ur: any) => ur.roles?.name)
           : [];
+        const callerOwnsAccount = Boolean(
+          reqAuthUser &&
+          (reqAuthUser.userId === existingUser.id || String(reqAuthUser.email || "").trim().toLowerCase() === userEmail)
+        );
 
-        if (hasVendorRecord || roles.includes("vendor")) {
+        if (hasVendorRecord || (roles.includes("vendor") && !callerOwnsAccount)) {
           return NextResponse.json(
             { success: false, statusCode: 409, error: { code: "VENDOR_EXISTS", message: "A vendor account with this email address already exists. Please log in to your vendor portal." } },
             { status: 409 }
           );
         }
+        isPartnerOnboardingContinuation = roles.includes("vendor") && !hasVendorRecord && callerOwnsAccount;
       }
     }
 
@@ -235,25 +243,27 @@ export async function POST(req: Request) {
       targetUserId = existingUser.id;
       console.log(`${logPrefix} Reusing existing user record (${targetUserId}) for vendor registration...`);
 
-      // Keep Supabase Auth user password 100% in sync with new vendor password
-      await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(targetUserId)}`, {
-        method: "PUT",
-        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          password: userPassword,
-          email_confirm: true,
-        }),
-      }).catch(() => null);
+      if (!isPartnerOnboardingContinuation) {
+        // Keep Supabase Auth user password 100% in sync with new vendor password
+        await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(targetUserId)}`, {
+          method: "PUT",
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            password: userPassword,
+            email_confirm: true,
+          }),
+        }).catch(() => null);
 
-      await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(targetUserId)}`, {
-        method: "PATCH",
-        headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          password_hash: passwordHash,
-          is_verified: true,
-          is_active: true,
-        }),
-      });
+        await fetch(`${url}/rest/v1/users?id=eq.${encodeURIComponent(targetUserId)}`, {
+          method: "PATCH",
+          headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            password_hash: passwordHash,
+            is_verified: true,
+            is_active: true,
+          }),
+        });
+      }
     } else {
       console.log(`${logPrefix} Step 1: Inserting user record...`);
       const userPayload: any = {

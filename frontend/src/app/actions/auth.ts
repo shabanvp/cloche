@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { verifyJwtToken, hashPassword, verifyPassword, signJwtToken, hashSessionToken, AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS } from "@/lib/auth";
 import { getSupabaseAuthHeaders, getSupabaseConfig, signInWithSupabaseAuth, signUpWithSupabaseAuth } from "@/lib/supabase";
+import { resolveAccountVendorProfile, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 
 const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || "https://cloche-backend.onrender.com";
 const API_BASE_URL = rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`;
@@ -300,23 +301,22 @@ export async function login(formData: FormData) {
       cookieStore.set("adminToken", adminTokenVal, { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
     }
 
-    // Resolve photographer auto-route without forcing manual category selection on login
+    // Resolve saved vendor category dashboard universally without category-specific hardcoding
     let redirectTo = "/vendor/dashboard";
     let vendorCategorySlug: string | null = null;
     if ((requestedRole === "vendor" || requestedRole === "partner") && userId) {
-      const catRes = await fetch(
-        `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,category_id,vendor_categories(slug,name)&limit=1`,
-        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
-      ).catch(() => null);
-      if (catRes && catRes.ok) {
-        const rows = await catRes.json();
-        const row = Array.isArray(rows) ? rows[0] : null;
-        const catObj = Array.isArray(row?.vendor_categories) ? row.vendor_categories[0] : row?.vendor_categories;
-        const tok = `${catObj?.slug || ""} ${catObj?.name || ""}`.toLowerCase();
-        if (tok.includes("photograph")) {
-          vendorCategorySlug = "photographers";
-          redirectTo = "/vendor/photographer";
-        }
+      const resolvedVendor = await resolveAccountVendorProfile({
+        userIds: [userId, user?.supabase_user_id, authResult?.user?.id],
+        emails: [userEmail],
+        phones: [user?.phone],
+        sbToken: authResult?.session?.access_token,
+      });
+      if (resolvedVendor.vendor) {
+        const catResolved = resolvedVendor.resolvedCategory.categorySlug
+          ? resolvedVendor.resolvedCategory
+          : resolveVendorCategoryAndDashboard(resolvedVendor.vendor);
+        vendorCategorySlug = catResolved.categorySlug;
+        redirectTo = catResolved.dashboardRoute || "/vendor/dashboard";
       }
     }
 
