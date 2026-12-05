@@ -3,16 +3,29 @@
 import { useState } from "react";
 import { Edit2, Loader2, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { PHOTOGRAPHY_SERVICE_PRESETS } from "@/lib/photographerData";
+import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
 import type { PhotographerServiceItem } from "../types";
 import { formatInr, uploadPhotographerAsset } from "../types";
 
 interface Props {
   services: PhotographerServiceItem[];
+  categorySlug?: string;
+  categoryName?: string;
   onRefresh: () => Promise<void>;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
 
-export function PhotographerServicesSection({ services, onRefresh, showToast }: Props) {
+export function PhotographerServicesSection({
+  services,
+  categorySlug,
+  categoryName,
+  onRefresh,
+  showToast,
+}: Props) {
+  const portalMeta = getVendorPortalCategoryMeta(categorySlug, categoryName);
+  const servicePresets = portalMeta.isPhotographyCategory
+    ? PHOTOGRAPHY_SERVICE_PRESETS
+    : portalMeta.servicePresets;
   const [editing, setEditing] = useState<PhotographerServiceItem | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
@@ -24,7 +37,7 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
   const [saving, setSaving] = useState(false);
   const [uploadingImg, setUploadingImg] = useState(false);
 
-  const openCreate = (preset?: (typeof PHOTOGRAPHY_SERVICE_PRESETS)[number]) => {
+  const openCreate = (preset?: { name: string; description: string; priceUnit: string }) => {
     setEditing(null);
     setCreating(true);
     setName(preset?.name || "");
@@ -73,7 +86,7 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
       setCreating(false);
       setEditing(null);
       await onRefresh();
-      showToast(editing ? "Service updated" : "Photography service added", "success");
+      showToast(editing ? "Service updated" : "Service added", "success");
     } catch (err: any) {
       showToast(err?.message || "Failed to save service", "error");
     } finally {
@@ -131,10 +144,10 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-semibold text-[#2B2523]">
-            Photography Services
+            Services
           </h2>
           <p className="text-xs text-[#7A6F67] mt-0.5">
-            Add standard wedding photography categories or create custom specialty services
+            Add standard {portalMeta.businessNoun} offerings or create custom specialty services
           </p>
         </div>
         <button
@@ -148,31 +161,33 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
       </div>
 
       {/* Presets Strip */}
-      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#7A6F67] mb-3">
-          Quick-Add Photography Presets
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {PHOTOGRAPHY_SERVICE_PRESETS.map((preset) => {
-            const added = existingNames.has(preset.name.toLowerCase());
-            return (
-              <button
-                key={preset.key}
-                type="button"
-                disabled={added}
-                onClick={() => openCreate(preset)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
-                  added
-                    ? "bg-[#FAF7F2] text-[#9B8E85] border-[#EDE6DA] cursor-default"
-                    : "bg-[#FAF7F2] text-[#2B2523] border-[#E6DDD0] hover:border-[#0F4C45] hover:bg-[#0F4C45]/5"
-                }`}
-              >
-                {added ? `✓ ${preset.name}` : `+ ${preset.name}`}
-              </button>
-            );
-          })}
+      {servicePresets.length > 0 && (
+        <div className="rounded-2xl border border-[#E6DDD0] bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#7A6F67] mb-3">
+            Quick-Add {portalMeta.categoryLabel} Presets
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {servicePresets.map((preset) => {
+              const added = existingNames.has(preset.name.toLowerCase());
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  disabled={added}
+                  onClick={() => openCreate(preset)}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
+                    added
+                      ? "bg-[#FAF7F2] text-[#9B8E85] border-[#EDE6DA] cursor-default"
+                      : "bg-[#FAF7F2] text-[#2B2523] border-[#E6DDD0] hover:border-[#0F4C45] hover:bg-[#0F4C45]/5"
+                  }`}
+                >
+                  {added ? `✓ ${preset.name}` : `+ ${preset.name}`}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Create / Edit Form */}
       {(creating || editing) && (
@@ -182,7 +197,7 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
-              {editing ? `Edit Service: ${editing.name}` : "Add Photography Service"}
+              {editing ? `Edit Service: ${editing.name}` : `Add ${portalMeta.categoryLabel} Service`}
             </h3>
             <button
               type="button"
@@ -294,7 +309,7 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
       {services.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
           <Sparkles className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-          <p className="text-sm font-medium text-[#2B2523]">No photography services added yet</p>
+          <p className="text-sm font-medium text-[#2B2523]">No services added yet</p>
           <p className="text-xs text-[#7A6F67] mt-1">
             Use the quick presets above or add a custom service.
           </p>
@@ -330,7 +345,7 @@ export function PhotographerServicesSection({ services, onRefresh, showToast }: 
                     </span>
                   </div>
                   <p className="text-xs text-[#6E635B] mt-1 line-clamp-2">
-                    {svc.description || "Custom photography service"}
+                    {svc.description || `Custom ${portalMeta.businessNoun} service`}
                   </p>
                   <p className="text-xs font-semibold text-[#7C5C24] mt-2">
                     {svc.price != null ? `${formatInr(svc.price)} · ${svc.price_unit}` : "Custom Quote"}

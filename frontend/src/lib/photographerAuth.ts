@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseConfig, supabaseFetch } from "@/lib/supabase";
-import { requireAuthenticatedVendor } from "@/lib/vendorAuth";
+import { requireAuthenticatedVendor, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 import type { AuthenticatedUser } from "@/lib/rbac";
 
 const PHOTOGRAPHER_TOKENS = new Set([
@@ -25,6 +25,8 @@ export interface PhotographerAuthContext {
   ownerName: string;
   businessName: string;
   slug: string;
+  categorySlug: string;
+  categoryName: string;
   vendor: {
     id: string;
     user_id: string;
@@ -37,7 +39,7 @@ export interface PhotographerAuthContext {
   };
 }
 
-export async function requireAuthenticatedPhotographer(
+export async function requireAuthenticatedVendorPortal(
   req: Request
 ): Promise<{ context: PhotographerAuthContext | null; response: NextResponse | null }> {
   const auth = await requireAuthenticatedVendor(req);
@@ -61,23 +63,11 @@ export async function requireAuthenticatedPhotographer(
   if (!vendorRow) {
     return {
       context: null,
-      response: NextResponse.json({ error: "Photographer vendor profile not found." }, { status: 404 }),
+      response: NextResponse.json({ error: "Vendor profile not found." }, { status: 404 }),
     };
   }
 
-  const cat = Array.isArray(vendorRow.vendor_categories)
-    ? vendorRow.vendor_categories[0]
-    : vendorRow.vendor_categories;
-
-  if (!isPhotographerCategory(cat?.slug) && !isPhotographerCategory(cat?.name)) {
-    return {
-      context: null,
-      response: NextResponse.json(
-        { error: "Forbidden: This endpoint is restricted to Photographer vendor accounts." },
-        { status: 403 }
-      ),
-    };
-  }
+  const resolvedCat = resolveVendorCategoryAndDashboard(vendorRow);
 
   const [{ data: profileRows }, { data: userRows }] = await Promise.all([
     supabaseFetch<any[]>(
@@ -96,7 +86,7 @@ export async function requireAuthenticatedPhotographer(
     userRow?.name ||
     auth.user.fullName ||
     auth.user.email?.split("@")[0] ||
-    "Photographer";
+    "Partner";
 
   return {
     context: {
@@ -104,14 +94,16 @@ export async function requireAuthenticatedPhotographer(
       userId,
       vendorId,
       ownerName: String(ownerName).trim(),
-      businessName: String(profileRow?.business_name || ownerName || "Photography Studio").trim(),
+      businessName: String(profileRow?.business_name || ownerName || "Vendor Studio").trim(),
       slug: String(profileRow?.slug || vendorId).trim(),
+      categorySlug: resolvedCat.categorySlug || "vendors",
+      categoryName: resolvedCat.categoryName || "Vendor Partner",
       vendor: {
         id: vendorRow.id,
         user_id: vendorRow.user_id,
         vendor_code: vendorRow.vendor_code || null,
-        status: vendorRow.status || "active",
-        publication_status: vendorRow.publication_status || "published",
+        status: vendorRow.status || "pending",
+        publication_status: vendorRow.publication_status || "draft",
         category_id: vendorRow.category_id || null,
         profile_completion_percentage: vendorRow.profile_completion_percentage ?? 0,
         is_verified: Boolean(vendorRow.is_verified),
@@ -119,6 +111,12 @@ export async function requireAuthenticatedPhotographer(
     },
     response: null,
   };
+}
+
+export async function requireAuthenticatedPhotographer(
+  req: Request
+): Promise<{ context: PhotographerAuthContext | null; response: NextResponse | null }> {
+  return requireAuthenticatedVendorPortal(req);
 }
 
 export async function verifyVendorOwnedRow(

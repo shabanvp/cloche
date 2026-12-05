@@ -9,19 +9,27 @@ export type VendorAuthResult =
   | { user: null; vendorId: null; response: NextResponse };
 
 export const VENDOR_DASHBOARD_ROUTES: Partial<Record<CategorySlug, string>> = {
-  photographers: "/vendor/photographer",
-  mehendi: "/vendor/mehendi",
-  makeup: "/vendor/makeup",
-  venues: "/vendor/venues",
-  caterers: "/vendor/catering",
-  "decor-planning": "/vendor/decor",
-  "wedding-planners": "/vendor/decor",
-  "flower-decoration": "/vendor/decor",
-  jewellery: "/vendor/jewellery",
-  "invitation-designers": "/vendor/invitations",
-  "bridal-studio": "/vendor/brides-story",
-  "groom-studio": "/vendor/grooms-story",
-  "wedding-studio": "/vendor/wedding-story",
+  photographers: "/vendor/dashboard",
+  mehendi: "/vendor/dashboard",
+  makeup: "/vendor/dashboard",
+  venues: "/vendor/dashboard",
+  caterers: "/vendor/dashboard",
+  "decor-planning": "/vendor/dashboard",
+  "wedding-planners": "/vendor/dashboard",
+  "flower-decoration": "/vendor/dashboard",
+  jewellery: "/vendor/dashboard",
+  "invitation-designers": "/vendor/dashboard",
+  "bridal-studio": "/vendor/dashboard",
+  "groom-studio": "/vendor/dashboard",
+  "wedding-studio": "/vendor/dashboard",
+  videographers: "/vendor/dashboard",
+  "rental-services": "/vendor/dashboard",
+  "cakes-desserts": "/vendor/dashboard",
+  entertainment: "/vendor/dashboard",
+  choreographers: "/vendor/dashboard",
+  "car-rentals": "/vendor/dashboard",
+  "wedding-gifts": "/vendor/dashboard",
+  honeymoon: "/vendor/dashboard",
 };
 
 export interface ResolvedVendorCategory {
@@ -68,7 +76,7 @@ export function resolveVendorCategoryAndDashboard(vendorRow: any): ResolvedVendo
   const categoryName = rawName || norm?.title || null;
   const dashboardRoute = (norm?.slug && VENDOR_DASHBOARD_ROUTES[norm.slug])
     ? VENDOR_DASHBOARD_ROUTES[norm.slug]!
-    : (canonicalSlug && (VENDOR_DASHBOARD_ROUTES as Record<string, string>)[canonicalSlug]) || null;
+    : (canonicalSlug ? "/vendor/dashboard" : null);
 
   return {
     categoryId,

@@ -1,7 +1,7 @@
 "use client";
 
-import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
+import { UniversalVendorDashboard } from "@/components/vendor/photographer/PhotographerVendorDashboard";
 
 export default function JewelleryVendorDashboardPage() {
-  return <UnifiedVendorDashboard categoryKey="jewellery" />;
+  return <UniversalVendorDashboard />;
 }

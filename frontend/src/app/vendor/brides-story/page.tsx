@@ -1,7 +1,7 @@
 "use client";
 
-import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
+import { UniversalVendorDashboard } from "@/components/vendor/photographer/PhotographerVendorDashboard";
 
 export default function BridesStoryVendorDashboardPage() {
-  return <UnifiedVendorDashboard categoryKey="brides-story" />;
+  return <UniversalVendorDashboard />;
 }

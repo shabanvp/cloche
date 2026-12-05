@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { ArrowUpRight, CheckCircle2, Loader2, Upload } from "lucide-react";
+import {
+  getVendorPortalCategoryMeta,
+  getVendorStorefrontPreviewHref,
+} from "@/lib/vendorPortalMeta";
 import type { PhotographerProfileData } from "../types";
 import { uploadPhotographerAsset } from "../types";
 
@@ -100,6 +104,14 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
   const labelCls = "block text-xs font-medium text-[#5E544D] mb-1.5";
 
   const isPublished = profile?.publicationStatus === "published";
+  const portalMeta = getVendorPortalCategoryMeta(
+    profile?.categorySlug,
+    profile?.categoryName
+  );
+  const previewHref = getVendorStorefrontPreviewHref(
+    portalMeta.categorySlug,
+    profile?.slug || profile?.vendorId || ""
+  );
 
   return (
     <div className="space-y-6">
@@ -107,20 +119,22 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
         <div>
           <h2 className="font-serif text-2xl font-semibold text-[#2B2523]">Business Profile</h2>
           <p className="text-xs text-[#7A6F67] mt-0.5">
-            Information saved here powers your public Cloche Photographer storefront
+            Information saved here powers your public Cloche {portalMeta.categoryLabel} storefront
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <a
-            href={`/photographers/${encodeURIComponent(profile?.slug || profile?.vendorId || "")}?preview=1`}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DDD0] bg-white px-3.5 py-2 text-xs font-semibold text-[#2B2523] hover:border-[#C8A96A]"
-          >
-            Preview Public Profile
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+          {previewHref && (
+            <a
+              href={previewHref}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DDD0] bg-white px-3.5 py-2 text-xs font-semibold text-[#2B2523] hover:border-[#C8A96A]"
+            >
+              Preview Public Profile
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </a>
+          )}
 
           <button
             type="button"
@@ -211,10 +225,10 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
 
       {/* Identity & Bio */}
       <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
-        <h3 className="font-serif text-lg font-semibold text-[#2B2523]">Studio Identity & Story</h3>
+        <h3 className="font-serif text-lg font-semibold text-[#2B2523]">Business Identity & Story</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className={labelCls}>Business / Studio Name *</label>
+            <label className={labelCls}>Business Name *</label>
             <input
               type="text"
               value={form.businessName}
@@ -223,7 +237,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
             />
           </div>
           <div>
-            <label className={labelCls}>Lead Photographer / Owner Name</label>
+            <label className={labelCls}>Owner / Primary Contact Name</label>
             <input
               type="text"
               value={form.ownerName}
@@ -237,7 +251,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
               type="text"
               value={form.tagline}
               onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-              placeholder="e.g., Editorial Candid Wedding Photography"
+              placeholder={`e.g., Signature ${portalMeta.categoryLabel} Experiences`}
               className={inputCls}
             />
           </div>
@@ -415,77 +429,79 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
         </div>
       </div>
 
-      {/* Photography Capabilities */}
-      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
-        <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
-          Photography Specializations & Delivery
-        </h3>
+      {/* Photography Capabilities (only shown for Photography / Videography categories) */}
+      {portalMeta.isPhotographyCategory && (
+        <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
+          <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
+            Photography Specializations & Delivery
+          </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          {[
-            { key: "candidPhotography", label: "Candid Photography" },
-            { key: "cinematicVideo", label: "Cinematic Wedding Films" },
-            { key: "droneCoverage", label: "Aerial Drone Coverage" },
-          ].map((cap) => (
-            <label
-              key={cap.key}
-              className="flex items-center justify-between rounded-xl border border-[#E6DDD0] bg-[#FAF7F2]/70 px-4 py-3 cursor-pointer"
-            >
-              <span className="text-sm font-medium text-[#2B2523]">{cap.label}</span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {[
+              { key: "candidPhotography", label: "Candid Photography" },
+              { key: "cinematicVideo", label: "Cinematic Wedding Films" },
+              { key: "droneCoverage", label: "Aerial Drone Coverage" },
+            ].map((cap) => (
+              <label
+                key={cap.key}
+                className="flex items-center justify-between rounded-xl border border-[#E6DDD0] bg-[#FAF7F2]/70 px-4 py-3 cursor-pointer"
+              >
+                <span className="text-sm font-medium text-[#2B2523]">{cap.label}</span>
+                <input
+                  type="checkbox"
+                  checked={Boolean((form as any)[cap.key])}
+                  onChange={(e) => setForm({ ...form, [cap.key]: e.target.checked })}
+                  className="h-4 w-4 accent-[#0F4C45]"
+                />
+              </label>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className={labelCls}>Photo & Film Delivery Time (Days)</label>
               <input
-                type="checkbox"
-                checked={Boolean((form as any)[cap.key])}
-                onChange={(e) => setForm({ ...form, [cap.key]: e.target.checked })}
-                className="h-4 w-4 accent-[#0F4C45]"
+                type="number"
+                min={1}
+                value={form.deliveryDays}
+                onChange={(e) => setForm({ ...form, deliveryDays: e.target.value })}
+                className={inputCls}
               />
-            </label>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label className={labelCls}>Photo & Film Delivery Time (Days)</label>
-            <input
-              type="number"
-              min={1}
-              value={form.deliveryDays}
-              onChange={(e) => setForm({ ...form, deliveryDays: e.target.value })}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Signature Album Sheets / Pages</label>
-            <input
-              type="number"
-              min={0}
-              value={form.albumPages}
-              onChange={(e) => setForm({ ...form, albumPages: e.target.value })}
-              placeholder="e.g., 40"
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Photography Styles (comma separated)</label>
-            <input
-              type="text"
-              value={form.styles}
-              onChange={(e) => setForm({ ...form, styles: e.target.value })}
-              placeholder="Editorial, Documentary, Fine Art, Traditional"
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>Primary Camera & Drone Gear</label>
-            <input
-              type="text"
-              value={form.equipment}
-              onChange={(e) => setForm({ ...form, equipment: e.target.value })}
-              placeholder="Sony A7 IV, Canon R5, DJI Mavic 3 Pro"
-              className={inputCls}
-            />
+            </div>
+            <div>
+              <label className={labelCls}>Signature Album Sheets / Pages</label>
+              <input
+                type="number"
+                min={0}
+                value={form.albumPages}
+                onChange={(e) => setForm({ ...form, albumPages: e.target.value })}
+                placeholder="e.g., 40"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Photography Styles (comma separated)</label>
+              <input
+                type="text"
+                value={form.styles}
+                onChange={(e) => setForm({ ...form, styles: e.target.value })}
+                placeholder="Editorial, Documentary, Fine Art, Traditional"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Primary Camera & Drone Gear</label>
+              <input
+                type="text"
+                value={form.equipment}
+                onChange={(e) => setForm({ ...form, equipment: e.target.value })}
+                placeholder="Sony A7 IV, Canon R5, DJI Mavic 3 Pro"
+                className={inputCls}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <div className="flex justify-end">
         <button
@@ -495,7 +511,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           className="inline-flex items-center gap-2 rounded-xl bg-[#2B2523] px-6 py-3 text-sm font-semibold text-white hover:bg-[#3E3532] disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Save Studio Profile
+          Save Business Profile
         </button>
       </div>
     </div>

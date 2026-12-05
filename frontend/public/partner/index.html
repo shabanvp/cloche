@@ -3472,27 +3472,15 @@
       return tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID;
     }
     function getVendorCategoryRoute() {
-      if (S.vendor && typeof S.vendor.dashboard_route === 'string' && S.vendor.dashboard_route.startsWith('/')) {
-        return S.vendor.dashboard_route;
-      }
       const vc = S.vendor && (S.vendor.vendor_categories || S.vendor.category);
       const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
       const hasVendorCat = Boolean(S.vendor && (S.vendor.category_id || vcObj || S.vendor.category || S.vendor.category_slug || S.vendor.category_key || S.vendor.category_name));
-      const tok = [hasVendorCat ? S.cat : '', S.vendor && S.vendor.category_key, S.vendor && S.vendor.category_slug, S.vendor && S.vendor.category_name, typeof (S.vendor && S.vendor.category) === 'string' ? S.vendor.category : '', vcObj && vcObj.slug, vcObj && vcObj.name]
-        .filter(Boolean).join(' ').toLowerCase();
-      const cid = String((S.vendor && S.vendor.category_id) || (vcObj && vcObj.id) || '');
-      if (tok.includes('videograph') || cid === '04b8ec8d-547b-4496-8f19-29e5a1266cc3') return null;
-      if (tok.includes('photograph') || cid === PHOTOGRAPHER_CAT_ID || cid === PHOTOGRAPHER_ALT_CAT_ID) return '/vendor/photographer';
-      if (tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID) return '/vendor/mehendi';
-      if (tok.includes('makeup') || tok.includes('beauty') || cid === '06260436-4efe-488f-afe2-4f41e3d9d0f1' || cid === '6b83da0e-0a96-4d6c-acd4-b1f6156fcbdc') return '/vendor/makeup';
-      if (tok.includes('bridal') || tok.includes('lehenga') || tok.includes('gown') || tok.includes('boutique') || cid === '2c7e34e1-5945-473b-95ea-a1db34c6c01b' || cid === '2dbc5693-441e-4862-9665-14b84f0a3224' || cid === '320dd9e4-a7ae-462a-9c07-ce87e9a9775a' || cid === 'ef5e9695-ab30-4956-b313-a036c9734259') return '/vendor/brides-story';
-      if (tok.includes('groom') || tok.includes('sherwani') || tok.includes('bandhgala') || cid === '83d80c46-baae-464a-865e-5a5601890401' || cid === 'b16079a5-4317-4edd-ba04-a2a8ac34f017') return '/vendor/grooms-story';
-      if (tok.includes('studio') || tok.includes('wedding-story') || cid === '3c71464e-89cd-4ffe-aaeb-ae6e95bcacff' || cid === 'b227bbd5-394c-4eb6-bc69-c26c9d7319d4') return '/vendor/wedding-story';
-      if (tok.includes('venue') || tok.includes('banquet') || tok.includes('palace') || tok.includes('resort') || cid === 'c48253f9-f7e8-4cea-b296-22a4cf8890dc' || cid === 'a399b49f-cb4a-43cf-ae1b-0412adf1def6') return '/vendor/venues';
-      if (tok.includes('cater') || tok.includes('food') || cid === 'a4332a96-8f1f-4a64-bf96-2a9ad53d40b7' || cid === 'd4136a98-75f1-4b6d-8cc6-ce0804a44c96') return '/vendor/catering';
-      if (tok.includes('decor') || tok.includes('planner') || cid === '697350dd-7410-461f-a8de-d0c44c315411' || cid === '2aa8b8c6-c08d-4b85-9dc7-dfbbd85d935c' || cid === 'e91a6f1d-b52c-47a8-8efe-1da6940da8a9' || cid === '0a02500f-575a-4730-8f04-826048891db6' || cid === 'b32e1241-eb9c-4cb4-8a26-327dfbc83085') return '/vendor/decor';
-      if (tok.includes('jewel') || cid === '5466a413-0225-4622-833f-ef71edc2331a' || cid === '59264ef6-683d-4092-90c9-42fec2ca3900') return '/vendor/jewellery';
-      if (tok.includes('invit') || tok.includes('e-invite') || tok.includes('card') || cid === 'f00cf9ac-0f5b-4703-8806-4d25103ecf9b' || cid === '048a9853-dfc2-4d41-ad9f-237e5ef1ff3d') return '/vendor/invitations';
+      if (S.vendor && (S.vendor.id || hasVendorCat || (typeof S.vendor.dashboard_route === 'string' && S.vendor.dashboard_route.startsWith('/')))) {
+        return '/vendor/dashboard';
+      }
+      if (S.step === 'dashboard' && S.cat) {
+        return '/vendor/dashboard';
+      }
       return null;
     }
     let _photoBridgeInFlight = false;
@@ -3513,49 +3501,19 @@
           if (S.step === 'dashboard') render();
           return;
         }
-        S.photoSessionError = (err && err.message) || 'Could not load Photographer Studio Dashboard.';
+        S.photoSessionError = (err && err.message) || 'Could not load Vendor Dashboard.';
         if (isPartnerSessionExpired(err)) { redirectPartnerToLogin(); return; }
         if (S.step === 'dashboard') render();
       } finally {
         _photoBridgeInFlight = false;
       }
     }
-    let _mehendiBridgeInFlight = false;
     async function ensureMehendiSession() {
-      if (S.mehendiSessionReady || _mehendiBridgeInFlight) return;
-      _mehendiBridgeInFlight = true;
-      try {
-        const session = await establishPartnerDashboardSession('/api/vendor/mehendi/session');
-        S.user = session.user || S.user;
-        S.mehendiSessionReady = true;
-        S.mehendiSessionError = '';
-        if (S.step === 'dashboard') render();
-      } catch (err) {
-        const ovRes = await fetch('/api/vendor/mehendi/overview', { credentials: 'include', cache: 'no-store' }).catch(() => null);
-        if (ovRes?.ok) {
-          S.mehendiSessionReady = true;
-          S.mehendiSessionError = '';
-          if (S.step === 'dashboard') render();
-          return;
-        }
-        S.mehendiSessionError = (err && err.message) || 'Could not load Mehendi Artist Dashboard.';
-        if (isPartnerSessionExpired(err)) { redirectPartnerToLogin(); return; }
-        if (S.step === 'dashboard') render();
-      } finally {
-        _mehendiBridgeInFlight = false;
-      }
+      return ensurePhotographerSession();
     }
     async function loadDash() {
-      if (isPhotographerPartner() || S.photoVendorOnly) {
+      if (S.vendor?.id || getVendorCategoryRoute() || isPhotographerPartner() || S.photoVendorOnly || isMehendiPartner()) {
         ensurePhotographerSession();
-        return;
-      }
-      if (isMehendiPartner()) {
-        ensureMehendiSession();
-        return;
-      }
-      if (getVendorCategoryRoute()) {
-        if (S.step === 'dashboard') render();
         return;
       }
       try {
@@ -3605,7 +3563,7 @@
       }
       if (S.step === 'dashboard') render();
     }
-    setInterval(() => { if (S.user && S.step === 'dashboard' && !S.sheet && !document.hidden && !isPhotographerPartner() && !isMehendiPartner() && !S.photoVendorOnly) loadDash() }, 60000);
+    setInterval(() => { if (S.user && S.step === 'dashboard' && !S.sheet && !document.hidden && !S.photoSessionReady) loadDash() }, 60000);
 
     function parseContact(v) {
       v = (v || '').trim(); const c = v.replace(/[\s\-()]/g, ''); const d = c.replace(/^(?:\+?91|0)(?=\d{10}$)/, '');
@@ -3925,82 +3883,24 @@
     const initials = n => (String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
     const evLine = q => `${q.event_type || 'Wedding'}${q.event_date ? ' on ' + fdate(q.event_date) : ''}${q.guest_count ? ' \u00b7 ' + q.guest_count + ' guests' : ''}`;
     function vDash() {
-      if (isMehendiPartner()) {
-        if (S.mehendiSessionReady) {
-          const q = new URLSearchParams(location.search);
-          const tabParam = q.get('p_tab') || q.get('tab');
-          const allowedTabs = ['overview','profile','services','portfolio','collections','appointments','leads','reviews','customize-store','analytics','subscription','messages','settings'];
-          const safeTab = tabParam && allowedTabs.includes(tabParam) ? tabParam : '';
-          const src = '/vendor/mehendi?host=partner' + (safeTab ? '&tab=' + encodeURIComponent(safeTab) : '');
-          return `<div style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#FAF7F2"><iframe id="mehendiDashboardHost" src="${src}" title="Mehendi Artist Dashboard" style="width:100%;height:100%;border:0;display:block;background:#FAF7F2"></iframe></div>`;
-        }
-        if (!S.mehendiSessionError) ensureMehendiSession();
-        return `<section class="screen" style="min-height:80vh;display:grid;place-items:center;padding:24px"><div class="card" style="max-width:420px;width:100%;padding:28px;text-align:center"><h2 style="font-family:var(--serif);margin:0 0 8px">Mehendi Artist Dashboard</h2><p style="color:var(--muted);font-size:13.5px;margin:0 0 16px">${S.mehendiSessionError ? esc(S.mehendiSessionError) : 'Preparing your artist workspace…'}</p>${S.mehendiSessionError ? '<button class="btn" type="button" data-act="retryMehendiDash">Retry</button>' : ''}</div></section>`;
+      if (S.photoSessionReady) {
+        const q = new URLSearchParams(location.search);
+        const tabParam = q.get('p_tab') || q.get('tab');
+        const allowedTabs = ['overview','leads','inquiries','profile','services','portfolio','packages','reviews','faqs','messages','settings'];
+        const safeTab = tabParam && allowedTabs.includes(tabParam) ? tabParam : '';
+        const src = '/vendor/dashboard?host=partner' + (safeTab ? '&tab=' + encodeURIComponent(safeTab) : '');
+        return `<div style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#FAF7F2"><iframe id="universalDashboardHost" src="${src}" title="Cloche Vendor Dashboard" style="width:100%;height:100%;border:0;display:block;background:#FAF7F2"></iframe></div>`;
       }
-      if (isPhotographerPartner() || S.photoVendorOnly) {
-        if (S.photoSessionReady) {
-          const q = new URLSearchParams(location.search);
-          const tabParam = q.get('p_tab');
-          const allowedTabs = ['overview','leads','inquiries','profile','services','portfolio','packages','reviews','faqs','messages','settings'];
-          const safeTab = tabParam && allowedTabs.includes(tabParam) ? tabParam : '';
-          const src = '/vendor/photographer?host=partner' + (safeTab ? '&tab=' + encodeURIComponent(safeTab) : '');
-          return `<div style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#FAF7F2"><iframe id="photographerDashboardHost" src="${src}" title="Photographer Studio Dashboard" style="width:100%;height:100%;border:0;display:block;background:#FAF7F2"></iframe></div>`;
-        }
-        if (!S.photoSessionError) ensurePhotographerSession();
-        return `<section class="screen" style="min-height:80vh;display:grid;place-items:center;padding:24px"><div class="card" style="max-width:420px;width:100%;padding:28px;text-align:center"><h2 style="font-family:var(--serif);margin:0 0 8px">Photographer Studio Dashboard</h2><p style="color:var(--muted);font-size:13.5px;margin:0 0 16px">${S.photoSessionError ? esc(S.photoSessionError) : 'Preparing your studio workspace…'}</p>${S.photoSessionError ? '<button class="btn" type="button" data-act="retryPhotoDash">Retry</button>' : ''}</div></section>`;
-      }
-      const catRoute = getVendorCategoryRoute();
-      if (catRoute && catRoute !== '/vendor/photographer' && catRoute !== '/vendor/mehendi') {
-        const src = catRoute + '?host=partner';
-        return `<div style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#FAF7F2"><iframe id="catDashboardHost" src="${src}" title="Vendor Dashboard" style="width:100%;height:100%;border:0;display:block;background:#FAF7F2"></iframe></div>`;
-      }
-      const D = S.dash, V = S.vendor || {}, enq = D ? D.recent : [], ps = V.publication_status;
-      const pc = V.completion || 0, pend = D ? D.pending : 0, firstNew = enq.find(x => x.status === 'new');
-      const first = (S.biz.owner || '').trim().split(/\s+/)[0] || 'Partner';
-      const tasks = [];
-      if (pend && firstNew) tasks.push({ t: `Respond to ${pend} new enquir${pend > 1 ? 'ies' : 'y'}`, a: 'openEnq', id: firstNew.id });
-      if (DOCS.some(d => d.req && !S.docs[d.k])) tasks.push({ t: 'Verify your documents', a: 'edit', to: 'docs' });
-      if (S.photos.length < 5) tasks.push({ t: 'Add at least 5 portfolio photos', a: 'edit', to: 'gallery' });
-      if (QS[S.cat] && QS[S.cat].some(f => f.id === 'start') && !S.ans.start) tasks.push({ t: 'Add your starting price', a: 'edit', to: 'questions' });
-      const note = ps === 'under_review' ? 'Under review. We\u2019ll let you know once your profile is live.' : ps === 'changes_requested' ? 'Changes requested. Update your profile and resubmit.' : pc < 100 ? 'Complete your profile to get more leads' : 'Your profile is complete';
-      const n = v => D ? v : '\u2013';
-      const sh = S.sheet && enq.find(x => x.id === S.sheet);
-      const ph = sh ? digits10(sh.customer_phone) : '', wa = ph.length === 10 ? '91' + ph : ph;
-      const acts = enq.slice(0, 3).map(q => `<button class="li" data-act="openEnq" data-id="${q.id}"><span class="ai">${ic('userplus', 16)}</span><span class="grow"><b style="font-weight:600">New lead received</b><small>${esc(q.customer_name)} \u2022 ${esc(evLine(q))}</small></span><time>${ago(q.created_at)}</time></button>`);
-      if (D && D.views_week > 0) acts.unshift(`<div class="li"><span class="ai">${ic('eye', 16)}</span><span class="grow"><b style="font-weight:600">Profile viewed</b><small>${D.views_week} profile view${D.views_week > 1 ? 's' : ''} this week</small></span></div>`);
-      const msgs = enq.filter(q => q.message).slice(0, 3);
-      return `<section class="screen">
-  <div class="dh"><button class="iconbtn" data-act="menu" aria-label="Menu">${ic('menu', 24)}</button>${brand('sm')}
-   <div class="r"><button class="iconbtn bell" data-act="bell" aria-label="Notifications">${ic('bell', 22)}${pend ? '<i></i>' : ''}</button><span class="avatar" aria-hidden="true">${esc(initials(S.biz.owner))}</span></div>
-   <div class="menu" id="menu"><button data-act="edit" data-to="review">Edit profile</button><button data-act="signout">Sign out</button></div></div>
-  <div class="dbody">
-   <div class="welcome full"><div><h1>Welcome, ${esc(first)}!</h1><p>Here's what's happening with your business today.</p></div><div class="im">${S.photos[0] ? `<img src="${esc(S.photos[0].src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : scene(41, 'arch', 'sunset')}</div></div>
-   <div class="card pc full"><div class="hd"><span>Your Profile Completion</span><span>${pc}%</span></div><div class="bar"><i style="width:${pc}%"></i></div>
-     <div class="ft"><span>${note}</span>${pc < 100 && ps !== 'under_review' ? '<button data-act="complete">Complete now \u2192</button>' : ''}</div></div>
-   <div class="stats full">
-     <div class="stat"><b>${n(D && D.leads_week)}</b><span>New Leads<br>This Week</span>${ic('userplus', 17)}</div>
-     <div class="stat"><b>${n(pend)}</b><span>Pending<br>Enquiries</span>${ic('mail', 17)}</div>
-     <div class="stat"><b>${n(D && D.saved)}</b><span>Shortlisted<br>by Couples</span>${ic('heart', 17)}</div></div>
-   <div><div class="sech"><h3>Today's Tasks</h3></div>
-     <div class="card list">${tasks.length ? tasks.map(k => `<button class="li" data-act="${k.a}" data-id="${k.id || ''}" data-to="${k.to || ''}"><span class="grow">${k.t}</span>${ic('chevR', 16, 'chev')}</button>`).join('') : '<div class="li"><span class="grow" style="color:var(--muted)">You\u2019re all caught up.</span></div>'}</div></div>
-   <div><div class="sech"><h3>Recent Activity</h3></div>
-     <div class="card list">${acts.length ? acts.join('') : `<div class="li"><span class="grow" style="color:var(--muted)">${D ? 'No activity yet. Enquiries from couples will appear here.' : 'Loading\u2026'}</span></div>`}</div></div>
-   <div><div class="sech"><h3>Quick Actions</h3></div>
-     <div class="qa"><button data-act="edit" data-to="gallery"><span class="ib">${ic('image', 17)}</span>Add Photos</button><button data-act="edit" data-to="questions"><span class="ib">${ic('tag', 17)}</span>Update Pricing</button><button data-act="share"><span class="ib">${ic('share', 17)}</span>Share Profile</button><button data-act="edit" data-to="business"><span class="ib">${ic('pencil', 17)}</span>Edit Details</button></div></div>
-   <div><div class="sech"><h3>Recent Messages</h3></div>
-     <div class="card list">${msgs.length ? msgs.map(q => `<button class="li" data-act="openEnq" data-id="${q.id}"><span class="ai">${esc(initials(q.customer_name))}</span><span class="grow"><b style="font-weight:600">${esc(q.customer_name)}</b><small>${esc(q.message)}</small></span><time>${ago(q.created_at)}</time>${q.status === 'new' ? '<span class="dot" aria-label="Unread"></span>' : ''}</button>`).join('') : `<div class="li"><span class="grow" style="color:var(--muted)">${D ? 'No messages yet.' : 'Loading\u2026'}</span></div>`}</div></div>
-  </div>
-  ${sh ? `<div class="scrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-label="Enquiry details"><h3>${esc(sh.customer_name)}</h3><div class="meta">${esc(evLine(sh))} \u2022 ${ago(sh.created_at)} \u2022 ${esc(sh.status)}</div>${sh.message ? `<div class="msg">${esc(sh.message)}</div>` : ''}
-    <div class="sacts">${sh.customer_phone ? `<a href="tel:${esc(sh.customer_phone)}">Call</a><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${sh.customer_email ? `<a href="mailto:${esc(sh.customer_email)}" style="grid-column:1/-1">Email</a>` : ''}
-    ${sh.status === 'new' ? '<button class="primary" data-act="contacted">Mark as contacted</button>' : '<button class="primary" disabled>' + esc(sh.status) + '</button>'}</div></div>` : ''}
-  </section>`}
+      if (!S.photoSessionError) ensurePhotographerSession();
+      return `<section class="screen" style="min-height:80vh;display:grid;place-items:center;padding:24px"><div class="card" style="max-width:420px;width:100%;padding:28px;text-align:center"><h2 style="font-family:var(--serif);margin:0 0 8px">Vendor Dashboard</h2><p style="color:var(--muted);font-size:13.5px;margin:0 0 16px">${S.photoSessionError ? esc(S.photoSessionError) : 'Preparing your business workspace\u2026'}</p>${S.photoSessionError ? '<button class="btn" type="button" data-act="retryPhotoDash">Retry</button>' : ''}</div></section>`;
+    }
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
     const VIEWS = { login: vLogin, category: vCategory, business: vBusiness, questions: vQuestions, gallery: vGallery, docs: vDocs, review: vReview, dashboard: vDash };
     function render() {
-      const hostOn = S.step === 'dashboard' && (((isPhotographerPartner() || S.photoVendorOnly) && S.photoSessionReady) || (isMehendiPartner() && S.mehendiSessionReady) || !!getVendorCategoryRoute());
+      const hostOn = S.step === 'dashboard' && S.photoSessionReady;
       document.body.classList.toggle('photographer-host-active', !!hostOn);
-      if (hostOn && (document.getElementById('photographerDashboardHost') || document.getElementById('mehendiDashboardHost') || document.getElementById('catDashboardHost'))) {
+      if (hostOn && document.getElementById('universalDashboardHost')) {
         return;
       }
       app.innerHTML = VIEWS[S.step]();
@@ -4906,7 +4806,7 @@
       }
     };
     window.addEventListener('message', e => {
-      if (e.origin === location.origin && e.data && (e.data.type === 'cloche-photographer-signout' || e.data.type === 'cloche-mehendi-signout')) {
+      if (e.origin === location.origin && e.data && (e.data.type === 'cloche-vendor-signout' || e.data.type === 'cloche-photographer-signout' || e.data.type === 'cloche-mehendi-signout')) {
         ACT.signout();
       }
     });

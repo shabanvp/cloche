@@ -7,11 +7,17 @@ import { formatShortDate } from "../types";
 
 interface Props {
   reviewsData: PhotographerReviewsBundle | null;
+  categoryLabel?: string;
   onRefresh: () => Promise<void>;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
 
-export function PhotographerReviewsSection({ reviewsData, onRefresh, showToast }: Props) {
+export function PhotographerReviewsSection({
+  reviewsData,
+  categoryLabel = "Business",
+  onRefresh,
+  showToast,
+}: Props) {
   const [replyOpenId, setReplyOpenId] = useState<string | null>(null);
   const [replyDraft, setReplyDraft] = useState("");
   const [reportingReview, setReportingReview] = useState<PhotographerReviewItem | null>(null);
@@ -141,7 +147,7 @@ export function PhotographerReviewsSection({ reviewsData, onRefresh, showToast }
           <Star className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
           <p className="text-sm font-medium text-[#2B2523]">No customer reviews yet</p>
           <p className="text-xs text-[#7A6F67] mt-1">
-            When couples review your photography on your Cloche profile, they appear here automatically.
+            When couples review your {categoryLabel.toLowerCase()} storefront on Cloche, they appear here automatically.
           </p>
         </div>
       ) : (

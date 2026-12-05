@@ -1,7 +1,7 @@
 "use client";
 
-import { MehendiVendorDashboard } from "@/components/vendor/mehendi/MehendiVendorDashboard";
+import { UniversalVendorDashboard } from "@/components/vendor/photographer/PhotographerVendorDashboard";
 
 export default function MehendiVendorDashboardPage() {
-  return <MehendiVendorDashboard />;
+  return <UniversalVendorDashboard />;
 }
