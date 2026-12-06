@@ -413,6 +413,14 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
   ]);
 
   const vendor = Array.isArray(vendorRows) ? vendorRows[0] : null;
+  if (vendor?.category_id && (!vendor.vendor_categories || (Array.isArray(vendor.vendor_categories) && vendor.vendor_categories.length === 0))) {
+    const { data: catRows } = await supabaseFetch<any[]>(
+      `vendor_categories?id=eq.${encodeURIComponent(String(vendor.category_id))}&select=id,slug,name&limit=1`
+    );
+    if (Array.isArray(catRows) && catRows[0]) {
+      vendor.vendor_categories = catRows[0];
+    }
+  }
   const profile = Array.isArray(profileRows) ? profileRows[0] : null;
   const primaryContact = Array.isArray(contactRows) ? contactRows[0] : null;
   const address = Array.isArray(addressRows) ? addressRows[0] : null;

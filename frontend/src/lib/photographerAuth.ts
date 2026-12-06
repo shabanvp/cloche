@@ -67,6 +67,15 @@ export async function requireAuthenticatedVendorPortal(
     };
   }
 
+  if (vendorRow.category_id && (!vendorRow.vendor_categories || (Array.isArray(vendorRow.vendor_categories) && vendorRow.vendor_categories.length === 0))) {
+    const { data: catRows } = await supabaseFetch<any[]>(
+      `vendor_categories?id=eq.${encodeURIComponent(String(vendorRow.category_id))}&select=id,slug,name&limit=1`
+    );
+    if (Array.isArray(catRows) && catRows[0]) {
+      vendorRow.vendor_categories = catRows[0];
+    }
+  }
+
   const resolvedCat = resolveVendorCategoryAndDashboard(vendorRow);
 
   const [{ data: profileRows }, { data: userRows }] = await Promise.all([

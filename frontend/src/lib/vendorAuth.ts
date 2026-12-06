@@ -59,8 +59,17 @@ export function resolveVendorCategoryAndDashboard(vendorRow: any): ResolvedVendo
   if (!vendorRow) {
     return { categoryId: null, categorySlug: null, categoryName: null, dashboardRoute: null };
   }
-  const vcRaw = vendorRow.vendor_categories || vendorRow.category;
-  const vc = Array.isArray(vcRaw) ? vcRaw[0] : (typeof vcRaw === "object" && vcRaw !== null ? vcRaw : null);
+  const vcJoined = Array.isArray(vendorRow.vendor_categories)
+    ? vendorRow.vendor_categories[0]
+    : (typeof vendorRow.vendor_categories === "object" && vendorRow.vendor_categories !== null
+      ? vendorRow.vendor_categories
+      : null);
+  const vcAlt = Array.isArray(vendorRow.category)
+    ? vendorRow.category[0]
+    : (typeof vendorRow.category === "object" && vendorRow.category !== null
+      ? vendorRow.category
+      : null);
+  const vc = (vcJoined && (vcJoined.slug || vcJoined.name || vcJoined.id)) ? vcJoined : vcAlt;
   const categoryId = (vc?.id || vendorRow.category_id || null) ? String(vc?.id || vendorRow.category_id) : null;
 
   const rawSlug = String(vc?.slug || vendorRow.category_slug || vendorRow.category_key || "").trim();

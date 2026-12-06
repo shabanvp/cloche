@@ -3488,6 +3488,14 @@
       if (S.photoSessionReady || _photoBridgeInFlight) return;
       _photoBridgeInFlight = true;
       try {
+        // First check if a valid Next.js vendor session cookie is already active (covers custom-DB auth logins without GoTrue session)
+        const existingOv = await fetch('/api/vendor/photographer/overview', { credentials: 'include', cache: 'no-store' }).catch(() => null);
+        if (existingOv?.ok) {
+          S.photoSessionReady = true;
+          S.photoSessionError = '';
+          if (S.step === 'dashboard') render();
+          return;
+        }
         const session = await establishPartnerDashboardSession('/api/vendor/photographer/session');
         S.user = session.user || S.user;
         S.photoSessionReady = true;
