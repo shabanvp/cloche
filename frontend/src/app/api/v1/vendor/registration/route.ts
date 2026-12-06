@@ -12,10 +12,16 @@ import {
 import {
   createEmptyDraft,
   getCategoryCardByKey,
+  getRegistrationConfigForCategory,
   STEP1_CATEGORIES,
   type RegistrationStepNumber,
   type VendorRegistrationDraft,
 } from "@/lib/vendorRegistrationConfig";
+import {
+  buildCategoryExtensionWrite,
+  buildPackagePersistenceFields,
+  buildVersionSectionPayloads,
+} from "@/lib/vendorCategorySync";
 
 export const runtime = "nodejs";
 
@@ -289,28 +295,60 @@ export async function GET(req: Request) {
       getCategoryCardByKey(vendor.category_id) ||
       getCategoryCardByKey(resolved.resolvedCategory.categorySlug);
 
+    const savedGalleryMap = new Map<string, any>(
+      (Array.isArray(savedWizard?.galleryPhotos) ? savedWizard.galleryPhotos : [])
+        .filter((p: any) => p?.url)
+        .map((p: any) => [String(p.url), p])
+    );
+
     const galleryList = Array.isArray(galleryRes.data) && galleryRes.data.length > 0
       ? galleryRes.data
         .filter((g: any) => !g.is_cover && (g.media?.cdn_url || g.media?.file_path))
-        .map((g: any) => ({
-          id: String(g.media_id || g.id),
-          url: String(g.media?.cdn_url || g.media?.file_path),
-          name: g.media?.original_name || g.caption || "Portfolio Photo",
-        }))
+        .map((g: any) => {
+          const urlStr = String(g.media?.cdn_url || g.media?.file_path);
+          const savedItem = savedGalleryMap.get(urlStr);
+          return {
+            id: String(g.media_id || g.id),
+            url: urlStr,
+            name: g.media?.original_name || g.caption || "Portfolio Photo",
+            categoryTag: savedItem?.categoryTag || undefined,
+          };
+        })
       : Array.isArray(savedWizard?.galleryPhotos)
         ? savedWizard.galleryPhotos
         : [];
 
+    const savedPackagesById = new Map<string, any>(
+      (Array.isArray(savedWizard?.packages) ? savedWizard.packages : [])
+        .filter((p: any) => p?.id)
+        .map((p: any) => [String(p.id), p])
+    );
+    const savedPackagesByName = new Map<string, any>(
+      (Array.isArray(savedWizard?.packages) ? savedWizard.packages : [])
+        .filter((p: any) => p?.name)
+        .map((p: any) => [String(p.name).toLowerCase(), p])
+    );
+
     const pkgList = Array.isArray(packagesRes.data) && packagesRes.data.length > 0
-      ? packagesRes.data.map((p: any) => ({
-        id: String(p.id),
-        name: String(p.name || ""),
-        price: p.price !== undefined && p.price !== null ? String(Math.round(Number(p.price))) : "",
-        description: String(p.description || ""),
-        inclusions: Array.isArray(p.features) ? p.features.map(String) : [],
-        isPopular: Boolean(p.is_popular),
-        previewImage: "",
-      }))
+      ? packagesRes.data.map((p: any) => {
+        const savedPkg =
+          savedPackagesById.get(String(p.id)) ||
+          savedPackagesByName.get(String(p.name || "").toLowerCase());
+        return {
+          id: String(p.id),
+          name: String(p.name || ""),
+          price: p.price !== undefined && p.price !== null ? String(Math.round(Number(p.price))) : "",
+          description: String(p.description || ""),
+          inclusions: Array.isArray(savedPkg?.inclusions)
+            ? savedPkg.inclusions.map(String)
+            : Array.isArray(p.features)
+              ? p.features.map(String)
+              : [],
+          isPopular: Boolean(p.is_popular),
+          previewImage: savedPkg?.previewImage || "",
+          ...(savedPkg?.details ? { details: savedPkg.details } : {}),
+        };
+      })
       : Array.isArray(savedWizard?.packages)
         ? savedWizard.packages
         : [];
@@ -433,9 +471,9 @@ export async function POST(req: Request) {
     const requestedScopes =
       action === "save_draft" && Array.isArray(body?.syncScopes)
         ? body.syncScopes.filter(
-            (s: unknown): s is SyncScope =>
-              typeof s === "string" && VALID_SYNC_SCOPES.has(s as SyncScope)
-          )
+          (s: unknown): s is SyncScope =>
+            typeof s === "string" && VALID_SYNC_SCOPES.has(s as SyncScope)
+        )
         : [];
     const syncAll = action === "submit" || requestedScopes.length === 0;
     const hasScope = (scope: SyncScope) => syncAll || requestedScopes.includes(scope);
@@ -580,6 +618,10 @@ export async function POST(req: Request) {
     const completionPct = action === "submit" ? 100 : Math.min(95, Math.round((stepNum / 7) * 95));
     const targetOnboardingStage = action === "submit" ? "submitted_for_review" : `wizard_step_${stepNum}`;
     const targetPubStatus = action === "submit" ? "under_review" : "draft";
+    const childItemStatus =
+      action === "submit" || existingVendor?.publication_status === "published"
+        ? "published"
+        : "draft";
     const targetStatus =
       existingVendor?.status === "active" && action !== "submit" ? "active" : "pending";
 
@@ -656,8 +698,8 @@ export async function POST(req: Request) {
     const syncDocuments = hasScope("documents");
     const syncServices = hasScope("services") && Array.isArray(draft.servicesOffered);
     const syncPackages = hasScope("packages") && Array.isArray(draft.packages);
-    const syncPhotographer =
-      (hasScope("profile") || hasScope("services")) && catDef.key === "photographer";
+    const syncCategoryExtension =
+      hasScope("profile") || hasScope("services") || hasScope("packages");
     const syncVersion = !wasExistingVendor || hasScope("version");
 
     const mediaInputs: MediaRecordInput[] = [];
@@ -709,53 +751,70 @@ export async function POST(req: Request) {
     const userRolePromise =
       !wasExistingVendor || action === "submit"
         ? (async () => {
-            try {
-              if (!cachedVendorRoleId) {
-                const roleLookup = await restFetch("roles?name=eq.vendor&select=id&limit=1", {}, sbToken);
-                if (Array.isArray(roleLookup.data) && roleLookup.data[0]?.id) {
-                  cachedVendorRoleId = String(roleLookup.data[0].id);
-                }
+          try {
+            if (!cachedVendorRoleId) {
+              const roleLookup = await restFetch("roles?name=eq.vendor&select=id&limit=1", {}, sbToken);
+              if (Array.isArray(roleLookup.data) && roleLookup.data[0]?.id) {
+                cachedVendorRoleId = String(roleLookup.data[0].id);
               }
-              if (cachedVendorRoleId) {
-                await restFetch(
-                  "user_roles?on_conflict=user_id,role_id",
-                  {
-                    method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                      Prefer: "resolution=ignore-duplicates,return=minimal",
-                    },
-                    body: JSON.stringify({
-                      user_id: appUserId,
-                      role_id: cachedVendorRoleId,
-                    }),
+            }
+            if (cachedVendorRoleId) {
+              await restFetch(
+                "user_roles?on_conflict=user_id,role_id",
+                {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Prefer: "resolution=ignore-duplicates,return=minimal",
                   },
-                  sbToken
-                );
-              }
-            } catch (_) {}
-          })()
+                  body: JSON.stringify({
+                    user_id: appUserId,
+                    role_id: cachedVendorRoleId,
+                  }),
+                },
+                sbToken
+              );
+            }
+          } catch (_) { }
+        })()
         : Promise.resolve();
 
-    // Parallel task: vendor_profiles + vendor_contacts
-    const profileAndContactsPromise = (async () => {
-      const needContact = (hasScope("profile") || !wasExistingVendor) && Boolean(auth.email);
-      if (!syncProfile && !needContact) return;
+    // Parallel task: vendor_profiles + vendor_contacts + vendor_addresses
+    const leadContactName =
+      String(draft.customAttributes?.leadPersonName || "").trim() || null;
+    const rawAddressLine1 = String(
+      draft.customAttributes?.fullAddress ||
+        draft.customAttributes?.showroomAddress ||
+        ""
+    ).trim();
+    const rawMapLink = String(draft.customAttributes?.mapLink || "").trim();
 
-      const [existingProfRes, existingContactRes, mediaMap] = await Promise.all([
+    const profileAndContactsPromise = (async () => {
+      const needContact = (hasScope("profile") || !wasExistingVendor) && Boolean(auth.email || leadContactName);
+      const needAddress = hasScope("profile") && Boolean(rawAddressLine1 || rawMapLink);
+      if (!syncProfile && !needContact && !needAddress) return;
+
+      const [existingProfRes, existingContactRes, existingAddrRes, mediaMap] = await Promise.all([
         syncProfile
           ? restFetch(
-              `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,slug&limit=1`,
-              {},
-              sbToken
-            )
+            `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,slug&limit=1`,
+            {},
+            sbToken
+          )
           : Promise.resolve(null),
         needContact
           ? restFetch(
-              `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
+            `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
+            {},
+            sbToken
+          )
+          : Promise.resolve(null),
+        needAddress
+          ? restFetch(
+              `vendor_addresses?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
               {},
               sbToken
-            )
+            ).catch(() => null)
           : Promise.resolve(null),
         syncProfile && draft.coverPhoto?.url ? mediaMapPromise : Promise.resolve(new Map<string, string>()),
       ]);
@@ -816,6 +875,11 @@ export async function POST(req: Request) {
       }
 
       if (needContact && existingContactRes) {
+        const contactFields: Record<string, any> = {
+          ...(auth.email ? { email: auth.email } : {}),
+          ...(leadContactName ? { contact_name: leadContactName } : {}),
+          is_primary: true,
+        };
         if (Array.isArray(existingContactRes.data) && existingContactRes.data[0]?.id) {
           writePromises.push(
             restFetch(
@@ -823,7 +887,7 @@ export async function POST(req: Request) {
               {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email: auth.email, is_primary: true }),
+                body: JSON.stringify(contactFields),
               },
               sbToken
             )
@@ -837,12 +901,47 @@ export async function POST(req: Request) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                   vendor_id: vendorId,
-                  email: auth.email,
-                  is_primary: true,
+                  ...contactFields,
                 }),
               },
               sbToken
             )
+          );
+        }
+      }
+
+      if (needAddress && existingAddrRes) {
+        const addrPayload: Record<string, any> = {
+          vendor_id: vendorId,
+          address_line1: rawAddressLine1 || `${city}, ${state}`,
+          address_line2: rawMapLink || null,
+          city,
+          state,
+          updated_at: new Date().toISOString(),
+        };
+        if (Array.isArray(existingAddrRes.data) && existingAddrRes.data[0]?.id) {
+          writePromises.push(
+            restFetch(
+              `vendor_addresses?id=eq.${encodeURIComponent(String(existingAddrRes.data[0].id))}`,
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(addrPayload),
+              },
+              sbToken
+            ).catch(() => null)
+          );
+        } else {
+          writePromises.push(
+            restFetch(
+              "vendor_addresses",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(addrPayload),
+              },
+              sbToken
+            ).catch(() => null)
           );
         }
       }
@@ -855,77 +954,90 @@ export async function POST(req: Request) {
     // Parallel task: vendor_services
     const servicesPromise = syncServices
       ? (async () => {
-          const curServicesRes = await restFetch(
-            `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,name`,
-            {},
-            sbToken
-          );
-          const curServices = Array.isArray(curServicesRes.data) ? curServicesRes.data : [];
-          const wantedNames = (draft.servicesOffered || []).map((s) => String(s).trim()).filter(Boolean);
-          const existingNames = new Set(curServices.map((s: any) => String(s.name)));
+        const curServicesRes = await restFetch(
+          `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,name`,
+          {},
+          sbToken
+        );
+        const curServices = Array.isArray(curServicesRes.data) ? curServicesRes.data : [];
+        const wantedNames = (draft.servicesOffered || []).map((s) => String(s).trim()).filter(Boolean);
+        const existingNames = new Set(curServices.map((s: any) => String(s.name)));
 
-          const deletePromises = curServices
-            .filter((cs: any) => !wantedNames.includes(String(cs.name)))
-            .map((cs: any) =>
-              restFetch(
-                `vendor_services?id=eq.${encodeURIComponent(String(cs.id))}`,
+        const deletePromises = curServices
+          .filter((cs: any) => !wantedNames.includes(String(cs.name)))
+          .map((cs: any) =>
+            restFetch(
+              `vendor_services?id=eq.${encodeURIComponent(String(cs.id))}`,
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ deleted_at: new Date().toISOString(), is_active: false }),
+              },
+              sbToken
+            )
+          );
+
+        const toInsert = wantedNames
+          .map((svcName, i) => ({ svcName, i }))
+          .filter(({ svcName }) => !existingNames.has(svcName))
+          .map(({ svcName, i }) => ({
+            vendor_id: vendorId,
+            category_id: catDef.dbCategoryId,
+            name: svcName,
+            base_price: minPrice || 0,
+            pricing_type: "starting_from",
+            status: childItemStatus,
+            is_active: true,
+            sort_order: i,
+          }));
+
+        const promoteExistingPromise =
+          action === "submit" && curServices.some((cs: any) => wantedNames.includes(String(cs.name)))
+            ? restFetch(
+                `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&is_active=eq.true`,
                 {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ deleted_at: new Date().toISOString(), is_active: false }),
+                  body: JSON.stringify({ status: childItemStatus }),
                 },
                 sbToken
-              )
-            );
+              ).catch(() => null)
+            : Promise.resolve();
 
-          const toInsert = wantedNames
-            .map((svcName, i) => ({ svcName, i }))
-            .filter(({ svcName }) => !existingNames.has(svcName))
-            .map(({ svcName, i }) => ({
-              vendor_id: vendorId,
-              category_id: catDef.dbCategoryId,
-              name: svcName,
-              base_price: minPrice || 0,
-              pricing_type: "starting_from",
-              status: targetPubStatus,
-              is_active: true,
-              sort_order: i,
-            }));
+        const insertPromise =
+          toInsert.length > 0
+            ? restFetch(
+              "vendor_services",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(toInsert),
+              },
+              sbToken
+            ).then(async (bulkRes) => {
+              if (!bulkRes.ok && toInsert.length > 1) {
+                await Promise.all(
+                  toInsert.map((row) =>
+                    restFetch(
+                      "vendor_services",
+                      {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(row),
+                      },
+                      sbToken
+                    )
+                  )
+                );
+              }
+            })
+            : Promise.resolve();
 
-          const insertPromise =
-            toInsert.length > 0
-              ? restFetch(
-                  "vendor_services",
-                  {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(toInsert),
-                  },
-                  sbToken
-                ).then(async (bulkRes) => {
-                  if (!bulkRes.ok && toInsert.length > 1) {
-                    await Promise.all(
-                      toInsert.map((row) =>
-                        restFetch(
-                          "vendor_services",
-                          {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(row),
-                          },
-                          sbToken
-                        )
-                      )
-                    );
-                  }
-                })
-              : Promise.resolve();
-
-          await Promise.all([...deletePromises, insertPromise]);
-        })()
+        await Promise.all([...deletePromises, promoteExistingPromise, insertPromise]);
+      })()
       : Promise.resolve();
 
-    // Parallel task: vendor_service_packages
+    // Parallel task: vendor_service_packages + catalog inventory
     const syncedPackages = [...(draft.packages || [])];
     const hasNewPackageIds =
       syncPackages && syncedPackages.some((p) => !(p.id && UUID_REGEX.test(p.id)));
@@ -944,16 +1056,18 @@ export async function POST(req: Request) {
 
           syncedPackages.forEach((pkg, i) => {
             const numericPrice = Number(String(pkg.price || "").replace(/[^\d.]/g, "")) || 0;
+            const { tagline, features } = buildPackagePersistenceFields(pkg, catDef.key);
             const pkgPayload: Record<string, any> = {
               vendor_id: vendorId,
               category_id: catDef.dbCategoryId,
               name: String(pkg.name || "Package").trim(),
+              tagline,
               description: String(pkg.description || "").trim() || null,
               price: numericPrice,
-              features: Array.isArray(pkg.inclusions) ? pkg.inclusions.filter(Boolean) : [],
+              features,
               is_popular: Boolean(pkg.isPopular),
               is_active: true,
-              status: targetPubStatus,
+              status: childItemStatus,
               sort_order: i,
               updated_at: new Date().toISOString(),
             };
@@ -1009,31 +1123,105 @@ export async function POST(req: Request) {
           }
 
           if (ops.length > 0) await Promise.all(ops);
+
+          // Mirror structured product entries into vendor_catalog_items for catalog-driven categories
+          const catConfig = getRegistrationConfigForCategory(catDef.key);
+          if (catConfig.servicesAndPricing.isProductCatalog) {
+            try {
+              const curCatRes = await restFetch(
+                `vendor_catalog_items?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,title`,
+                {},
+                sbToken
+              );
+              const existingCatItems = Array.isArray(curCatRes.data) ? curCatRes.data : [];
+              const existingTitles = new Map<string, string>(
+                existingCatItems.map((c: any) => [String(c.title).toLowerCase(), String(c.id)])
+              );
+              const wantedTitles = new Set(
+                syncedPackages.map((p) => String(p.name || "").trim().toLowerCase()).filter(Boolean)
+              );
+
+              const catalogOps: Promise<any>[] = [];
+              existingCatItems.forEach((c: any) => {
+                if (!wantedTitles.has(String(c.title).toLowerCase())) {
+                  catalogOps.push(
+                    restFetch(
+                      `vendor_catalog_items?id=eq.${encodeURIComponent(String(c.id))}`,
+                      {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ deleted_at: new Date().toISOString(), is_available: false }),
+                      },
+                      sbToken
+                    ).catch(() => null)
+                  );
+                }
+              });
+
+              syncedPackages.forEach((pkg, idx) => {
+                const title = String(pkg.name || "").trim();
+                if (!title) return;
+                const numericPrice = Number(String(pkg.price || "").replace(/[^\d.]/g, "")) || 0;
+                const d = pkg.details || {};
+                const payload = {
+                  vendor_id: vendorId,
+                  category_id: catDef.dbCategoryId,
+                  category: d.productCategory ? String(d.productCategory) : catConfig.displayName,
+                  title,
+                  description: String(pkg.description || "").trim() || null,
+                  image_url: pkg.previewImage || null,
+                  price: numericPrice,
+                  price_unit: catDef.key === "invitation" ? "card" : "item",
+                  status: childItemStatus,
+                  is_available: true,
+                  sort_order: idx,
+                  updated_at: new Date().toISOString(),
+                };
+                const existingId = existingTitles.get(title.toLowerCase());
+                if (existingId) {
+                  catalogOps.push(
+                    restFetch(
+                      `vendor_catalog_items?id=eq.${encodeURIComponent(existingId)}`,
+                      {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                      },
+                      sbToken
+                    ).catch(() => null)
+                  );
+                } else {
+                  catalogOps.push(
+                    restFetch(
+                      "vendor_catalog_items",
+                      {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload),
+                      },
+                      sbToken
+                    ).catch(() => null)
+                  );
+                }
+              });
+
+              if (catalogOps.length > 0) await Promise.all(catalogOps);
+            } catch (_) {}
+          }
         })()
       : Promise.resolve();
 
-    // Parallel task: photographer_details
-    const photographerPromise = syncPhotographer
+    // Parallel task: typed 1:1 category extension table (`venue_details`, `photographer_details`, etc.)
+    const categoryExtensionPromise = syncCategoryExtension
       ? (() => {
-          const specLower = (draft.specialties || []).map((s) => s.toLowerCase());
-          const svcLower = (draft.servicesOffered || []).map((s) => s.toLowerCase());
-          const hasCandid =
-            specLower.some((s) => s.includes("candid")) ||
-            svcLower.some((s) => s.includes("candid"));
-          const hasCinematic =
-            specLower.some((s) => s.includes("cinematic")) ||
-            svcLower.some((s) => s.includes("cinematic"));
+          const extWrite = buildCategoryExtensionWrite(vendorId, catDef.key, draft, minPrice);
+          if (!extWrite) return Promise.resolve();
           return restFetch(
-            "photographer_details",
+            `${extWrite.table}?on_conflict=vendor_id`,
             {
               method: "POST",
               headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
-              body: JSON.stringify({
-                vendor_id: vendorId,
-                candid_photography: hasCandid || true,
-                cinematic_video: hasCinematic,
-                updated_at: new Date().toISOString(),
-              }),
+              body: JSON.stringify(extWrite.payload),
             },
             sbToken
           ).catch(() => null);
@@ -1077,7 +1265,9 @@ export async function POST(req: Request) {
                     insertRows.push({
                       vendor_id: vendorId,
                       media_id: mId,
-                      caption: photo.name || `Portfolio ${i + 1}`,
+                      caption: photo.categoryTag
+                        ? `${photo.categoryTag}${photo.name ? ` - ${photo.name}` : ""}`
+                        : photo.name || `Portfolio ${i + 1}`,
                       is_cover: false,
                       sort_order: i,
                     });
@@ -1215,7 +1405,7 @@ export async function POST(req: Request) {
           })()
         : Promise.resolve();
 
-    // Parallel task: vendor_profile_versions
+    // Parallel task: vendor_profile_versions + public-profile version sections
     const versionPromise = syncVersion
       ? (async () => {
           const verCheck = await restFetch(
@@ -1223,9 +1413,13 @@ export async function POST(req: Request) {
             {},
             sbToken
           );
-          if (Array.isArray(verCheck.data) && verCheck.data[0]?.id) {
+          let versionId =
+            Array.isArray(verCheck.data) && verCheck.data[0]?.id
+              ? String(verCheck.data[0].id)
+              : "";
+          if (versionId) {
             await restFetch(
-              `vendor_profile_versions?id=eq.${encodeURIComponent(String(verCheck.data[0].id))}`,
+              `vendor_profile_versions?id=eq.${encodeURIComponent(versionId)}`,
               {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
@@ -1234,11 +1428,11 @@ export async function POST(req: Request) {
               sbToken
             );
           } else {
-            await restFetch(
+            const verCreated = await restFetch(
               "vendor_profile_versions",
               {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: { "Content-Type": "application/json", Prefer: "return=representation" },
                 body: JSON.stringify({
                   vendor_id: vendorId,
                   version_number: 1,
@@ -1250,6 +1444,49 @@ export async function POST(req: Request) {
               },
               sbToken
             );
+            if (verCreated.ok && Array.isArray(verCreated.data) && verCreated.data[0]?.id) {
+              versionId = String(verCreated.data[0].id);
+            }
+          }
+
+          if (versionId && (hasScope("version") || action === "submit")) {
+            if (hasNewPackageIds) await packagesPromise;
+            const { categoryDetailsSection, packagesSection } = buildVersionSectionPayloads(
+              catDef.key,
+              draft,
+              syncedPackages
+            );
+            const nowIso = new Date().toISOString();
+            await Promise.all([
+              restFetch(
+                "vendor_profile_version_sections?on_conflict=version_id,section_name",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+                  body: JSON.stringify({
+                    version_id: versionId,
+                    section_name: "category_details",
+                    section_payload: categoryDetailsSection,
+                    updated_at: nowIso,
+                  }),
+                },
+                sbToken
+              ).catch(() => null),
+              restFetch(
+                "vendor_profile_version_sections?on_conflict=version_id,section_name",
+                {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+                  body: JSON.stringify({
+                    version_id: versionId,
+                    section_name: "packages",
+                    section_payload: packagesSection,
+                    updated_at: nowIso,
+                  }),
+                },
+                sbToken
+              ).catch(() => null),
+            ]);
           }
         })()
       : Promise.resolve();
@@ -1294,7 +1531,7 @@ export async function POST(req: Request) {
       profileAndContactsPromise,
       servicesPromise,
       packagesPromise,
-      photographerPromise,
+      categoryExtensionPromise,
       galleryAndVideoPromise,
       documentsPromise,
       versionPromise,

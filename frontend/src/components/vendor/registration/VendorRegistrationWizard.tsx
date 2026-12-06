@@ -46,10 +46,12 @@ import {
   COMMON_LOCATIONS,
   COMMON_SERVICE_AREAS,
   createEmptyDraft,
+  formatPackageDetailSummary,
   getCategoryCardByKey,
   getRegistrationConfigForCategory,
   STEP1_CATEGORIES,
   type CategoryCardDef,
+  type CategoryFieldDef,
   type RegistrationStepNumber,
   type Step1CategoryKey,
   type VendorPackageItem,
@@ -241,8 +243,96 @@ export function VendorRegistrationWizard() {
   const [showCustomSpecialty, setShowCustomSpecialty] = useState(false);
   const [customServiceInput, setCustomServiceInput] = useState("");
   const [showCustomService, setShowCustomService] = useState(false);
+  const [customCapInputs, setCustomCapInputs] = useState<Record<string, string>>({});
+  const [activeCapInputGroup, setActiveCapInputGroup] = useState<string | null>(null);
+  const [defaultPhotoTag, setDefaultPhotoTag] = useState<string>("");
   const [customLocationMode, setCustomLocationMode] = useState(false);
   const [customServiceAreaMode, setCustomServiceAreaMode] = useState(false);
+
+  const setCustomAttr = (key: string, val: string | string[] | boolean) => {
+    setDraft((prev) => ({
+      ...prev,
+      customAttributes: {
+        ...(prev.customAttributes || {}),
+        [key]: val,
+      },
+    }));
+  };
+
+  const getCustomAttrStr = (key: string): string => {
+    const val = draft.customAttributes?.[key];
+    return typeof val === "string" ? val : "";
+  };
+
+  const getCustomAttrList = (key: string): string[] => {
+    const val = draft.customAttributes?.[key];
+    return Array.isArray(val) ? val.map(String) : [];
+  };
+
+  const renderCategoryCustomField = (field: CategoryFieldDef, idPrefix: string) => {
+    const val = getCustomAttrStr(field.id);
+    const colClass = field.colSpan === 2 ? "md:col-span-2" : "";
+    const err = errors[`attr_${field.id}`];
+    return (
+      <div key={field.id} className={colClass}>
+        <label
+          className="mb-1.5 block text-xs font-semibold text-[#2E2A23]"
+          htmlFor={`${idPrefix}-${field.id}`}
+        >
+          {field.label}
+          {field.required && <span className="text-rose-600"> *</span>}
+        </label>
+        {field.type === "select" ? (
+          <div className="relative flex items-center rounded-xl border border-[#D9CEBA] bg-white focus-within:border-[#0F4D3D]">
+            <select
+              id={`${idPrefix}-${field.id}`}
+              value={val}
+              onChange={(e) => {
+                setCustomAttr(field.id, e.target.value);
+                if (err) setErrors((prev) => ({ ...prev, [`attr_${field.id}`]: "" }));
+              }}
+              className="w-full appearance-none bg-transparent py-2.5 pl-3.5 pr-9 text-sm text-[#1F1C17] focus:outline-none"
+            >
+              <option value="">Select {field.label.toLowerCase()}</option>
+              {(field.options || []).map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6F685B]" />
+          </div>
+        ) : field.type === "textarea" ? (
+          <textarea
+            id={`${idPrefix}-${field.id}`}
+            rows={2}
+            value={val}
+            onChange={(e) => setCustomAttr(field.id, e.target.value)}
+            placeholder={field.placeholder || ""}
+            className="w-full resize-none rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+          />
+        ) : (
+          <input
+            id={`${idPrefix}-${field.id}`}
+            type="text"
+            inputMode={field.type === "number" ? "numeric" : "text"}
+            value={val}
+            onChange={(e) =>
+              setCustomAttr(
+                field.id,
+                field.type === "number" ? e.target.value.replace(/[^\d]/g, "") : e.target.value
+              )
+            }
+            placeholder={field.placeholder || ""}
+            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none ${
+              err ? "border-rose-400" : "border-[#D9CEBA] focus:border-[#0F4D3D]"
+            }`}
+          />
+        )}
+        {err && <p className="mt-1 text-xs font-medium text-rose-600">{err}</p>}
+      </div>
+    );
+  };
   const [editingPackage, setEditingPackage] = useState<VendorPackageItem | null>(null);
   const [isPackageModalOpen, setIsPackageModalOpen] = useState(false);
   const [coverDragOver, setCoverDragOver] = useState(false);
@@ -580,11 +670,13 @@ export function VendorRegistrationWizard() {
     if (validFiles.length === 0) return;
 
     beginUpload("gallery");
+    const nextUploaded: VendorRegistrationDraft["galleryPhotos"] = [];
     try {
       const concurrency = Math.min(4, validFiles.length);
       let nextIdx = 0;
       let successCount = 0;
       let firstError = "";
+      const tagForUpload = defaultPhotoTag || undefined;
 
       const worker = async () => {
         while (nextIdx < validFiles.length) {
@@ -593,10 +685,12 @@ export function VendorRegistrationWizard() {
           try {
             const optimized = await optimizePortfolioImage(rawFile, 1600, 0.85);
             const item = await uploadFile(optimized, "gallery");
+            const taggedItem = tagForUpload ? { ...item, categoryTag: tagForUpload } : item;
+            nextUploaded.push(taggedItem);
             successCount++;
             setDraft((prev) => ({
               ...prev,
-              galleryPhotos: [...prev.galleryPhotos, item],
+              galleryPhotos: [...prev.galleryPhotos, taggedItem],
             }));
           } catch (err: any) {
             if (!firstError) firstError = err?.message || "Gallery upload failed.";
@@ -901,14 +995,33 @@ export function VendorRegistrationWizard() {
                       type="button"
                       aria-pressed={isSelected}
                       onClick={() => {
-                        setDraft((prev) => ({
-                          ...prev,
-                          categoryKey: cat.key,
-                          customAttributes: {
-                            ...prev.customAttributes,
-                            packagesClearedByVendor: false,
-                          },
-                        }));
+                        setDraft((prev) => {
+                          const switchingCategory =
+                            Boolean(prev.categoryKey) && prev.categoryKey !== cat.key;
+                          if (!switchingCategory) {
+                            return {
+                              ...prev,
+                              categoryKey: cat.key,
+                              customAttributes: {
+                                ...prev.customAttributes,
+                                packagesClearedByVendor: false,
+                              },
+                            };
+                          }
+                          // Reset category-scoped selections so unrelated fields from the previous category don't carry over
+                          return {
+                            ...prev,
+                            categoryKey: cat.key,
+                            specialties: [],
+                            servicesOffered: [],
+                            packages: [],
+                            pricingNotes: "",
+                            customAttributes: {
+                              packagesClearedByVendor: false,
+                            },
+                          };
+                        });
+                        setDefaultPhotoTag("");
                         setErrors((prev) => {
                           const next = { ...prev };
                           delete next.categoryKey;
@@ -980,9 +1093,9 @@ export function VendorRegistrationWizard() {
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Business Name */}
-                <div>
+                <div className={categoryConfig.businessDetails.leadPersonLabel ? "" : ""}>
                   <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-biz-name">
-                    Business name <span className="text-rose-600">*</span>
+                    {categoryConfig.businessDetails.businessNameLabel} <span className="text-rose-600">*</span>
                   </label>
                   <input
                     id="reg-biz-name"
@@ -1002,8 +1115,25 @@ export function VendorRegistrationWizard() {
                   )}
                 </div>
 
+                {/* Category-Specific Lead Contact / Director / Artist / Showroom Name */}
+                {categoryConfig.businessDetails.leadPersonLabel && (
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-lead-person">
+                      {categoryConfig.businessDetails.leadPersonLabel}
+                    </label>
+                    <input
+                      id="reg-lead-person"
+                      type="text"
+                      value={getCustomAttrStr("leadPersonName")}
+                      onChange={(e) => setCustomAttr("leadPersonName", e.target.value)}
+                      placeholder={categoryConfig.businessDetails.leadPersonPlaceholder || ""}
+                      className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+                    />
+                  </div>
+                )}
+
                 {/* Profile Title */}
-                <div>
+                <div className={categoryConfig.businessDetails.leadPersonLabel ? "md:col-span-2" : ""}>
                   <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-prof-title">
                     {categoryConfig.businessDetails.profileTitleLabel} <span className="text-rose-600">*</span>
                   </label>
@@ -1298,6 +1428,124 @@ export function VendorRegistrationWizard() {
                 </div>
               </div>
 
+              {/* Category-Specific Structured Business Details Sections */}
+              {categoryConfig.businessDetails.detailSections.map((section) => (
+                <div
+                  key={section.id}
+                  className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                >
+                  <div className="mb-3">
+                    <h3 className="font-display text-lg font-bold text-[#0F4D3D]">
+                      {section.title}
+                    </h3>
+                    {section.subtitle && (
+                      <p className="text-xs text-[#5E574C]">{section.subtitle}</p>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                    {section.fields.map((field) => renderCategoryCustomField(field, `reg-${section.id}`))}
+                  </div>
+                </div>
+              ))}
+
+              {/* Category-Specific Capabilities / Facilities / Deliverables / Customisation Chips */}
+              {categoryConfig.businessDetails.capabilityGroups.map((group) => {
+                const selectedItems = getCustomAttrList(group.id);
+                const allOptions = Array.from(new Set([...group.options, ...selectedItems]));
+                const isAddingCustom = activeCapInputGroup === group.id;
+                return (
+                  <div
+                    key={group.id}
+                    className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                  >
+                    <div className="mb-2.5">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4D3D]">
+                        {group.title}
+                      </h3>
+                      {group.subtitle && (
+                        <p className="mt-0.5 text-xs text-[#5E574C]">{group.subtitle}</p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {allOptions.map((opt) => {
+                        const active = selectedItems.includes(opt);
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() =>
+                              setCustomAttr(
+                                group.id,
+                                active
+                                  ? selectedItems.filter((item) => item !== opt)
+                                  : [...selectedItems, opt]
+                              )
+                            }
+                            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
+                              active
+                                ? "border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D]"
+                                : "border-[#DDD3BF] bg-white text-[#353029] hover:border-[#B6A584]"
+                            }`}
+                          >
+                            <span
+                              className={`flex h-4 w-4 items-center justify-center rounded border ${
+                                active
+                                  ? "border-[#0F4D3D] bg-[#0F4D3D] text-white"
+                                  : "border-[#C7BBA4] bg-white"
+                              }`}
+                            >
+                              {active && <Check className="h-3 w-3 stroke-[3]" />}
+                            </span>
+                            <span>{opt}</span>
+                          </button>
+                        );
+                      })}
+
+                      {group.allowCustom && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveCapInputGroup(isAddingCustom ? null : group.id)
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#D4B774] bg-[#FCF7EA] px-3 py-1.5 text-xs font-semibold text-[#6F541F] hover:bg-[#F5EBD0]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          <span>Add Other</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {isAddingCustom && (
+                      <div className="mt-2.5 flex max-w-md gap-2">
+                        <input
+                          type="text"
+                          value={customCapInputs[group.id] || ""}
+                          onChange={(e) =>
+                            setCustomCapInputs((prev) => ({ ...prev, [group.id]: e.target.value }))
+                          }
+                          placeholder={`Add custom ${group.title.toLowerCase()}...`}
+                          className="flex-1 rounded-xl border border-[#D9CEBA] bg-white px-3 py-1.5 text-xs focus:border-[#0F4D3D] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const val = (customCapInputs[group.id] || "").trim();
+                            if (val && !selectedItems.includes(val)) {
+                              setCustomAttr(group.id, [...selectedItems, val]);
+                            }
+                            setCustomCapInputs((prev) => ({ ...prev, [group.id]: "" }));
+                            setActiveCapInputGroup(null);
+                          }}
+                          className="rounded-xl bg-[#0F4D3D] px-3.5 py-1.5 text-xs font-semibold text-white"
+                        >
+                          Add
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+
               {/* Buttons */}
               <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
                 <button
@@ -1448,46 +1696,75 @@ export function VendorRegistrationWizard() {
                 )}
               </div>
 
-              {/* Starting Price Field (supports both mobile summary & non-package categories) */}
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-start-price">
-                  Starting Price (from){" "}
-                  {categoryConfig.servicesAndPricing.startingPriceRequired && (
-                    <span className="text-rose-600">*</span>
-                  )}
-                </label>
-                <div className="flex max-w-xs items-center rounded-xl border border-[#D9CEBA] bg-white px-3.5 focus-within:border-[#0F4D3D]">
-                  <span className="mr-1.5 text-sm font-semibold text-[#7A6A4E]">₹</span>
-                  <input
-                    id="reg-start-price"
-                    type="text"
-                    inputMode="numeric"
-                    value={draft.startingPrice}
-                    onChange={(e) => {
-                      setDraft((prev) => ({
-                        ...prev,
-                        startingPrice: e.target.value.replace(/[^\d]/g, ""),
-                      }));
-                      setErrors((prev) => ({ ...prev, startingPrice: "" }));
-                    }}
-                    placeholder={
-                      draft.packages.length > 0
-                        ? String(
-                            Math.min(
-                              ...draft.packages.map((p) => Number(p.price) || 45000)
-                            )
-                          )
-                        : "45000"
-                    }
-                    className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] focus:outline-none"
-                  />
+              {/* Starting Price & Category Rate Guide */}
+              <div className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5 space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-start-price">
+                      {categoryConfig.servicesAndPricing.startingPriceLabel}{" "}
+                      {categoryConfig.servicesAndPricing.startingPriceRequired && (
+                        <span className="text-rose-600">*</span>
+                      )}
+                    </label>
+                    <div className="flex items-center rounded-xl border border-[#D9CEBA] bg-white px-3.5 focus-within:border-[#0F4D3D]">
+                      <span className="mr-1.5 text-sm font-semibold text-[#7A6A4E]">₹</span>
+                      <input
+                        id="reg-start-price"
+                        type="text"
+                        inputMode="numeric"
+                        value={draft.startingPrice}
+                        onChange={(e) => {
+                          setDraft((prev) => ({
+                            ...prev,
+                            startingPrice: e.target.value.replace(/[^\d]/g, ""),
+                          }));
+                          setErrors((prev) => ({ ...prev, startingPrice: "" }));
+                        }}
+                        placeholder={
+                          draft.packages.length > 0
+                            ? String(
+                                Math.min(
+                                  ...draft.packages.map((p) => Number(p.price) || 45000)
+                                )
+                              )
+                            : categoryConfig.servicesAndPricing.startingPricePlaceholder
+                        }
+                        className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] focus:outline-none"
+                      />
+                    </div>
+                    {errors.startingPrice && (
+                      <p className="mt-1 text-xs font-medium text-rose-600">{errors.startingPrice}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-pricing-notes">
+                      {categoryConfig.servicesAndPricing.pricingNotesLabel}
+                    </label>
+                    <input
+                      id="reg-pricing-notes"
+                      type="text"
+                      value={draft.pricingNotes}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, pricingNotes: e.target.value }))
+                      }
+                      placeholder={categoryConfig.servicesAndPricing.pricingNotesPlaceholder}
+                      className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+                    />
+                  </div>
                 </div>
-                {errors.startingPrice && (
-                  <p className="mt-1 text-xs font-medium text-rose-600">{errors.startingPrice}</p>
-                )}
+
+                {categoryConfig.servicesAndPricing.rateGuideFields &&
+                  categoryConfig.servicesAndPricing.rateGuideFields.length > 0 && (
+                    <div className="grid grid-cols-1 gap-3.5 border-t border-[#E6DAC2] pt-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                      {categoryConfig.servicesAndPricing.rateGuideFields.map((field) =>
+                        renderCategoryCustomField(field, "reg-rate")
+                      )}
+                    </div>
+                  )}
               </div>
 
-              {/* Packages Grid */}
+              {/* Packages / Products / Spaces Grid */}
               {categoryConfig.servicesAndPricing.packagesEnabled && (
                 <div>
                   <div className="mb-2 flex items-end justify-between">
@@ -1496,13 +1773,15 @@ export function VendorRegistrationWizard() {
                         {categoryConfig.servicesAndPricing.packagesLabel} <span className="text-rose-600">*</span>
                       </label>
                       <p className="text-xs text-[#5E574C]">
-                        Create attractive packages for your clients. You can edit, remove, or add custom packages.
+                        {categoryConfig.servicesAndPricing.packagesHelpText}
                       </p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {draft.packages.map((pkg) => (
+                    {draft.packages.map((pkg) => {
+                      const structuredSpecs = formatPackageDetailSummary(pkg, draft.categoryKey);
+                      return (
                       <div
                         key={pkg.id}
                         className={`relative flex flex-col justify-between rounded-2xl border p-4 transition-all ${
@@ -1529,17 +1808,28 @@ export function VendorRegistrationWizard() {
                                 {pkg.description}
                               </p>
                             )}
-                            <ul className="mt-2.5 space-y-1">
-                              {pkg.inclusions.map((inc, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-center gap-1.5 text-xs text-[#302C25]"
-                                >
-                                  <Check className="h-3.5 w-3.5 shrink-0 text-[#0F4D3D]" />
-                                  <span>{inc}</span>
-                                </li>
-                              ))}
-                            </ul>
+                            {(structuredSpecs.length > 0 || pkg.inclusions.length > 0) && (
+                              <ul className="mt-2.5 space-y-1">
+                                {structuredSpecs.slice(0, 5).map((specLine, idx) => (
+                                  <li
+                                    key={`spec-${idx}`}
+                                    className="flex items-start gap-1.5 text-xs font-medium text-[#1F4A3B]"
+                                  >
+                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F4D3D]" />
+                                    <span>{specLine}</span>
+                                  </li>
+                                ))}
+                                {pkg.inclusions.map((inc, idx) => (
+                                  <li
+                                    key={`inc-${idx}`}
+                                    className="flex items-start gap-1.5 text-xs text-[#302C25]"
+                                  >
+                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F4D3D]" />
+                                    <span>{inc}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
                           </div>
 
                           {pkg.previewImage && (
@@ -1585,7 +1875,8 @@ export function VendorRegistrationWizard() {
                           </button>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
 
                     <button
                       type="button"
@@ -1596,7 +1887,9 @@ export function VendorRegistrationWizard() {
                       className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D6C9AF] bg-[#FBF8F0] p-6 text-center text-[#0F4D3D] transition-colors hover:border-[#0F4D3D] hover:bg-[#F3EFE2]"
                     >
                       <Plus className="h-6 w-6" />
-                      <span className="text-sm font-semibold">Add Package</span>
+                      <span className="text-sm font-semibold">
+                        Add {categoryConfig.servicesAndPricing.packageEntitySingular}
+                      </span>
                     </button>
                   </div>
 
@@ -1748,9 +2041,51 @@ export function VendorRegistrationWizard() {
 
               {/* Gallery Photos */}
               <div>
-                <label className="mb-2 block text-xs font-semibold text-[#2E2A23]">
-                  Gallery Photos <span className="text-rose-600">*</span>
-                </label>
+                <div className="mb-2 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+                  <label className="block text-xs font-semibold text-[#2E2A23]">
+                    Gallery Photos <span className="text-rose-600">*</span>
+                  </label>
+                  {categoryConfig.portfolio.photoCategories.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-medium text-[#6B6256]">Tag uploads as:</span>
+                      <select
+                        value={defaultPhotoTag}
+                        onChange={(e) => setDefaultPhotoTag(e.target.value)}
+                        aria-label="Default portfolio category tag"
+                        className="rounded-lg border border-[#D4C8B1] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F4D3D] focus:border-[#0F4D3D] focus:outline-none"
+                      >
+                        <option value="">General ({categoryConfig.displayName})</option>
+                        {categoryConfig.portfolio.photoCategories.map((tag) => (
+                          <option key={tag} value={tag}>
+                            {tag}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+
+                {categoryConfig.portfolio.photoCategories.length > 0 && (
+                  <div className="mb-3 flex flex-wrap gap-1.5">
+                    {categoryConfig.portfolio.photoCategories.map((tag) => {
+                      const isPicked = defaultPhotoTag === tag;
+                      return (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setDefaultPhotoTag(isPicked ? "" : tag)}
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                            isPicked
+                              ? "border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D]"
+                              : "border-[#E3D8BF] bg-[#FBF7EE] text-[#5B5449] hover:border-[#0F4D3D]"
+                          }`}
+                        >
+                          {tag}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
                 <input
                   ref={galleryInputRef}
@@ -1815,6 +2150,31 @@ export function VendorRegistrationWizard() {
                           alt={photo.name || "Portfolio photo"}
                           className="h-full w-full object-cover"
                         />
+                        {categoryConfig.portfolio.photoCategories.length > 0 && (
+                          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/40 to-transparent px-1.5 pb-1 pt-3">
+                            <select
+                              value={photo.categoryTag || ""}
+                              onChange={(e) => {
+                                const nextTag = e.target.value;
+                                setDraft((prev) => ({
+                                  ...prev,
+                                  galleryPhotos: prev.galleryPhotos.map((p) =>
+                                    p.id === photo.id ? { ...p, categoryTag: nextTag || undefined } : p
+                                  ),
+                                }));
+                              }}
+                              aria-label="Photo category tag"
+                              className="w-full truncate rounded bg-white/90 px-1 py-0.5 text-[10px] font-semibold text-[#0F4D3D] focus:outline-none"
+                            >
+                              <option value="">General</option>
+                              {categoryConfig.portfolio.photoCategories.map((tag) => (
+                                <option key={tag} value={tag}>
+                                  {tag}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        )}
                         <button
                           type="button"
                           onClick={() =>
@@ -1853,7 +2213,7 @@ export function VendorRegistrationWizard() {
               {categoryConfig.portfolio.supportsVideoLink && (
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-video-link">
-                    Video Link (Optional)
+                    {categoryConfig.portfolio.videoLabel}
                   </label>
                   <div
                     className={`flex items-center gap-2.5 rounded-xl border bg-white px-3.5 ${
@@ -1871,7 +2231,7 @@ export function VendorRegistrationWizard() {
                         setDraft((prev) => ({ ...prev, videoLink: e.target.value }));
                         setErrors((prev) => ({ ...prev, videoLink: "" }));
                       }}
-                      placeholder="Paste your YouTube or Vimeo link here"
+                      placeholder={categoryConfig.portfolio.videoPlaceholder}
                       className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none"
                     />
                   </div>
@@ -1953,7 +2313,8 @@ export function VendorRegistrationWizard() {
                       Business Proof <span className="text-rose-600">*</span>
                     </h3>
                     <p className="mt-0.5 text-xs text-[#5E574C]">
-                      Upload Business Registration Certificate, GST Certificate, Trade License or applicable business proof.
+                      {categoryConfig.verification?.businessProofHint ||
+                        "Upload Business Registration Certificate, GST Certificate, Trade License or applicable business proof."}
                     </p>
                   </div>
 
@@ -2243,8 +2604,13 @@ export function VendorRegistrationWizard() {
                       </div>
                     )}
 
-                    {(draft.specialties.length > 0 || draft.serviceArea || draft.yearsExperience) && (
+                    {(draft.specialties.length > 0 || draft.serviceArea || draft.yearsExperience || getCustomAttrStr("leadPersonName")) && (
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                        {getCustomAttrStr("leadPersonName") && (
+                          <span className="rounded-full border border-[#DFD4BD] bg-[#FAF6EB] px-2.5 py-0.5 text-[11px] font-medium text-[#474035]">
+                            Lead: {getCustomAttrStr("leadPersonName")}
+                          </span>
+                        )}
                         {draft.yearsExperience && (
                           <span className="rounded-full border border-[#DFD4BD] bg-[#FAF6EB] px-2.5 py-0.5 text-[11px] font-medium text-[#474035]">
                             {draft.yearsExperience} experience
@@ -2266,19 +2632,59 @@ export function VendorRegistrationWizard() {
                       </div>
                     )}
 
+                    {/* Category-Specific Specs & Capabilities Summary */}
+                    {(categoryConfig.businessDetails.detailSections.some((sec) =>
+                      sec.fields.some((f) => Boolean(getCustomAttrStr(f.id)))
+                    ) ||
+                      categoryConfig.businessDetails.capabilityGroups.some(
+                        (g) => getCustomAttrList(g.id).length > 0
+                      )) && (
+                      <div className="mt-4 rounded-xl border border-[#ECE1CA] bg-[#FBF7EE] p-3.5 space-y-2.5">
+                        <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
+                          {categoryConfig.businessDetails.detailSections.flatMap((sec) =>
+                            sec.fields
+                              .filter((f) => Boolean(getCustomAttrStr(f.id)))
+                              .map((f) => (
+                                <div key={f.id} className="text-xs">
+                                  <span className="font-semibold text-[#5A5349]">{f.label}: </span>
+                                  <span className="text-[#1F1C17]">{getCustomAttrStr(f.id)}</span>
+                                </div>
+                              ))
+                          )}
+                        </div>
+                        {categoryConfig.businessDetails.capabilityGroups.map((g) => {
+                          const items = getCustomAttrList(g.id);
+                          if (items.length === 0) return null;
+                          return (
+                            <div key={g.id} className="pt-1">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D3D]">
+                                {g.title}:{" "}
+                              </span>
+                              <span className="text-xs text-[#3D372E]">{items.join(" • ")}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     {/* Gallery Strip */}
                     {draft.galleryPhotos.length > 0 && (
                       <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-5">
                         {draft.galleryPhotos.slice(0, 4).map((photo) => (
                           <div
                             key={photo.id}
-                            className="aspect-square overflow-hidden rounded-xl border border-[#E5DAC2]"
+                            className="relative aspect-square overflow-hidden rounded-xl border border-[#E5DAC2]"
                           >
                             <img
                               src={photo.url}
                               alt={photo.name || "Portfolio gallery"}
                               className="h-full w-full object-cover"
                             />
+                            {photo.categoryTag && (
+                              <span className="absolute inset-x-1 bottom-1 truncate rounded bg-black/65 px-1.5 py-0.5 text-[9px] font-medium text-white">
+                                {photo.categoryTag}
+                              </span>
+                            )}
                           </div>
                         ))}
                         {draft.galleryPhotos.length > 4 && (
@@ -2295,7 +2701,7 @@ export function VendorRegistrationWizard() {
                 <div className="lg:col-span-4 space-y-4">
                   <div className="rounded-2xl border border-[#E2D7BE] bg-white p-4">
                     <h4 className="font-display text-lg font-bold text-[#0F4D3D]">
-                      Services Offered
+                      {categoryConfig.servicesAndPricing.servicesLabel}
                     </h4>
                     {draft.servicesOffered.length > 0 ? (
                       <ul className="mt-2.5 space-y-2">
@@ -2313,25 +2719,29 @@ export function VendorRegistrationWizard() {
 
                   <div className="rounded-2xl border border-[#E2D7BE] bg-white p-4">
                     <h4 className="font-display text-lg font-bold text-[#0F4D3D]">
-                      Packages
+                      {categoryConfig.servicesAndPricing.packagesLabel}
                     </h4>
                     {draft.packages.length > 0 ? (
                       <div className="mt-2.5 divide-y divide-[#EFE7D6]">
-                        {draft.packages.map((pkg) => (
-                          <div key={pkg.id} className="py-2.5 first:pt-0 last:pb-0">
-                            <div className="flex items-baseline justify-between gap-2">
-                              <span className="text-xs font-bold text-[#1E1B16]">{pkg.name}</span>
-                              <span className="text-xs font-bold text-[#0F4D3D]">
-                                {formatInr(pkg.price)}
-                              </span>
+                        {draft.packages.map((pkg) => {
+                          const specs = formatPackageDetailSummary(pkg, draft.categoryKey);
+                          const summaryLines = [...specs, ...pkg.inclusions];
+                          return (
+                            <div key={pkg.id} className="py-2.5 first:pt-0 last:pb-0">
+                              <div className="flex items-baseline justify-between gap-2">
+                                <span className="text-xs font-bold text-[#1E1B16]">{pkg.name}</span>
+                                <span className="text-xs font-bold text-[#0F4D3D]">
+                                  {formatInr(pkg.price)}
+                                </span>
+                              </div>
+                              {summaryLines.length > 0 && (
+                                <p className="mt-0.5 text-[11px] text-[#5E574C]">
+                                  {summaryLines.join(" • ")}
+                                </p>
+                              )}
                             </div>
-                            {pkg.inclusions.length > 0 && (
-                              <p className="mt-0.5 text-[11px] text-[#5E574C]">
-                                {pkg.inclusions.join(" • ")}
-                              </p>
-                            )}
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : computedPreviewStartingPrice ? (
                       <p className="mt-2 text-xs text-[#2D2922]">
@@ -2339,6 +2749,11 @@ export function VendorRegistrationWizard() {
                       </p>
                     ) : (
                       <p className="mt-2 text-xs text-[#6F685B]">No packages added.</p>
+                    )}
+                    {draft.pricingNotes && (
+                      <p className="mt-2.5 border-t border-[#EFE7D6] pt-2 text-[11px] text-[#5E574C]">
+                        {draft.pricingNotes}
+                      </p>
                     )}
                   </div>
                 </div>
@@ -2532,6 +2947,7 @@ export function VendorRegistrationWizard() {
       {isPackageModalOpen && (
         <PackageEditorModal
           initialPackage={editingPackage}
+          categoryConfig={categoryConfig}
           onClose={() => {
             setIsPackageModalOpen(false);
             setEditingPackage(null);
