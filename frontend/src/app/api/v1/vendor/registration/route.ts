@@ -21,6 +21,34 @@ export const runtime = "nodejs";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+type SyncScope =
+  | "vendor"
+  | "profile"
+  | "services"
+  | "packages"
+  | "media"
+  | "documents"
+  | "version";
+
+const VALID_SYNC_SCOPES = new Set<SyncScope>([
+  "vendor",
+  "profile",
+  "services",
+  "packages",
+  "media",
+  "documents",
+  "version",
+]);
+
+interface MediaRecordInput {
+  url: string;
+  mediaType: "image" | "document";
+  name: string;
+  bucketName: string;
+}
+
+let cachedVendorRoleId: string | null = null;
+
 async function restFetch(
   pathAndQuery: string,
   init: RequestInit = {},
@@ -107,49 +135,85 @@ function parseStepFromStage(stage: string | null | undefined): RegistrationStepN
   return 1;
 }
 
-async function ensureMediaRecord(
+async function ensureMediaRecords(
   vendorId: string,
   userId: string | null,
-  urlStr: string,
-  mediaType: "image" | "document",
-  name: string,
-  bucketName: string,
+  items: MediaRecordInput[],
   sbToken?: string
-): Promise<string | null> {
-  if (!urlStr) return null;
+): Promise<Map<string, string>> {
+  const result = new Map<string, string>();
+  const uniqueItems = Array.from(
+    new Map(items.filter((i) => i.url).map((i) => [i.url, i])).values()
+  );
+  if (uniqueItems.length === 0) return result;
+
   const existing = await restFetch(
-    `media?vendor_id=eq.${encodeURIComponent(vendorId)}&cdn_url=eq.${encodeURIComponent(urlStr)}&select=id&limit=1`,
+    `media?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,cdn_url`,
     {},
     sbToken
   );
-  if (existing.ok && Array.isArray(existing.data) && existing.data[0]?.id) {
-    return String(existing.data[0].id);
+  if (existing.ok && Array.isArray(existing.data)) {
+    for (const row of existing.data) {
+      if (row?.cdn_url && row?.id) {
+        result.set(String(row.cdn_url), String(row.id));
+      }
+    }
   }
-  const safePath = `cloche/vendors/${mediaType === "document" ? "docs" : "gallery"}/${vendorId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const payload: Record<string, any> = {
-    vendor_id: vendorId,
-    media_type: mediaType,
-    bucket_name: bucketName,
-    file_path: safePath,
-    original_name: name || (mediaType === "document" ? "document.pdf" : "photo.jpg"),
-    mime_type: mediaType === "document" ? "application/pdf" : "image/jpeg",
-    file_size_bytes: 1024,
-    cdn_url: urlStr,
-  };
-  if (userId && UUID_REGEX.test(userId)) payload.user_id = userId;
+
+  const missing = uniqueItems.filter((item) => !result.has(item.url));
+  if (missing.length === 0) return result;
+
+  const payloads = missing.map((item, idx) => {
+    const safePath = `cloche/vendors/${item.mediaType === "document" ? "docs" : "gallery"}/${vendorId}/${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`;
+    const payload: Record<string, any> = {
+      vendor_id: vendorId,
+      media_type: item.mediaType,
+      bucket_name: item.bucketName,
+      file_path: safePath,
+      original_name: item.name || (item.mediaType === "document" ? "document.pdf" : "photo.jpg"),
+      mime_type: item.mediaType === "document" ? "application/pdf" : "image/jpeg",
+      file_size_bytes: 1024,
+      cdn_url: item.url,
+    };
+    if (userId && UUID_REGEX.test(userId)) payload.user_id = userId;
+    return payload;
+  });
+
   const created = await restFetch(
     "media",
     {
       method: "POST",
       headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify(payloads),
     },
     sbToken
   );
-  if (created.ok && Array.isArray(created.data) && created.data[0]?.id) {
-    return String(created.data[0].id);
+  if (created.ok && Array.isArray(created.data)) {
+    for (const row of created.data) {
+      if (row?.cdn_url && row?.id) {
+        result.set(String(row.cdn_url), String(row.id));
+      }
+    }
+  } else {
+    await Promise.all(
+      payloads.map(async (payload) => {
+        const single = await restFetch(
+          "media",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+            body: JSON.stringify(payload),
+          },
+          sbToken
+        );
+        if (single.ok && Array.isArray(single.data) && single.data[0]?.id) {
+          result.set(String(payload.cdn_url), String(single.data[0].id));
+        }
+      })
+    );
   }
-  return null;
+
+  return result;
 }
 
 export async function GET(req: Request) {
@@ -366,6 +430,16 @@ export async function POST(req: Request) {
     const draft = (body?.draft || {}) as VendorRegistrationDraft;
     const sbToken = extractSupabaseBearerToken(req);
 
+    const requestedScopes =
+      action === "save_draft" && Array.isArray(body?.syncScopes)
+        ? body.syncScopes.filter(
+            (s: unknown): s is SyncScope =>
+              typeof s === "string" && VALID_SYNC_SCOPES.has(s as SyncScope)
+          )
+        : [];
+    const syncAll = action === "submit" || requestedScopes.length === 0;
+    const hasScope = (scope: SyncScope) => syncAll || requestedScopes.includes(scope);
+
     // Server-side validation on final submission
     if (action === "submit") {
       const missing: string[] = [];
@@ -398,23 +472,71 @@ export async function POST(req: Request) {
       }
     }
 
-    // 1. Resolve application user & any existing vendor
-    const resolved = await resolveAccountVendorProfile({
-      userIds: [auth.userId, auth.id],
-      emails: [auth.email],
-      sbToken,
-    });
-
-    let appUserId = resolved.matchedUserIds[0] || auth.userId;
-    const userCheck = await restFetch(
+    // 1. Resolve application user & existing vendor (fast-path by draft.vendorId with ownership verification)
+    const userQueryPromise = restFetch(
       `users?or=(id.eq.${encodeURIComponent(auth.userId)},email.ilike.${encodeURIComponent(auth.email)})&select=id,email&limit=1`,
       {},
       sbToken
     );
+    const requestedVendorId = UUID_REGEX.test(String(draft.vendorId || ""))
+      ? String(draft.vendorId)
+      : "";
+
+    let existingVendor: Record<string, any> | null = null;
+    let matchedUserIds: string[] = [];
+    let userCheck: { ok: boolean; status: number; data: any; errorText?: string };
+
+    if (requestedVendorId) {
+      const [directVendorRes, uRes] = await Promise.all([
+        restFetch(
+          `vendors?id=eq.${encodeURIComponent(requestedVendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,category_id,status,publication_status,onboarding_stage&limit=1`,
+          {},
+          sbToken
+        ),
+        userQueryPromise,
+      ]);
+      userCheck = uRes;
+      const directRow =
+        directVendorRes.ok && Array.isArray(directVendorRes.data)
+          ? directVendorRes.data[0]
+          : null;
+      const directUserId =
+        userCheck.ok && Array.isArray(userCheck.data) && userCheck.data[0]?.id
+          ? String(userCheck.data[0].id)
+          : "";
+      const allowedOwnerIds = new Set(
+        [auth.userId, auth.id, directUserId].filter(Boolean).map(String)
+      );
+      if (directRow?.id && directRow.user_id && allowedOwnerIds.has(String(directRow.user_id))) {
+        existingVendor = directRow;
+        matchedUserIds = directUserId ? [directUserId] : [auth.userId];
+      } else {
+        const resolved = await resolveAccountVendorProfile({
+          userIds: [auth.userId, auth.id],
+          emails: [auth.email],
+          sbToken,
+        });
+        existingVendor = resolved.vendor;
+        matchedUserIds = resolved.matchedUserIds;
+      }
+    } else {
+      const [resolved, uRes] = await Promise.all([
+        resolveAccountVendorProfile({
+          userIds: [auth.userId, auth.id],
+          emails: [auth.email],
+          sbToken,
+        }),
+        userQueryPromise,
+      ]);
+      existingVendor = resolved.vendor;
+      matchedUserIds = resolved.matchedUserIds;
+      userCheck = uRes;
+    }
+
+    let appUserId = matchedUserIds[0] || auth.userId;
     if (userCheck.ok && Array.isArray(userCheck.data) && userCheck.data[0]?.id) {
       appUserId = String(userCheck.data[0].id);
     } else if (userCheck.ok) {
-      // Ensure user row exists if token came from fallback flow
       const createdUser = await restFetch(
         "users",
         {
@@ -439,15 +561,15 @@ export async function POST(req: Request) {
     // Prevent duplicate submission if already submitted
     if (
       action === "submit" &&
-      resolved.vendor?.publication_status === "under_review" &&
-      resolved.vendor?.onboarding_stage === "submitted_for_review"
+      existingVendor?.publication_status === "under_review" &&
+      existingVendor?.onboarding_stage === "submitted_for_review"
     ) {
       return NextResponse.json({
         success: true,
         statusCode: 200,
         message: "Your application is already submitted and pending approval.",
         data: {
-          vendorId: resolved.vendor.id,
+          vendorId: existingVendor.id,
           applicationStatus: "pending_approval",
         },
       });
@@ -459,11 +581,11 @@ export async function POST(req: Request) {
     const targetOnboardingStage = action === "submit" ? "submitted_for_review" : `wizard_step_${stepNum}`;
     const targetPubStatus = action === "submit" ? "under_review" : "draft";
     const targetStatus =
-      resolved.vendor?.status === "active" && action !== "submit"
-        ? "active"
-        : "pending";
+      existingVendor?.status === "active" && action !== "submit" ? "active" : "pending";
 
-    let vendorId = resolved.vendor?.id ? String(resolved.vendor.id) : "";
+    let vendorId = existingVendor?.id ? String(existingVendor.id) : "";
+    const wasExistingVendor = Boolean(vendorId);
+    let patchVendorPromise: Promise<any> = Promise.resolve(null);
 
     if (!vendorId) {
       const code = `VND-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
@@ -502,7 +624,8 @@ export async function POST(req: Request) {
       }
       vendorId = String(vCreate.data[0].id);
     } else {
-      await restFetch(
+      // Queue core vendor record PATCH in parallel with downstream writes
+      patchVendorPromise = restFetch(
         `vendors?id=eq.${encodeURIComponent(vendorId)}`,
         {
           method: "PATCH",
@@ -520,469 +643,663 @@ export async function POST(req: Request) {
       );
     }
 
-    // Ensure the vendor role is linked in user_roles so existing customer accounts becoming vendors have full vendor access
-    try {
-      const roleLookup = await restFetch("roles?name=eq.vendor&select=id&limit=1", {}, sbToken);
-      const vendorRoleId = Array.isArray(roleLookup.data) && roleLookup.data[0]?.id ? roleLookup.data[0].id : null;
-      if (vendorRoleId) {
-        await restFetch(
-          "user_roles?on_conflict=user_id,role_id",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Prefer: "resolution=ignore-duplicates,return=minimal",
-            },
-            body: JSON.stringify({
-              user_id: appUserId,
-              role_id: vendorRoleId,
-            }),
-          },
-          sbToken
-        );
-      }
-    } catch (_) {}
-
-    // 2. Cover media + vendor_profiles upsert
-    let coverMediaId: string | null = null;
-    if (draft.coverPhoto?.url) {
-      coverMediaId = await ensureMediaRecord(
-        vendorId,
-        appUserId,
-        draft.coverPhoto.url,
-        "image",
-        draft.coverPhoto.name || "cover.jpg",
-        "cloudinary",
-        sbToken
-      );
-    }
-
+    const baseName = String(draft.businessName || "").trim() || "Draft Studio";
     const { city, state } = parseCityAndState(draft.location);
     const minPrice = computeMinStartingPrice(draft);
 
-    const existingProf = await restFetch(
-      `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,slug&limit=1`,
-      {},
-      sbToken
-    );
-    const existingSlug = Array.isArray(existingProf.data) && existingProf.data[0]?.slug
-      ? String(existingProf.data[0].slug)
-      : "";
-    const baseName = String(draft.businessName || "").trim() || "Draft Studio";
-    const slugSuffix = vendorId.slice(0, 8);
-    const desiredSlug =
-      existingSlug ||
-      `${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "vendor"}-${slugSuffix}`;
+    // Collect media URLs required by active scopes so we do at most 1 batch GET + 1 batch POST on media
+    const syncProfile =
+      hasScope("profile") ||
+      hasScope("packages") ||
+      (hasScope("media") && Boolean(draft.coverPhoto?.url));
+    const syncMedia = hasScope("media");
+    const syncDocuments = hasScope("documents");
+    const syncServices = hasScope("services") && Array.isArray(draft.servicesOffered);
+    const syncPackages = hasScope("packages") && Array.isArray(draft.packages);
+    const syncPhotographer =
+      (hasScope("profile") || hasScope("services")) && catDef.key === "photographer";
+    const syncVersion = !wasExistingVendor || hasScope("version");
 
-    const profilePayload: Record<string, any> = {
-      vendor_id: vendorId,
-      business_name: baseName,
-      slug: desiredSlug,
-      tagline: String(draft.profileTitle || "").trim() || null,
-      about: String(draft.businessDescription || "").trim() || null,
-      city,
-      state,
-      ...(minPrice !== null ? { starting_price: minPrice } : {}),
-      ...(coverMediaId ? { cover_media_id: coverMediaId } : {}),
-      updated_at: new Date().toISOString(),
-    };
-
-    if (Array.isArray(existingProf.data) && existingProf.data[0]?.id) {
-      await restFetch(
-        `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(profilePayload),
-        },
-        sbToken
-      );
-    } else {
-      await restFetch(
-        "vendor_profiles",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ id: vendorId, ...profilePayload }),
-        },
-        sbToken
-      );
+    const mediaInputs: MediaRecordInput[] = [];
+    if ((syncProfile || syncMedia) && draft.coverPhoto?.url) {
+      mediaInputs.push({
+        url: draft.coverPhoto.url,
+        mediaType: "image",
+        name: draft.coverPhoto.name || "cover.jpg",
+        bucketName: "cloudinary",
+      });
     }
-
-    // Ensure vendor_contacts has the primary email
-    if (auth.email) {
-      const existingContact = await restFetch(
-        `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
-        {},
-        sbToken
-      );
-      if (Array.isArray(existingContact.data) && existingContact.data[0]?.id) {
-        await restFetch(
-          `vendor_contacts?id=eq.${encodeURIComponent(String(existingContact.data[0].id))}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: auth.email, is_primary: true }),
-          },
-          sbToken
-        );
-      } else {
-        await restFetch(
-          "vendor_contacts",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              vendor_id: vendorId,
-              email: auth.email,
-              is_primary: true,
-            }),
-          },
-          sbToken
-        );
-      }
-    }
-
-    // 3. Sync vendor_services
-    if (Array.isArray(draft.servicesOffered)) {
-      const curServicesRes = await restFetch(
-        `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,name`,
-        {},
-        sbToken
-      );
-      const curServices = Array.isArray(curServicesRes.data) ? curServicesRes.data : [];
-      const wantedNames = draft.servicesOffered.map((s) => String(s).trim()).filter(Boolean);
-
-      for (const cs of curServices) {
-        if (!wantedNames.includes(String(cs.name))) {
-          await restFetch(
-            `vendor_services?id=eq.${encodeURIComponent(String(cs.id))}`,
-            {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ deleted_at: new Date().toISOString(), is_active: false }),
-            },
-            sbToken
-          );
+    if (syncMedia && Array.isArray(draft.galleryPhotos)) {
+      draft.galleryPhotos.forEach((photo, idx) => {
+        if (photo?.url) {
+          mediaInputs.push({
+            url: photo.url,
+            mediaType: "image",
+            name: photo.name || `portfolio-${idx + 1}.jpg`,
+            bucketName: "cloudinary",
+          });
         }
+      });
+    }
+    if (syncDocuments) {
+      if (draft.businessProof?.url) {
+        mediaInputs.push({
+          url: draft.businessProof.url,
+          mediaType: "document",
+          name: draft.businessProof.name,
+          bucketName: "partner-documents",
+        });
       }
-
-      const existingNames = new Set(curServices.map((s: any) => String(s.name)));
-      for (let i = 0; i < wantedNames.length; i++) {
-        const svcName = wantedNames[i];
-        if (!existingNames.has(svcName)) {
-          await restFetch(
-            "vendor_services",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                vendor_id: vendorId,
-                category_id: catDef.dbCategoryId,
-                name: svcName,
-                base_price: minPrice || 0,
-                pricing_type: "starting_from",
-                status: targetPubStatus,
-                is_active: true,
-                sort_order: i,
-              }),
-            },
-            sbToken
-          );
-        }
+      if (draft.ownerIdProof?.url) {
+        mediaInputs.push({
+          url: draft.ownerIdProof.url,
+          mediaType: "document",
+          name: draft.ownerIdProof.name,
+          bucketName: "partner-documents",
+        });
       }
     }
 
-    // 4. Sync vendor_service_packages
-    const syncedPackages = [...(draft.packages || [])];
-    if (Array.isArray(draft.packages)) {
-      const curPkgRes = await restFetch(
-        `vendor_service_packages?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id`,
-        {},
-        sbToken
-      );
-      const curPkgIds = new Set(
-        Array.isArray(curPkgRes.data) ? curPkgRes.data.map((p: any) => String(p.id)) : []
-      );
-      const keptIds = new Set<string>();
+    const mediaMapPromise: Promise<Map<string, string>> =
+      mediaInputs.length > 0
+        ? ensureMediaRecords(vendorId, appUserId, mediaInputs, sbToken)
+        : Promise.resolve(new Map<string, string>());
 
-      for (let i = 0; i < syncedPackages.length; i++) {
-        const pkg = syncedPackages[i];
-        const numericPrice = Number(String(pkg.price || "").replace(/[^\d.]/g, "")) || 0;
-        const pkgPayload: Record<string, any> = {
+    // Parallel task: user_roles (only on new vendor creation or final submit)
+    const userRolePromise =
+      !wasExistingVendor || action === "submit"
+        ? (async () => {
+            try {
+              if (!cachedVendorRoleId) {
+                const roleLookup = await restFetch("roles?name=eq.vendor&select=id&limit=1", {}, sbToken);
+                if (Array.isArray(roleLookup.data) && roleLookup.data[0]?.id) {
+                  cachedVendorRoleId = String(roleLookup.data[0].id);
+                }
+              }
+              if (cachedVendorRoleId) {
+                await restFetch(
+                  "user_roles?on_conflict=user_id,role_id",
+                  {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Prefer: "resolution=ignore-duplicates,return=minimal",
+                    },
+                    body: JSON.stringify({
+                      user_id: appUserId,
+                      role_id: cachedVendorRoleId,
+                    }),
+                  },
+                  sbToken
+                );
+              }
+            } catch (_) {}
+          })()
+        : Promise.resolve();
+
+    // Parallel task: vendor_profiles + vendor_contacts
+    const profileAndContactsPromise = (async () => {
+      const needContact = (hasScope("profile") || !wasExistingVendor) && Boolean(auth.email);
+      if (!syncProfile && !needContact) return;
+
+      const [existingProfRes, existingContactRes, mediaMap] = await Promise.all([
+        syncProfile
+          ? restFetch(
+              `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,slug&limit=1`,
+              {},
+              sbToken
+            )
+          : Promise.resolve(null),
+        needContact
+          ? restFetch(
+              `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
+              {},
+              sbToken
+            )
+          : Promise.resolve(null),
+        syncProfile && draft.coverPhoto?.url ? mediaMapPromise : Promise.resolve(new Map<string, string>()),
+      ]);
+
+      const writePromises: Promise<any>[] = [];
+
+      if (syncProfile && existingProfRes) {
+        const existingSlug =
+          Array.isArray(existingProfRes.data) && existingProfRes.data[0]?.slug
+            ? String(existingProfRes.data[0].slug)
+            : "";
+        const slugSuffix = vendorId.slice(0, 8);
+        const desiredSlug =
+          existingSlug ||
+          `${baseName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "vendor"}-${slugSuffix}`;
+        const coverMediaId = draft.coverPhoto?.url
+          ? mediaMap.get(draft.coverPhoto.url) || null
+          : null;
+
+        const profilePayload: Record<string, any> = {
           vendor_id: vendorId,
-          category_id: catDef.dbCategoryId,
-          name: String(pkg.name || "Package").trim(),
-          description: String(pkg.description || "").trim() || null,
-          price: numericPrice,
-          features: Array.isArray(pkg.inclusions) ? pkg.inclusions.filter(Boolean) : [],
-          is_popular: Boolean(pkg.isPopular),
-          is_active: true,
-          status: targetPubStatus,
-          sort_order: i,
+          business_name: baseName,
+          slug: desiredSlug,
+          tagline: String(draft.profileTitle || "").trim() || null,
+          about: String(draft.businessDescription || "").trim() || null,
+          city,
+          state,
+          ...(minPrice !== null ? { starting_price: minPrice } : {}),
+          ...(coverMediaId ? { cover_media_id: coverMediaId } : {}),
           updated_at: new Date().toISOString(),
         };
 
-        if (pkg.id && UUID_REGEX.test(pkg.id) && curPkgIds.has(pkg.id)) {
-          keptIds.add(pkg.id);
-          await restFetch(
-            `vendor_service_packages?id=eq.${encodeURIComponent(pkg.id)}`,
-            {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(pkgPayload),
-            },
-            sbToken
+        if (Array.isArray(existingProfRes.data) && existingProfRes.data[0]?.id) {
+          writePromises.push(
+            restFetch(
+              `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`,
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(profilePayload),
+              },
+              sbToken
+            )
           );
         } else {
-          const insPkg = await restFetch(
-            "vendor_service_packages",
+          writePromises.push(
+            restFetch(
+              "vendor_profiles",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ id: vendorId, ...profilePayload }),
+              },
+              sbToken
+            )
+          );
+        }
+      }
+
+      if (needContact && existingContactRes) {
+        if (Array.isArray(existingContactRes.data) && existingContactRes.data[0]?.id) {
+          writePromises.push(
+            restFetch(
+              `vendor_contacts?id=eq.${encodeURIComponent(String(existingContactRes.data[0].id))}`,
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: auth.email, is_primary: true }),
+              },
+              sbToken
+            )
+          );
+        } else {
+          writePromises.push(
+            restFetch(
+              "vendor_contacts",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  vendor_id: vendorId,
+                  email: auth.email,
+                  is_primary: true,
+                }),
+              },
+              sbToken
+            )
+          );
+        }
+      }
+
+      if (writePromises.length > 0) {
+        await Promise.all(writePromises);
+      }
+    })();
+
+    // Parallel task: vendor_services
+    const servicesPromise = syncServices
+      ? (async () => {
+          const curServicesRes = await restFetch(
+            `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,name`,
+            {},
+            sbToken
+          );
+          const curServices = Array.isArray(curServicesRes.data) ? curServicesRes.data : [];
+          const wantedNames = (draft.servicesOffered || []).map((s) => String(s).trim()).filter(Boolean);
+          const existingNames = new Set(curServices.map((s: any) => String(s.name)));
+
+          const deletePromises = curServices
+            .filter((cs: any) => !wantedNames.includes(String(cs.name)))
+            .map((cs: any) =>
+              restFetch(
+                `vendor_services?id=eq.${encodeURIComponent(String(cs.id))}`,
+                {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ deleted_at: new Date().toISOString(), is_active: false }),
+                },
+                sbToken
+              )
+            );
+
+          const toInsert = wantedNames
+            .map((svcName, i) => ({ svcName, i }))
+            .filter(({ svcName }) => !existingNames.has(svcName))
+            .map(({ svcName, i }) => ({
+              vendor_id: vendorId,
+              category_id: catDef.dbCategoryId,
+              name: svcName,
+              base_price: minPrice || 0,
+              pricing_type: "starting_from",
+              status: targetPubStatus,
+              is_active: true,
+              sort_order: i,
+            }));
+
+          const insertPromise =
+            toInsert.length > 0
+              ? restFetch(
+                  "vendor_services",
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(toInsert),
+                  },
+                  sbToken
+                ).then(async (bulkRes) => {
+                  if (!bulkRes.ok && toInsert.length > 1) {
+                    await Promise.all(
+                      toInsert.map((row) =>
+                        restFetch(
+                          "vendor_services",
+                          {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(row),
+                          },
+                          sbToken
+                        )
+                      )
+                    );
+                  }
+                })
+              : Promise.resolve();
+
+          await Promise.all([...deletePromises, insertPromise]);
+        })()
+      : Promise.resolve();
+
+    // Parallel task: vendor_service_packages
+    const syncedPackages = [...(draft.packages || [])];
+    const hasNewPackageIds =
+      syncPackages && syncedPackages.some((p) => !(p.id && UUID_REGEX.test(p.id)));
+    const packagesPromise = syncPackages
+      ? (async () => {
+          const curPkgRes = await restFetch(
+            `vendor_service_packages?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id`,
+            {},
+            sbToken
+          );
+          const curPkgIds = new Set(
+            Array.isArray(curPkgRes.data) ? curPkgRes.data.map((p: any) => String(p.id)) : []
+          );
+          const keptIds = new Set<string>();
+          const ops: Promise<any>[] = [];
+
+          syncedPackages.forEach((pkg, i) => {
+            const numericPrice = Number(String(pkg.price || "").replace(/[^\d.]/g, "")) || 0;
+            const pkgPayload: Record<string, any> = {
+              vendor_id: vendorId,
+              category_id: catDef.dbCategoryId,
+              name: String(pkg.name || "Package").trim(),
+              description: String(pkg.description || "").trim() || null,
+              price: numericPrice,
+              features: Array.isArray(pkg.inclusions) ? pkg.inclusions.filter(Boolean) : [],
+              is_popular: Boolean(pkg.isPopular),
+              is_active: true,
+              status: targetPubStatus,
+              sort_order: i,
+              updated_at: new Date().toISOString(),
+            };
+
+            if (pkg.id && UUID_REGEX.test(pkg.id) && curPkgIds.has(pkg.id)) {
+              keptIds.add(pkg.id);
+              ops.push(
+                restFetch(
+                  `vendor_service_packages?id=eq.${encodeURIComponent(pkg.id)}`,
+                  {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(pkgPayload),
+                  },
+                  sbToken
+                )
+              );
+            } else {
+              ops.push(
+                restFetch(
+                  "vendor_service_packages",
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Prefer: "return=representation" },
+                    body: JSON.stringify(pkgPayload),
+                  },
+                  sbToken
+                ).then((insPkg) => {
+                  if (insPkg.ok && Array.isArray(insPkg.data) && insPkg.data[0]?.id) {
+                    const createdId = String(insPkg.data[0].id);
+                    syncedPackages[i] = { ...pkg, id: createdId };
+                    keptIds.add(createdId);
+                  }
+                })
+              );
+            }
+          });
+
+          for (const oldId of curPkgIds) {
+            if (!keptIds.has(oldId)) {
+              ops.push(
+                restFetch(
+                  `vendor_service_packages?id=eq.${encodeURIComponent(oldId)}`,
+                  {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ deleted_at: new Date().toISOString(), is_active: false }),
+                  },
+                  sbToken
+                )
+              );
+            }
+          }
+
+          if (ops.length > 0) await Promise.all(ops);
+        })()
+      : Promise.resolve();
+
+    // Parallel task: photographer_details
+    const photographerPromise = syncPhotographer
+      ? (() => {
+          const specLower = (draft.specialties || []).map((s) => s.toLowerCase());
+          const svcLower = (draft.servicesOffered || []).map((s) => s.toLowerCase());
+          const hasCandid =
+            specLower.some((s) => s.includes("candid")) ||
+            svcLower.some((s) => s.includes("candid"));
+          const hasCinematic =
+            specLower.some((s) => s.includes("cinematic")) ||
+            svcLower.some((s) => s.includes("cinematic"));
+          return restFetch(
+            "photographer_details",
             {
               method: "POST",
-              headers: { "Content-Type": "application/json", Prefer: "return=representation" },
-              body: JSON.stringify(pkgPayload),
+              headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
+              body: JSON.stringify({
+                vendor_id: vendorId,
+                candid_photography: hasCandid || true,
+                cinematic_video: hasCinematic,
+                updated_at: new Date().toISOString(),
+              }),
             },
             sbToken
+          ).catch(() => null);
+        })()
+      : Promise.resolve();
+
+    // Parallel task: vendor_gallery & vendor_videos
+    const galleryAndVideoPromise = syncMedia
+      ? Promise.all([
+          Array.isArray(draft.galleryPhotos)
+            ? (async () => {
+                const [curGalRes, mediaMap] = await Promise.all([
+                  restFetch(
+                    `vendor_gallery?vendor_id=eq.${encodeURIComponent(vendorId)}&is_cover=eq.false&select=id,media(id,cdn_url)`,
+                    {},
+                    sbToken
+                  ),
+                  mediaMapPromise,
+                ]);
+                const curGal = Array.isArray(curGalRes.data) ? curGalRes.data : [];
+                const wantedUrls = draft.galleryPhotos.map((g) => g.url).filter(Boolean);
+                const curUrls = new Map<string, string>();
+                for (const row of curGal) {
+                  if (row.media?.cdn_url) curUrls.set(String(row.media.cdn_url), String(row.id));
+                }
+
+                const deleteOps: Promise<any>[] = [];
+                for (const [u, galId] of curUrls.entries()) {
+                  if (!wantedUrls.includes(u)) {
+                    deleteOps.push(
+                      restFetch(`vendor_gallery?id=eq.${encodeURIComponent(galId)}`, { method: "DELETE" }, sbToken)
+                    );
+                  }
+                }
+
+                const insertRows: Record<string, any>[] = [];
+                draft.galleryPhotos.forEach((photo, i) => {
+                  if (!photo?.url || curUrls.has(photo.url)) return;
+                  const mId = mediaMap.get(photo.url);
+                  if (mId) {
+                    insertRows.push({
+                      vendor_id: vendorId,
+                      media_id: mId,
+                      caption: photo.name || `Portfolio ${i + 1}`,
+                      is_cover: false,
+                      sort_order: i,
+                    });
+                  }
+                });
+
+                const insertOp =
+                  insertRows.length > 0
+                    ? restFetch(
+                        "vendor_gallery",
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify(insertRows),
+                        },
+                        sbToken
+                      ).then(async (bulkRes) => {
+                        if (!bulkRes.ok && insertRows.length > 1) {
+                          await Promise.all(
+                            insertRows.map((row) =>
+                              restFetch(
+                                "vendor_gallery",
+                                {
+                                  method: "POST",
+                                  headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify(row),
+                                },
+                                sbToken
+                              )
+                            )
+                          );
+                        }
+                      })
+                    : Promise.resolve();
+
+                await Promise.all([...deleteOps, insertOp]);
+              })()
+            : Promise.resolve(),
+          String(draft.videoLink || "").trim()
+            ? (async () => {
+                const cleanVideo = String(draft.videoLink).trim();
+                const platform = cleanVideo.includes("vimeo") ? "vimeo" : "youtube";
+                const existingVid = await restFetch(
+                  `vendor_videos?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
+                  {},
+                  sbToken
+                );
+                if (Array.isArray(existingVid.data) && existingVid.data[0]?.id) {
+                  await restFetch(
+                    `vendor_videos?id=eq.${encodeURIComponent(String(existingVid.data[0].id))}`,
+                    {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ video_url: cleanVideo, platform }),
+                    },
+                    sbToken
+                  );
+                } else {
+                  await restFetch(
+                    "vendor_videos",
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        vendor_id: vendorId,
+                        title: `${baseName} Portfolio Film`,
+                        video_url: cleanVideo,
+                        platform,
+                        sort_order: 0,
+                      }),
+                    },
+                    sbToken
+                  );
+                }
+              })()
+            : Promise.resolve(),
+        ])
+      : Promise.resolve();
+
+    // Parallel task: private KYC verification documents (single lookup + parallel upserts)
+    const documentsPromise =
+      syncDocuments && (draft.businessProof?.url || draft.ownerIdProof?.url)
+        ? (async () => {
+            const [existingDocsRes, mediaMap] = await Promise.all([
+              restFetch(
+                `vendor_documents?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id,document_type`,
+                {},
+                sbToken
+              ),
+              mediaMapPromise,
+            ]);
+            const existingDocs = Array.isArray(existingDocsRes.data) ? existingDocsRes.data : [];
+            const docPairs: Array<{ docItem: VendorRegistrationDraft["businessProof"]; docType: "business_license" | "kyc" }> = [
+              { docItem: draft.businessProof, docType: "business_license" },
+              { docItem: draft.ownerIdProof, docType: "kyc" },
+            ];
+            await Promise.all(
+              docPairs.map(async ({ docItem, docType }) => {
+                if (!docItem?.url) return;
+                const mediaId = mediaMap.get(docItem.url);
+                if (!mediaId) return;
+                const existingRow = existingDocs.find((d: any) => d.document_type === docType);
+                if (existingRow?.id) {
+                  await restFetch(
+                    `vendor_documents?id=eq.${encodeURIComponent(String(existingRow.id))}`,
+                    {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        media_id: mediaId,
+                        status: "pending",
+                        updated_at: new Date().toISOString(),
+                      }),
+                    },
+                    sbToken
+                  );
+                } else {
+                  await restFetch(
+                    "vendor_documents",
+                    {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        vendor_id: vendorId,
+                        media_id: mediaId,
+                        document_type: docType,
+                        status: "pending",
+                      }),
+                    },
+                    sbToken
+                  );
+                }
+              })
+            );
+          })()
+        : Promise.resolve();
+
+    // Parallel task: vendor_profile_versions
+    const versionPromise = syncVersion
+      ? (async () => {
+          const verCheck = await restFetch(
+            `vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendorId)}&order=version_number.desc&limit=1&select=id`,
+            {},
+            sbToken
           );
-          if (insPkg.ok && Array.isArray(insPkg.data) && insPkg.data[0]?.id) {
-            syncedPackages[i] = { ...pkg, id: String(insPkg.data[0].id) };
-            keptIds.add(String(insPkg.data[0].id));
+          if (Array.isArray(verCheck.data) && verCheck.data[0]?.id) {
+            await restFetch(
+              `vendor_profile_versions?id=eq.${encodeURIComponent(String(verCheck.data[0].id))}`,
+              {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status: targetPubStatus, updated_at: new Date().toISOString() }),
+              },
+              sbToken
+            );
+          } else {
+            await restFetch(
+              "vendor_profile_versions",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  vendor_id: vendorId,
+                  version_number: 1,
+                  status: targetPubStatus,
+                  change_summary:
+                    action === "submit" ? "Submitted registration for approval" : "Saved registration draft",
+                  created_by: appUserId,
+                }),
+              },
+              sbToken
+            );
           }
-        }
-      }
+        })()
+      : Promise.resolve();
 
-      for (const oldId of curPkgIds) {
-        if (!keptIds.has(oldId)) {
-          await restFetch(
-            `vendor_service_packages?id=eq.${encodeURIComponent(oldId)}`,
-            {
-              method: "PATCH",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ deleted_at: new Date().toISOString(), is_active: false }),
-            },
-            sbToken
-          );
-        }
-      }
-    }
-
-    // 5. Sync photographer_details if photographer
-    if (catDef.key === "photographer") {
-      const specLower = (draft.specialties || []).map((s) => s.toLowerCase());
-      const svcLower = (draft.servicesOffered || []).map((s) => s.toLowerCase());
-      const hasCandid = specLower.some((s) => s.includes("candid")) || svcLower.some((s) => s.includes("candid"));
-      const hasCinematic = specLower.some((s) => s.includes("cinematic")) || svcLower.some((s) => s.includes("cinematic"));
-      await restFetch(
-        "photographer_details",
+    // Snapshot persistence helper (always runs; overlaps all writes unless package IDs need creation first)
+    const writeSnapshot = (packagesForSnapshot: VendorRegistrationDraft["packages"]) => {
+      const snap: VendorRegistrationDraft = {
+        ...draft,
+        vendorId,
+        packages: packagesForSnapshot,
+        applicationStatus: action === "submit" ? "pending_approval" : "draft",
+        currentStep: stepNum as RegistrationStepNumber,
+      };
+      return restFetch(
+        "category_extension_template",
         {
           method: "POST",
           headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
           body: JSON.stringify({
             vendor_id: vendorId,
-            candid_photography: hasCandid || true,
-            cinematic_video: hasCinematic,
+            custom_attributes: {
+              ...(draft.customAttributes || {}),
+              registrationDraft: snap,
+            },
             updated_at: new Date().toISOString(),
           }),
         },
         sbToken
-      ).catch(() => null);
-    }
-
-    // 6. Sync vendor_gallery & vendor_videos
-    if (Array.isArray(draft.galleryPhotos)) {
-      const curGalRes = await restFetch(
-        `vendor_gallery?vendor_id=eq.${encodeURIComponent(vendorId)}&is_cover=eq.false&select=id,media(id,cdn_url)`,
-        {},
-        sbToken
-      );
-      const curGal = Array.isArray(curGalRes.data) ? curGalRes.data : [];
-      const wantedUrls = draft.galleryPhotos.map((g) => g.url).filter(Boolean);
-      const curUrls = new Map<string, string>();
-      for (const row of curGal) {
-        if (row.media?.cdn_url) curUrls.set(String(row.media.cdn_url), String(row.id));
-      }
-      for (const [u, galId] of curUrls.entries()) {
-        if (!wantedUrls.includes(u)) {
-          await restFetch(`vendor_gallery?id=eq.${encodeURIComponent(galId)}`, { method: "DELETE" }, sbToken);
-        }
-      }
-      for (let i = 0; i < draft.galleryPhotos.length; i++) {
-        const photo = draft.galleryPhotos[i];
-        if (!photo?.url || curUrls.has(photo.url)) continue;
-        const mId = await ensureMediaRecord(
-          vendorId,
-          appUserId,
-          photo.url,
-          "image",
-          photo.name || `portfolio-${i + 1}.jpg`,
-          "cloudinary",
-          sbToken
-        );
-        if (mId) {
-          await restFetch(
-            "vendor_gallery",
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                vendor_id: vendorId,
-                media_id: mId,
-                caption: photo.name || `Portfolio ${i + 1}`,
-                is_cover: false,
-                sort_order: i,
-              }),
-            },
-            sbToken
-          );
-        }
-      }
-    }
-
-    if (String(draft.videoLink || "").trim()) {
-      const cleanVideo = String(draft.videoLink).trim();
-      const platform = cleanVideo.includes("vimeo") ? "vimeo" : "youtube";
-      const existingVid = await restFetch(
-        `vendor_videos?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id&limit=1`,
-        {},
-        sbToken
-      );
-      if (Array.isArray(existingVid.data) && existingVid.data[0]?.id) {
-        await restFetch(
-          `vendor_videos?id=eq.${encodeURIComponent(String(existingVid.data[0].id))}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ video_url: cleanVideo, platform }),
-          },
-          sbToken
-        );
-      } else {
-        await restFetch(
-          "vendor_videos",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              vendor_id: vendorId,
-              title: `${baseName} Portfolio Film`,
-              video_url: cleanVideo,
-              platform,
-              sort_order: 0,
-            }),
-          },
-          sbToken
-        );
-      }
-    }
-
-    // 7. Sync private KYC verification documents (never exposed on public vendor profiles)
-    const syncDoc = async (docItem: VendorRegistrationDraft["businessProof"], docType: "business_license" | "kyc") => {
-      if (!docItem?.url) return;
-      const mediaId = await ensureMediaRecord(
-        vendorId,
-        appUserId,
-        docItem.url,
-        "document",
-        docItem.name,
-        "partner-documents",
-        sbToken
-      );
-      if (!mediaId) return;
-      const existingDoc = await restFetch(
-        `vendor_documents?vendor_id=eq.${encodeURIComponent(vendorId)}&document_type=eq.${encodeURIComponent(docType)}&select=id&limit=1`,
-        {},
-        sbToken
-      );
-      if (Array.isArray(existingDoc.data) && existingDoc.data[0]?.id) {
-        await restFetch(
-          `vendor_documents?id=eq.${encodeURIComponent(String(existingDoc.data[0].id))}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ media_id: mediaId, status: "pending", updated_at: new Date().toISOString() }),
-          },
-          sbToken
-        );
-      } else {
-        await restFetch(
-          "vendor_documents",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              vendor_id: vendorId,
-              media_id: mediaId,
-              document_type: docType,
-              status: "pending",
-            }),
-          },
-          sbToken
-        );
-      }
+      ).then(() => snap);
     };
 
-    await syncDoc(draft.businessProof, "business_license");
-    await syncDoc(draft.ownerIdProof, "kyc");
-
-    // 8. Persist complete extensible registration snapshot in category_extension_template
-    const snapshot: VendorRegistrationDraft = {
-      ...draft,
-      vendorId,
-      packages: syncedPackages,
-      applicationStatus: action === "submit" ? "pending_approval" : "draft",
-      currentStep: stepNum as RegistrationStepNumber,
-    };
-
-    await restFetch(
-      "category_extension_template",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Prefer: "resolution=merge-duplicates" },
-        body: JSON.stringify({
-          vendor_id: vendorId,
-          custom_attributes: {
-            ...(draft.customAttributes || {}),
-            registrationDraft: snapshot,
-          },
-          updated_at: new Date().toISOString(),
-        }),
-      },
-      sbToken
-    );
-
-    // 9. Update or create vendor_profile_versions status
-    const verCheck = await restFetch(
-      `vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendorId)}&order=version_number.desc&limit=1&select=id`,
-      {},
-      sbToken
-    );
-    if (Array.isArray(verCheck.data) && verCheck.data[0]?.id) {
-      await restFetch(
-        `vendor_profile_versions?id=eq.${encodeURIComponent(String(verCheck.data[0].id))}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ status: targetPubStatus, updated_at: new Date().toISOString() }),
-        },
-        sbToken
-      );
+    let snapshotPromise: Promise<VendorRegistrationDraft>;
+    if (!hasNewPackageIds) {
+      snapshotPromise = writeSnapshot(syncedPackages);
     } else {
-      await restFetch(
-        "vendor_profile_versions",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            vendor_id: vendorId,
-            version_number: 1,
-            status: targetPubStatus,
-            change_summary: action === "submit" ? "Submitted registration for approval" : "Saved registration draft",
-            created_by: appUserId,
-          }),
-        },
-        sbToken
-      );
+      snapshotPromise = packagesPromise.then(() => writeSnapshot(syncedPackages));
     }
+
+    const [, , , , , , , , , snapshot] = await Promise.all([
+      patchVendorPromise,
+      userRolePromise,
+      profileAndContactsPromise,
+      servicesPromise,
+      packagesPromise,
+      photographerPromise,
+      galleryAndVideoPromise,
+      documentsPromise,
+      versionPromise,
+      snapshotPromise,
+    ]);
 
     return NextResponse.json({
       success: true,

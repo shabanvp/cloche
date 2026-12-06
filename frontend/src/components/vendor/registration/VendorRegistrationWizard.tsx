@@ -148,12 +148,89 @@ function isValidVideoUrl(raw: string): boolean {
   }
 }
 
+const CLIENT_COMPRESS_THRESHOLD_BYTES = 350 * 1024;
+
+/**
+ * Downscales and JPEG-compresses large portfolio images (cover/gallery only) client-side
+ * to speed up uploads without altering ID/business verification documents.
+ */
+async function optimizePortfolioImage(
+  file: File,
+  maxDimension = 1920,
+  quality = 0.86
+): Promise<File> {
+  if (typeof window === "undefined" || file.size <= CLIENT_COMPRESS_THRESHOLD_BYTES) {
+    return file;
+  }
+
+  let bitmap: ImageBitmap | null = null;
+  let objectUrl = "";
+  try {
+    let srcWidth = 0;
+    let srcHeight = 0;
+    let drawSource: CanvasImageSource;
+
+    if (typeof createImageBitmap === "function") {
+      bitmap = await createImageBitmap(file);
+      srcWidth = bitmap.width;
+      srcHeight = bitmap.height;
+      drawSource = bitmap;
+    } else {
+      objectUrl = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error("decode_failed"));
+        el.src = objectUrl;
+      });
+      srcWidth = img.naturalWidth || img.width;
+      srcHeight = img.naturalHeight || img.height;
+      drawSource = img;
+    }
+
+    if (!srcWidth || !srcHeight) return file;
+
+    const scale = Math.min(1, maxDimension / Math.max(srcWidth, srcHeight));
+    const targetW = Math.max(1, Math.round(srcWidth * scale));
+    const targetH = Math.max(1, Math.round(srcHeight * scale));
+
+    // Skip canvas re-encode if already small in dimensions and reasonably compact
+    if (scale === 1 && file.type === "image/jpeg" && file.size <= 700 * 1024) {
+      return file;
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return file;
+
+    ctx.drawImage(drawSource, 0, 0, targetW, targetH);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", quality)
+    );
+    if (!blob || blob.size >= file.size) return file;
+
+    const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
+    return new File([blob], `${baseName}.jpg`, {
+      type: "image/jpeg",
+      lastModified: file.lastModified,
+    });
+  } catch {
+    return file;
+  } finally {
+    if (bitmap && typeof bitmap.close === "function") bitmap.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
+}
+
 export function VendorRegistrationWizard() {
   const [draft, setDraft] = useState<VendorRegistrationDraft>(() => createEmptyDraft(""));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [uploadingTarget, setUploadingTarget] = useState<string | null>(null);
+  const [activeUploads, setActiveUploads] = useState<Record<string, number>>({});
   const [maxReachedStep, setMaxReachedStep] = useState<RegistrationStepNumber>(1);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -251,16 +328,36 @@ export function VendorRegistrationWizard() {
     return targetDraft;
   };
 
+  const beginUpload = (target: string) =>
+    setActiveUploads((prev) => ({ ...prev, [target]: (prev[target] || 0) + 1 }));
+
+  const endUpload = (target: string) =>
+    setActiveUploads((prev) => {
+      const next = { ...prev };
+      const rem = (next[target] || 0) - 1;
+      if (rem <= 0) delete next[target];
+      else next[target] = rem;
+      return next;
+    });
+
+  const isUploading = (target: string) => (activeUploads[target] || 0) > 0;
+  const hasActiveUploads = Object.keys(activeUploads).length > 0;
+
   const persistDraftToServer = async (
     nextDraft: VendorRegistrationDraft,
-    action: "save_draft" | "submit" = "save_draft"
+    action: "save_draft" | "submit" = "save_draft",
+    syncScopes?: string[]
   ): Promise<{ ok: boolean; draft?: VendorRegistrationDraft; error?: string }> => {
     try {
       const res = await fetch("/api/v1/vendor/registration", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action, draft: nextDraft }),
+        body: JSON.stringify({
+          action,
+          draft: nextDraft,
+          ...(syncScopes && syncScopes.length > 0 ? { syncScopes } : {}),
+        }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json?.success) {
@@ -282,7 +379,7 @@ export function VendorRegistrationWizard() {
     setDraft({ ...prepared, currentStep: step });
     setMaxReachedStep((prev) => (step > prev ? step : prev));
     if (typeof window !== "undefined") {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
   };
 
@@ -342,7 +439,7 @@ export function VendorRegistrationWizard() {
     setErrors({});
     setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 2 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft");
+    const saved = await persistDraftToServer(nextDraft, "save_draft", ["vendor"]);
     setSaving(false);
     if (!saved.ok) {
       showToast(saved.error || "Could not save category selection.");
@@ -371,7 +468,7 @@ export function VendorRegistrationWizard() {
     }
     setSaving(true);
     const prepared = ensureStarterPackagesIfEmpty({ ...draft, currentStep: 3 });
-    const saved = await persistDraftToServer(prepared, "save_draft");
+    const saved = await persistDraftToServer(prepared, "save_draft", ["vendor", "profile"]);
     setSaving(false);
     if (!saved.ok) {
       showToast(saved.error || "Could not save business details.");
@@ -403,7 +500,11 @@ export function VendorRegistrationWizard() {
     }
     setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 4 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft");
+    const saved = await persistDraftToServer(nextDraft, "save_draft", [
+      "vendor",
+      "services",
+      "packages",
+    ]);
     setSaving(false);
     if (!saved.ok) {
       showToast(saved.error || "Could not save services and pricing.");
@@ -427,15 +528,16 @@ export function VendorRegistrationWizard() {
       delete next.coverPhoto;
       return next;
     });
-    setUploadingTarget("cover");
+    beginUpload("cover");
     try {
-      const uploaded = await uploadFile(file, "cover");
+      const preparedFile = await optimizePortfolioImage(file, 1920, 0.86);
+      const uploaded = await uploadFile(preparedFile, "cover");
       setDraft((prev) => ({ ...prev, coverPhoto: uploaded }));
       showToast("Cover photo uploaded");
     } catch (err: any) {
       setErrors((prev) => ({ ...prev, coverPhoto: err?.message || "Cover upload failed." }));
     } finally {
-      setUploadingTarget(null);
+      endUpload("cover");
       if (coverInputRef.current) coverInputRef.current.value = "";
     }
   };
@@ -477,22 +579,41 @@ export function VendorRegistrationWizard() {
 
     if (validFiles.length === 0) return;
 
-    setUploadingTarget("gallery");
+    beginUpload("gallery");
     try {
-      const newlyUploaded: VendorRegistrationDraft["galleryPhotos"] = [];
-      for (const f of validFiles) {
-        const item = await uploadFile(f, "gallery");
-        newlyUploaded.push(item);
+      const concurrency = Math.min(4, validFiles.length);
+      let nextIdx = 0;
+      let successCount = 0;
+      let firstError = "";
+
+      const worker = async () => {
+        while (nextIdx < validFiles.length) {
+          const i = nextIdx++;
+          const rawFile = validFiles[i];
+          try {
+            const optimized = await optimizePortfolioImage(rawFile, 1600, 0.85);
+            const item = await uploadFile(optimized, "gallery");
+            successCount++;
+            setDraft((prev) => ({
+              ...prev,
+              galleryPhotos: [...prev.galleryPhotos, item],
+            }));
+          } catch (err: any) {
+            if (!firstError) firstError = err?.message || "Gallery upload failed.";
+          }
+        }
+      };
+
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+
+      if (firstError) {
+        setErrors((prev) => ({ ...prev, galleryPhotos: firstError }));
       }
-      setDraft((prev) => ({
-        ...prev,
-        galleryPhotos: [...prev.galleryPhotos, ...newlyUploaded],
-      }));
-      showToast(`${newlyUploaded.length} portfolio photo${newlyUploaded.length > 1 ? "s" : ""} uploaded`);
-    } catch (err: any) {
-      setErrors((prev) => ({ ...prev, galleryPhotos: err?.message || "Gallery upload failed." }));
+      if (successCount > 0) {
+        showToast(`${successCount} portfolio photo${successCount > 1 ? "s" : ""} uploaded`);
+      }
     } finally {
-      setUploadingTarget(null);
+      endUpload("gallery");
       if (galleryInputRef.current) galleryInputRef.current.value = "";
     }
   };
@@ -515,7 +636,10 @@ export function VendorRegistrationWizard() {
     }
     setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 5 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft");
+    const saved = await persistDraftToServer(nextDraft, "save_draft", [
+      "vendor",
+      "media",
+    ]);
     setSaving(false);
     if (!saved.ok) {
       showToast(saved.error || "Could not save portfolio.");
@@ -545,7 +669,7 @@ export function VendorRegistrationWizard() {
       delete next[field];
       return next;
     });
-    setUploadingTarget(field);
+    beginUpload(field);
     try {
       const uploaded = await uploadFile(
         file,
@@ -566,9 +690,13 @@ export function VendorRegistrationWizard() {
     } catch (err: any) {
       setErrors((prev) => ({ ...prev, [field]: err?.message || "Document upload failed." }));
     } finally {
-      setUploadingTarget(null);
-      if (businessDocInputRef.current) businessDocInputRef.current.value = "";
-      if (ownerIdInputRef.current) ownerIdInputRef.current.value = "";
+      endUpload(field);
+      if (field === "businessProof" && businessDocInputRef.current) {
+        businessDocInputRef.current.value = "";
+      }
+      if (field === "ownerIdProof" && ownerIdInputRef.current) {
+        ownerIdInputRef.current.value = "";
+      }
     }
   };
 
@@ -587,7 +715,7 @@ export function VendorRegistrationWizard() {
     }
     setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 6 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft");
+    const saved = await persistDraftToServer(nextDraft, "save_draft", ["vendor", "documents"]);
     setSaving(false);
     if (!saved.ok) {
       showToast(saved.error || "Could not save verification documents.");
@@ -599,7 +727,15 @@ export function VendorRegistrationWizard() {
   const handleStep6LooksGood = async () => {
     setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 7 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft");
+    const saved = await persistDraftToServer(nextDraft, "save_draft", [
+      "vendor",
+      "profile",
+      "services",
+      "packages",
+      "media",
+      "documents",
+      "version",
+    ]);
     setSaving(false);
     if (!saved.ok) {
       showToast(saved.error || "Could not save progress.");
@@ -1557,7 +1693,7 @@ export function VendorRegistrationWizard() {
                         : "border-[#D6C9AF] bg-[#FBF7EE] hover:border-[#0F4D3D]"
                     }`}
                   >
-                    {uploadingTarget === "cover" ? (
+                    {isUploading("cover") ? (
                       <Loader2 className="h-7 w-7 animate-spin text-[#0F4D3D]" />
                     ) : (
                       <UploadCloud className="h-7 w-7 text-[#0F4D3D]" />
@@ -1652,7 +1788,7 @@ export function VendorRegistrationWizard() {
                         : "border-[#D6C9AF] bg-[#FBF7EE] hover:border-[#0F4D3D]"
                     }`}
                   >
-                    {uploadingTarget === "gallery" ? (
+                    {isUploading("gallery") ? (
                       <Loader2 className="h-7 w-7 animate-spin text-[#0F4D3D]" />
                     ) : (
                       <UploadCloud className="h-7 w-7 text-[#0F4D3D]" />
@@ -1770,7 +1906,7 @@ export function VendorRegistrationWizard() {
                   </button>
                   <button
                     type="button"
-                    disabled={saving || uploadingTarget !== null}
+                    disabled={saving || hasActiveUploads}
                     onClick={handleStep4Continue}
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
                   >
@@ -1867,7 +2003,7 @@ export function VendorRegistrationWizard() {
                       onClick={() => businessDocInputRef.current?.click()}
                       className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D3C6AC] bg-white px-4 py-6 text-center transition-colors hover:border-[#0F4D3D]"
                     >
-                      {uploadingTarget === "businessProof" ? (
+                      {isUploading("businessProof") ? (
                         <Loader2 className="h-6 w-6 animate-spin text-[#0F4D3D]" />
                       ) : (
                         <UploadCloud className="h-6 w-6 text-[#0F4D3D]" />
@@ -1943,7 +2079,7 @@ export function VendorRegistrationWizard() {
                       onClick={() => ownerIdInputRef.current?.click()}
                       className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D3C6AC] bg-white px-4 py-6 text-center transition-colors hover:border-[#0F4D3D]"
                     >
-                      {uploadingTarget === "ownerIdProof" ? (
+                      {isUploading("ownerIdProof") ? (
                         <Loader2 className="h-6 w-6 animate-spin text-[#0F4D3D]" />
                       ) : (
                         <UploadCloud className="h-6 w-6 text-[#0F4D3D]" />
@@ -1993,7 +2129,7 @@ export function VendorRegistrationWizard() {
                   </button>
                   <button
                     type="button"
-                    disabled={saving || uploadingTarget !== null}
+                    disabled={saving || hasActiveUploads}
                     onClick={handleStep5Continue}
                     className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
                   >

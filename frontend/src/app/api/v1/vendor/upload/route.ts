@@ -5,6 +5,10 @@ import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
 
 export const runtime = "nodejs";
 
+const BUCKET_UNAVAILABLE_TTL_MS = 5 * 60 * 1000;
+const unavailableStorageBuckets = new Map<string, number>();
+const cachedCloudinaryPresets = new Map<string, string>();
+
 function signCloudinaryParams(params: Record<string, string>, apiSecret: string): string {
   const payload = Object.entries(params)
     .filter(([, value]) => value !== "")
@@ -52,14 +56,18 @@ async function uploadToCloudinaryServer(
     } catch (_) {}
   }
 
-  // 2. Fallback to configured unsigned upload presets
-  const presets = [
+  // 2. Fallback to configured unsigned upload presets (prioritizing last known working preset)
+  const rawPresets = [
+    cachedCloudinaryPresets.get(cloudName),
     process.env.CLOUDINARY_UPLOAD_PRESET,
     process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET,
     "cloche_upload",
     "cloche_uploads",
     "ml_default",
-  ].filter((p, idx, arr): p is string => Boolean(p) && arr.indexOf(p) === idx);
+  ];
+  const presets = rawPresets.filter(
+    (p, idx, arr): p is string => Boolean(p) && arr.indexOf(p) === idx
+  );
 
   let lastError = "Cloudinary upload failed.";
   for (const preset of presets) {
@@ -71,6 +79,7 @@ async function uploadToCloudinaryServer(
       const res = await fetch(endpoint, { method: "POST", body: fd });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data?.secure_url) {
+        cachedCloudinaryPresets.set(cloudName, preset);
         return { url: String(data.secure_url), publicId: data.public_id };
       }
       if (data?.error?.message) lastError = String(data.error.message);
@@ -114,22 +123,23 @@ export async function POST(req: Request) {
       userId = userId || auth.userId || auth.id;
     }
 
-    // Resolve vendorId from Supabase when serviceKey is configured
-    if (!isUuid(vendorId) && isUuid(userId) && url && serviceKey) {
-      const vRes = await fetch(
-        `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id&limit=1`,
-        {
-          headers: getSupabaseAuthHeaders(serviceKey),
-          cache: "no-store",
-        }
-      ).catch(() => null);
-      if (vRes?.ok) {
-        const vRows = await vRes.json().catch(() => []);
-        if (Array.isArray(vRows) && vRows[0]?.id) {
-          vendorId = String(vRows[0].id);
-        }
-      }
-    }
+    // Start vendorId resolution concurrently so DB lookup overlaps file reading & upload
+    const vendorIdPromise: Promise<string | null> =
+      !isUuid(vendorId) && isUuid(userId) && url && serviceKey
+        ? fetch(
+            `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id&limit=1`,
+            {
+              headers: getSupabaseAuthHeaders(serviceKey),
+              cache: "no-store",
+            }
+          )
+            .then(async (vRes) => {
+              if (!vRes?.ok) return null;
+              const vRows = await vRes.json().catch(() => []);
+              return Array.isArray(vRows) && vRows[0]?.id ? String(vRows[0].id) : null;
+            })
+            .catch(() => null)
+        : Promise.resolve(vendorId);
 
     const isDoc = kind === "document" && docKey !== "logo";
     const bucket = isDoc ? "partner-documents" : "partner-media";
@@ -141,7 +151,7 @@ export async function POST(req: Request) {
         .slice(0, 5) || "jpg";
     const fileUid = (userId || vendorId || "general").replace(/[^a-zA-Z0-9_-]/g, "_");
     const fileName = isDoc
-      ? `${(docKey || "doc").replace(/[^a-zA-Z0-9_-]/g, "_")}-${Date.now()}.${ext}`
+      ? `${(docKey || "doc").replace(/[^a-z0-9A-Z_-]/g, "_")}-${Date.now()}.${ext}`
       : `${crypto.randomUUID()}.${ext}`;
     const storagePath = `${fileUid}/${fileName}`;
     const mimeType = file.type || (isDoc && ext === "pdf" ? "application/pdf" : "image/jpeg");
@@ -152,8 +162,13 @@ export async function POST(req: Request) {
     let finalPath = storagePath;
     let storageErr = "";
 
+    const bucketCacheKey = url ? `${url}::${bucket}` : "";
+    const skipSupabaseBucket =
+      Boolean(bucketCacheKey) &&
+      (unavailableStorageBuckets.get(bucketCacheKey) || 0) > Date.now();
+
     // 1. Try Supabase Storage when valid serviceKey is available (preserving path slashes)
-    if (url && serviceKey) {
+    if (url && serviceKey && !skipSupabaseBucket) {
       const encodedPath = storagePath
         .split("/")
         .map((seg) => encodeURIComponent(seg))
@@ -171,6 +186,9 @@ export async function POST(req: Request) {
         publicUrl = `${url}/storage/v1/object/public/${bucket}/${storagePath}`;
       } else if (uploadRes) {
         storageErr = await uploadRes.text().catch(() => `HTTP ${uploadRes.status}`);
+        if (uploadRes.status === 404 || /bucket not found/i.test(storageErr)) {
+          unavailableStorageBuckets.set(bucketCacheKey, Date.now() + BUCKET_UNAVAILABLE_TTL_MS);
+        }
         console.warn("[VENDOR_UPLOAD] Supabase Storage failed, trying Cloudinary:", storageErr);
       }
     }
@@ -195,6 +213,10 @@ export async function POST(req: Request) {
           { status: 500 }
         );
       }
+    }
+
+    if (!isUuid(vendorId)) {
+      vendorId = (await vendorIdPromise) || vendorId;
     }
 
     // 3. Persist media + vendor_gallery metadata when serviceKey is configured
@@ -241,6 +263,7 @@ export async function POST(req: Request) {
               body: JSON.stringify({
                 vendor_id: vendorId,
                 media_id: mediaId,
+                is_cover: false,
                 is_featured: false,
               }),
             }).catch(() => null);
