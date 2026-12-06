@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { verifyJwtToken, hashPassword, verifyPassword, signJwtToken, hashSessionToken, AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS } from "@/lib/auth";
 import { getSupabaseAuthHeaders, getSupabaseConfig, signInWithSupabaseAuth, signUpWithSupabaseAuth } from "@/lib/supabase";
+import { resolveAccountVendorProfile, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 
 const rawBaseUrl = process.env.NEXT_PUBLIC_API_URL || "https://cloche-backend.onrender.com";
 const API_BASE_URL = rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`;
@@ -355,23 +356,33 @@ export async function login(formData: FormData) {
       cookieStore.set("adminToken", adminTokenVal, { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
     }
 
-    // Resolve photographer auto-route without forcing manual category selection on login
+    // Resolve saved vendor category dashboard universally without category-specific hardcoding
     let redirectTo = "/vendor/dashboard";
     let vendorCategorySlug: string | null = null;
     if ((requestedRole === "vendor" || requestedRole === "partner") && userId) {
-      const catRes = await fetch(
-        `${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(userId)}&deleted_at=is.null&select=id,category_id,vendor_categories(slug,name)&limit=1`,
-        { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
-      ).catch(() => null);
-      if (catRes && catRes.ok) {
-        const rows = await catRes.json();
-        const row = Array.isArray(rows) ? rows[0] : null;
-        const catObj = Array.isArray(row?.vendor_categories) ? row.vendor_categories[0] : row?.vendor_categories;
-        const tok = `${catObj?.slug || ""} ${catObj?.name || ""}`.toLowerCase();
-        if (tok.includes("photograph")) {
-          vendorCategorySlug = "photographers";
-          redirectTo = "/vendor/photographer";
+      const resolvedVendor = await resolveAccountVendorProfile({
+        userIds: [userId, user?.supabase_user_id, authResult?.user?.id],
+        emails: [userEmail],
+        phones: [user?.phone],
+        sbToken: authResult?.session?.access_token,
+      });
+      if (resolvedVendor.vendor) {
+        const stage = String(resolvedVendor.vendor.onboarding_stage || "");
+        const pubStatus = String(resolvedVendor.vendor.publication_status || "");
+        const catResolved = resolvedVendor.resolvedCategory.categorySlug
+          ? resolvedVendor.resolvedCategory
+          : resolveVendorCategoryAndDashboard(resolvedVendor.vendor);
+        vendorCategorySlug = catResolved.categorySlug;
+        if (
+          (stage.startsWith("wizard_step_") && pubStatus === "draft") ||
+          (stage === "submitted_for_review" && pubStatus === "under_review")
+        ) {
+          redirectTo = "/vendor/register";
+        } else {
+          redirectTo = catResolved.dashboardRoute || "/vendor/dashboard";
         }
+      } else if (!resolvedVendor.error) {
+        redirectTo = "/vendor/register";
       }
     }
 
@@ -385,11 +396,16 @@ export async function login(formData: FormData) {
 
 export async function signup(formData: FormData) {
   try {
-    const name = (formData.get("name") as string || "").trim();
+    const rawName = (formData.get("name") as string || "").trim();
     const email = (formData.get("email") as string || "").trim().toLowerCase();
     const phone = (formData.get("phone") as string || "").trim();
     const password = formData.get("password") as string;
     const role = (formData.get("account_type") as string) === "vendor" ? "vendor" : "customer";
+    const name = rawName || (email ? email.split("@")[0] : "Partner");
+
+    if (!email || !password || password.length < 6) {
+      return { success: false, error: "Please enter a valid email address and password (at least 6 characters)." };
+    }
 
     const { url, anonKey, serviceKey } = getSupabaseConfig();
     const apiKey = serviceKey;
@@ -406,6 +422,7 @@ export async function signup(formData: FormData) {
       }
     }
 
+    let createdViaDirect = false;
     if (url && apiKey) {
       const passwordHash = hashPassword(password);
 
@@ -487,8 +504,53 @@ export async function signup(formData: FormData) {
           cookieStore.set("user_role", role, { path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
           cookieStore.set("user_data", encodeURIComponent(JSON.stringify(userObj)), { path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
 
+          createdViaDirect = true;
           return { success: true, user: userObj, token };
         }
+      }
+    }
+
+    if (!createdViaDirect && url && (anonKey || apiKey)) {
+      const rpcKey = (anonKey || apiKey)!;
+      const candidateId = crypto.randomUUID();
+      const rpcRes = await fetch(`${url}/rest/v1/rpc/register_account_direct`, {
+        method: "POST",
+        headers: getSupabaseAuthHeaders(rpcKey, { "Content-Type": "application/json" }),
+        body: JSON.stringify({
+          p_id: candidateId,
+          p_email: email,
+          p_password_hash: hashPassword(password),
+          p_full_name: name,
+          p_phone: phone || null,
+          p_role: role,
+        }),
+      }).catch(() => null);
+
+      const rpcData = rpcRes ? await rpcRes.json().catch(() => null) : null;
+      if (rpcRes?.ok && rpcData?.success !== false && rpcData?.user_id) {
+        const finalUserId = String(rpcData.user_id);
+        const token = signJwtToken({
+          userId: finalUserId,
+          email,
+          fullName: name,
+          roles: [role],
+        });
+        const cookieStore = await cookies();
+        const userObj = { id: finalUserId, email, full_name: name, name, fullName: name, phone: phone || "", roles: [role] };
+
+        cookieStore.set(AUTH_COOKIE_NAME, token, { httpOnly: true, path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
+        cookieStore.set("auth_token", token, { path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
+        cookieStore.set("user_role", role, { path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
+        cookieStore.set("user_data", encodeURIComponent(JSON.stringify(userObj)), { path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
+
+        return { success: true, user: userObj, token };
+      }
+
+      if (rpcData?.code === "ALREADY_EXISTS") {
+        return { success: false, error: rpcData?.message || "An account with this email address already exists. Please log in instead." };
+      }
+      if (rpcData?.message) {
+        return { success: false, error: String(rpcData.message) };
       }
     }
 

@@ -20,6 +20,21 @@ export function isPublishableSupabaseKey(key: string): boolean {
   return false;
 }
 
+export function getSupabasePrivilegedKeyCandidates(): string[] {
+  const anonKey = (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    ""
+  ).trim();
+  const candidates = [
+    (process.env.SUPABASE_SECRET_KEY || "").trim(),
+    (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim(),
+  ].filter((k, idx, arr) => k && !isPublishableSupabaseKey(k) && k !== anonKey && arr.indexOf(k) === idx);
+  return candidates;
+}
+
 export function getSupabaseConfig(): SupabaseConfig {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "").trim();
   const anonKey = (
@@ -29,11 +44,7 @@ export function getSupabaseConfig(): SupabaseConfig {
     process.env.SUPABASE_ANON_KEY ||
     ""
   ).trim();
-  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  const serviceKey =
-    rawServiceKey && !isPublishableSupabaseKey(rawServiceKey) && rawServiceKey !== anonKey
-      ? rawServiceKey
-      : "";
+  const serviceKey = getSupabasePrivilegedKeyCandidates()[0] || "";
 
   return {
     url,
@@ -44,7 +55,7 @@ export function getSupabaseConfig(): SupabaseConfig {
 
 export function getSupabaseConfigError(options: { serviceRole?: boolean; anon?: boolean } = {}): string | null {
   const { url, anonKey, serviceKey } = getSupabaseConfig();
-  const rawServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+  const rawServiceKey = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
   const missing: string[] = [];
   const publicUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
   const serverUrl = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
@@ -54,9 +65,9 @@ export function getSupabaseConfigError(options: { serviceRole?: boolean; anon?: 
   }
   if (options.serviceRole && !serviceKey) {
     if (rawServiceKey && (isPublishableSupabaseKey(rawServiceKey) || (anonKey && rawServiceKey === anonKey))) {
-      missing.push("SUPABASE_SERVICE_ROLE_KEY (currently set to a public/publishable key instead of the secret or service_role key)");
+      missing.push("SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY (currently set to a public/publishable key instead of the secret or service_role key)");
     } else {
-      missing.push("SUPABASE_SERVICE_ROLE_KEY");
+      missing.push("SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY");
     }
   }
   if (options.anon && !anonKey) {
@@ -94,10 +105,10 @@ export function getSupabaseAuthHeaders(
   return headers;
 }
 
-function isInvalidApiKeyResponse(status: number, bodyText: string): boolean {
+export function isInvalidApiKeyResponse(status: number, bodyText: string): boolean {
   if (status !== 401 && status !== 403) return false;
   const lower = bodyText.toLowerCase();
-  return lower.includes("unregistered api key") || lower.includes("invalid api key");
+  return lower.includes("unregistered api key") || lower.includes("invalid api key") || lower.includes("invalid jwt");
 }
 
 async function executeSupabaseRestFetch<T = any>(
@@ -159,9 +170,11 @@ async function executeSupabaseRestFetch<T = any>(
  */
 export async function supabaseFetch<T = any>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  userBearerToken?: string
 ): Promise<{ data: T | null; error: Error | null }> {
   const { url, serviceKey, anonKey } = getSupabaseConfig();
+  const privilegedKeys = getSupabasePrivilegedKeyCandidates();
   const method = (options.method || "GET").toUpperCase();
   const canFallbackToAnon = method === "GET" && Boolean(anonKey);
 
@@ -169,26 +182,44 @@ export async function supabaseFetch<T = any>(
     return { data: null, error: new Error(getSupabaseConfigError({ serviceRole: true }) || "Missing Supabase URL.") };
   }
 
-  const useServiceKey = Boolean(serviceKey) && Date.now() >= serviceKeyRejectedUntil;
+  const useServiceKey = privilegedKeys.length > 0 && Date.now() >= serviceKeyRejectedUntil;
   if (useServiceKey) {
-    const primary = await executeSupabaseRestFetch<T>(url, serviceKey, endpoint, options);
-    if (!primary.error) {
-      return { data: primary.data, error: null };
-    }
-    if (primary.status && isInvalidApiKeyResponse(primary.status, primary.rawBody || primary.error.message)) {
-      serviceKeyRejectedUntil = Date.now() + 60_000;
-      console.error("[SUPABASE] SUPABASE_SERVICE_ROLE_KEY rejected by Supabase (Unregistered/Invalid API key). Update it in environment variables.");
-      if (canFallbackToAnon) {
-        const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, options);
-        return { data: fallback.data, error: fallback.error };
+    let lastPrimaryError: Error | null = null;
+    for (const privKey of privilegedKeys) {
+      const primary = await executeSupabaseRestFetch<T>(url, privKey, endpoint, options);
+      if (!primary.error) {
+        return { data: primary.data, error: null };
+      }
+      lastPrimaryError = primary.error;
+      if (!primary.status || !isInvalidApiKeyResponse(primary.status, primary.rawBody || primary.error.message)) {
+        return { data: primary.data, error: primary.error };
       }
     }
-    return { data: primary.data, error: primary.error };
+    serviceKeyRejectedUntil = Date.now() + 60_000;
+    console.error("[SUPABASE] Privileged Supabase key rejected (Unregistered/Invalid API key). Check SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY.");
+    if (canFallbackToAnon) {
+      const fallbackOpts = userBearerToken
+        ? { ...options, headers: { ...(options.headers as Record<string, string> | undefined), Authorization: `Bearer ${userBearerToken}` } }
+        : options;
+      const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, fallbackOpts);
+      return { data: fallback.data, error: fallback.error };
+    }
+    return { data: null, error: lastPrimaryError || new Error("Privileged Supabase API key rejected.") };
   }
 
   if (canFallbackToAnon) {
-    const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, options);
+    const fallbackOpts = userBearerToken
+      ? { ...options, headers: { ...(options.headers as Record<string, string> | undefined), Authorization: `Bearer ${userBearerToken}` } }
+      : options;
+    const fallback = await executeSupabaseRestFetch<T>(url, anonKey, endpoint, fallbackOpts);
     return { data: fallback.data, error: fallback.error };
+  }
+
+  if (serviceKey && Date.now() < serviceKeyRejectedUntil) {
+    return {
+      data: null,
+      error: new Error("SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY was rejected by Supabase (Unregistered API key)."),
+    };
   }
 
   const configError = getSupabaseConfigError({ serviceRole: true });
@@ -196,7 +227,7 @@ export async function supabaseFetch<T = any>(
     data: null,
     error: new Error(
       configError ||
-        "SUPABASE_SERVICE_ROLE_KEY is rejected by Supabase (Unregistered API key). Update it in your environment variables."
+        "SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY is rejected by Supabase (Unregistered API key). Update it in your environment variables."
     ),
   };
 }

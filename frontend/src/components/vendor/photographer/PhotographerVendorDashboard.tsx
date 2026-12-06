@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   Building2,
-  Camera,
   HelpCircle,
   Image as ImageIcon,
   Inbox,
@@ -19,7 +18,13 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  getPublicationStatusMeta,
+  getVendorPortalCategoryMeta,
+  getVendorStorefrontPreviewHref,
+} from "@/lib/vendorPortalMeta";
 import { clearActiveVendorIdentity } from "@/lib/vendorStore";
+import { VendorCategoryIcon, getPublicationToneClasses } from "./VendorCategoryIcon";
 import { PhotographerOverviewSection } from "./sections/PhotographerOverviewSection";
 import { PhotographerLeadsSection } from "./sections/PhotographerLeadsSection";
 import { PhotographerInquiriesSection } from "./sections/PhotographerInquiriesSection";
@@ -188,6 +193,7 @@ export function PhotographerVendorDashboard() {
       document.cookie = "cloche_auth_token=; Max-Age=0; path=/";
       document.cookie = "auth_token=; Max-Age=0; path=/";
       if (typeof window !== "undefined" && window.self !== window.top) {
+        window.parent.postMessage({ type: "cloche-vendor-signout" }, window.location.origin);
         window.parent.postMessage({ type: "cloche-photographer-signout" }, window.location.origin);
         return;
       }
@@ -226,8 +232,19 @@ export function PhotographerVendorDashboard() {
     { id: "settings", label: "Settings", icon: Settings },
   ];
 
-  const isPublished = (profile?.publicationStatus || overview?.publicationStatus) === "published";
+  const rawPubStatus =
+    profile?.publicationStatus || overview?.publicationStatus || profile?.status || "draft";
+  const statusMeta = getPublicationStatusMeta(rawPubStatus);
+  const statusTone = getPublicationToneClasses(statusMeta.tone);
+  const portalMeta = getVendorPortalCategoryMeta(
+    profile?.categorySlug || overview?.categorySlug,
+    profile?.categoryName || overview?.categoryName
+  );
   const slug = profile?.slug || overview?.slug || profile?.vendorId || overview?.vendorId || "";
+  const storefrontHref = getVendorStorefrontPreviewHref(portalMeta.categorySlug, slug);
+  const businessTitle = profile?.businessName || overview?.businessName || portalMeta.categoryLabel;
+  const ownerDisplayName =
+    profile?.ownerName || overview?.ownerName || portalMeta.defaultOwnerTitle;
 
   const SidebarContent = () => (
     <div className="flex flex-col h-full bg-[#FFFFFF] border-r border-[#E6DDD0]">
@@ -237,19 +254,19 @@ export function PhotographerVendorDashboard() {
             {profile?.logoUrl || overview?.logoUrl ? (
               <img
                 src={profile?.logoUrl || overview?.logoUrl}
-                alt={profile?.businessName || overview?.businessName || "Studio"}
+                alt={businessTitle}
                 className="w-full h-full object-cover"
               />
             ) : (
-              <Camera className="w-5 h-5 text-[#C8A96A]" />
+              <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-5 h-5 text-[#C8A96A]" />
             )}
           </div>
           <div className="min-w-0">
             <p className="font-serif font-semibold text-sm text-[#2B2523] truncate">
-              {profile?.businessName || overview?.businessName || "Photography Studio"}
+              {businessTitle}
             </p>
             <p className="text-[11px] text-[#7A6F67] truncate">
-              Photographer Portal
+              {portalMeta.portalSubtitle}
             </p>
           </div>
         </div>
@@ -292,9 +309,9 @@ export function PhotographerVendorDashboard() {
       </nav>
 
       <div className="p-3 border-t border-[#F0EAE0] space-y-2">
-        {slug && (
+        {storefrontHref && (
           <a
-            href={`/photographers/${encodeURIComponent(slug)}?preview=1`}
+            href={storefrontHref}
             target="_blank"
             rel="noreferrer"
             className="flex items-center justify-between rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3.5 py-2 text-xs font-medium text-[#2B2523] hover:border-[#C8A96A]"
@@ -354,28 +371,20 @@ export function PhotographerVendorDashboard() {
             </button>
             <div>
               <p className="text-[11px] uppercase tracking-wider font-semibold text-[#7A6F67]">
-                Cloche · Photographer Studio
+                {portalMeta.headerBadge}
               </p>
               <h1 className="font-serif text-base sm:text-lg font-semibold text-[#2B2523]">
-                Welcome back, {profile?.ownerName || overview?.ownerName || "Photographer"}!
+                Welcome back, {ownerDisplayName}!
               </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
             <span
-              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border ${
-                isPublished
-                  ? "bg-[#0F4C45]/10 text-[#0F4C45] border-[#0F4C45]/25"
-                  : "bg-amber-50 text-amber-800 border-amber-200"
-              }`}
+              className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border ${statusTone.badge}`}
             >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  isPublished ? "bg-[#0F4C45]" : "bg-amber-500"
-                }`}
-              />
-              {isPublished ? "Published" : "Draft"}
+              <span className={`w-1.5 h-1.5 rounded-full ${statusTone.dot}`} />
+              {statusMeta.pillLabel}
             </span>
           </div>
         </header>
@@ -420,6 +429,8 @@ export function PhotographerVendorDashboard() {
           {activeTab === "services" && (
             <PhotographerServicesSection
               services={services}
+              categorySlug={portalMeta.categorySlug}
+              categoryName={portalMeta.categoryLabel}
               onRefresh={refreshAll}
               showToast={showToast}
             />
@@ -446,6 +457,7 @@ export function PhotographerVendorDashboard() {
           {activeTab === "reviews" && (
             <PhotographerReviewsSection
               reviewsData={reviewsData}
+              categoryLabel={portalMeta.categoryLabel}
               onRefresh={refreshAll}
               showToast={showToast}
             />
@@ -455,6 +467,7 @@ export function PhotographerVendorDashboard() {
             <PhotographerFaqsSection
               photographerFaqs={faqs}
               customerQuestions={customerQuestions}
+              categoryLabel={portalMeta.categoryLabel}
               onRefresh={refreshAll}
               showToast={showToast}
             />
@@ -464,6 +477,7 @@ export function PhotographerVendorDashboard() {
             <PhotographerMessagesSection
               vendorId={profile?.vendorId || overview?.vendorId || ""}
               initialLeadId={selectedChatLeadId}
+              categoryLabel={portalMeta.categoryLabel}
               onUnreadCountChange={handleUnreadCountChange}
               showToast={showToast}
             />
@@ -483,3 +497,5 @@ export function PhotographerVendorDashboard() {
     </div>
   );
 }
+
+export const UniversalVendorDashboard = PhotographerVendorDashboard;

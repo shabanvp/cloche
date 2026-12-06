@@ -3,7 +3,6 @@
 import { useState } from "react";
 import {
   ArrowUpRight,
-  Camera,
   Check,
   Copy,
   Globe,
@@ -19,6 +18,12 @@ import {
   Users,
   X,
 } from "lucide-react";
+import {
+  getPublicationStatusMeta,
+  getVendorPortalCategoryMeta,
+  getVendorStorefrontPreviewHref,
+} from "@/lib/vendorPortalMeta";
+import { VendorCategoryIcon, getPublicationToneClasses } from "../VendorCategoryIcon";
 import type { PhotographerOverviewBundle, PhotographerTab } from "../types";
 
 interface Props {
@@ -62,20 +67,29 @@ export function PhotographerOverviewSection({
   }
 
   const m = overview?.metrics;
-  const isPublished = overview?.publicationStatus === "published";
+  const statusMeta = getPublicationStatusMeta(overview?.publicationStatus);
+  const statusTone = getPublicationToneClasses(statusMeta.tone);
+  const isPublished = statusMeta.tone === "published";
+  const portalMeta = getVendorPortalCategoryMeta(
+    overview?.categorySlug,
+    overview?.categoryName
+  );
   const completion = overview?.profileCompletion ?? 0;
   const thumbnailUrl = overview?.coverUrl || overview?.logoUrl || "";
   const slugOrId = overview?.slug || overview?.vendorId || "";
-  const studioName = overview?.businessName || "Wedding Photography Studio";
+  const studioName = overview?.businessName || portalMeta.categoryLabel;
+  const ownerDisplayName = overview?.ownerName || portalMeta.defaultOwnerTitle;
   const studioDesc =
     overview?.intro ||
     overview?.tagline ||
-    `Explore wedding photography, albums, and packages from ${studioName} on Cloche.`;
+    `Explore ${portalMeta.businessNoun} services, portfolio, and packages from ${studioName} on Cloche.`;
 
+  const previewHref = getVendorStorefrontPreviewHref(portalMeta.categorySlug, slugOrId);
+  const publicPath = previewHref.replace(/\?preview=1$/, "");
   const publicUrl =
-    typeof window !== "undefined" && slugOrId
-      ? `${window.location.origin}/photographers/${encodeURIComponent(slugOrId)}`
-      : `https://cloche.in/photographers/${encodeURIComponent(slugOrId)}`;
+    typeof window !== "undefined" && publicPath
+      ? `${window.location.origin}${publicPath}`
+      : `https://cloche.in${publicPath}`;
 
   const shareText = `${studioName} — ${studioDesc}`;
 
@@ -87,7 +101,7 @@ export function PhotographerOverviewSection({
   const nextMissingTab = (firstHint?.tab as PhotographerTab) || "profile";
   const completionSummary =
     completion >= 100
-      ? "All key studio details & portfolio assets are complete."
+      ? "All key business details & portfolio assets are complete."
       : firstHint?.label
         ? `Next step: ${firstHint.label}`
         : "Complete your business details and portfolio to boost couple trust.";
@@ -197,7 +211,7 @@ export function PhotographerOverviewSection({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <Camera className="w-7 h-7 text-[#C8A96A]" />
+                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-7 h-7 text-[#C8A96A]" />
               )}
             </div>
 
@@ -212,39 +226,29 @@ export function PhotographerOverviewSection({
                   disabled={togglingVisibility}
                   onClick={() => onTogglePublication(isPublished ? "draft" : "published")}
                   title="Click to toggle public listing visibility"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border transition-colors ${
-                    isPublished
-                      ? "bg-[#0F4C45]/10 text-[#0F4C45] border-[#0F4C45]/25 hover:bg-[#0F4C45]/15"
-                      : "bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border transition-colors ${statusTone.badge}`}
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      isPublished ? "bg-[#0F4C45]" : "bg-amber-500"
-                    }`}
-                  />
-                  {isPublished ? "Published" : "Draft Mode"}
+                  <span className={`w-1.5 h-1.5 rounded-full ${statusTone.dot}`} />
+                  {statusMeta.label}
                 </button>
               </div>
 
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#26201D] tracking-tight truncate">
-                Welcome back, {overview?.ownerName || "Photographer"}!
+                Welcome back, {ownerDisplayName}!
               </h2>
               <p className="text-xs sm:text-sm text-[#6C5E53]">
-                Manage your photography business and connect with customers through Cloche.
+                Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E5DAC8]/70">
             <span className="text-[11px] text-[#7A6B5F]">
-              {isPublished
-                ? "Your photography storefront is live and visible to couples."
-                : "Currently in Draft mode — hidden from public search until published."}
+              {statusMeta.description}
             </span>
-            {slugOrId && (
+            {previewHref && (
               <a
-                href={`/photographers/${encodeURIComponent(slugOrId)}?preview=1`}
+                href={previewHref}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#26201D] px-3.5 py-1.5 text-xs font-medium text-[#FAF7F2] hover:bg-[#3A312D] transition-colors shrink-0"
@@ -305,8 +309,8 @@ export function PhotographerOverviewSection({
               {totalLeads}
             </p>
             <p className="text-xs text-[#6C5E53]">
-              Unique couples who contacted your studio ·{" "}
-              <span className="font-semibold text-[#0F4C45] group-hover:underline">
+              Unique couples who contacted your business ·{" "}
+              <span className="font-semibold text-[#0F4C45] group-hover:underline whitespace-nowrap">
                 View Leads →
               </span>
             </p>
@@ -329,8 +333,8 @@ export function PhotographerOverviewSection({
               {pendingInquiries}
             </p>
             <p className="text-xs text-[#6C5E53]">
-              Inquiries awaiting studio attention ·{" "}
-              <span className="font-semibold text-[#0F4C45] group-hover:underline">
+              Inquiries awaiting attention ·{" "}
+              <span className="font-semibold text-[#0F4C45] group-hover:underline whitespace-nowrap">
                 Review Inquiries →
               </span>
             </p>
@@ -345,7 +349,7 @@ export function PhotographerOverviewSection({
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#7A6B5F]">
-            Quick Studio Actions
+            Quick Actions
           </h3>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">

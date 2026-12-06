@@ -12,7 +12,7 @@ import {
   LucideIcon
 } from "lucide-react";
 
-import { VENDOR_REGISTRATION_CATEGORIES, normalizeCategory } from "./categories";
+import { VENDOR_REGISTRATION_CATEGORIES, normalizeCategory, type CanonicalCategoryDefinition } from "./categories";
 export { VENDOR_REGISTRATION_CATEGORIES };
 
 
@@ -1082,6 +1082,7 @@ export const VENDOR_CATEGORIES: Record<string, VendorCategoryConfig> = {
       }
     ]
   },
+
   "wedding-studio": {
     id: "wedding-studio",
     name: "WEDDING STUDIO",
@@ -1124,10 +1125,137 @@ export const VENDOR_CATEGORIES: Record<string, VendorCategoryConfig> = {
   }
 };
 
+VENDOR_CATEGORIES["decor-planning"] = {
+  ...VENDOR_CATEGORIES.planners,
+  id: "decor-planning",
+  name: "DECOR & PLANNING",
+  badge: "Decor & Styling",
+};
+VENDOR_CATEGORIES["wedding-planners"] = {
+  ...VENDOR_CATEGORIES.planners,
+  id: "wedding-planners",
+  name: "WEDDING PLANNERS",
+  badge: "Full Planning",
+};
+VENDOR_CATEGORIES["flower-decoration"] = {
+  ...VENDOR_CATEGORIES.planners,
+  id: "flower-decoration",
+  name: "FLOWER DECORATION",
+  badge: "Botanical Styling",
+};
+VENDOR_CATEGORIES["invitation-designers"] = {
+  ...VENDOR_CATEGORIES.invitations,
+  id: "invitation-designers",
+};
+VENDOR_CATEGORIES["videographers"] = {
+  ...VENDOR_CATEGORIES.photographers,
+  id: "videographers",
+  name: "VIDEOGRAPHERS",
+  badge: "Wedding Films",
+};
+
+function buildCanonicalVendorCategoryConfig(norm: CanonicalCategoryDefinition): VendorCategoryConfig {
+  const Icon = norm.icon || Sparkles;
+  const label = norm.title || "Vendor Partner";
+  const noun = label.toLowerCase();
+  return {
+    id: norm.slug,
+    name: label.toUpperCase(),
+    badge: norm.badge || label,
+    icon: Icon,
+    media: {
+      title: "Portfolio & Gallery",
+      subtitle: norm.description || `Showcase your ${noun} portfolio and featured work`,
+      itemTypeLabel: `${label} Highlight`,
+      tags: ["All", ...(norm.chips || [])],
+      emptyPrompt: `No portfolio items added yet. Upload photos to showcase your ${noun} work!`,
+    },
+    pricing: {
+      title: "Packages & Pricing",
+      subtitle: `Service packages, inclusions, and starting pricing for ${noun}`,
+      itemTypeLabel: `${label} Package`,
+      pricingFields: ["Package Name", "Base Price", "Inclusions", "Availability Terms"],
+      emptyPrompt: `No pricing packages configured yet. Create clear ${noun} packages for couples.`,
+    },
+    sampleMedia: [
+      {
+        id: `${norm.slug}-1`,
+        title: `${label} Showcase`,
+        category: norm.chips?.[0] || label,
+        image: norm.image || "/images/wedding-studio-cover.png",
+        details: norm.description || label,
+      },
+    ],
+    samplePricing: [
+      {
+        id: `${norm.slug}-p1`,
+        name: `Signature ${label} Package`,
+        price: "₹45,000",
+        unit: "per event",
+        features: norm.chips?.length ? norm.chips : [`Standard ${label} Service`],
+        popular: true,
+        badge: "Popular",
+      },
+    ],
+  };
+}
+
 export function getCategoryConfig(categoryKey: string): VendorCategoryConfig | null {
   const norm = normalizeCategory(categoryKey);
   if (norm && VENDOR_CATEGORIES[norm.slug]) {
     return VENDOR_CATEGORIES[norm.slug];
+  }
+
+  // Canonical slug alias map onto VENDOR_CATEGORIES keys before dynamic canonical fallback
+  const canonicalAliases: Record<string, string> = {
+    "decor-planning": "planners",
+    "wedding-planners": "planners",
+    "flower-decoration": "planners",
+    "invitation-designers": "invitations",
+    videographers: "photographers",
+  };
+
+  if (norm && canonicalAliases[norm.slug] && VENDOR_CATEGORIES[canonicalAliases[norm.slug]]) {
+    const base = VENDOR_CATEGORIES[canonicalAliases[norm.slug]];
+    if (norm.slug === "decor-planning") {
+      return {
+        ...base,
+        id: "decor-planning",
+        name: "DECOR & PLANNING",
+        badge: "Decor & Styling",
+      };
+    }
+    if (norm.slug === "wedding-planners") {
+      return {
+        ...base,
+        id: "wedding-planners",
+        name: "WEDDING PLANNERS",
+        badge: "Full Planning",
+      };
+    }
+    if (norm.slug === "videographers") {
+      return {
+        ...base,
+        id: "videographers",
+        name: "VIDEOGRAPHERS",
+        badge: "Wedding Films",
+      };
+    }
+    if (norm.slug === "invitation-designers") {
+      return {
+        ...base,
+        id: "invitation-designers",
+      };
+    }
+    return {
+      ...base,
+      id: norm.slug,
+      name: norm.title.toUpperCase(),
+    };
+  }
+
+  if (norm) {
+    return buildCanonicalVendorCategoryConfig(norm);
   }
 
   // Direct lookup check & alias mapping
@@ -1146,6 +1274,6 @@ export function getCategoryConfig(categoryKey: string): VendorCategoryConfig | n
     return VENDOR_CATEGORIES["wedding-studio"];
   }
 
-  // Strictly return null for unrecognized categories — NO SILENT FALLBACK TO VENUES
+  // Strictly return null only when categoryKey is genuinely unmapped
   return null;
 }

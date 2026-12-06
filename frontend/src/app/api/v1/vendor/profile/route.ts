@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
-import { requireAuthenticatedVendor } from "@/lib/vendorAuth";
+import { getSupabaseAuthHeaders, getSupabaseConfig, supabaseFetch } from "@/lib/supabase";
+import { extractSupabaseBearerToken, requireAuthenticatedVendor, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 
 function getCategoryTable(categorySlug: string): string {
   const slug = (categorySlug || "").toLowerCase();
@@ -21,12 +21,17 @@ export async function GET(req: Request) {
   try {
     const auth = await requireAuthenticatedVendor(req);
     if (auth.response) {
+      if (auth.response.status >= 500) {
+        return auth.response;
+      }
+      const lookupStatus = auth.response.status === 401 ? "unauthorized" : "not_found";
       return NextResponse.json(
         {
           success: true,
           statusCode: 200,
           data: {
             vendor: null,
+            lookupStatus,
             profile: null,
             contacts: [],
             addresses: [],
@@ -39,23 +44,30 @@ export async function GET(req: Request) {
       );
     }
 
-    const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey;
+    const sbToken = extractSupabaseBearerToken(req);
 
-    if (!url || !apiKey) {
+    const vendorRes = await supabaseFetch<any[]>(
+      `vendors?id=eq.${encodeURIComponent(auth.vendorId)}&deleted_at=is.null&select=*,vendor_profiles(*,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_contacts(*),vendor_addresses(*),vendor_categories(id,name,slug),vendor_social_links(*)`,
+      {},
+      sbToken
+    );
+
+    if (vendorRes.error) {
       return NextResponse.json(
-        { success: false, statusCode: 500, error: { code: "CONFIG_ERROR", message: "Database unconfigured." } },
-        { status: 500 }
+        {
+          success: false,
+          statusCode: 503,
+          error: {
+            code: "VENDOR_LOOKUP_FAILED",
+            message: "Unable to load vendor profile right now. Please retry.",
+          },
+        },
+        { status: 503 }
       );
     }
 
-    const vendorRes = await fetch(
-      `${url}/rest/v1/vendors?id=eq.${encodeURIComponent(auth.vendorId)}&select=*,vendor_profiles(*,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_contacts(*),vendor_addresses(*),vendor_categories(id,name,slug),vendor_social_links(*)`,
-      { headers: getSupabaseAuthHeaders(apiKey) }
-    );
-
-    const vendors = vendorRes.ok ? await vendorRes.json() : [];
-    if (!Array.isArray(vendors) || vendors.length === 0) {
+    const vendors = Array.isArray(vendorRes.data) ? vendorRes.data : [];
+    if (vendors.length === 0) {
       return NextResponse.json(
         { success: false, statusCode: 404, error: { code: "VENDOR_NOT_FOUND", message: "No vendor record found for this account." } },
         { status: 404 }
@@ -63,65 +75,69 @@ export async function GET(req: Request) {
     }
 
     const vendor = vendors[0];
-    let rawProfile = Array.isArray(vendor.vendor_profiles) && vendor.vendor_profiles.length > 0 ? vendor.vendor_profiles[0] : null;
+    let rawProfile = Array.isArray(vendor.vendor_profiles)
+      ? (vendor.vendor_profiles[0] || null)
+      : (vendor.vendor_profiles || null);
 
     if ((!rawProfile || !rawProfile.business_name) && vendor.id) {
-      const pDirectRes = await fetch(`${url}/rest/v1/vendor_profiles?vendor_id=eq.${encodeURIComponent(vendor.id)}&select=*`, {
-        headers: getSupabaseAuthHeaders(apiKey)
-      }).catch(() => null);
-      if (pDirectRes && pDirectRes.ok) {
-        const pRows = await pDirectRes.json();
-        if (Array.isArray(pRows) && pRows.length > 0) {
-          rawProfile = pRows[0];
-        }
+      const pDirectRes = await supabaseFetch<any[]>(
+        `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendor.id)}&select=*`,
+        {},
+        sbToken
+      );
+      if (!pDirectRes.error && Array.isArray(pDirectRes.data) && pDirectRes.data.length > 0) {
+        rawProfile = pDirectRes.data[0];
       }
     }
     if (!rawProfile) rawProfile = {};
 
     const contacts = Array.isArray(vendor.vendor_contacts) ? vendor.vendor_contacts : [];
     const addresses = Array.isArray(vendor.vendor_addresses) ? vendor.vendor_addresses : [];
-    const category = vendor.vendor_categories || null;
+    const category = Array.isArray(vendor.vendor_categories)
+      ? (vendor.vendor_categories[0] || null)
+      : (vendor.vendor_categories || null);
+    const resolvedCategory = resolveVendorCategoryAndDashboard(vendor);
+    const normalizedCategoryObj = category || (
+      (resolvedCategory.categoryId || resolvedCategory.categorySlug || resolvedCategory.categoryName)
+        ? { id: resolvedCategory.categoryId, slug: resolvedCategory.categorySlug, name: resolvedCategory.categoryName }
+        : null
+    );
     const socialLinks = Array.isArray(vendor.vendor_social_links) ? vendor.vendor_social_links : [];
-    const categorySlug = category?.slug || vendor.category || "general";
+    const categorySlug = resolvedCategory.categorySlug || category?.slug || vendor.category || "general";
     const extensionTable = getCategoryTable(categorySlug);
 
     let logoUrl = rawProfile.logo_media?.cdn_url || rawProfile.logo_url || "";
     let coverUrl = rawProfile.cover_media?.cdn_url || rawProfile.cover_image || "";
 
     if ((!logoUrl || !coverUrl) && vendor.id) {
-      const mediaRes = await fetch(`${url}/rest/v1/media?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=created_at.desc`, {
-        headers: getSupabaseAuthHeaders(apiKey),
-      }).catch(() => null);
+      const mediaRes = await supabaseFetch<any[]>(
+        `media?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=created_at.desc`,
+        {},
+        sbToken
+      );
 
-      if (mediaRes && mediaRes.ok) {
-        const mediaList = await mediaRes.json();
-        if (Array.isArray(mediaList)) {
-          if (!logoUrl) {
-            const logoRow = mediaList.find((m: any) => m.file_path?.includes("logos") || m.media_type === "logo");
-            if (logoRow?.cdn_url) logoUrl = logoRow.cdn_url;
-          }
-          if (!coverUrl) {
-            const coverRow = mediaList.find((m: any) => m.file_path?.includes("covers") || m.media_type === "cover");
-            if (coverRow?.cdn_url) coverUrl = coverRow.cdn_url;
-          }
+      if (!mediaRes.error && Array.isArray(mediaRes.data)) {
+        if (!logoUrl) {
+          const logoRow = mediaRes.data.find((m: any) => m.file_path?.includes("logos") || m.media_type === "logo");
+          if (logoRow?.cdn_url) logoUrl = logoRow.cdn_url;
+        }
+        if (!coverUrl) {
+          const coverRow = mediaRes.data.find((m: any) => m.file_path?.includes("covers") || m.media_type === "cover");
+          if (coverRow?.cdn_url) coverUrl = coverRow.cdn_url;
         }
       }
     }
 
-    console.log(`[IMAGE_FLOW] GET profile: Fetched logo URL for vendor ${vendor.id}:`, logoUrl);
-    console.log(`[IMAGE_FLOW] GET profile: Fetched cover URL for vendor ${vendor.id}:`, coverUrl);
-
     // Fetch vendor_gallery records for this vendor
     let galleryUrls: string[] = [];
     if (vendor.id) {
-      const gRes = await fetch(`${url}/rest/v1/vendor_gallery?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=sort_order.asc,created_at.desc&select=*,media(*)`, {
-        headers: getSupabaseAuthHeaders(apiKey),
-      }).catch(() => null);
-      if (gRes && gRes.ok) {
-        const gRows = await gRes.json();
-        if (Array.isArray(gRows)) {
-          galleryUrls = gRows.map((g: any) => g.media?.cdn_url || g.media?.file_path).filter(Boolean);
-        }
+      const gRes = await supabaseFetch<any[]>(
+        `vendor_gallery?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=sort_order.asc,created_at.desc&select=*,media(*)`,
+        {},
+        sbToken
+      );
+      if (!gRes.error && Array.isArray(gRes.data)) {
+        galleryUrls = gRes.data.map((g: any) => g.media?.cdn_url || g.media?.file_path).filter(Boolean);
       }
     }
 
@@ -136,45 +152,43 @@ export async function GET(req: Request) {
     // 2. Fetch category specific details
     let categoryDetails: any = null;
     if (vendor.id) {
-      const extRes = await fetch(`${url}/rest/v1/${extensionTable}?vendor_id=eq.${encodeURIComponent(vendor.id)}&select=*`, {
-        headers: getSupabaseAuthHeaders(apiKey),
-      }).catch(() => null);
+      const extRes = await supabaseFetch<any[]>(
+        `${extensionTable}?vendor_id=eq.${encodeURIComponent(vendor.id)}&select=*`,
+        {},
+        sbToken
+      );
 
-      if (extRes && extRes.ok) {
-        const extRows = await extRes.json();
-        if (Array.isArray(extRows) && extRows.length > 0) {
-          categoryDetails = extRows[0];
-        }
+      if (!extRes.error && Array.isArray(extRes.data) && extRes.data.length > 0) {
+        categoryDetails = extRes.data[0];
       }
     }
 
     // 3. Fetch current profile versions metadata
     let versions: any[] = [];
-    const verRes = await fetch(`${url}/rest/v1/vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=version_number.desc&select=*`, {
-      headers: getSupabaseAuthHeaders(apiKey),
-    }).catch(() => null);
+    const verRes = await supabaseFetch<any[]>(
+      `vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendor.id)}&order=version_number.desc&select=*`,
+      {},
+      sbToken
+    );
 
-    if (verRes && verRes.ok) {
-      const verRows = await verRes.json();
-      if (Array.isArray(verRows)) versions = verRows;
+    if (!verRes.error && Array.isArray(verRes.data)) {
+      versions = verRes.data;
     }
 
     // 4. Fetch real subscription tier from vendor_subscriptions table
     let activePlan: { name: string; code: string; expiresAt?: string } | null = null;
     if (vendor.id) {
-      const subRes = await fetch(
-        `${url}/rest/v1/vendor_subscriptions?vendor_id=eq.${encodeURIComponent(vendor.id)}&status=eq.active&select=*,plan:subscription_plans(name,code)&order=created_at.desc&limit=1`,
-        { headers: getSupabaseAuthHeaders(apiKey) }
-      ).catch(() => null);
-      if (subRes && subRes.ok) {
-        const subs = await subRes.json();
-        if (Array.isArray(subs) && subs.length > 0 && subs[0]?.plan) {
-          activePlan = {
-            name: subs[0].plan.name,
-            code: subs[0].plan.code,
-            expiresAt: subs[0].expires_at || subs[0].current_period_end,
-          };
-        }
+      const subRes = await supabaseFetch<any[]>(
+        `vendor_subscriptions?vendor_id=eq.${encodeURIComponent(vendor.id)}&status=eq.active&select=*,plan:subscription_plans(name,code)&order=created_at.desc&limit=1`,
+        {},
+        sbToken
+      );
+      if (!subRes.error && Array.isArray(subRes.data) && subRes.data.length > 0 && subRes.data[0]?.plan) {
+        activePlan = {
+          name: subRes.data[0].plan.name,
+          code: subRes.data[0].plan.code,
+          expiresAt: subRes.data[0].expires_at || subRes.data[0].current_period_end,
+        };
       }
     }
 
@@ -205,7 +219,11 @@ export async function GET(req: Request) {
             profileCompletionPercentage: vendor.profile_completion_percentage,
             isVerified: vendor.is_verified,
             isKycVerified: vendor.is_kyc_verified,
-            category,
+            category_id: resolvedCategory.categoryId || vendor.category_id || null,
+            category_slug: resolvedCategory.categorySlug || category?.slug || null,
+            category_name: resolvedCategory.categoryName || category?.name || null,
+            dashboard_route: resolvedCategory.dashboardRoute,
+            category: normalizedCategoryObj,
             plan: resolvedPlanName,
             planCode: resolvedPlanCode,
             isSubscribed: Boolean(activePlan),

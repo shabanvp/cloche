@@ -8,6 +8,7 @@ import { formatShortDate } from "../types";
 interface Props {
   photographerFaqs: PhotographerFaqItem[];
   customerQuestions: CustomerQuestionItem[];
+  categoryLabel?: string;
   onRefresh: () => Promise<void>;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
@@ -15,6 +16,7 @@ interface Props {
 export function PhotographerFaqsSection({
   photographerFaqs,
   customerQuestions,
+  categoryLabel = "Vendor",
   onRefresh,
   showToast,
 }: Props) {
@@ -191,7 +193,7 @@ export function PhotographerFaqsSection({
               <HelpCircle className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
               <p className="text-sm font-medium text-[#2B2523]">No customer questions submitted yet</p>
               <p className="text-xs text-[#7A6F67] mt-1">
-                Couples can ask questions directly from your public Photographer profile FAQ section.
+                Couples can ask questions directly from your public {categoryLabel} profile FAQ section.
               </p>
             </div>
           ) : (

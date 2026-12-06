@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, KeyRound, Loader2, LogOut, ShieldCheck } from "lucide-react";
+import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
 import type { PhotographerProfileData } from "../types";
 
 interface Props {
@@ -25,6 +26,10 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
 
   const [savingVisibility, setSavingVisibility] = useState(false);
   const isPublished = profile?.publicationStatus === "published";
+  const portalMeta = getVendorPortalCategoryMeta(
+    profile?.categorySlug,
+    profile?.categoryName
+  );
 
   const handleSaveAccount = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,8 +65,8 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       await onRefresh();
       showToast(
         next === "published"
-          ? "Studio is now live on Cloche Photographers directory"
-          : "Studio switched to Draft (hidden from public view)",
+          ? `Storefront is now live in the Cloche ${portalMeta.categoryLabel} directory`
+          : "Storefront switched to Draft (hidden from public view)",
         "success"
       );
     } catch (err: any) {
@@ -132,8 +137,8 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           </div>
           <p className="text-xs text-[#6E635B]">
             {isPublished
-              ? "Your studio is currently published and visible on /photographers."
-              : "Your studio is in Draft mode and hidden from public search & profile links."}
+              ? `Your business is currently published and visible in the Cloche ${portalMeta.categoryLabel} directory.`
+              : "Your business is in Draft mode and hidden from public search & profile links."}
           </p>
         </div>
 

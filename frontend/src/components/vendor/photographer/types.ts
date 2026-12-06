@@ -14,6 +14,8 @@ export type PhotographerTab =
 export interface PhotographerProfileData {
   vendorId: string;
   vendorCode: string | null;
+  categorySlug?: string;
+  categoryName?: string;
   status: string;
   publicationStatus: "draft" | "published" | string;
   isVerified: boolean;
@@ -200,6 +202,8 @@ export interface PhotographerOverviewBundle {
   businessName: string;
   slug: string;
   vendorId: string;
+  categorySlug?: string;
+  categoryName?: string;
   logoUrl?: string;
   coverUrl?: string;
   intro?: string;

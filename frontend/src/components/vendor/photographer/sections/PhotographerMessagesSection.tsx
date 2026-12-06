@@ -45,6 +45,7 @@ interface ConversationThreadItem {
 interface Props {
   vendorId: string;
   initialLeadId?: string | null;
+  categoryLabel?: string;
   onUnreadCountChange?: (count: number) => void;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
@@ -118,6 +119,7 @@ function ClientAvatar({
 export function PhotographerMessagesSection({
   vendorId,
   initialLeadId,
+  categoryLabel = "Vendor",
   onUnreadCountChange,
   showToast,
 }: Props) {
@@ -355,7 +357,7 @@ export function PhotographerMessagesSection({
           <MessageSquare className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
           <p className="text-sm font-medium text-[#2B2523]">No client conversations yet</p>
           <p className="text-xs text-[#7A6F67] mt-1">
-            When couples message you from your Photographer profile, conversations appear right here.
+            When couples message you from your {categoryLabel} profile, conversations appear right here.
           </p>
         </div>
       ) : (

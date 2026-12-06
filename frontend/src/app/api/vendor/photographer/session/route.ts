@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseConfig, supabaseFetch } from "@/lib/supabase";
 import { AUTH_COOKIE_NAME, SESSION_EXPIRY_DAYS, signJwtToken } from "@/lib/auth";
-import { isPhotographerCategory } from "@/lib/photographerAuth";
+import { resolveAccountVendorProfile, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 
 export async function POST(req: Request) {
   try {
@@ -62,47 +62,29 @@ export async function POST(req: Request) {
 
     const resolvedUserId = String(userRow?.id || authUserId);
 
-    // Resolve vendor owned by this user
-    let vendorRow: any = null;
-    const vRes = await supabaseFetch<any[]>(
-      `vendors?or=(user_id.eq.${encodeURIComponent(resolvedUserId)},user_id.eq.${encodeURIComponent(authUserId)})&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,vendor_categories(id,name,slug)&limit=1`
-    );
-    if (Array.isArray(vRes.data) && vRes.data.length > 0) {
-      vendorRow = vRes.data[0];
-    } else if (cleanEmail) {
-      const cRes = await supabaseFetch<any[]>(
-        `vendor_contacts?email=ilike.${encodeURIComponent(cleanEmail)}&select=vendor_id&limit=1`
-      );
-      const vid = Array.isArray(cRes.data) ? cRes.data[0]?.vendor_id : null;
-      if (vid) {
-        const vRes2 = await supabaseFetch<any[]>(
-          `vendors?id=eq.${encodeURIComponent(vid)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,vendor_categories(id,name,slug)&limit=1`
-        );
-        if (Array.isArray(vRes2.data) && vRes2.data.length > 0) {
-          vendorRow = vRes2.data[0];
-        }
-      }
-    }
+    const resolved = await resolveAccountVendorProfile({
+      userIds: [resolvedUserId, authUserId],
+      emails: [userRow?.email, cleanEmail],
+      phones: [userRow?.phone],
+      sbToken: accessToken,
+    });
+    const vendorRow = resolved.vendor;
 
     if (!vendorRow) {
       return NextResponse.json({ error: "No vendor record linked to this account." }, { status: 404 });
     }
 
+    const validOwnerIds = new Set(
+      [resolvedUserId, authUserId, ...resolved.matchedUserIds].filter(Boolean).map(String)
+    );
     const vendorOwnerId = String(vendorRow.user_id || "");
-    if (vendorOwnerId !== resolvedUserId && vendorOwnerId !== authUserId) {
+    if (!validOwnerIds.has(vendorOwnerId)) {
       return NextResponse.json({ error: "This vendor profile is not linked to the authenticated account." }, { status: 403 });
     }
 
-    const cat = Array.isArray(vendorRow.vendor_categories)
-      ? vendorRow.vendor_categories[0]
-      : vendorRow.vendor_categories;
-
-    if (!isPhotographerCategory(cat?.slug) && !isPhotographerCategory(cat?.name)) {
-      return NextResponse.json(
-        { error: "Forbidden: Photographer session bridge is restricted to Photographer vendor accounts." },
-        { status: 403 }
-      );
-    }
+    const catResolved = resolved.resolvedCategory.categorySlug
+      ? resolved.resolvedCategory
+      : resolveVendorCategoryAndDashboard(vendorRow);
 
     const { data: profileRows } = await supabaseFetch<any[]>(
       `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorRow.id)}&select=business_name,slug&limit=1`
@@ -114,7 +96,7 @@ export async function POST(req: Request) {
       userRow?.name ||
       profileRow?.business_name ||
       cleanEmail.split("@")[0] ||
-      "Photographer Partner";
+      "Vendor Partner";
     const resolvedEmail = String(userRow?.email || cleanEmail);
     const roles = ["vendor", "customer"];
 
@@ -142,8 +124,9 @@ export async function POST(req: Request) {
         vendorId: vendorRow.id,
         slug: profileRow?.slug || vendorRow.vendor_code || vendorRow.id,
         businessName: profileRow?.business_name || fullName,
-        category: "photographers",
-        redirectTo: "/vendor/photographer",
+        category: catResolved.categorySlug || "vendors",
+        categoryName: catResolved.categoryName || "Vendor Partner",
+        redirectTo: "/vendor/dashboard",
       },
     });
 

@@ -5,6 +5,7 @@ import {
   supabaseFetch,
 } from "@/lib/supabase";
 import { isPhotographerCategory, type PhotographerAuthContext } from "@/lib/photographerAuth";
+import { resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
 
 export async function resolvePhotographerVendorByIdentifier(identifier: string) {
   const { data: profile } = await fetchPublicVendorProfileFromDb(identifier, {
@@ -391,7 +392,7 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     basicMeta,
   ] = await Promise.all([
     supabaseFetch<any[]>(
-      `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,profile_completion_percentage,is_verified&limit=1`
+      `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,profile_completion_percentage,is_verified,vendor_categories(id,name,slug)&limit=1`
     ),
     supabaseFetch<any[]>(
       `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
@@ -412,6 +413,14 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
   ]);
 
   const vendor = Array.isArray(vendorRows) ? vendorRows[0] : null;
+  if (vendor?.category_id && (!vendor.vendor_categories || (Array.isArray(vendor.vendor_categories) && vendor.vendor_categories.length === 0))) {
+    const { data: catRows } = await supabaseFetch<any[]>(
+      `vendor_categories?id=eq.${encodeURIComponent(String(vendor.category_id))}&select=id,slug,name&limit=1`
+    );
+    if (Array.isArray(catRows) && catRows[0]) {
+      vendor.vendor_categories = catRows[0];
+    }
+  }
   const profile = Array.isArray(profileRows) ? profileRows[0] : null;
   const primaryContact = Array.isArray(contactRows) ? contactRows[0] : null;
   const address = Array.isArray(addressRows) ? addressRows[0] : null;
@@ -453,20 +462,26 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     }
   }
 
+  const resolvedCategory = resolveVendorCategoryAndDashboard(vendor);
+  const categorySlug = resolvedCategory.categorySlug || context?.categorySlug || "vendors";
+  const categoryName = resolvedCategory.categoryName || context?.categoryName || "Vendor Partner";
+
   const ownerName =
     basicMeta.ownerName ||
     userRow?.full_name ||
     userRow?.name ||
     primaryContact?.contact_name ||
     context?.ownerName ||
-    "Photographer";
+    categoryName;
 
   return {
     vendorId,
     vendorCode: vendor?.vendor_code || null,
-    status: vendor?.status || "active",
-    publicationStatus: vendor?.publication_status || "published",
+    status: vendor?.status || "pending",
+    publicationStatus: vendor?.publication_status || "draft",
     isVerified: Boolean(vendor?.is_verified),
+    categorySlug,
+    categoryName,
     businessName: profile?.business_name || context?.businessName || "",
     slug: profile?.slug || context?.slug || vendorId,
     ownerName,
@@ -704,33 +719,35 @@ export async function savePhotographerProfile(
         : Number(body.albumPages)
       : current.albumPages;
 
-  const { data: existingDet } = await supabaseFetch<any[]>(
-    `photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}&select=vendor_id&limit=1`
-  );
-  if (Array.isArray(existingDet) && existingDet.length > 0) {
-    await supabaseFetch(`photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        candid_photography: candidPhotography,
-        cinematic_video: cinematicVideo,
-        drone_coverage: droneCoverage,
-        delivery_days: deliveryDays,
-        album_pages: albumPages,
-        updated_at: new Date().toISOString(),
-      }),
-    });
-  } else {
-    await supabaseFetch("photographer_details", {
-      method: "POST",
-      body: JSON.stringify({
-        vendor_id: vendorId,
-        candid_photography: candidPhotography,
-        cinematic_video: cinematicVideo,
-        drone_coverage: droneCoverage,
-        delivery_days: deliveryDays,
-        album_pages: albumPages,
-      }),
-    });
+  if (isPhotographerCategory(current.categorySlug) || isPhotographerCategory(current.categoryName)) {
+    const { data: existingDet } = await supabaseFetch<any[]>(
+      `photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}&select=vendor_id&limit=1`
+    );
+    if (Array.isArray(existingDet) && existingDet.length > 0) {
+      await supabaseFetch(`photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          candid_photography: candidPhotography,
+          cinematic_video: cinematicVideo,
+          drone_coverage: droneCoverage,
+          delivery_days: deliveryDays,
+          album_pages: albumPages,
+          updated_at: new Date().toISOString(),
+        }),
+      });
+    } else {
+      await supabaseFetch("photographer_details", {
+        method: "POST",
+        body: JSON.stringify({
+          vendor_id: vendorId,
+          candid_photography: candidPhotography,
+          cinematic_video: cinematicVideo,
+          drone_coverage: droneCoverage,
+          delivery_days: deliveryDays,
+          album_pages: albumPages,
+        }),
+      });
+    }
   }
 
   // Save extended studio info into basic_info version section
@@ -2204,13 +2221,13 @@ export async function getPhotographerOverviewData(context: PhotographerAuthConte
   const pendingQuestionsCount = faqsData.customerQuestions.filter((q) => q.status === "pending").length;
 
   const missingSteps: Array<{ label: string; tab: string }> = [];
-  if (!profile.coverUrl) missingSteps.push({ label: "Upload a studio cover photo", tab: "profile" });
-  if (!profile.logoUrl) missingSteps.push({ label: "Upload your studio logo / portrait", tab: "profile" });
-  if (profile.about.trim().length < 30) missingSteps.push({ label: "Complete your studio bio", tab: "profile" });
+  if (!profile.coverUrl) missingSteps.push({ label: "Upload a business cover photo", tab: "profile" });
+  if (!profile.logoUrl) missingSteps.push({ label: "Upload your business logo / portrait", tab: "profile" });
+  if (profile.about.trim().length < 30) missingSteps.push({ label: "Complete your business description", tab: "profile" });
   if (portfolio.photos.length + portfolio.videos.length < 3) {
     missingSteps.push({ label: "Add at least 3 portfolio items", tab: "portfolio" });
   }
-  if (!services.some((s) => s.is_active)) missingSteps.push({ label: "Add a photography service", tab: "services" });
+  if (!services.some((s) => s.is_active)) missingSteps.push({ label: "Add a service offering", tab: "services" });
   if (!packages.some((p) => p.isActive)) missingSteps.push({ label: "Create a pricing package", tab: "packages" });
 
   const completion = await calculateAndSyncCompletion(vendorId);
@@ -2220,6 +2237,8 @@ export async function getPhotographerOverviewData(context: PhotographerAuthConte
     businessName: profile.businessName,
     slug: profile.slug,
     vendorId,
+    categorySlug: profile.categorySlug,
+    categoryName: profile.categoryName,
     logoUrl: profile.logoUrl,
     coverUrl: profile.coverUrl,
     intro: profile.intro,
