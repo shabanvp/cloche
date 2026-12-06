@@ -16,7 +16,7 @@ const plans = [
     accent: "bg-[#F4EAD8]",
     ring: "border-[#E2D6C0]",
     cta: "Start Free",
-    href: "/vendor/register",
+    href: "/partner?tab=register",
     features: [
       "20 products max",
       "20 leads max",
@@ -30,7 +30,7 @@ const plans = [
     accent: "bg-[#0F4C45]",
     ring: "border-[#0F4C45]/15",
     cta: "Choose Professional",
-    href: "/vendor/register",
+    href: "/partner?tab=register",
     featured: true,
     features: [
       "20-50 product listings",
@@ -46,7 +46,7 @@ const plans = [
     accent: "bg-[#C8A96A]",
     ring: "border-[#E7D7AF]",
     cta: "Choose Premium",
-    href: "/vendor/register",
+    href: "/partner?tab=register",
     features: [
       "Unlimited listings",
       "Unlimited leads & messages",
@@ -104,7 +104,7 @@ export default function PricingPage() {
                   ))}
                 </ul>
 
-                <Link
+                <a
                   href={plan.href}
                   className={`mt-8 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
                     plan.featured
@@ -114,7 +114,7 @@ export default function PricingPage() {
                 >
                   {plan.cta}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </a>
               </div>
             ))}
           </div>
@@ -127,13 +127,13 @@ export default function PricingPage() {
                   If you are not sure which plan fits, register first and review the options from your vendor dashboard.
                 </p>
               </div>
-              <Link
-                href="/vendor/register"
+              <a
+                href="/partner?tab=register"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#0B3B36]"
               >
                 Register as vendor
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </a>
             </div>
           </div>
         </section>

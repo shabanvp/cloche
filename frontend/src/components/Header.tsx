@@ -241,14 +241,29 @@ export function Header({ session }: HeaderProps = {}) {
   }) => {
     const Icon = item.icon;
     const active = isActiveLink(item.href);
+    const linkClass = `group flex min-h-12 items-center gap-5 rounded-2xl px-3 py-3 transition-all duration-200 ${active
+      ? "bg-[#123f3a] text-[#F7F3EC] shadow-[inset_3px_0_0_#C8A96A]"
+      : "text-[#F7F3EC]/90 hover:bg-white/7 hover:text-[#F7F3EC]"
+      }`;
+
+    if (item.href === "/partner") {
+      return (
+        <a
+          href="/partner"
+          className={linkClass}
+          style={{ animationDelay: `${index * 32}ms` }}
+          onClick={closeMobileMenu}
+        >
+          <Icon className="h-5 w-5 shrink-0 text-[#C8A96A] transition-transform duration-200 group-hover:scale-105" strokeWidth={1.7} />
+          <span className="font-sans text-[15px] leading-5 tracking-normal">{item.label}</span>
+        </a>
+      );
+    }
 
     return (
       <Link
         href={item.href}
-        className={`group flex min-h-12 items-center gap-5 rounded-2xl px-3 py-3 transition-all duration-200 ${active
-          ? "bg-[#123f3a] text-[#F7F3EC] shadow-[inset_3px_0_0_#C8A96A]"
-          : "text-[#F7F3EC]/90 hover:bg-white/7 hover:text-[#F7F3EC]"
-          }`}
+        className={linkClass}
         style={{ animationDelay: `${index * 32}ms` }}
         onClick={closeMobileMenu}
       >
@@ -266,6 +281,10 @@ export function Header({ session }: HeaderProps = {}) {
           <span className="text-gray-300">Kerala&apos;s Favourite Wedding Planning Platform</span>
         </div>
         <div className="flex items-center gap-6">
+          <a href="/partner" className="flex items-center gap-2 hover:text-gold transition-colors">
+            <Store className="w-4 h-4" />
+            <span>For Vendors</span>
+          </a>
           <Link href="/review" className="flex items-center gap-2 hover:text-gold transition-colors">
             <Edit3 className="w-4 h-4" />
             <span>Write A Review</span>
@@ -422,8 +441,8 @@ export function Header({ session }: HeaderProps = {}) {
                 </section>
               </nav>
 
-              <Link
-                href="/vendor/register"
+              <a
+                href="/partner"
                 onClick={closeMobileMenu}
                 className="mt-9 flex items-center gap-4 rounded-[22px] border border-[#C8A96A]/55 bg-[#F7F3EC] p-3 text-[#082F2C] shadow-[0_18px_34px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:scale-[1.02]"
               >
@@ -435,7 +454,7 @@ export function Header({ session }: HeaderProps = {}) {
                   <p className="mt-1 font-sans text-[14px] leading-5 text-[#082F2C]/80">Grow with Cloche</p>
                 </div>
                 <ArrowRight className="h-8 w-8 shrink-0 text-[#082F2C]" strokeWidth={1.8} />
-              </Link>
+              </a>
             </div>
           </div>
         </div>

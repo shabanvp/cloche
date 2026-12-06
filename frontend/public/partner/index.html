@@ -3817,7 +3817,7 @@
       <button type="button" data-act="togglePw" style="color:var(--muted);padding:4px;display:flex;" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
       ${ferr('password')}
     </div>
-    <div style="margin-top:16px"><button class="btn" data-act="register">Continue to Add Shop Details${ic('arrow', 18, 'arr')}</button></div>
+    <div style="margin-top:16px"><button class="btn" data-act="register">Register Now${ic('arrow', 18, 'arr')}</button></div>
         ${terms}
     <p class="fine">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
     `}
@@ -4128,7 +4128,12 @@
           }
           if ((isRegistrationFlow || S.isNewRegistration) && !isDashboardReadyVendor(S.vendor)) {
             S.loginVendorError = '';
-            go('category');
+            window.location.href = '/vendor/register';
+            return;
+          }
+          if (String(S.vendor.onboarding_stage || '').toLowerCase().startsWith('wizard_step_')) {
+            S.loginVendorError = '';
+            window.location.href = '/vendor/register';
             return;
           }
           // State E: Vendor record exists in DB yet category metadata is missing/inconsistent
@@ -4166,7 +4171,7 @@
       startRegistration() {
         S.isNewRegistration = true;
         try { sessionStorage.setItem('cloche_partner_is_new_reg', '1'); } catch (_) {}
-        go('category');
+        window.location.href = '/vendor/register';
       },
       async retryVendorLookup(t) {
         await withBusy(t, 'Loading dashboard\u2026', async () => {
@@ -4365,11 +4370,13 @@
         S.err = {};
 
         await withBusy(t, 'Creating partner account\u2026', async () => {
+          try { localStorage.removeItem('cloche_active_vendor_identity'); } catch (_) {}
           const email = p.email || `${digits10(p.phone)}@partner.cloche.luxury`;
           const phone = p.phone ? digits10(p.phone) : '';
 
           const regRes = await fetch('/api/v1/vendor/partner-signup', {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               email: email,
@@ -4440,15 +4447,13 @@
           } catch (_) {}
           if (p.email) S.biz.email = p.email;
           if (phone) S.biz.phone = phone;
+          try {
+            if (p.email) localStorage.setItem('userEmail', p.email);
+            if (phone) localStorage.setItem('userPhone', phone);
+          } catch (_) {}
 
           toast('Account ready!');
-          await loadAll(true);
-          // New vendor registrations must ALWAYS proceed to Category selection!
-          if (S.vendor && S.vendor.category_id && (S.vendor.status === 'active' || S.vendor.publication_status === 'published') && S.biz.name) {
-            go('dashboard');
-          } else {
-            go('category');
-          }
+          window.location.href = '/vendor/register';
         });
       },
       google(t) { return oauth('google', t) },

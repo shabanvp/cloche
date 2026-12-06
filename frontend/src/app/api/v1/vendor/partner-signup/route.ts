@@ -1,5 +1,11 @@
 import { NextResponse } from "next/server";
-import { hashPassword, hashPasswordBcrypt, signJwtToken } from "@/lib/auth";
+import {
+  AUTH_COOKIE_NAME,
+  SESSION_EXPIRY_DAYS,
+  hashPassword,
+  hashPasswordBcrypt,
+  signJwtToken,
+} from "@/lib/auth";
 import {
   getSupabaseAuthHeaders,
   getSupabaseConfig,
@@ -429,7 +435,7 @@ export async function POST(req: Request) {
       }
     }
 
-    // 5. Mint partner onboarding JWT returned in JSON only (do NOT set site-wide session cookies on signup)
+    // 5. Mint partner session JWT and establish vendor session cookies so /vendor/register recognizes the new vendor
     const userRoles = ["vendor", "customer"];
     const jwtToken = signJwtToken({
       userId: authUserId!,
@@ -450,7 +456,7 @@ export async function POST(req: Request) {
       isVerified: true,
     };
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         success: true,
         data: {
@@ -464,6 +470,38 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
+
+    const maxAge = SESSION_EXPIRY_DAYS * 24 * 60 * 60;
+    response.cookies.set(AUTH_COOKIE_NAME, jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("auth_token", jwtToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("user_role", "vendor", {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+    response.cookies.set("user_data", JSON.stringify(userObj), {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge,
+      path: "/",
+    });
+
+    return response;
   } catch (err: any) {
     console.error("[PartnerSignup] Error caught:", err?.message, err?.cause || err);
     return NextResponse.json(

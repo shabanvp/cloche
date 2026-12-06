@@ -124,9 +124,9 @@ export function VendorLoginClient() {
             <div className="pt-4 border-t border-gold/10 text-center space-y-3">
               <p className="text-xs text-charcoal/60">
                 Are you a new vendor partner?{" "}
-                <Link href="/vendor/register" className="text-[#0d3b30] font-bold hover:underline">
+                <a href="/partner?tab=register" className="text-[#0d3b30] font-bold hover:underline">
                   Register Business
-                </Link>
+                </a>
               </p>
               <p className="text-xs text-charcoal/60">
                 Are you a customer?{" "}

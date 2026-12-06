@@ -212,9 +212,9 @@ export function SignupClient() {
 
         {accountType === "user" && (
           <div className="pt-2 text-center">
-            <Link href="/signup?account_type=vendor" onClick={(e) => { e.preventDefault(); setAccountType("vendor"); }} className="text-xs font-semibold text-[#0F4C45] hover:underline">
+            <a href="/partner?tab=register" className="text-xs font-semibold text-[#0F4C45] hover:underline">
               Are you a vendor? Register your business
-            </Link>
+            </a>
           </div>
         )}
       </form>
