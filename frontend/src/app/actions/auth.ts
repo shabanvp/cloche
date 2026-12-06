@@ -45,28 +45,48 @@ export async function login(formData: FormData) {
 
     // 1. Primary Authentication: Query custom database users table (or RPC fallback if serviceKey unavailable)
     if (url && apiKey) {
-      let userRes = await fetch(
-        `${url}/rest/v1/users?email=eq.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
+      const userRes = await fetch(
+        `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
         {
           headers: getSupabaseAuthHeaders(apiKey),
           cache: "no-store",
         }
       ).catch(() => null);
 
-      if (!userRes || !userRes.ok) {
-        userRes = await fetch(
-          `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
+      if (userRes && userRes.ok) {
+        const users = await userRes.json();
+        if (Array.isArray(users) && users.length > 0) {
+          user = users[0];
+        }
+      }
+
+      if (!user) {
+        const vcEmailRes = await fetch(
+          `${url}/rest/v1/vendor_contacts?email=ilike.${encodeURIComponent(email)}&select=vendor_id,vendors(user_id)&limit=1`,
           {
             headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
-      }
-
-      if (userRes && userRes.ok) {
-        const users = await userRes.json();
-        if (Array.isArray(users) && users.length > 0) {
-          user = users[0];
+        if (vcEmailRes && vcEmailRes.ok) {
+          const vcRows = await vcEmailRes.json().catch(() => []);
+          const vcVendor = Array.isArray(vcRows) && vcRows[0]?.vendors;
+          const resolvedUid = Array.isArray(vcVendor) ? vcVendor[0]?.user_id : vcVendor?.user_id;
+          if (resolvedUid) {
+            const linkedUserRes = await fetch(
+              `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))&limit=1`,
+              {
+                headers: getSupabaseAuthHeaders(apiKey),
+                cache: "no-store",
+              }
+            ).catch(() => null);
+            if (linkedUserRes && linkedUserRes.ok) {
+              const linkedUsers = await linkedUserRes.json().catch(() => []);
+              if (Array.isArray(linkedUsers) && linkedUsers.length > 0) {
+                user = linkedUsers[0];
+              }
+            }
+          }
         }
       }
     } else if (url && anonKey) {
@@ -103,6 +123,38 @@ export async function login(formData: FormData) {
 
     // 2. Parallel check against Supabase GoTrue Auth
     authResult = await signInWithSupabaseAuth(email, password);
+    let authUserExistsInSupabase = false;
+
+    if (url && serviceKey && !user && (authResult.error || !authResult.user) && email.includes("@")) {
+      const adminSearchRes = await fetch(
+        `${url}/auth/v1/admin/users?filter=${encodeURIComponent(email)}&per_page=50`,
+        {
+          headers: getSupabaseAuthHeaders(serviceKey),
+          cache: "no-store",
+        }
+      ).catch(() => null);
+      if (adminSearchRes?.ok) {
+        const adminData = await adminSearchRes.json().catch(() => ({}));
+        const adminUsers = Array.isArray(adminData?.users) ? adminData.users : [];
+        const matchedAuth = adminUsers.find(
+          (u: any) => String(u?.email || "").trim().toLowerCase() === email
+        );
+        if (matchedAuth?.id) {
+          authUserExistsInSupabase = true;
+          if (!matchedAuth.email_confirmed_at) {
+            await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(matchedAuth.id)}`, {
+              method: "PUT",
+              headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
+              body: JSON.stringify({ email_confirm: true }),
+            }).catch(() => null);
+            const retryConfirmed = await signInWithSupabaseAuth(email, password);
+            if (!retryConfirmed.error && retryConfirmed.user) {
+              authResult = retryConfirmed;
+            }
+          }
+        }
+      }
+    }
 
     console.log(`[AUTH_DEBUG:SUPABASE_AUTH] Response: ${authResult.error ? `FAIL (Code: ${authResult.error.status || authResult.error.code || 'AUTH_ERR'}, Message: "${authResult.error.message}")` : `SUCCESS (User ID: ${authResult.user?.id})`}`);
     console.log(`[AUTH_DEBUG:USER_LOOKUP] Result: ${user ? `FOUND (User ID: ${user.id}, Active: ${user.is_active})` : "NOT_FOUND"}`);
@@ -163,7 +215,10 @@ export async function login(formData: FormData) {
     }
 
     // SCENARIO 1: User exists nowhere
-    if (!isSystemAdminLogin && !user && !rpcPasswordRejected && (authResult.error || !authResult.user)) {
+    if (!isSystemAdminLogin && !user && !rpcPasswordRejected && !authUserExistsInSupabase && (authResult.error || !authResult.user)) {
+      if (String(authResult?.error?.message || "").toLowerCase().includes("email not confirmed")) {
+        return { success: false, error: "This account is awaiting email confirmation in Supabase Auth. Please check SUPABASE_SERVICE_ROLE_KEY or disable Confirm Email in Supabase Auth." };
+      }
       console.warn(`[AUTH_DEBUG:FAIL] Email: "${email}" | Reason: USER_NOT_FOUND`);
       return { success: false, error: "No account found with this email address. Please sign up first." };
     }

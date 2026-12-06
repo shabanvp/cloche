@@ -37,8 +37,19 @@ BEGIN
         SELECT id, email, password_hash, full_name, name, phone, is_active, is_verified
         INTO v_user
         FROM public.users
-        WHERE LOWER(email) = v_ident
+        WHERE LOWER(TRIM(email)) = v_ident
         LIMIT 1;
+
+        IF v_user.id IS NULL THEN
+            SELECT u.id, u.email, u.password_hash, u.full_name, u.name, u.phone, u.is_active, u.is_verified
+            INTO v_user
+            FROM public.vendor_contacts vc
+            JOIN public.vendors v ON v.id = vc.vendor_id
+            JOIN public.users u ON u.id = v.user_id
+            WHERE LOWER(TRIM(vc.email)) = v_ident
+              AND v.deleted_at IS NULL
+            LIMIT 1;
+        END IF;
     ELSE
         v_digits := RIGHT(REGEXP_REPLACE(v_ident, '\D', '', 'g'), 10);
         IF LENGTH(v_digits) >= 10 THEN
@@ -47,6 +58,17 @@ BEGIN
             FROM public.users
             WHERE RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\D', '', 'g'), 10) = v_digits
             LIMIT 1;
+
+            IF v_user.id IS NULL THEN
+                SELECT u.id, u.email, u.password_hash, u.full_name, u.name, u.phone, u.is_active, u.is_verified
+                INTO v_user
+                FROM public.vendor_contacts vc
+                JOIN public.vendors v ON v.id = vc.vendor_id
+                JOIN public.users u ON u.id = v.user_id
+                WHERE RIGHT(REGEXP_REPLACE(COALESCE(vc.phone, ''), '\D', '', 'g'), 10) = v_digits
+                  AND v.deleted_at IS NULL
+                LIMIT 1;
+            END IF;
 
             IF v_user.id IS NULL THEN
                 SELECT LOWER(TRIM(email))
