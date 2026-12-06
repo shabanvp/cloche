@@ -89,16 +89,33 @@ export async function POST(req: Request) {
           // Also check vendor_contacts by phone if user not found yet
           if (!customUser) {
             const vcRes = await fetch(
-              `${url}/rest/v1/vendor_contacts?phone=ilike.%25${digits}%25&select=email,vendor_id&limit=1`,
+              `${url}/rest/v1/vendor_contacts?phone=ilike.%25${digits}%25&select=email,vendor_id,vendors(user_id)&limit=1`,
               {
                 headers: getSupabaseAuthHeaders(apiKey),
                 cache: "no-store",
               }
             ).catch(() => null);
             if (vcRes && vcRes.ok) {
-              const vcList = await vcRes.json();
-              if (Array.isArray(vcList) && vcList.length > 0 && vcList[0]?.email) {
-                cleanEmail = vcList[0].email.toLowerCase();
+              const vcList = await vcRes.json().catch(() => []);
+              if (Array.isArray(vcList) && vcList.length > 0) {
+                const vcVendor = vcList[0]?.vendors;
+                const resolvedUid = Array.isArray(vcVendor) ? vcVendor[0]?.user_id : vcVendor?.user_id;
+                if (resolvedUid) {
+                  const linkedUserRes = await fetch(
+                    `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=${USER_LOGIN_SELECT}&limit=1`,
+                    { headers: getSupabaseAuthHeaders(apiKey), cache: "no-store" }
+                  ).catch(() => null);
+                  if (linkedUserRes?.ok) {
+                    const linkedUsers = await linkedUserRes.json().catch(() => []);
+                    if (Array.isArray(linkedUsers) && linkedUsers.length > 0) {
+                      customUser = linkedUsers[0];
+                      if (customUser.email) cleanEmail = String(customUser.email).toLowerCase();
+                    }
+                  }
+                }
+                if (!customUser && vcList[0]?.email) {
+                  cleanEmail = vcList[0].email.toLowerCase();
+                }
               }
             }
           }
@@ -109,30 +126,52 @@ export async function POST(req: Request) {
         }
       }
 
-      // 1. Query custom database users table by email (case-insensitive lookup)
+      // 1. Query custom database users table by email (case-insensitive)
       if (!customUser && cleanEmail.includes("@")) {
-        let userRes = await fetch(
-          `${url}/rest/v1/users?email=eq.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}`,
+        const userRes = await fetch(
+          `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}`,
           {
             headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
 
-        if (!userRes || !userRes.ok) {
-          userRes = await fetch(
-            `${url}/rest/v1/users?email=ilike.${encodeURIComponent(cleanEmail)}&select=${USER_LOGIN_SELECT}`,
+        if (userRes && userRes.ok) {
+          const users = await userRes.json();
+          if (Array.isArray(users) && users.length > 0) {
+            customUser = users[0];
+          }
+        }
+
+        // Also check vendor_contacts.email -> vendors.user_id -> users (for phone-registered partners with business email)
+        if (!customUser) {
+          const vcEmailRes = await fetch(
+            `${url}/rest/v1/vendor_contacts?email=ilike.${encodeURIComponent(cleanEmail)}&select=vendor_id,vendors(user_id)&limit=1`,
             {
               headers: getSupabaseAuthHeaders(apiKey),
               cache: "no-store",
             }
           ).catch(() => null);
-        }
-
-        if (userRes && userRes.ok) {
-          const users = await userRes.json();
-          if (Array.isArray(users) && users.length > 0) {
-            customUser = users[0];
+          if (vcEmailRes && vcEmailRes.ok) {
+            const vcRows = await vcEmailRes.json().catch(() => []);
+            const vcVendor = Array.isArray(vcRows) && vcRows[0]?.vendors;
+            const resolvedUid = Array.isArray(vcVendor) ? vcVendor[0]?.user_id : vcVendor?.user_id;
+            if (resolvedUid) {
+              const linkedUserRes = await fetch(
+                `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=${USER_LOGIN_SELECT}&limit=1`,
+                {
+                  headers: getSupabaseAuthHeaders(apiKey),
+                  cache: "no-store",
+                }
+              ).catch(() => null);
+              if (linkedUserRes && linkedUserRes.ok) {
+                const linkedUsers = await linkedUserRes.json().catch(() => []);
+                if (Array.isArray(linkedUsers) && linkedUsers.length > 0) {
+                  customUser = linkedUsers[0];
+                  cleanEmail = (customUser.email || cleanEmail).toLowerCase();
+                }
+              }
+            }
           }
         }
       }
@@ -185,6 +224,39 @@ export async function POST(req: Request) {
 
     // 2. Parallel check against Supabase GoTrue Auth
     authResult = await signInWithSupabaseAuth(cleanEmail, password);
+    let authUserExistsInSupabase = false;
+
+    // 2b. If GoTrue login failed and serviceKey is configured, check auth.users (e.g. unconfirmed email or auth-only account)
+    if (serviceKey && !customUser && (authResult.error || !authResult.user) && cleanEmail.includes("@")) {
+      const adminSearchRes = await fetch(
+        `${url}/auth/v1/admin/users?filter=${encodeURIComponent(cleanEmail)}&per_page=50`,
+        {
+          headers: getSupabaseAuthHeaders(serviceKey),
+          cache: "no-store",
+        }
+      ).catch(() => null);
+      if (adminSearchRes?.ok) {
+        const adminData = await adminSearchRes.json().catch(() => ({}));
+        const adminUsers = Array.isArray(adminData?.users) ? adminData.users : [];
+        const matchedAuth = adminUsers.find(
+          (u: any) => String(u?.email || "").trim().toLowerCase() === cleanEmail
+        );
+        if (matchedAuth?.id) {
+          authUserExistsInSupabase = true;
+          if (!matchedAuth.email_confirmed_at) {
+            await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(matchedAuth.id)}`, {
+              method: "PUT",
+              headers: getSupabaseAuthHeaders(serviceKey, { "Content-Type": "application/json" }),
+              body: JSON.stringify({ email_confirm: true }),
+            }).catch(() => null);
+            const retryConfirmed = await signInWithSupabaseAuth(cleanEmail, password);
+            if (!retryConfirmed.error && retryConfirmed.user) {
+              authResult = retryConfirmed;
+            }
+          }
+        }
+      }
+    }
 
     // System admin fallback configuration
     const SYSTEM_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "admin@cloche.com").trim().toLowerCase();
@@ -248,7 +320,20 @@ export async function POST(req: Request) {
     }
 
     // SCENARIO 1: Account Not Found
-    if (!isSystemAdminLogin && !customUser && !rpcPasswordRejected && (authResult.error || !authResult.user)) {
+    if (!isSystemAdminLogin && !customUser && !rpcPasswordRejected && !authUserExistsInSupabase && (authResult.error || !authResult.user)) {
+      if (String(authResult.error?.message || "").toLowerCase().includes("email not confirmed")) {
+        return NextResponse.json(
+          {
+            success: false,
+            statusCode: 403,
+            error: {
+              code: "EMAIL_NOT_CONFIRMED",
+              message: "This account is awaiting email confirmation in Supabase Auth. Please check SUPABASE_SERVICE_ROLE_KEY or disable Confirm Email in Supabase Auth.",
+            },
+          },
+          { status: 403 }
+        );
+      }
       if (!serviceKey && rpcMissing) {
         const serviceHint = getSupabaseConfigError({ serviceRole: true });
         return NextResponse.json(
