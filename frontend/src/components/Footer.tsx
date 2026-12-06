@@ -27,7 +27,7 @@ export function Footer() {
   return (
     <footer className="bg-[#0F4C45] text-white pt-20 pb-10 border-t border-[#D7C2A0]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        
+
         {/* Top Newsletter Bar */}
         <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 md:p-10 border border-white/20 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-xl">
           <div className="max-w-xl space-y-1">
@@ -74,7 +74,7 @@ export function Footer() {
 
         {/* Core Sitemap Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          
+
           {/* Column 1: Brand Info */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3">
@@ -142,7 +142,7 @@ export function Footer() {
           <div>
             <h4 className="font-display text-base font-bold mb-4 text-[#C8A96A]">For Vendors</h4>
             <ul className="space-y-3 text-xs text-white/80 font-light">
-              <li><a href="/partner" className="hover:text-white transition-colors">Sign up as Partner</a></li>
+              <li><Link href="/vendor/register" className="hover:text-white transition-colors">Sign up as Partner</Link></li>
 
               <li><Link href="/content/vendor-agreement" className="hover:text-white transition-colors">Vendor Agreement</Link></li>
               <li><Link href="/content/pricing" className="hover:text-white transition-colors">Subscription Pricing</Link></li>

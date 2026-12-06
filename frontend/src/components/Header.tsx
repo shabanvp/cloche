@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { 
+import {
   MessageSquare, Edit3, Smartphone, Menu, X, ChevronDown,
   Home, MapPin, Store, BookHeart, FileText, Mail,
   Lightbulb, Info, CircleHelp, ArrowRight, Users, MessageCircle, CheckCircle2, Sparkles
@@ -76,8 +76,8 @@ export function Header({ session }: HeaderProps = {}) {
               setUnreadCount(res.data.totalUnread);
             }
           })
-          .catch(() => {});
-      } catch (e) {}
+          .catch(() => { });
+      } catch (e) { }
     };
 
     updateUnread();
@@ -92,7 +92,7 @@ export function Header({ session }: HeaderProps = {}) {
       try {
         const { getWishlistItems } = require("@/lib/wishlistStore");
         setWishlistCount(getWishlistItems().length);
-      } catch (e) {}
+      } catch (e) { }
     };
 
     try {
@@ -175,7 +175,7 @@ export function Header({ session }: HeaderProps = {}) {
               });
             }
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     });
 
@@ -245,11 +245,10 @@ export function Header({ session }: HeaderProps = {}) {
     return (
       <Link
         href={item.href}
-        className={`group flex min-h-12 items-center gap-5 rounded-2xl px-3 py-3 transition-all duration-200 ${
-          active
-            ? "bg-[#123f3a] text-[#F7F3EC] shadow-[inset_3px_0_0_#C8A96A]"
-            : "text-[#F7F3EC]/90 hover:bg-white/7 hover:text-[#F7F3EC]"
-        }`}
+        className={`group flex min-h-12 items-center gap-5 rounded-2xl px-3 py-3 transition-all duration-200 ${active
+          ? "bg-[#123f3a] text-[#F7F3EC] shadow-[inset_3px_0_0_#C8A96A]"
+          : "text-[#F7F3EC]/90 hover:bg-white/7 hover:text-[#F7F3EC]"
+          }`}
         style={{ animationDelay: `${index * 32}ms` }}
         onClick={closeMobileMenu}
       >
@@ -295,11 +294,10 @@ export function Header({ session }: HeaderProps = {}) {
           <Link href="/inspiration" className={`transition-colors ${isActiveLink("/inspiration") ? "text-gold font-bold" : "hover:text-gold"}`}>Inspiration</Link>
           <Link href="/real-weddings" className={`transition-colors ${isActiveLink("/real-weddings") ? "text-gold font-bold" : "hover:text-gold"}`}>Real Weddings</Link>
           <Link href="/deals" className={`transition-colors ${isActiveLink("/deals") ? "text-gold font-bold" : "hover:text-gold"}`}>Deals</Link>
-          <Link 
-            href="/aura" 
-            className={`transition-colors inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-gold/30 bg-white/5 hover:bg-white/10 ${
-              isActiveLink("/aura") ? "text-gold font-bold border-gold shadow-xs" : "text-white/90 hover:text-gold"
-            }`}
+          <Link
+            href="/aura"
+            className={`transition-colors inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-gold/30 bg-white/5 hover:bg-white/10 ${isActiveLink("/aura") ? "text-gold font-bold border-gold shadow-xs" : "text-white/90 hover:text-gold"
+              }`}
           >
             <Sparkles className="w-3.5 h-3.5 text-gold animate-pulse" />
             <span>Aura</span>
@@ -319,7 +317,7 @@ export function Header({ session }: HeaderProps = {}) {
               <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#C8A96A] shadow-[0_0_0_2px_#0F4C45]" />
             )}
           </Link>
-          
+
           {session ? (
             <Link href={profileLink} className="hidden md:flex bg-[#12584C] hover:bg-[#186f61] border border-[#1d796b] px-6 py-2 lg:px-8 lg:py-2.5 rounded-full font-semibold transition-colors text-sm lg:text-[15px]">
               Profile
@@ -330,7 +328,7 @@ export function Header({ session }: HeaderProps = {}) {
             </Link>
           )}
 
-          <button 
+          <button
             className="lg:hidden text-white hover:text-gold transition-colors"
             aria-label="Open navigation menu"
             onClick={() => {
@@ -346,17 +344,17 @@ export function Header({ session }: HeaderProps = {}) {
       {isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[60] flex justify-end">
           {/* Overlay */}
-          <div 
-            className="absolute inset-0 bg-black/65 backdrop-blur-[2px] transition-opacity duration-300" 
+          <div
+            className="absolute inset-0 bg-black/65 backdrop-blur-[2px] transition-opacity duration-300"
             onClick={closeMobileMenu}
           ></div>
-          
+
           {/* Sidebar */}
           <div className="relative flex h-[100dvh] w-[76vw] max-w-[340px] flex-col overflow-hidden bg-[#0B3B36] text-[#F7F3EC] shadow-[-28px_0_70px_rgba(0,0,0,0.38)] animate-in slide-in-from-right duration-300 ease-in-out">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(216,195,154,0.16),transparent_30%),linear-gradient(160deg,rgba(8,47,44,0.16),rgba(8,47,44,0.84))]"></div>
             <div className="pointer-events-none absolute -right-16 bottom-0 h-36 w-36 rounded-full bg-[#082F2C]/80 blur-2xl"></div>
 
-            <button 
+            <button
               onClick={closeMobileMenu}
               className="absolute right-6 top-[calc(env(safe-area-inset-top)+22px)] z-10 text-[#D8C39A] transition-colors hover:text-[#F7F3EC]"
               aria-label="Close menu"
@@ -394,8 +392,8 @@ export function Header({ session }: HeaderProps = {}) {
                     {vendorState.isVendor
                       ? vendorState.category || "Wedding Services"
                       : session
-                      ? "View Profile"
-                      : "Sign In / Sign Up"}
+                        ? "View Profile"
+                        : "Sign In / Sign Up"}
                   </p>
                 </div>
               </Link>
@@ -424,8 +422,8 @@ export function Header({ session }: HeaderProps = {}) {
                 </section>
               </nav>
 
-              <a
-                href="/partner"
+              <Link
+                href="/vendor/register"
                 onClick={closeMobileMenu}
                 className="mt-9 flex items-center gap-4 rounded-[22px] border border-[#C8A96A]/55 bg-[#F7F3EC] p-3 text-[#082F2C] shadow-[0_18px_34px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:scale-[1.02]"
               >
@@ -437,7 +435,7 @@ export function Header({ session }: HeaderProps = {}) {
                   <p className="mt-1 font-sans text-[14px] leading-5 text-[#082F2C]/80">Grow with Cloche</p>
                 </div>
                 <ArrowRight className="h-8 w-8 shrink-0 text-[#082F2C]" strokeWidth={1.8} />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

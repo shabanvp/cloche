@@ -11,13 +11,23 @@ export async function POST() {
     { status: 200 }
   );
 
-  response.cookies.set({
-    name: AUTH_COOKIE_NAME,
-    value: "",
-    httpOnly: true,
-    expires: new Date(0),
-    path: "/",
-  });
+  const cookiesToClear: Array<{ name: string; httpOnly: boolean }> = [
+    { name: AUTH_COOKIE_NAME, httpOnly: true },
+    { name: "auth_token", httpOnly: true },
+    { name: "user_role", httpOnly: false },
+    { name: "user_data", httpOnly: false },
+    { name: "adminToken", httpOnly: false },
+  ];
+
+  for (const c of cookiesToClear) {
+    response.cookies.set({
+      name: c.name,
+      value: "",
+      httpOnly: c.httpOnly,
+      expires: new Date(0),
+      path: "/",
+    });
+  }
 
   return response;
 }

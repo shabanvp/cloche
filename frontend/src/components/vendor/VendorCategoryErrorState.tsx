@@ -113,6 +113,12 @@ export function VendorCategoryErrorState({
             </div>
 
             <Link
+              href="/vendor/register"
+              className="w-full text-center block text-xs font-semibold text-[#0d3b30] hover:underline py-2 transition-colors"
+            >
+              Return to Vendor Registration
+            </Link>
+            <Link
               href="/"
               className="w-full text-center block text-xs text-gray-500 hover:text-[#0d3b30] py-2 transition-colors"
             >

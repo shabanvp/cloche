@@ -3471,11 +3471,24 @@
       const cid = String((S.vendor && S.vendor.category_id) || '');
       return tok.includes('mehendi') || tok.includes('mehndi') || tok.includes('henna') || cid === MEHENDI_CAT_ID || cid === MEHENDI_ALT_CAT_ID;
     }
+    function isDashboardReadyVendor(v) {
+      if (!v || !v.id) return false;
+      const vc = v.vendor_categories || v.category;
+      const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
+      const hasVendorCat = Boolean(v.category_id || vcObj || v.category || v.category_slug || v.category_key || v.category_name);
+      const hasRoute = typeof v.dashboard_route === 'string' && v.dashboard_route.startsWith('/');
+      if (!hasVendorCat && !hasRoute && !hasExplicitVendorCategory(v)) return false;
+      const stage = String(v.onboarding_stage || '').toLowerCase();
+      if (v.publication_status === 'draft' && v.status === 'pending' && stage && stage !== 'completed') {
+        return false;
+      }
+      return v.status === 'active' || v.publication_status === 'published' || v.publication_status === 'under_review' || stage === 'completed' || stage === 'submitted_for_review' || !stage;
+    }
     function getVendorCategoryRoute() {
       const vc = S.vendor && (S.vendor.vendor_categories || S.vendor.category);
       const vcObj = Array.isArray(vc) ? vc[0] : (typeof vc === 'object' ? vc : null);
       const hasVendorCat = Boolean(S.vendor && (S.vendor.category_id || vcObj || S.vendor.category || S.vendor.category_slug || S.vendor.category_key || S.vendor.category_name));
-      if (S.vendor && (S.vendor.id || hasVendorCat || (typeof S.vendor.dashboard_route === 'string' && S.vendor.dashboard_route.startsWith('/')))) {
+      if (S.vendor && S.vendor.id && (hasVendorCat || hasExplicitVendorCategory(S.vendor) || (typeof S.vendor.dashboard_route === 'string' && S.vendor.dashboard_route.startsWith('/')))) {
         return '/vendor/dashboard';
       }
       if (S.step === 'dashboard' && S.cat) {
@@ -3626,9 +3639,14 @@
         isNewRegSession = sessionStorage.getItem('cloche_partner_is_new_reg') === '1';
       } catch (_) {}
       const forceLoginScreen = params.get('tab') === 'login' || params.get('mode') === 'login' || params.get('session') === 'expired';
+      const forceRegisterScreen = params.get('tab') === 'register' || params.get('mode') === 'register' || params.get('signup') === '1';
 
-      if (!hasOAuthCallback && (!hasExplicitPartnerSession || forceLoginScreen)) {
+      if (forceRegisterScreen || (!hasOAuthCallback && (!hasExplicitPartnerSession || forceLoginScreen))) {
         try {
+          localStorage.removeItem('cloche_partner_logged_in');
+          localStorage.removeItem('cloche_active_vendor_identity');
+          sessionStorage.removeItem('cloche_partner_token');
+          sessionStorage.removeItem('cloche_partner_sb_session');
           Object.keys(localStorage).forEach(k => {
             if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
           });
@@ -3636,6 +3654,7 @@
         S.user = null;
         S.vendor = null;
         S.authToken = '';
+        S.authTab = forceLoginScreen ? 'login' : 'register';
         S.step = 'login';
       } else {
         try {
@@ -3659,6 +3678,9 @@
               S.user = meUser;
             }
           }
+          if (!S.user && !S.authToken) {
+            try { localStorage.removeItem('cloche_partner_logged_in'); } catch (_) {}
+          }
           if (S.user || S.authToken) {
             await loadAll(true);
           }
@@ -3666,16 +3688,20 @@
           console.error(e);
           S.profileLoadError = 'Unable to restore your partner dashboard. Please retry.';
         }
-        if (S.vendor && S.vendor.id && (hasExplicitVendorCategory(S.vendor) || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published')) {
-          if (requestedStep && requestedStep !== 'dashboard' && requestedStep !== 'category') {
+        if (S.vendor && S.vendor.id && isDashboardReadyVendor(S.vendor)) {
+          if (requestedStep && requestedStep !== 'dashboard') {
             S.step = requestedStep;
             S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
           } else {
             S.step = 'dashboard';
           }
+        } else if (S.vendor && S.vendor.id && (hasExplicitVendorCategory(S.vendor) || S.cat)) {
+          S.isNewRegistration = true;
+          S.step = (requestedStep && requestedStep !== 'dashboard') ? requestedStep : 'category';
+          S.reached = Math.max(S.reached, STEPS.indexOf(S.step));
         } else if (S.vendor && S.vendor.id) {
           console.error('[PartnerAuth] Existing vendor record missing category metadata during boot:', S.vendor);
-          S.loginVendorError = 'Your vendor profile exists, but category metadata could not be resolved. Please retry or contact support.';
+          S.loginVendorError = 'Your vendor profile exists, but category metadata could not be resolved. Please retry, start registration, or contact support.';
           S.authTab = 'login';
           S.step = 'login';
         } else if (S.profileLoadError) {
@@ -3737,7 +3763,7 @@
       <div style="font-size:13px;font-weight:600;margin-bottom:8px">${esc(S.loginVendorError)}</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button type="button" class="btn" data-act="retryVendorLookup" style="padding:7px 14px;font-size:12px;height:auto">Retry Opening Dashboard</button>
-        ${S.profileConfirmedNotFound && !S.vendor ? '<button type="button" class="btn-o" data-act="startRegistration" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Start New Registration</button>' : ''}
+        ${((S.profileConfirmedNotFound && !S.vendor) || (S.vendor && !isDashboardReadyVendor(S.vendor))) ? '<button type="button" class="btn-o" data-act="startRegistration" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Start New Registration</button>' : ''}
         <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Sign out</button>
       </div>
     </div>
@@ -4095,14 +4121,19 @@
       },
       routeAuthenticatedPartner(isRegistrationFlow = false) {
         if (S.vendor && S.vendor.id) {
-          if (hasExplicitVendorCategory(S.vendor) || getVendorCategoryRoute() || S.vendor.status === 'active' || S.vendor.publication_status === 'published') {
+          if (isDashboardReadyVendor(S.vendor)) {
             S.loginVendorError = '';
             go('dashboard');
             return;
           }
+          if ((isRegistrationFlow || S.isNewRegistration) && !isDashboardReadyVendor(S.vendor)) {
+            S.loginVendorError = '';
+            go('category');
+            return;
+          }
           // State E: Vendor record exists in DB yet category metadata is missing/inconsistent
           console.error('[PartnerAuth] Existing vendor record missing category metadata:', S.vendor);
-          S.loginVendorError = 'Your vendor profile exists, but category metadata could not be loaded. Please retry or contact Cloche support.';
+          S.loginVendorError = 'Your vendor profile exists, but category metadata could not be loaded. Please retry, start registration, or contact Cloche support.';
           S.authTab = 'login';
           S.step = 'login';
           render();

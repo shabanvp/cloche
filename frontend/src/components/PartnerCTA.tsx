@@ -20,13 +20,13 @@ export function PartnerCTA() {
                 </li>
               ))}
             </ul>
-            <a href="/partner" className="inline-block">
+            <Link href="/vendor/register" className="inline-block">
               <Button variant="secondary" size="lg" className="font-semibold px-8 rounded-full">
                 Register as Partner
               </Button>
-            </a>
+            </Link>
           </div>
-          
+
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-white/5 p-6 rounded-2xl border border-white/10 backdrop-blur-sm">
               <div className="text-4xl font-display text-gold mb-2">500+</div>

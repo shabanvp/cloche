@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, BriefcaseBusiness, Eye, EyeOff, Heart, Lock, Mail, Smartphone, UserRound } from "lucide-react";
 import { signup } from "@/app/actions/auth";
 import { AuthShell } from "@/components/AuthShell";
+import { clearActiveVendorIdentity } from "@/lib/vendorStore";
 
 export function SignupClient() {
   const router = useRouter();
@@ -31,6 +32,10 @@ export function SignupClient() {
 
     const formData = new FormData(e.currentTarget);
     formData.set("account_type", accountType);
+
+    if (accountType === "vendor") {
+      clearActiveVendorIdentity();
+    }
 
     const res = await signup(formData);
 
@@ -77,11 +82,10 @@ export function SignupClient() {
               setAccountType("user");
               setErrorMsg("");
             }}
-            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-semibold transition-all ${
-              accountType === "user"
-                ? "bg-[#0F4C45] text-white shadow-sm"
-                : "text-[#4B463E] hover:text-[#0F4C45]"
-            }`}
+            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-semibold transition-all ${accountType === "user"
+              ? "bg-[#0F4C45] text-white shadow-sm"
+              : "text-[#4B463E] hover:text-[#0F4C45]"
+              }`}
           >
             <Heart className="h-3.5 w-3.5 shrink-0" />
             <span>Couple / Guest</span>
@@ -94,11 +98,10 @@ export function SignupClient() {
               setAccountType("vendor");
               setErrorMsg("");
             }}
-            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-semibold transition-all ${
-              accountType === "vendor"
-                ? "bg-[#0F4C45] text-white shadow-sm"
-                : "text-[#4B463E] hover:text-[#0F4C45]"
-            }`}
+            className={`flex min-h-9 items-center justify-center gap-1.5 rounded-[10px] px-2.5 text-[12px] font-semibold transition-all ${accountType === "vendor"
+              ? "bg-[#0F4C45] text-white shadow-sm"
+              : "text-[#4B463E] hover:text-[#0F4C45]"
+              }`}
           >
             <BriefcaseBusiness className="h-3.5 w-3.5 shrink-0" />
             <span>Vendor / Partner</span>

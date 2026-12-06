@@ -227,26 +227,26 @@ export async function GET(req: Request) {
 
     const galleryList = Array.isArray(galleryRes.data) && galleryRes.data.length > 0
       ? galleryRes.data
-          .filter((g: any) => !g.is_cover && (g.media?.cdn_url || g.media?.file_path))
-          .map((g: any) => ({
-            id: String(g.media_id || g.id),
-            url: String(g.media?.cdn_url || g.media?.file_path),
-            name: g.media?.original_name || g.caption || "Portfolio Photo",
-          }))
+        .filter((g: any) => !g.is_cover && (g.media?.cdn_url || g.media?.file_path))
+        .map((g: any) => ({
+          id: String(g.media_id || g.id),
+          url: String(g.media?.cdn_url || g.media?.file_path),
+          name: g.media?.original_name || g.caption || "Portfolio Photo",
+        }))
       : Array.isArray(savedWizard?.galleryPhotos)
         ? savedWizard.galleryPhotos
         : [];
 
     const pkgList = Array.isArray(packagesRes.data) && packagesRes.data.length > 0
       ? packagesRes.data.map((p: any) => ({
-          id: String(p.id),
-          name: String(p.name || ""),
-          price: p.price !== undefined && p.price !== null ? String(Math.round(Number(p.price))) : "",
-          description: String(p.description || ""),
-          inclusions: Array.isArray(p.features) ? p.features.map(String) : [],
-          isPopular: Boolean(p.is_popular),
-          previewImage: "",
-        }))
+        id: String(p.id),
+        name: String(p.name || ""),
+        price: p.price !== undefined && p.price !== null ? String(Math.round(Number(p.price))) : "",
+        description: String(p.description || ""),
+        inclusions: Array.isArray(p.features) ? p.features.map(String) : [],
+        isPopular: Boolean(p.is_popular),
+        previewImage: "",
+      }))
       : Array.isArray(savedWizard?.packages)
         ? savedWizard.packages
         : [];
@@ -263,22 +263,22 @@ export async function GET(req: Request) {
 
     const businessProof = businessDocRow?.media?.cdn_url
       ? {
-          name: businessDocRow.media.original_name || "Business Proof",
-          url: String(businessDocRow.media.cdn_url),
-          path: businessDocRow.media.file_path,
-          mimeType: businessDocRow.media.mime_type,
-          sizeBytes: businessDocRow.media.file_size_bytes,
-        }
+        name: businessDocRow.media.original_name || "Business Proof",
+        url: String(businessDocRow.media.cdn_url),
+        path: businessDocRow.media.file_path,
+        mimeType: businessDocRow.media.mime_type,
+        sizeBytes: businessDocRow.media.file_size_bytes,
+      }
       : savedWizard?.businessProof || null;
 
     const ownerIdProof = ownerDocRow?.media?.cdn_url
       ? {
-          name: ownerDocRow.media.original_name || "Owner ID Proof",
-          url: String(ownerDocRow.media.cdn_url),
-          path: ownerDocRow.media.file_path,
-          mimeType: ownerDocRow.media.mime_type,
-          sizeBytes: ownerDocRow.media.file_size_bytes,
-        }
+        name: ownerDocRow.media.original_name || "Owner ID Proof",
+        url: String(ownerDocRow.media.cdn_url),
+        path: ownerDocRow.media.file_path,
+        mimeType: ownerDocRow.media.mime_type,
+        sizeBytes: ownerDocRow.media.file_size_bytes,
+      }
       : savedWizard?.ownerIdProof || null;
 
     const pubStatus = String(vendor.publication_status || "draft");
@@ -519,6 +519,29 @@ export async function POST(req: Request) {
         sbToken
       );
     }
+
+    // Ensure the vendor role is linked in user_roles so existing customer accounts becoming vendors have full vendor access
+    try {
+      const roleLookup = await restFetch("roles?name=eq.vendor&select=id&limit=1", {}, sbToken);
+      const vendorRoleId = Array.isArray(roleLookup.data) && roleLookup.data[0]?.id ? roleLookup.data[0].id : null;
+      if (vendorRoleId) {
+        await restFetch(
+          "user_roles?on_conflict=user_id,role_id",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Prefer: "resolution=ignore-duplicates,return=minimal",
+            },
+            body: JSON.stringify({
+              user_id: appUserId,
+              role_id: vendorRoleId,
+            }),
+          },
+          sbToken
+        );
+      }
+    } catch (_) {}
 
     // 2. Cover media + vendor_profiles upsert
     let coverMediaId: string | null = null;

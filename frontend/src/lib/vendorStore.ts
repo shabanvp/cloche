@@ -234,7 +234,7 @@ export function showVendorToast(message: string, type: "success" | "error" | "in
     try {
       const event = new CustomEvent("vendor_toast", { detail: { message, type } });
       window.dispatchEvent(event);
-    } catch (_) {}
+    } catch (_) { }
   }
 }
 
@@ -269,7 +269,7 @@ export async function syncVendorProfileWithDatabase(
         }
         const storedToken = localStorage.getItem("auth_token");
         if (storedToken && !extraHeaders["x-auth-token"]) extraHeaders["x-auth-token"] = storedToken;
-      } catch (_) {}
+      } catch (_) { }
 
       const payload = {
         profile: {
@@ -366,7 +366,7 @@ export async function syncVendorProfileWithDatabase(
           };
           localStorage.setItem("cloche_active_vendor_identity", JSON.stringify(updated));
           window.dispatchEvent(new CustomEvent("cloche_vendor_profile_updated", { detail: updated }));
-        } catch (_) {}
+        } catch (_) { }
 
         await fetchAuthenticatedVendorFromDb();
         return { success: true };
@@ -432,7 +432,7 @@ export async function fetchAuthenticatedVendorFromDb(): Promise<VendorProfileDat
           }
           const tokenMatch = cookieStr.match(/(?:^|;\s*)auth_token=([^;]*)/);
           if (tokenMatch && tokenMatch[1]) extraHeaders["x-auth-token"] = tokenMatch[1];
-        } catch (_) {}
+        } catch (_) { }
 
         const res = await fetch("/api/v1/vendor/profile", {
           headers: extraHeaders,
@@ -714,8 +714,15 @@ export function clearActiveVendorIdentity() {
       localStorage.removeItem("cloche_active_vendor_identity");
       localStorage.removeItem("cloche_user_data");
       localStorage.removeItem("cloche_registered_vendors");
+      localStorage.removeItem("cloche_partner_logged_in");
+      localStorage.removeItem("auth_token");
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith("sb-") && key.includes("-auth-token")) {
+          localStorage.removeItem(key);
+        }
+      });
       sessionStorage.clear();
-    } catch (e) {}
+    } catch (e) { }
   }
 }
 
@@ -745,7 +752,7 @@ export function getActiveVendorIdentity(): VendorProfileData {
         return parsed;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
 
   return emptyVendor;
 }
