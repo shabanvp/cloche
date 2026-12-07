@@ -339,6 +339,9 @@ export function PhotographerVendorDashboard({
               key={item.id}
               type="button"
               onClick={() => {
+                if (item.id === "messages") {
+                  setSelectedChatLeadId(null);
+                }
                 setActiveTab(item.id);
                 setMobileMenuOpen(false);
               }}

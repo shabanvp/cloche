@@ -916,8 +916,8 @@ export default function MessagesPage() {
         <div className="bg-white rounded-3xl border border-[#C8A96A]/20 shadow-[0_12px_45px_rgba(0,0,0,0.06)] overflow-hidden h-[calc(100dvh-108px)] min-h-[480px] sm:min-h-[560px] max-h-[820px] flex flex-col md:flex-row">
           {/* LEFT COLUMN: Conversation List */}
           <div
-            className={`w-full md:w-[360px] lg:w-[400px] border-r border-[#C8A96A]/15 flex flex-col bg-[#FAF7F2]/50 min-h-0 ${
-              selectedConvId ? "hidden md:flex" : "flex"
+            className={`w-full md:w-[360px] lg:w-[400px] md:border-r border-[#C8A96A]/15 flex flex-col bg-[#FAF7F2]/50 min-h-0 ${
+              selectedConvId ? "hidden md:flex" : "flex flex-1 md:flex-none"
             }`}
           >
             {/* Inbox Header & Search Bar (NO filter tabs) */}
@@ -1639,51 +1639,7 @@ export default function MessagesPage() {
               )}
             </div>
           ) : (
-            <div className="flex-1 hidden md:flex flex-col items-center justify-center p-12 text-center space-y-4 bg-white">
-              <div className="w-16 h-16 rounded-full bg-[#FAF7F2] border border-[#C8A96A]/30 flex items-center justify-center text-[#0F4C45]">
-                <MessageSquare className="w-8 h-8" />
-              </div>
-              <h3 className="font-display font-bold text-xl text-[#082F2C]">
-                {isLoading
-                  ? "Loading your inbox..."
-                  : isGuest
-                  ? "Sign in to access your inbox"
-                  : conversations.length === 0
-                  ? "No conversations yet"
-                  : totalUnread > 0
-                  ? `You have ${totalUnread} unread ${
-                      totalUnread === 1 ? "reply" : "replies"
-                    }`
-                  : "Select a conversation"}
-              </h3>
-              <p className="text-xs text-[#082F2C]/60 max-w-sm leading-relaxed">
-                {isLoading
-                  ? "Retrieving your vendor inquiries, replies, and quotations."
-                  : isGuest
-                  ? "Log in to see all vendor replies, booking updates, and custom wedding quotations in one centralized inbox."
-                  : conversations.length === 0
-                  ? "Reach out to wedding photographers, venues, makeup artists, decorators, and studios to receive quotes and start chatting."
-                  : "Choose a conversation from the inbox on the left to read replies, inspect quotations, and message vendors directly."}
-              </p>
-              {!isLoading &&
-                (isGuest ? (
-                  <Link
-                    href="/login?redirect=/messages"
-                    className="inline-flex items-center gap-1.5 bg-[#0F4C45] hover:bg-[#12584C] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-colors shadow-xs"
-                  >
-                    <span>Log In to Messages</span>
-                  </Link>
-                ) : (
-                  conversations.length === 0 && (
-                    <Link
-                      href="/venues"
-                      className="inline-flex items-center gap-1.5 bg-[#0F4C45] hover:bg-[#12584C] text-white text-xs font-semibold px-5 py-2.5 rounded-full transition-colors shadow-xs"
-                    >
-                      <span>Explore Wedding Vendors</span>
-                    </Link>
-                  )
-                ))}
-            </div>
+            <div className="flex-1 hidden md:block bg-white" />
           )}
         </div>
       </main>

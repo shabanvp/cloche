@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
+  ArrowLeft,
   Check,
   CheckCheck,
   Clock,
@@ -134,6 +135,7 @@ export function PhotographerMessagesSection({
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const onUnreadRef = useRef(onUnreadCountChange);
+  const appliedInitialLeadRef = useRef<string | null>(null);
   onUnreadRef.current = onUnreadCountChange;
 
   const loadThreads = useCallback(
@@ -155,11 +157,12 @@ export function PhotographerMessagesSection({
         const totalUnread = vendorThreads.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
         onUnreadRef.current?.(totalUnread);
 
-        if (initialLeadId) {
+        if (initialLeadId && appliedInitialLeadRef.current !== initialLeadId) {
           const matched = vendorThreads.find((c) => c.leadId === initialLeadId || c.leadIds?.includes(initialLeadId));
-          if (matched) setActiveId(matched.id);
-        } else {
-          setActiveId((curr) => curr || (vendorThreads.length > 0 ? vendorThreads[0].id : null));
+          if (matched) {
+            appliedInitialLeadRef.current = initialLeadId;
+            setActiveId(matched.id);
+          }
         }
       } catch {
         // silent poll retry
@@ -208,13 +211,16 @@ export function PhotographerMessagesSection({
   }, [loadThreads]);
 
   useEffect(() => {
-    if (initialLeadId && threads.length > 0) {
+    if (initialLeadId && appliedInitialLeadRef.current !== initialLeadId && threads.length > 0) {
       const matched = threads.find((t) => t.leadId === initialLeadId || t.leadIds?.includes(initialLeadId));
-      if (matched) setActiveId(matched.id);
+      if (matched) {
+        appliedInitialLeadRef.current = initialLeadId;
+        setActiveId(matched.id);
+      }
     }
   }, [initialLeadId, threads]);
 
-  const activeThread = threads.find((t) => t.id === activeId) || threads[0] || null;
+  const activeThread = activeId ? threads.find((t) => t.id === activeId) || null : null;
 
   const markAsRead = useCallback(async (thread: ConversationThreadItem) => {
     try {
@@ -344,7 +350,7 @@ export function PhotographerMessagesSection({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between flex-wrap gap-2">
+      <div className={`items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
         <div>
           <h2 className="font-serif text-2xl font-semibold text-[#2B2523] flex items-center gap-2">
             <span>Client Messages</span>
@@ -359,35 +365,43 @@ export function PhotographerMessagesSection({
         </div>
       </div>
 
-      {threads.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-12 text-center">
-          <MessageSquare className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-          <p className="text-sm font-medium text-[#2B2523]">No client conversations yet</p>
-          <p className="text-xs text-[#7A6F67] mt-1">
-            When couples message you from your {categoryLabel} profile, conversations appear right here.
-          </p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-3 rounded-2xl border border-[#E6DDD0] bg-white overflow-hidden min-h-[580px] shadow-xs">
-          {/* Left Thread List (WhatsApp / Instagram style) */}
-          <div className="border-b lg:border-b-0 lg:border-r border-[#E6DDD0] flex flex-col max-h-[620px] bg-[#FFFFFF]">
-            {/* Search Header */}
-            <div className="p-3 border-b border-[#F0EAE0] bg-[#FAF7F2]/60">
-              <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#7A6F67] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search client conversations..."
-                  className="w-full rounded-xl border border-[#E6DDD0] bg-white pl-8 pr-3 py-2 text-xs text-[#2B2523] placeholder:text-[#7A6F67] focus:outline-none focus:border-[#0F4C45]"
-                />
-              </div>
+      <div className="flex flex-col md:flex-row rounded-2xl border border-[#E6DDD0] bg-white overflow-hidden h-[calc(100dvh-185px)] min-h-[500px] max-h-[760px] shadow-xs">
+        {/* Left Thread List (WhatsApp Web / Mobile Conversation List) */}
+        <div
+          className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E6DDD0] flex flex-col min-h-0 bg-[#FFFFFF] ${
+            activeThread ? "hidden md:flex" : "flex flex-1 md:flex-none"
+          }`}
+        >
+          {/* Search Header */}
+          <div className="p-3 border-b border-[#F0EAE0] bg-[#FAF7F2]/60 shrink-0">
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-[#7A6F67] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search client conversations..."
+                className="w-full rounded-xl border border-[#E6DDD0] bg-white pl-8 pr-3 py-2 text-xs text-[#2B2523] placeholder:text-[#7A6F67] focus:outline-none focus:border-[#0F4C45]"
+              />
             </div>
+          </div>
 
-            {/* Conversation Items */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[#F0EAE0]">
-              {filteredThreads.map((thread) => {
+          {/* Conversation Items */}
+          <div className="flex-1 overflow-y-auto divide-y divide-[#F0EAE0]">
+            {threads.length === 0 ? (
+              <div className="p-10 text-center">
+                <MessageSquare className="w-7 h-7 mx-auto text-[#C8A96A] mb-2" />
+                <p className="text-sm font-medium text-[#2B2523]">No client conversations yet</p>
+                <p className="text-xs text-[#7A6F67] mt-1">
+                  When couples message you from your {categoryLabel} profile, conversations appear right here.
+                </p>
+              </div>
+            ) : filteredThreads.length === 0 ? (
+              <div className="p-8 text-center text-xs text-[#7A6F67]">
+                No conversations match &ldquo;{searchQuery}&rdquo;.
+              </div>
+            ) : (
+              filteredThreads.map((thread) => {
                 const selected = activeThread?.id === thread.id;
                 const hasUnread = thread.unreadCount > 0;
                 return (
@@ -395,7 +409,7 @@ export function PhotographerMessagesSection({
                     key={thread.id}
                     type="button"
                     onClick={() => setActiveId(thread.id)}
-                    className={`w-full text-left p-3.5 transition-all flex items-start gap-3 relative ${
+                    className={`w-full text-left p-3.5 transition-all flex items-start gap-3 relative cursor-pointer ${
                       selected
                         ? "bg-[#FAF7F2] border-l-4 border-l-[#0F4C45]"
                         : hasUnread
@@ -464,49 +478,58 @@ export function PhotographerMessagesSection({
                     </div>
                   </button>
                 );
-              })}
-            </div>
+              })
+            )}
           </div>
+        </div>
 
-          {/* Right Conversation Window (Active Chat) */}
-          {activeThread ? (
-            <div className="lg:col-span-2 flex flex-col h-[620px] bg-[#FFFFFF]">
-              {/* Header with Customer Identity */}
-              <div className="px-5 py-3.5 bg-[#FAF7F2] border-b border-[#E6DDD0] flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <ClientAvatar
-                    src={activeThread.customerAvatar}
-                    name={activeThread.customerName}
-                    sizeClass="w-10 h-10"
-                    textClass="text-xs"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <h3 className="font-semibold text-sm text-[#2B2523] truncate">
-                        {activeThread.customerName}
-                      </h3>
-                      {activeThread.isOfficial && (
-                        <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FAF7F2]">
-                          Official
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-[#7A6F67] truncate">
-                      {activeThread.isOfficial
-                        ? "Official CLOCHE Team Notification"
-                        : `Verified Client • ${activeThread.eventType}${
-                            activeThread.eventDate ? ` (${activeThread.eventDate})` : ""
-                          }`}
-                    </p>
+        {/* Right Conversation Window (Initially completely empty on desktop; hidden on mobile until selected) */}
+        {activeThread ? (
+          <div className="flex-1 flex flex-col min-h-0 min-w-0 bg-[#FFFFFF]">
+            {/* Header with Mobile Back Button & Customer Identity */}
+            <div className="px-4 sm:px-5 py-3.5 bg-[#FAF7F2] border-b border-[#E6DDD0] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setActiveId(null)}
+                  className="md:hidden p-1.5 -ml-1 rounded-xl text-[#0F4C45] hover:bg-white transition-colors shrink-0 cursor-pointer"
+                  aria-label="Back to conversations list"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <ClientAvatar
+                  src={activeThread.customerAvatar}
+                  name={activeThread.customerName}
+                  sizeClass="w-10 h-10"
+                  textClass="text-xs"
+                />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="font-semibold text-sm text-[#2B2523] truncate">
+                      {activeThread.customerName}
+                    </h3>
+                    {activeThread.isOfficial && (
+                      <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FAF7F2]">
+                        Official
+                      </span>
+                    )}
                   </div>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="rounded-full bg-white border border-[#E6DDD0] px-2.5 py-1 text-[11px] font-medium text-[#5E544D]">
-                    {activeThread.eventType}
-                  </span>
+                  <p className="text-[11px] text-[#7A6F67] truncate">
+                    {activeThread.isOfficial
+                      ? "Official CLOCHE Team Notification"
+                      : `Verified Client • ${activeThread.eventType}${
+                          activeThread.eventDate ? ` (${activeThread.eventDate})` : ""
+                        }`}
+                  </p>
                 </div>
               </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="hidden sm:inline-block rounded-full bg-white border border-[#E6DDD0] px-2.5 py-1 text-[11px] font-medium text-[#5E544D]">
+                  {activeThread.eventType}
+                </span>
+              </div>
+            </div>
 
               {/* Chat Message History */}
               <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#FAF9F6]/60">
@@ -629,12 +652,9 @@ export function PhotographerMessagesSection({
               )}
             </div>
           ) : (
-            <div className="lg:col-span-2 flex items-center justify-center p-12 text-center text-[#7A6F67]">
-              Select a conversation to start messaging
-            </div>
+            <div className="hidden md:block flex-1 min-w-0 bg-white" />
           )}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
