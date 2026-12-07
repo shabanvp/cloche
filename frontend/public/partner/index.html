@@ -2631,16 +2631,41 @@
         gap: 7px;
       }
     }
+
     /* ===== Premium Minimalist Luxury Partner Auth UI (UI-Only) ===== */
+    html:has(.v-auth-screen),
+    body:has(.v-auth-screen) {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    body:has(.v-auth-screen) {
+      display: flex;
+      flex-direction: column;
+    }
+
+    body:has(.v-auth-screen) #app {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: auto;
+      overflow: hidden;
+    }
+
     .screen.split.login.v-auth-screen {
       position: relative;
-      display: block;
+      display: flex;
+      align-items: center;
       background:
         radial-gradient(circle at 12% 18%, rgba(196, 154, 69, 0.12) 0%, transparent 46%),
         radial-gradient(circle at 88% 82%, rgba(15, 76, 69, 0.07) 0%, transparent 48%),
         #FAF8F2;
-      min-height: calc(100dvh - var(--cloche-nav-h, 68px));
-      overflow-x: hidden;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
       padding: 0;
     }
 
@@ -2920,6 +2945,76 @@
       background: linear-gradient(90deg, transparent, rgba(196, 154, 69, 0.45), transparent);
     }
 
+    @media (max-width: 899px) {
+      .v-auth-shell {
+        padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 10px;
+      }
+
+      .v-auth-mobile-brand {
+        margin-bottom: 2px;
+      }
+
+      .v-auth-mobile-brand .brand .word {
+        font-size: 32px;
+      }
+
+      .v-auth-orn-star {
+        margin: 4px 0 3px;
+      }
+
+      .v-auth-title {
+        font-size: 28px;
+      }
+
+      .v-auth-sub {
+        margin-top: 4px;
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+
+      .v-auth-card {
+        padding: 16px 16px 16px;
+        border-radius: 20px;
+      }
+
+      .v-auth-tabs {
+        margin-bottom: 12px;
+      }
+
+      .v-auth-tab-btn {
+        min-height: 36px;
+      }
+
+      .v-auth-card .fld {
+        margin-top: 10px;
+      }
+
+      .v-auth-card .inp {
+        height: 46px;
+      }
+
+      .v-auth-card .btn {
+        height: 48px;
+      }
+
+      .v-auth-card .btn-o {
+        height: 44px;
+      }
+
+      .v-auth-card .divider {
+        margin: 12px 0 10px;
+      }
+
+      .v-auth-card .fine {
+        margin-top: 10px;
+      }
+
+      .v-auth-diamond-sep {
+        margin: 10px 0 2px;
+      }
+    }
+
     @media (min-width: 900px) {
       .screen.split.login.v-auth-screen {
         display: flex;
@@ -2931,7 +3026,7 @@
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 456px);
         gap: 56px;
         align-items: center;
-        padding: 40px 48px 48px;
+        padding: 20px 48px 24px;
       }
 
       .v-auth-editorial {
@@ -2971,7 +3066,6 @@
         font-size: 14.5px;
       }
     }
-
   </style>
 </head>
 
@@ -4284,12 +4378,23 @@
 
     function vLogin() {
       const isReg = S.authTab === 'register';
+      const terms = CFG.termsUrl ? `<p class="fine" style="margin-top:12px">By continuing you agree to the <a class="link" href="${esc(CFG.termsUrl)}" target="_blank" rel="noopener" style="display:inline;font-weight:500">Partner Terms</a>.</p>` : '';
       const terms = CFG.termsUrl ? `<p class="fine" style="margin-top:14px">By continuing you agree to the <a class="link" href="${esc(CFG.termsUrl)}" target="_blank" rel="noopener" style="display:inline;font-weight:600">Partner Terms.</a></p>` : '';
       const u = S.user;
       const userIdent = u ? (u.email || u.phone || (u.user_metadata && (u.user_metadata.email || u.user_metadata.phone)) || 'Active Partner') : '';
+      return `<section class="screen split login">
+  <div class="hero">${scene(11, 'arch', 'dawn')}${brand('lg')}</div>
+  <div class="login-body">
+    ${S.loginVendorError ? `
+    <div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:12px;padding:14px;margin-bottom:16px;color:#991B1B">
+      <div style="font-size:13px;font-weight:600;margin-bottom:8px">${esc(S.loginVendorError)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn" data-act="retryVendorLookup" style="padding:7px 14px;font-size:12px;height:auto">Retry Opening Dashboard</button>
+        ${((S.profileConfirmedNotFound && !S.vendor) || (S.vendor && !isDashboardReadyVendor(S.vendor))) ? '<button type="button" class="btn-o" data-act="startRegistration" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Start New Registration</button>' : ''}
+        <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Sign out</button>
       const diamondSvg = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0.5L10.1 5.9L15.5 8L10.1 10.1L8 15.5L5.9 10.1L0.5 8L5.9 5.9Z"/></svg>';
       const archDecorBg = `
-        <svg class="v-auth-bg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          < svg class="v-auth-bg" viewBox = "0 0 1440 860" preserveAspectRatio = "xMidYMid slice" aria - hidden="true" >
           <defs>
             <linearGradient id="clocheAuthGold" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#C49A45" stop-opacity="0.34"/>
@@ -4303,32 +4408,38 @@
           <!-- Subtle architectural arch panels -->
           <path d="M90 860V320C90 190 195 95 320 95C445 95 550 190 550 320V860" fill="none" stroke="url(#clocheAuthGold)" stroke-width="1.2"/>
           <path d="M135 860V345C135 235 218 148 320 148C422 148 505 235 505 345V860" fill="url(#clocheAuthIvory)" stroke="url(#clocheAuthGold)" stroke-width="0.9"/>
-          <!-- Fine geometric champagne gold sweeps -->
+          <!--Fine geometric champagne gold sweeps-- >
           <path d="M-40 690C240 610 560 720 980 655C1210 620 1350 560 1480 510" fill="none" stroke="url(#clocheAuthGold)" stroke-width="1.2"/>
           <path d="M-20 735C290 665 610 770 1040 705C1260 670 1380 620 1480 580" fill="none" stroke="url(#clocheAuthGold)" stroke-width="0.8"/>
           <circle cx="1220" cy="230" r="240" fill="none" stroke="url(#clocheAuthGold)" stroke-width="1"/>
           <circle cx="1220" cy="230" r="190" fill="none" stroke="url(#clocheAuthGold)" stroke-width="0.6"/>
-          <!-- Minimalist Forest Green architectural corner sweep -->
+          <!--Minimalist Forest Green architectural corner sweep-- >
           <path d="M1175 860C1255 775 1350 740 1440 725V860Z" fill="#0F4C45" opacity="0.92"/>
           <path d="M1140 860C1235 760 1335 720 1440 702" fill="none" stroke="#C49A45" stroke-width="1.3" opacity="0.55"/>
-        </svg>
-      `;
+        </svg >
+        `;
 
-      return `<section class="screen split login v-auth-screen">
-  ${archDecorBg}
-  <div class="v-auth-shell">
-    <div class="v-auth-editorial">
-      <div class="v-auth-mobile-brand">${brand('md')}</div>
-      <div class="v-auth-orn-star" aria-hidden="true">
-        <span class="v-auth-orn-line"></span>
-        ${diamondSvg}
-        <span class="v-auth-orn-line"></span>
-      </div>
-      <h1 class="v-auth-title">${isReg ? 'Register as Partner' : 'Welcome Back'}</h1>
-      <div class="v-auth-orn-star" style="margin:10px 0 4px" aria-hidden="true">${diamondSvg}</div>
-      <p class="v-auth-sub">${isReg ? 'Create your account and proceed directly to add your shop and service details.' : 'Log in with your registered mobile number or email and password.'}</p>
-      <div class="v-auth-rule" aria-hidden="true"></div>
-    </div>
+      return `< section class="screen split login v-auth-screen" >
+        ${ archDecorBg }
+      <div class="v-auth-shell">
+        <div class="v-auth-editorial">
+          <div class="v-auth-mobile-brand">${brand('md')}</div>
+          <div class="v-auth-orn-star" aria-hidden="true">
+            <span class="v-auth-orn-line"></span>
+            ${diamondSvg}
+            <span class="v-auth-orn-line"></span>
+          </div>
+          <h1 class="v-auth-title">${isReg ? 'Register as Partner' : 'Welcome Back'}</h1>
+          <div class="v-auth-orn-star" style="margin:10px 0 4px" aria-hidden="true">${diamondSvg}</div>
+          <p class="v-auth-sub">${isReg ? 'Create your account and proceed directly to add your shop and service details.' : 'Log in with your registered mobile number or email and password.'}</p>
+          <div class="v-auth-rule" aria-hidden="true"></div>
+        </div>
+    ` : ''}
+        ${u && !S.loginVendorError ? `
+    <div style="background:var(--soft);border:1px solid var(--emerald);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600">Currently Logged In</div>
+        <div style="font-weight:600;color:var(--emerald);font-size:13.5px">${esc(userIdent)}</div>
 
     <div class="v-auth-card">
       ${S.loginVendorError ? `
@@ -4340,6 +4451,9 @@
           <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Sign out</button>
         </div>
       </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" data-act="continueSession" style="padding:6px 12px;font-size:12px;height:auto">Continue &rarr;</button>
+        <button type="button" class="btn-o" data-act="signout" style="padding:6px 10px;font-size:12px;height:auto;border-color:var(--line);background:#fff">Sign out</button>
       ` : ''}
       ${u && !S.loginVendorError ? `
       <div style="background:var(--soft);border:1px solid rgba(15,76,69,0.35);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
@@ -4352,8 +4466,21 @@
           <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;width:auto;border-color:var(--line);background:#fff">Sign out</button>
         </div>
       </div>
+    </div>
+    ` : ''}
+    <!-- Auth Mode Switcher -->
+    <div style="display:flex;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:20px;border:1px solid var(--line);">
+      <button type="button" data-act="setTab" data-tab="login" style="flex:1;height:40px;border-radius:9px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .15s;${!isReg ? 'background:var(--card);color:var(--emerald);box-shadow:0 2px 6px rgba(0,0,0,.08);' : 'color:var(--muted);'}">Vendor Log In</button>
+      <button type="button" data-act="setTab" data-tab="register" style="flex:1;height:40px;border-radius:9px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .15s;${isReg ? 'background:var(--card);color:var(--emerald);box-shadow:0 2px 6px rgba(0,0,0,.08);' : 'color:var(--muted);'}">Register New Vendor</button>
+    </div>
       ` : ''}
 
+        ${!isReg ? `
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Log in with your registered mobile number or email and password.</p>
+    <div class="fld${bad('contact')}" style="margin-top:20px">
+      <div class="inp">${ic('user', 17)}<input id="contact" data-bind="contact" autocomplete="username" placeholder="Mobile Number or Email" aria-label="Mobile number or email" value="${esc(S.contact)}"></div>
+      ${ferr('contact')}
       <!-- Auth Mode Switcher -->
       <div class="v-auth-tabs" role="tablist" aria-label="Partner account mode">
         <button type="button" role="tab" aria-selected="${!isReg}" data-act="setTab" data-tab="login" class="v-auth-tab-btn ${!isReg ? 'active' : ''}">Vendor Log In</button>
@@ -4393,6 +4520,35 @@
       <p class="fine" style="margin-top:10px">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
       `}
     </div>
+    <div class="fld${bad('password')}" style="margin-top:12px">
+      <div class="inp">${ic('lock', 17)}<input id="password" type="${S.showPassword ? 'text' : 'password'}" data-bind="password" autocomplete="current-password" placeholder="Password" aria-label="Password" value="${esc(S.password || '')}">
+      <button type="button" data-act="togglePw" style="color:var(--muted);padding:4px;display:flex;" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
+      ${ferr('password')}
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:8px">
+      <a href="/forgot-password?role=vendor" target="_blank" class="link" style="font-size:12px;color:var(--muted);text-decoration:none;">Forgot password?</a>
+    </div>
+    <div style="margin-top:16px"><button class="btn" data-act="login">Log In${ic('arrow', 18, 'arr')}</button></div>
+    <div class="divider">Or continue with</div>
+    <div class="stack"><button class="btn-o" data-act="google">${GOOGLE}Continue with Google</button><button class="btn-o" data-act="apple">${APPLE}Continue with Apple</button></div>
+    <p class="fine">New vendor? <button class="link" data-act="setTab" data-tab="register" style="font-size:12.5px">Register and add your shop details</button></p>
+    ` : `
+    <h1>Register as Partner</h1>
+    <p class="subtitle">Create your account and proceed directly to add your shop and service details.</p>
+    <div class="fld${bad('contact')}" style="margin-top:20px">
+      <div class="inp">${ic('user', 17)}<input id="contact" data-bind="contact" autocomplete="username" placeholder="Mobile Number or Email" aria-label="Mobile number or email" value="${esc(S.contact)}"></div>
+      ${ferr('contact')}
+    </div>
+    <div class="fld${bad('password')}" style="margin-top:12px">
+      <div class="inp">${ic('lock', 17)}<input id="password" type="${S.showPassword ? 'text' : 'password'}" data-bind="password" autocomplete="new-password" placeholder="Create a password (min. 6 characters)" aria-label="Password" value="${esc(S.password || '')}">
+      <button type="button" data-act="togglePw" style="color:var(--muted);padding:4px;display:flex;" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
+      ${ferr('password')}
+    </div>
+    <div style="margin-top:16px"><button class="btn" data-act="register">Register Now${ic('arrow', 18, 'arr')}</button></div>
+        ${terms}
+    <p class="fine">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
+    `}
+      </div></section > `}
   </div>
 </section>`}
 

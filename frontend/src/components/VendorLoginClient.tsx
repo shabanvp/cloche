@@ -51,7 +51,20 @@ export function VendorLoginClient() {
   };
 
   return (
-    <main className="relative flex-grow w-full min-h-[calc(100dvh-68px)] bg-[#FAF8F2] overflow-x-hidden font-sans flex items-center">
+    <main
+      data-vendor-login-page="true"
+      className="relative flex-1 min-h-0 w-full bg-[#FAF8F2] overflow-hidden font-sans flex items-center"
+    >
+      {/* Scoped scroll lock strictly when the standalone vendor login view is mounted */}
+      <style>{`
+        html:has([data-vendor-login-page="true"]),
+        body:has([data-vendor-login-page="true"]) {
+          height: 100dvh !important;
+          max-height: 100dvh !important;
+          overflow: hidden !important;
+          overscroll-behavior: none !important;
+        }
+      `}</style>
       {/* Purely decorative subtle architectural & champagne-gold geometry (non-interactive) */}
       <svg
         aria-hidden="true"
@@ -105,23 +118,23 @@ export function VendorLoginClient() {
         />
       </svg>
 
-      <div className="relative z-10 w-full max-w-[1120px] mx-auto px-4 py-7 sm:px-6 lg:px-12 lg:py-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,456px)] gap-6 lg:gap-14 items-center">
+      <div className="relative z-10 w-full max-w-[1120px] mx-auto px-4 py-3 sm:px-6 lg:px-12 lg:py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,456px)] gap-3 sm:gap-5 lg:gap-14 items-center">
         {/* Editorial Intro Column */}
         <div className="text-center flex flex-col items-center max-w-[460px] mx-auto">
-          <div className="lg:hidden mb-3 flex flex-col items-center text-[#0F4C45]">
-            <svg className="w-7 h-7 text-[#C49A45] mb-0.5" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <div className="lg:hidden mb-1.5 flex flex-col items-center text-[#0F4C45]">
+            <svg className="w-6 h-6 text-[#C49A45] mb-0.5" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
               <path d="M16 3c3 4 3 9 0 13-3-4-3-9 0-13z" />
               <path d="M15 17C11 14 6 14 4 17c2 4 7 5 11 2z" opacity=".9" />
               <path d="M17 17c4-3 9-3 11 0-2 4-7 5-11 2z" opacity=".9" />
               <path d="M15.2 19h1.6v8h-1.6z" />
             </svg>
-            <span className="font-serif text-[36px] leading-none font-bold tracking-tight">Cloche</span>
-            <span className="text-[10px] font-medium uppercase tracking-[0.4em] text-[#9A762A] mt-1 pl-[0.4em]">
+            <span className="font-serif text-[30px] leading-none font-bold tracking-tight">Cloche</span>
+            <span className="text-[9.5px] font-medium uppercase tracking-[0.4em] text-[#9A762A] mt-1 pl-[0.4em]">
               PARTNER
             </span>
           </div>
 
-          <div className="inline-flex items-center justify-center gap-2.5 text-[#C49A45] my-2" aria-hidden="true">
+          <div className="inline-flex items-center justify-center gap-2.5 text-[#C49A45] my-1 lg:my-2" aria-hidden="true">
             <span className="w-14 h-px bg-gradient-to-r from-transparent via-[#C49A45]/65 to-transparent" />
             <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 0.5L10.1 5.9L15.5 8L10.1 10.1L8 15.5L5.9 10.1L0.5 8L5.9 5.9Z" />
@@ -129,17 +142,17 @@ export function VendorLoginClient() {
             <span className="w-14 h-px bg-gradient-to-r from-transparent via-[#C49A45]/65 to-transparent" />
           </div>
 
-          <h1 className="font-serif text-[32px] sm:text-[38px] lg:text-[52px] leading-[1.08] font-bold text-[#0F4C45] tracking-[-0.01em]">
+          <h1 className="font-serif text-[28px] sm:text-[36px] lg:text-[52px] leading-[1.08] font-bold text-[#0F4C45] tracking-[-0.01em]">
             Welcome Back
           </h1>
 
-          <div className="text-[#C49A45] my-2.5" aria-hidden="true">
+          <div className="text-[#C49A45] my-1 lg:my-2.5" aria-hidden="true">
             <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="currentColor">
               <path d="M8 0.5L10.1 5.9L15.5 8L10.1 10.1L8 15.5L5.9 10.1L0.5 8L5.9 5.9Z" />
             </svg>
           </div>
 
-          <p className="text-[13.5px] sm:text-[15px] lg:text-[16px] text-[#5A625D] leading-relaxed max-w-[36ch]">
+          <p className="text-[12.5px] sm:text-[14.5px] lg:text-[16px] text-[#5A625D] leading-snug lg:leading-relaxed max-w-[36ch]">
             Log in to manage your vendor profile, services, leads, and business dashboard.
           </p>
 
@@ -148,7 +161,7 @@ export function VendorLoginClient() {
 
         {/* Clean Elevated Login Card */}
         <form
-          className="w-full max-w-[440px] lg:max-w-[456px] mx-auto bg-white/95 backdrop-blur-sm rounded-[22px] lg:rounded-[24px] border border-[#C49A45]/30 p-5 sm:p-8 shadow-[0_14px_38px_rgba(15,76,69,0.07)]"
+          className="w-full max-w-[440px] lg:max-w-[456px] mx-auto bg-white/95 backdrop-blur-sm rounded-[20px] lg:rounded-[24px] border border-[#C49A45]/30 p-4 sm:p-7 lg:p-8 shadow-[0_14px_38px_rgba(15,76,69,0.07)]"
           onSubmit={handleSubmit}
         >
           {successMsg && (
