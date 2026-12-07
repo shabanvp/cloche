@@ -53,9 +53,9 @@ export function VendorLoginClient() {
   return (
     <main
       data-vendor-login-page="true"
-      className="relative flex-1 min-h-0 w-full bg-[#FAF8F2] overflow-hidden font-sans flex items-center"
+      className="relative flex-1 min-h-0 w-full bg-[#FAF8F2] overflow-x-hidden overflow-y-auto overscroll-contain font-sans flex flex-col"
     >
-      {/* Scoped scroll lock strictly when the standalone vendor login view is mounted */}
+      {/* Scoped scroll lock & full remaining height fill strictly when vendor login page is mounted */}
       <style>{`
         html:has([data-vendor-login-page="true"]),
         body:has([data-vendor-login-page="true"]) {
@@ -63,6 +63,31 @@ export function VendorLoginClient() {
           max-height: 100dvh !important;
           overflow: hidden !important;
           overscroll-behavior: none !important;
+          background-color: #FAF8F2 !important;
+        }
+        body:has([data-vendor-login-page="true"]) .min-h-screen:has([data-vendor-login-page="true"]) {
+          min-height: calc(100dvh - 60px) !important;
+          background-color: #FAF8F2 !important;
+          display: flex !important;
+          flex-direction: column !important;
+          width: 100% !important;
+        }
+        @media (min-width: 768px) {
+          body:has([data-vendor-login-page="true"]) .min-h-screen:has([data-vendor-login-page="true"]) {
+            min-height: calc(100dvh - 125px) !important;
+          }
+        }
+        body:has([data-vendor-login-page="true"]) .min-h-screen:has([data-vendor-login-page="true"]) > main {
+          flex: 1 1 auto !important;
+          display: flex !important;
+          flex-direction: column !important;
+          width: 100% !important;
+        }
+        main[data-vendor-login-page="true"] {
+          flex: 1 1 auto !important;
+          display: flex !important;
+          flex-direction: column !important;
+          width: 100% !important;
         }
       `}</style>
       {/* Purely decorative subtle architectural & champagne-gold geometry (non-interactive) */}
@@ -118,7 +143,7 @@ export function VendorLoginClient() {
         />
       </svg>
 
-      <div className="relative z-10 w-full max-w-[1120px] mx-auto px-4 py-3 sm:px-6 lg:px-12 lg:py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,456px)] gap-3 sm:gap-5 lg:gap-14 items-center">
+      <div className="my-auto relative z-10 w-full max-w-[1120px] mx-auto px-4 py-3 sm:px-6 lg:px-12 lg:py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,456px)] gap-3 sm:gap-5 lg:gap-14 items-center">
         {/* Editorial Intro Column */}
         <div className="text-center flex flex-col items-center max-w-[460px] mx-auto">
           <div className="lg:hidden mb-1.5 flex flex-col items-center text-[#0F4C45]">
