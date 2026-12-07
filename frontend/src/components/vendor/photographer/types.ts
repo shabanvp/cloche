@@ -5,6 +5,8 @@ export type PhotographerTab =
   | "leads"
   | "inquiries"
   | "profile"
+  | "location"
+  | "collections"
   | "services"
   | "portfolio"
   | "packages"
@@ -41,6 +43,13 @@ export interface PhotographerProfileData {
   pincode: string;
   addressLine1: string;
   addressLine2: string;
+  building?: string;
+  road?: string;
+  area?: string;
+  landmark?: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  googleMapsUrl?: string;
   areasServed: string[];
   phone: string;
   whatsapp: string;
@@ -73,6 +82,22 @@ export interface PhotographerServiceItem {
   is_popular: boolean;
   sort_order: number;
   imageUrl: string;
+}
+
+export interface StudioCollectionItem {
+  id: string;
+  name: string;
+  title: string;
+  description: string;
+  category: "Bridal" | "Groom";
+  price: number | null;
+  priceUnit: string;
+  imageUrl: string;
+  images: string[];
+  isAvailable: boolean;
+  availabilityStatus: "Available" | "Currently Rented Out";
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface PhotographerPhotoItem {

@@ -9,10 +9,12 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
+  MapPin,
   Menu,
   MessageSquare,
   Package,
   Settings,
+  ShoppingBag,
   Sparkles,
   Star,
   Users,
@@ -23,12 +25,15 @@ import {
   getVendorPortalCategoryMeta,
   getVendorStorefrontPreviewHref,
 } from "@/lib/vendorPortalMeta";
+import { getStudioCollectionConfig } from "@/lib/studioCollections";
 import { clearActiveVendorIdentity } from "@/lib/vendorStore";
 import { VendorCategoryIcon, getPublicationToneClasses } from "./VendorCategoryIcon";
 import { PhotographerOverviewSection } from "./sections/PhotographerOverviewSection";
 import { PhotographerLeadsSection } from "./sections/PhotographerLeadsSection";
 import { PhotographerInquiriesSection } from "./sections/PhotographerInquiriesSection";
 import { PhotographerProfileSection } from "./sections/PhotographerProfileSection";
+import { VendorLocationSection } from "./sections/VendorLocationSection";
+import { VendorCollectionsSection } from "./sections/VendorCollectionsSection";
 import { PhotographerServicesSection } from "./sections/PhotographerServicesSection";
 import { PhotographerPortfolioSection } from "./sections/PhotographerPortfolioSection";
 import { PhotographerPackagesSection } from "./sections/PhotographerPackagesSection";
@@ -49,6 +54,7 @@ import type {
   PhotographerServiceItem,
   PhotographerTab,
   PhotographerVideoItem,
+  StudioCollectionItem,
 } from "./types";
 
 const ALLOWED_VENDOR_TABS: PhotographerTab[] = [
@@ -56,6 +62,8 @@ const ALLOWED_VENDOR_TABS: PhotographerTab[] = [
   "leads",
   "inquiries",
   "profile",
+  "location",
+  "collections",
   "services",
   "portfolio",
   "packages",
@@ -103,6 +111,7 @@ export function PhotographerVendorDashboard({
   const [albums, setAlbums] = useState<PhotographerAlbumItem[]>([]);
   const [videos, setVideos] = useState<PhotographerVideoItem[]>([]);
   const [packages, setPackages] = useState<PhotographerPackageItem[]>([]);
+  const [collections, setCollections] = useState<StudioCollectionItem[]>([]);
   const [leads, setLeads] = useState<PhotographerLeadItem[]>([]);
   const [reviewsData, setReviewsData] = useState<PhotographerReviewsBundle | null>(null);
   const [faqs, setFaqs] = useState<PhotographerFaqItem[]>([]);
@@ -168,7 +177,25 @@ export function PhotographerVendorDashboard({
         setOverview(ovJ.data);
         setUnreadMessages(ovJ.data.metrics?.unreadMessagesCount || 0);
       }
-      if (prJ?.success && prJ.data) setProfile(prJ.data);
+      if (prJ?.success && prJ.data) {
+        setProfile(prJ.data);
+        const colCfg = getStudioCollectionConfig(
+          prJ.data.categorySlug || ovJ?.data?.categorySlug,
+          prJ.data.categoryName || ovJ?.data?.categoryName
+        );
+        if (colCfg.eligible) {
+          const colRes = await fetch("/api/vendor/photographer/collections", {
+            credentials: "include",
+            cache: "no-store",
+          }).catch(() => null);
+          const colJ = colRes && colRes.ok ? await colRes.json().catch(() => null) : null;
+          if (colJ?.success && Array.isArray(colJ.data)) {
+            setCollections(colJ.data);
+          }
+        } else {
+          setCollections([]);
+        }
+      }
       if (svJ?.success && Array.isArray(svJ.data)) setServices(svJ.data);
       if (pfJ?.success && pfJ.data) {
         setPhotos(pfJ.data.photos || []);
@@ -260,6 +287,11 @@ export function PhotographerVendorDashboard({
   };
 
   const pendingFaqCount = customerQuestions.filter((q) => q.status === "pending").length;
+  const studioCollectionConfig = getStudioCollectionConfig(
+    profile?.categorySlug || overview?.categorySlug,
+    profile?.categoryName || overview?.categoryName
+  );
+  const canManageCollections = studioCollectionConfig.eligible;
 
   const navItems: Array<{
     id: PhotographerTab;
@@ -271,6 +303,17 @@ export function PhotographerVendorDashboard({
     { id: "leads", label: "Leads", icon: Users, badge: leads.length > 0 ? leads.length : undefined },
     { id: "inquiries", label: "Inquiries", icon: Inbox },
     { id: "profile", label: "Business Profile", icon: Building2 },
+    { id: "location", label: "Location & Maps", icon: MapPin },
+    ...(canManageCollections
+      ? [
+          {
+            id: "collections" as PhotographerTab,
+            label: "Collections",
+            icon: ShoppingBag,
+            badge: collections.length > 0 ? collections.length : undefined,
+          },
+        ]
+      : []),
     { id: "services", label: "Services", icon: Sparkles },
     { id: "portfolio", label: "Portfolio & Gallery", icon: ImageIcon },
     { id: "packages", label: "Packages & Pricing", icon: Package },
@@ -570,6 +613,36 @@ export function PhotographerVendorDashboard({
               key={`${profile?.vendorId || ""}-${profile?.publicationStatus || ""}`}
               profile={profile}
               onRefresh={refreshAll}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === "location" && (
+            <VendorLocationSection
+              key={`${profile?.vendorId || "vendor"}-location`}
+              profile={profile}
+              onRefresh={refreshAll}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === "collections" && canManageCollections && (
+            <VendorCollectionsSection
+              collections={collections}
+              categorySlug={portalMeta.categorySlug}
+              categoryName={portalMeta.categoryLabel}
+              onRefresh={refreshAll}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === "collections" && !canManageCollections && !loading && (
+            <PhotographerOverviewSection
+              overview={overview}
+              loading={loading}
+              onNavigateTab={setActiveTab}
+              onTogglePublication={handleTogglePublication}
+              togglingVisibility={togglingVis}
               showToast={showToast}
             />
           )}

@@ -1508,7 +1508,7 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
     supabaseFetch(`vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&or=(status.eq.published,status.eq.active,status.is.null)&is_active=eq.true&order=sort_order.asc,created_at.desc&select=*,vendor_service_images(*)`),
     supabaseFetch(`vendor_service_packages?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&or=(status.eq.published,status.eq.active,status.is.null)&is_active=eq.true&order=sort_order.asc,created_at.desc&select=*`),
     fetchVendorGalleryFromDb(vendorId),
-    supabaseFetch(`vendor_catalog_items?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&status=eq.published&is_available=eq.true&order=sort_order.asc,created_at.desc&select=*,vendor_catalog_images(*)`),
+    supabaseFetch(`vendor_catalog_items?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&or=(status.eq.published,status.eq.active,status.is.null)&order=sort_order.asc,created_at.desc&select=*,vendor_catalog_images(*)`),
     supabaseFetch(`reviews?vendor_id=eq.${encodeURIComponent(vendorId)}&status=eq.published&order=created_at.desc&select=*`),
     supabaseFetch(`bookings?vendor_id=eq.${encodeURIComponent(vendorId)}&status=eq.completed&select=id`),
     supabaseFetch(`${extTable}?vendor_id=eq.${encodeURIComponent(vendorId)}&select=*`).catch(() => ({ data: [], error: null })),
@@ -1536,6 +1536,7 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
   // Extract saved draft version sections (storefront rich customization, venue spaces, packages, FAQs, etc.)
   const latestVersion = firstRow(versionsRes?.data);
   const versionSections = asArray<any>(latestVersion?.vendor_profile_version_sections);
+  const basicInfoSection = versionSections.find((s: any) => s.section_name === "basic_info")?.section_payload || {};
   const categoryDetailsSection = versionSections.find((s: any) => s.section_name === "category_details")?.section_payload || {};
   const packagesVersionSection = versionSections.find((s: any) => s.section_name === "packages")?.section_payload || {};
   const faqsVersionSection = versionSections.find((s: any) => s.section_name === "faqs")?.section_payload || {};
@@ -1596,8 +1597,18 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
     value: row.is_closed ? "Closed" : [row.open_time, row.close_time].filter(Boolean).join(" - ") || "Not available",
   }));
 
-  const fullAddress = [address.address_line1, address.address_line2, address.city || profile.city, address.state || profile.state, address.pincode]
+  const fullAddress = [
+    basicInfoSection.building || address.address_line1,
+    basicInfoSection.road,
+    basicInfoSection.area || address.address_line2,
+    basicInfoSection.landmark,
+    address.city || profile.city,
+    address.state || profile.state,
+    address.pincode || profile.pincode,
+  ]
+    .map((s) => String(s || "").trim())
     .filter(Boolean)
+    .filter((part, index, arr) => arr.findIndex((p) => p.toLowerCase() === part.toLowerCase()) === index)
     .join(", ");
 
   const ownerName = contact.contact_name || vendor.owner_name || profile.owner_name || "";
@@ -1616,6 +1627,18 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
       // ignore
     }
   }
+  const latNum = address.latitude !== null && address.latitude !== undefined && address.latitude !== "" ? Number(address.latitude) : null;
+  const lngNum = address.longitude !== null && address.longitude !== undefined && address.longitude !== "" ? Number(address.longitude) : null;
+  const hasValidCoords = latNum !== null && lngNum !== null && Number.isFinite(latNum) && Number.isFinite(lngNum) && !(latNum === 0 && lngNum === 0);
+  const savedMapsUrl = basicInfoSection.googleMapsUrl || address.google_maps_url || sfRaw.contactInfo?.googleMaps || "";
+  const resolvedGoogleMapsUrl = hasValidCoords
+    ? `https://www.google.com/maps?q=${latNum},${lngNum}`
+    : savedMapsUrl || (fullAddress ? `https://www.google.com/maps?q=${encodeURIComponent(fullAddress)}` : "");
+  const resolvedDirectionsUrl = hasValidCoords
+    ? `https://www.google.com/maps/dir/?api=1&destination=${latNum},${lngNum}`
+    : fullAddress
+      ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(fullAddress)}`
+      : savedMapsUrl;
   const rawSfWH = typeof sfRaw.workingHours === "object" && sfRaw.workingHours !== null ? sfRaw.workingHours : {};
 
   const workingHoursVal =
@@ -1692,7 +1715,7 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
       whatsapp: contact.whatsapp || contact.phone || vendor.whatsapp || sfRaw.contactInfo?.whatsapp || "",
       email: contact.email || vendor.email || sfRaw.contactInfo?.email || "",
       address: fullAddress || address.address_line1 || sfRaw.contactInfo?.address || "",
-      googleMaps: (address.latitude && address.longitude ? `https://www.google.com/maps?q=${address.latitude},${address.longitude}` : address.google_maps_url) || sfRaw.contactInfo?.googleMaps || "",
+      googleMaps: resolvedGoogleMapsUrl,
     },
   };
 
@@ -1748,7 +1771,19 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
       whatsapp: contact.whatsapp || contact.phone || vendor.whatsapp || "",
       email: contact.email || vendor.email || "",
       address: fullAddress || address.address_line1 || "",
-      googleMaps: address.latitude && address.longitude ? `https://www.google.com/maps?q=${address.latitude},${address.longitude}` : "",
+      addressLine1: address.address_line1 || "",
+      addressLine2: address.address_line2 || "",
+      pincode: address.pincode || profile.pincode || "",
+      latitude: hasValidCoords ? latNum : null,
+      longitude: hasValidCoords ? lngNum : null,
+      locationDetails: {
+        building: basicInfoSection.building || "",
+        road: basicInfoSection.road || "",
+        area: basicInfoSection.area || "",
+        landmark: basicInfoSection.landmark || "",
+      },
+      googleMaps: resolvedGoogleMapsUrl,
+      directionsUrl: resolvedDirectionsUrl,
       socialLinks,
       businessHours,
       startingPrice: startingAmount > 0 ? money(startingAmount) : "",
@@ -1902,13 +1937,36 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
         text: review.review_text || review.title || "",
         date: review.created_at || "",
       })),
-      collections: catalog.map((item) => ({
-        id: item.id,
-        title: item.title,
-        description: item.description || "",
-        image: item.image_url || item.vendor_catalog_images?.[0]?.image_url || "",
-        price: money(item.price),
-      })),
+      collections: catalog.map((item) => {
+        const galleryUrls = [
+          ...(item.image_url ? [item.image_url] : []),
+          ...(Array.isArray(item.vendor_catalog_images)
+            ? item.vendor_catalog_images
+                .slice()
+                .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+                .map((img: any) => img.image_url)
+                .filter(Boolean)
+            : []),
+        ];
+        const uniqueImages = Array.from(new Set(galleryUrls));
+        const isAvailable = item.is_available !== false;
+        return {
+          id: item.id,
+          name: item.title,
+          title: item.title,
+          description: item.description || "",
+          category: item.category || "",
+          image: uniqueImages[0] || "",
+          coverImage: uniqueImages[0] || "",
+          images: uniqueImages,
+          price: money(item.price),
+          rawPrice: Number(item.price || 0),
+          priceUnit: item.price_unit || "per rental",
+          isAvailable,
+          is_available: isAvailable,
+          availabilityStatus: isAvailable ? "Available" : "Currently Rented Out",
+        };
+      }),
       amenities: [],
     },
     error: null,

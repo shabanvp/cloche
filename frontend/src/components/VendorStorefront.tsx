@@ -52,6 +52,9 @@ import {
 } from "lucide-react";
 import { COLOR_THEMES, ColorThemeOption } from "@/components/vendor/sections/CustomizeStoreSection";
 import { DB_CATEGORY_UUID_MAP, normalizeCategory, CategorySlug } from "@/lib/categories";
+import { buildGoogleMapsDirectionsUrl } from "@/lib/locationUtils";
+import { VendorLocationStorefrontSection } from "@/components/vendor/VendorLocationStorefrontSection";
+import { StudioCollectionsSection } from "@/components/vendor/StudioCollectionsSection";
 
 export interface SectionEmptyStateProps {
   icon?: React.ElementType;
@@ -334,13 +337,22 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
   React.useEffect(() => {
     if (typeof window === "undefined") return;
     
-    // Only merge local storage if owner or effectivePreviewMode
+    // Only merge local storage fallback metadata if owner or effectivePreviewMode; authoritative DB fields in prev always win
     if (isOwner || effectivePreviewMode) {
       try {
         const rawActive = localStorage.getItem("cloche_active_vendor_identity");
         const activeData = rawActive ? JSON.parse(rawActive) : null;
         if (activeData && (activeData.id === initialVendor?.id || activeData.user_id === initialVendor?.user_id || !initialVendor?.id)) {
-          setLiveVendor((prev: any) => ({ ...prev, ...activeData }));
+          setLiveVendor((prev: any) => {
+            const merged: Record<string, any> = { ...activeData, ...prev };
+            if (!merged.name && activeData.name) merged.name = activeData.name;
+            if (!merged.about && activeData.about) merged.about = activeData.about;
+            if (!merged.address && activeData.address) merged.address = activeData.address;
+            if (!merged.googleMaps && (activeData.googleMaps || activeData.googleMapsLocation)) {
+              merged.googleMaps = activeData.googleMaps || activeData.googleMapsLocation;
+            }
+            return merged;
+          });
         }
       } catch (e) {}
     }
@@ -843,6 +855,17 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
   const email = vendor?.email || sf.contactInfo?.email || "";
   const address = vendor?.address || sf.contactInfo?.address || location || "";
   const googleMaps = vendor?.googleMaps || vendor?.maps_url || vendor?.google_maps_url || sf.contactInfo?.googleMaps || "";
+  const directionsUrl =
+    vendor?.directionsUrl ||
+    buildGoogleMapsDirectionsUrl({
+      latitude: vendor?.latitude,
+      longitude: vendor?.longitude,
+      googleMapsUrl: googleMaps,
+      address,
+      city: vendor?.city,
+      state: vendor?.state,
+      businessName: displayName,
+    });
 
   // Social Media Links (Live dynamic values managed by vendor in dashboard)
   const instagram = vendor?.instagram || sf.socialLinks?.instagram || vendor?.socialLinks?.instagram || "";
@@ -1230,6 +1253,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       if (/amenit/i.test(text)) return "Amenities";
       if (/review/i.test(text)) return "Reviews";
       if (/faq|frequently asked/i.test(text)) return "FAQs";
+      if (/location|direction/i.test(text)) return "Location";
       if (/similar/i.test(text)) return "Similar";
       return text.split(" ").slice(0, 2).join(" ") || "Section";
     };
@@ -1692,6 +1716,18 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
                 </a>
               )}
             </div>
+
+            {directionsUrl && (
+              <a
+                href={previewMode ? "#" : directionsUrl}
+                target={previewMode ? undefined : "_blank"}
+                rel={previewMode ? undefined : "noopener noreferrer"}
+                data-testid="hero-directions-btn"
+                className="w-full py-2.5 rounded-2xl bg-[#FAF7F2] border border-gold/25 text-[#0F4C45] font-bold text-xs hover:bg-gold/15 transition-all flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+              >
+                <Compass className="h-4 w-4" /> Get Directions
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -1830,15 +1866,15 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
           <div className="flex items-center justify-between text-xs text-charcoal/70 pt-2 border-t border-gold/10 gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-[#0F4C45] shrink-0" />
-              <span className="truncate font-medium">{location || "Kerala, India"}</span>
+              <span className="truncate font-medium">{address || location || "Kerala, India"}</span>
             </div>
             <a
-              href={previewMode ? "#" : (googleMaps || `https://maps.google.com/?q=${encodeURIComponent(address || location)}`)}
+              href={previewMode ? "#" : (directionsUrl || googleMaps || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address || location)}`)}
               target="_blank"
               rel="noopener noreferrer"
               className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-gold/20 text-[#0F4C45] font-extrabold text-[11px] flex items-center gap-1 hover:bg-gold/15 transition-colors shrink-0 whitespace-nowrap"
             >
-              <Compass className="w-3.5 h-3.5 text-[#0F4C45]" /> Directions
+              <Compass className="w-3.5 h-3.5 text-[#0F4C45]" /> Get Directions
             </a>
           </div>
         </div>
@@ -2302,74 +2338,14 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
               </div>
             </div>
 
-            {/* 2. COLLECTIONS (HORIZONTAL SLIDER) */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
-                <div>
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">{studioCategoryConfig.collectionsTitle}</h2>
-                  <p className="text-xs text-charcoal/60 mt-0.5">{studioCategoryConfig.collectionsSubtitle}</p>
-                </div>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-charcoal/40 bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-gold/15">
-                  Slide →
-                </span>
-              </div>
-
-              {boutiqueCollectionsList.length > 0 ? (
-                <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth hide-scrollbar">
-                  {boutiqueCollectionsList.map((col: any) => {
-                    const startingPrice = col.outfits && col.outfits.length > 0 ? col.outfits[0].price : col.price || col.startingPrice;
-                    const targetUrl = col.id ? `/collections/${col.id}` : "/collections";
-                    return (
-                      <Link
-                        key={col.id}
-                        href={targetUrl}
-                        className="group shrink-0 w-[240px] sm:w-auto snap-start block"
-                      >
-                        <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden shadow-md group-hover:shadow-xl transition-all duration-500 bg-charcoal border border-gold/20 flex flex-col justify-end p-4">
-                          <img
-                            src={col.coverImage || col.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=800&auto=format&fit=crop"}
-                            alt={col.name}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent pointer-events-none" />
-                          <div className="relative z-10 space-y-1.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C8A96A] bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-[#C8A96A]/30">
-                                {col.category || "Groom"}
-                              </span>
-                              {startingPrice && (
-                                <span className="text-[10px] font-medium text-white/80 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/20">
-                                  {startingPrice}
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="font-serif font-bold text-base sm:text-lg text-white leading-snug group-hover:text-[#E8D4B0] transition-colors drop-shadow-sm line-clamp-2">
-                              {col.name}
-                            </h3>
-                            <div className="pt-1 flex items-center justify-between text-xs font-bold text-white/90">
-                              <span className="text-[11px] font-semibold text-[#E8D4B0] flex items-center gap-1">
-                                View Collection <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                              </span>
-                              <span className="text-[10px] text-white/60">
-                                {(col.outfits || []).length || col.outfitCount || 0} designs
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <SectionEmptyState
-                  icon={ShoppingBag}
-                  title="No collections added yet"
-                  message="Groom velvet sherwanis, jodhpuri suits, and tuxedo collections will appear here once published."
-                  actionLabel="Inquire Collections"
-                  onAction={() => handleOpenMessage()}
-                />
-              )}
-            </div>
+            {/* 2. COLLECTIONS */}
+            <StudioCollectionsSection
+              vendor={vendor}
+              displayName={displayName}
+              collections={boutiqueCollectionsList}
+              whatsapp={whatsapp}
+              onInquire={() => handleOpenMessage()}
+            />
 
             {/* 3. PRICING */}
             <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
@@ -2596,74 +2572,14 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
               </div>
             </div>
 
-            {/* 2. COLLECTIONS (HORIZONTAL SLIDER) */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
-                <div>
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">{studioCategoryConfig.collectionsTitle}</h2>
-                  <p className="text-xs text-charcoal/60 mt-0.5">{studioCategoryConfig.collectionsSubtitle}</p>
-                </div>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-charcoal/40 bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-gold/15">
-                  Slide →
-                </span>
-              </div>
-
-              {boutiqueCollectionsList.length > 0 ? (
-                <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth hide-scrollbar">
-                  {boutiqueCollectionsList.map((col: any) => {
-                    const startingPrice = col.outfits && col.outfits.length > 0 ? col.outfits[0].price : col.price || col.startingPrice;
-                    const targetUrl = col.id ? `/collections/${col.id}` : "/collections";
-                    return (
-                      <Link
-                        key={col.id}
-                        href={targetUrl}
-                        className="group shrink-0 w-[240px] sm:w-auto snap-start block"
-                      >
-                        <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden shadow-md group-hover:shadow-xl transition-all duration-500 bg-charcoal border border-gold/20 flex flex-col justify-end p-4">
-                          <img
-                            src={col.coverImage || col.image || "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?q=80&w=800&auto=format&fit=crop"}
-                            alt={col.name}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent pointer-events-none" />
-                          <div className="relative z-10 space-y-1.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C8A96A] bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-[#C8A96A]/30">
-                                {col.category || "Bridal"}
-                              </span>
-                              {startingPrice && (
-                                <span className="text-[10px] font-medium text-white/80 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/20">
-                                  {startingPrice}
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="font-serif font-bold text-base sm:text-lg text-white leading-snug group-hover:text-[#E8D4B0] transition-colors drop-shadow-sm line-clamp-2">
-                              {col.name}
-                            </h3>
-                            <div className="pt-1 flex items-center justify-between text-xs font-bold text-white/90">
-                              <span className="text-[11px] font-semibold text-[#E8D4B0] flex items-center gap-1">
-                                View Collection <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                              </span>
-                              <span className="text-[10px] text-white/60">
-                                {(col.outfits || []).length || col.outfitCount || 0} designs
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <SectionEmptyState
-                  icon={ShoppingBag}
-                  title="No collections added yet"
-                  message="Bridal lehengas, silk sarees, and reception gown collections will appear here once published."
-                  actionLabel="Inquire Collections"
-                  onAction={() => handleOpenMessage()}
-                />
-              )}
-            </div>
+            {/* 2. COLLECTIONS */}
+            <StudioCollectionsSection
+              vendor={vendor}
+              displayName={displayName}
+              collections={boutiqueCollectionsList}
+              whatsapp={whatsapp}
+              onInquire={() => handleOpenMessage()}
+            />
 
             {/* 3. PRICING */}
             <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
@@ -2890,74 +2806,14 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
               </div>
             </div>
 
-            {/* 2. COLLECTIONS (HORIZONTAL SLIDER) */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <div className="flex items-center justify-between border-b border-gold/10 pb-2.5">
-                <div>
-                  <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal">{studioCategoryConfig.collectionsTitle}</h2>
-                  <p className="text-xs text-charcoal/60 mt-0.5">{studioCategoryConfig.collectionsSubtitle}</p>
-                </div>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-charcoal/40 bg-[#FAF7F2] px-2.5 py-1 rounded-full border border-gold/15">
-                  Slide →
-                </span>
-              </div>
-
-              {boutiqueCollectionsList.length > 0 ? (
-                <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 overflow-x-auto sm:overflow-visible pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth hide-scrollbar">
-                  {boutiqueCollectionsList.map((col: any) => {
-                    const startingPrice = col.outfits && col.outfits.length > 0 ? col.outfits[0].price : col.price || col.startingPrice;
-                    const targetUrl = col.id ? `/collections/${col.id}` : "/collections";
-                    return (
-                      <Link
-                        key={col.id}
-                        href={targetUrl}
-                        className="group shrink-0 w-[240px] sm:w-auto snap-start block"
-                      >
-                        <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden shadow-md group-hover:shadow-xl transition-all duration-500 bg-charcoal border border-gold/20 flex flex-col justify-end p-4">
-                          <img
-                            src={col.coverImage || col.image || "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?q=80&w=800&auto=format&fit=crop"}
-                            alt={col.name}
-                            className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent pointer-events-none" />
-                          <div className="relative z-10 space-y-1.5">
-                            <div className="flex items-center gap-1.5">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-[#C8A96A] bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-[#C8A96A]/30">
-                                {col.category || "Couple"}
-                              </span>
-                              {startingPrice && (
-                                <span className="text-[10px] font-medium text-white/80 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/20">
-                                  {startingPrice}
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="font-serif font-bold text-base sm:text-lg text-white leading-snug group-hover:text-[#E8D4B0] transition-colors drop-shadow-sm line-clamp-2">
-                              {col.name}
-                            </h3>
-                            <div className="pt-1 flex items-center justify-between text-xs font-bold text-white/90">
-                              <span className="text-[11px] font-semibold text-[#E8D4B0] flex items-center gap-1">
-                                View Collection <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                              </span>
-                              <span className="text-[10px] text-white/60">
-                                {(col.outfits || []).length || col.outfitCount || 0} designs
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              ) : (
-                <SectionEmptyState
-                  icon={ShoppingBag}
-                  title="No collections added yet"
-                  message="Coordinated couple ensembles and wedding collections will appear here once added."
-                  actionLabel="Inquire Collections"
-                  onAction={() => handleOpenMessage()}
-                />
-              )}
-            </div>
+            {/* 2. COLLECTIONS */}
+            <StudioCollectionsSection
+              vendor={vendor}
+              displayName={displayName}
+              collections={boutiqueCollectionsList}
+              whatsapp={whatsapp}
+              onInquire={() => handleOpenMessage()}
+            />
 
             {/* 3. PRICING */}
             <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
@@ -4588,6 +4444,13 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
           </>
         )}
+
+        {/* ── UNIVERSAL LOCATION & GOOGLE MAPS DIRECTIONS SECTION (ALL VENDOR CATEGORIES) ── */}
+        <VendorLocationStorefrontSection
+          vendor={vendor}
+          displayName={displayName}
+          previewMode={previewMode}
+        />
 
       </div>
       {/* ── WEDMEGOOD-STYLE STICKY MOBILE ACTION BAR ── */}

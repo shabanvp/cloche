@@ -3,5 +3,5 @@
 import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
 
 export default function VendorCollectionsPage() {
-  return <UnifiedVendorDashboard initialTab="packages" />;
+  return <UnifiedVendorDashboard initialTab="collections" />;
 }

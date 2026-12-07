@@ -22,6 +22,13 @@ import {
   buildPackagePersistenceFields,
   buildVersionSectionPayloads,
 } from "@/lib/vendorCategorySync";
+import {
+  formatStructuredAddress,
+  parseCoordinateNumber,
+  parseGoogleMapsCoordinates,
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsPinUrl,
+} from "@/lib/locationUtils";
 
 function getTypedDetailTableForCategory(categoryKey: Step1CategoryKey): string | null {
   switch (categoryKey) {
@@ -241,6 +248,11 @@ export interface PhotographerBasicInfoMeta {
   contactName?: string;
   whatsapp?: string;
   pricingNotes?: string;
+  building?: string;
+  road?: string;
+  area?: string;
+  landmark?: string;
+  googleMapsUrl?: string;
 }
 
 export interface ReviewReportRecord {
@@ -506,13 +518,13 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
   const [{ data: uRows }, { data: detailRows }] = await Promise.all([
     userId
       ? supabaseFetch<any[]>(
-          `users?id=eq.${encodeURIComponent(userId)}&select=id,email,full_name,name,phone&limit=1`
-        )
+        `users?id=eq.${encodeURIComponent(userId)}&select=id,email,full_name,name,phone&limit=1`
+      )
       : Promise.resolve({ data: [] as any[] }),
     extTable
       ? supabaseFetch<any[]>(
-          `${extTable}?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
-        ).catch(() => ({ data: [] as any[] }))
+        `${extTable}?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+      ).catch(() => ({ data: [] as any[] }))
       : Promise.resolve({ data: [] as any[] }),
   ]);
 
@@ -682,6 +694,17 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     pincode: profile?.pincode || address?.pincode || "",
     addressLine1: address?.address_line1 || "",
     addressLine2: address?.address_line2 || "",
+    building: basicMeta.building || address?.address_line1 || "",
+    road: basicMeta.road || "",
+    area: basicMeta.area || address?.address_line2 || "",
+    landmark: basicMeta.landmark || "",
+    latitude: parseCoordinateNumber(address?.latitude),
+    longitude: parseCoordinateNumber(address?.longitude),
+    googleMapsUrl:
+      basicMeta.googleMapsUrl ||
+      (parseCoordinateNumber(address?.latitude) != null && parseCoordinateNumber(address?.longitude) != null
+        ? `https://www.google.com/maps?q=${address.latitude},${address.longitude}`
+        : ""),
     areasServed,
     phone: primaryContact?.phone || userRow?.phone || "",
     whatsapp: primaryContact?.whatsapp || basicMeta.whatsapp || primaryContact?.phone || "",
@@ -881,11 +904,41 @@ export async function savePhotographerProfile(
     });
   }
 
-  // Upsert vendor_addresses
+  // Upsert vendor_addresses & structured location coordinates
+  const buildingVal = typeof body.building === "string" ? body.building.trim() : current.building || "";
+  const roadVal = typeof body.road === "string" ? body.road.trim() : current.road || "";
+  const areaVal = typeof body.area === "string" ? body.area.trim() : current.area || "";
+  const landmarkVal = typeof body.landmark === "string" ? body.landmark.trim() : current.landmark || "";
+  const rawMapsUrl =
+    typeof body.googleMapsUrl === "string"
+      ? normalizeUrl(body.googleMapsUrl)
+      : current.googleMapsUrl || "";
+  const parsedFromUrl = parseGoogleMapsCoordinates(body.googleMapsUrl);
+  const nextLat =
+    body.latitude !== undefined
+      ? parseCoordinateNumber(body.latitude) ?? parsedFromUrl?.lat ?? null
+      : parsedFromUrl?.lat ?? current.latitude ?? null;
+  const nextLng =
+    body.longitude !== undefined
+      ? parseCoordinateNumber(body.longitude) ?? parsedFromUrl?.lng ?? null
+      : parsedFromUrl?.lng ?? current.longitude ?? null;
+
+  const derivedLine1 =
+    [buildingVal, roadVal].filter(Boolean).join(", ") ||
+    (typeof body.addressLine1 === "string" ? body.addressLine1.trim() : current.addressLine1);
+  const derivedLine2 =
+    [areaVal, landmarkVal].filter(Boolean).join(", ") ||
+    (typeof body.addressLine2 === "string" ? body.addressLine2.trim() : current.addressLine2);
+
   const addressLine1 =
-    typeof body.addressLine1 === "string" ? body.addressLine1.trim() : current.addressLine1;
+    typeof body.addressLine1 === "string" && body.building === undefined && body.road === undefined
+      ? body.addressLine1.trim()
+      : derivedLine1;
   const addressLine2 =
-    typeof body.addressLine2 === "string" ? body.addressLine2.trim() : current.addressLine2;
+    typeof body.addressLine2 === "string" && body.area === undefined && body.landmark === undefined
+      ? body.addressLine2.trim()
+      : derivedLine2;
+
   const { data: existingAddr } = await supabaseFetch<any[]>(
     `vendor_addresses?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
   );
@@ -898,10 +951,12 @@ export async function savePhotographerProfile(
         city: profilePatch.city,
         state: profilePatch.state,
         pincode: profilePatch.pincode || null,
+        latitude: nextLat,
+        longitude: nextLng,
         updated_at: new Date().toISOString(),
       }),
     });
-  } else if (addressLine1 || profilePatch.city) {
+  } else if (addressLine1 || profilePatch.city || (nextLat != null && nextLng != null)) {
     await supabaseFetch("vendor_addresses", {
       method: "POST",
       body: JSON.stringify({
@@ -911,6 +966,8 @@ export async function savePhotographerProfile(
         city: profilePatch.city || "India",
         state: profilePatch.state || "India",
         pincode: profilePatch.pincode || null,
+        latitude: nextLat,
+        longitude: nextLng,
       }),
     });
   }
@@ -1087,6 +1144,27 @@ export async function savePhotographerProfile(
   }
 
   // Sync category_details section in vendor_profile_versions so public storefront gets fresh category attributes
+  const resolvedFullAddr = formatStructuredAddress({
+    building: buildingVal,
+    road: roadVal,
+    area: areaVal,
+    landmark: landmarkVal,
+    addressLine1,
+    addressLine2,
+    city: profilePatch.city,
+    state: profilePatch.state,
+    pincode: profilePatch.pincode,
+  });
+  const resolvedMapsPinUrl = buildGoogleMapsPinUrl({
+    latitude: nextLat,
+    longitude: nextLng,
+    googleMapsUrl: rawMapsUrl,
+    address: resolvedFullAddr,
+    city: profilePatch.city,
+    state: profilePatch.state,
+    businessName: nextBusinessName,
+  });
+
   const existingCatDetailsPayload = await readVersionSection<Record<string, any>>(vendorId, "category_details");
   const { categoryDetailsSection } = buildVersionSectionPayloads(categoryKey, updatedRegDraft as any, []);
   await replaceVersionSection(
@@ -1101,6 +1179,14 @@ export async function savePhotographerProfile(
         about: profilePatch.about,
         city: profilePatch.city,
         state: profilePatch.state,
+        storefront: {
+          ...((existingCatDetailsPayload?.profile || {})?.storefront || {}),
+          contactInfo: {
+            ...(((existingCatDetailsPayload?.profile || {})?.storefront || {})?.contactInfo || {}),
+            address: resolvedFullAddr || undefined,
+            googleMaps: resolvedMapsPinUrl || rawMapsUrl || undefined,
+          },
+        },
       },
       categoryDetails: {
         ...(existingCatDetailsPayload?.categoryDetails || {}),
@@ -1112,7 +1198,7 @@ export async function savePhotographerProfile(
     userId
   );
 
-  // Save extended studio info into basic_info version section
+  // Save extended studio info & structured location into basic_info version section
   await upsertVersionSection(
     vendorId,
     "basic_info",
@@ -1128,6 +1214,11 @@ export async function savePhotographerProfile(
       specializations: nextSpecializations,
       pricingNotes:
         typeof body.pricingNotes === "string" ? body.pricingNotes.trim() : current.pricingNotes || "",
+      building: buildingVal,
+      road: roadVal,
+      area: areaVal,
+      landmark: landmarkVal,
+      googleMapsUrl: rawMapsUrl,
     },
     userId
   );
@@ -1776,7 +1867,7 @@ export async function deleteGalleryPhotoItem(vendorId: string, userId: string, g
         await fetch(`${url}/storage/v1/object/partner-media/${m.file_path}`, {
           method: "DELETE",
           headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
-        }).catch(() => {});
+        }).catch(() => { });
       }
     }
   }
@@ -1802,13 +1893,13 @@ export async function listPhotographerPackages(vendorId: string) {
       ? p.features
       : typeof p.features === "string"
         ? (() => {
-            try {
-              const parsed = JSON.parse(p.features);
-              return Array.isArray(parsed) ? parsed : [];
-            } catch {
-              return [];
-            }
-          })()
+          try {
+            const parsed = JSON.parse(p.features);
+            return Array.isArray(parsed) ? parsed : [];
+          } catch {
+            return [];
+          }
+        })()
         : [];
     const priceNum = Number(p.price || 0);
     const detailsObj: Record<string, string | boolean> = {
@@ -2376,11 +2467,11 @@ export async function listPhotographerReviews(vendorId: string) {
       createdAt: rev.created_at,
       vendorReply: reply
         ? {
-            id: reply.id,
-            replyText: reply.reply_text,
-            createdAt: reply.created_at,
-            updatedAt: reply.updated_at,
-          }
+          id: reply.id,
+          replyText: reply.reply_text,
+          createdAt: reply.created_at,
+          updatedAt: reply.updated_at,
+        }
         : null,
       isReported: reportedIds.has(rev.id),
     };
@@ -2490,8 +2581,8 @@ export async function listPhotographerFaqs(vendorId: string) {
 
   const customerQuestions = Array.isArray(faqMeta.customerQuestions)
     ? [...faqMeta.customerQuestions].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      )
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    )
     : [];
 
   return {
@@ -2835,6 +2926,7 @@ export async function getPublicPhotographerExtras(vendorId: string) {
   return {
     profileExtras: {
       ownerName: profile.ownerName,
+      businessName: profile.businessName,
       intro: profile.intro,
       experienceYears: profile.experienceYears,
       areasServed: profile.areasServed,
@@ -2842,6 +2934,18 @@ export async function getPublicPhotographerExtras(vendorId: string) {
       styles: profile.styles,
       specializations: profile.specializations,
       whatsapp: profile.whatsapp,
+      city: profile.city,
+      state: profile.state,
+      pincode: profile.pincode,
+      addressLine1: profile.addressLine1,
+      addressLine2: profile.addressLine2,
+      building: profile.building,
+      road: profile.road,
+      area: profile.area,
+      landmark: profile.landmark,
+      latitude: profile.latitude,
+      longitude: profile.longitude,
+      googleMapsUrl: profile.googleMapsUrl,
       candidPhotography: profile.candidPhotography,
       cinematicVideo: profile.cinematicVideo,
       droneCoverage: profile.droneCoverage,
@@ -2941,34 +3045,70 @@ export async function enrichPhotographerPublicProfile(
   const resolvedServices = (Array.isArray(extras.services) && extras.services.length > 0)
     ? extras.services
     : [
-        {
-          id: "svc-candid",
-          name: "Candid Photography",
-          description: "Natural unscripted emotional storytelling capturing spontaneous expressions.",
-          price: p.startingPrice || existingProfile.starting_price || 65000,
-          price_unit: "per day",
-          is_active: true,
-          imageUrl: galleryPhotos[0]?.url || "",
-        },
-        {
-          id: "svc-films",
-          name: "Cinematic Wedding Films",
-          description: "4K multi-camera coverage, licensed sound design, color-graded highlight teaser.",
-          price: (p.startingPrice || existingProfile.starting_price) ? Math.round((p.startingPrice || existingProfile.starting_price) * 1.35) : 85000,
-          price_unit: "per event",
-          is_active: true,
-          imageUrl: galleryPhotos[1]?.url || galleryPhotos[0]?.url || "",
-        },
-        {
-          id: "svc-traditional",
-          name: "Traditional Photography",
-          description: "Classic rituals, family portraits, and comprehensive ceremony album coverage.",
-          price: (p.startingPrice || existingProfile.starting_price) ? Math.round((p.startingPrice || existingProfile.starting_price) * 0.75) : 45000,
-          price_unit: "per day",
-          is_active: true,
-          imageUrl: galleryPhotos[0]?.url || "",
-        },
-      ];
+      {
+        id: "svc-candid",
+        name: "Candid Photography",
+        description: "Natural unscripted emotional storytelling capturing spontaneous expressions.",
+        price: p.startingPrice || existingProfile.starting_price || 65000,
+        price_unit: "per day",
+        is_active: true,
+        imageUrl: galleryPhotos[0]?.url || "",
+      },
+      {
+        id: "svc-films",
+        name: "Cinematic Wedding Films",
+        description: "4K multi-camera coverage, licensed sound design, color-graded highlight teaser.",
+        price: (p.startingPrice || existingProfile.starting_price) ? Math.round((p.startingPrice || existingProfile.starting_price) * 1.35) : 85000,
+        price_unit: "per event",
+        is_active: true,
+        imageUrl: galleryPhotos[1]?.url || galleryPhotos[0]?.url || "",
+      },
+      {
+        id: "svc-traditional",
+        name: "Traditional Photography",
+        description: "Classic rituals, family portraits, and comprehensive ceremony album coverage.",
+        price: (p.startingPrice || existingProfile.starting_price) ? Math.round((p.startingPrice || existingProfile.starting_price) * 0.75) : 45000,
+        price_unit: "per day",
+        is_active: true,
+        imageUrl: galleryPhotos[0]?.url || "",
+      },
+    ];
+
+  const resolvedAddress =
+    formatStructuredAddress({
+      building: p.building,
+      road: p.road,
+      area: p.area,
+      landmark: p.landmark,
+      addressLine1: p.addressLine1 || existingProfile.addressLine1,
+      addressLine2: p.addressLine2 || existingProfile.addressLine2,
+      address: existingProfile.address,
+      city: resolvedCity,
+      state: resolvedState,
+      pincode: p.pincode || existingProfile.pincode,
+    }) || existingProfile.address || resolvedLocation;
+  const resolvedLat = p.latitude ?? existingProfile.latitude ?? null;
+  const resolvedLng = p.longitude ?? existingProfile.longitude ?? null;
+  const resolvedGoogleMaps =
+    buildGoogleMapsPinUrl({
+      latitude: resolvedLat,
+      longitude: resolvedLng,
+      googleMapsUrl: p.googleMapsUrl || existingProfile.googleMaps,
+      address: resolvedAddress,
+      city: resolvedCity,
+      state: resolvedState,
+      businessName: existingProfile.business_name || existingProfile.name,
+    }) || existingProfile.googleMaps || "";
+  const resolvedDirectionsUrl =
+    buildGoogleMapsDirectionsUrl({
+      latitude: resolvedLat,
+      longitude: resolvedLng,
+      googleMapsUrl: p.googleMapsUrl || existingProfile.googleMaps,
+      address: resolvedAddress,
+      city: resolvedCity,
+      state: resolvedState,
+      businessName: existingProfile.business_name || existingProfile.name,
+    }) || existingProfile.directionsUrl || "";
 
   return {
     ...existingProfile,
@@ -2989,6 +3129,19 @@ export async function enrichPhotographerPublicProfile(
     city: resolvedCity,
     state: resolvedState,
     pincode: p.pincode || existingProfile.pincode || "",
+    address: resolvedAddress,
+    addressLine1: p.addressLine1 || existingProfile.addressLine1 || "",
+    addressLine2: p.addressLine2 || existingProfile.addressLine2 || "",
+    latitude: resolvedLat,
+    longitude: resolvedLng,
+    googleMaps: resolvedGoogleMaps,
+    directionsUrl: resolvedDirectionsUrl,
+    locationDetails: {
+      building: p.building || existingProfile.locationDetails?.building || "",
+      road: p.road || existingProfile.locationDetails?.road || "",
+      area: p.area || existingProfile.locationDetails?.area || "",
+      landmark: p.landmark || existingProfile.locationDetails?.landmark || "",
+    },
     location: resolvedLocation,
     areasServed: p.areasServed || [],
     styles: resolvedStyles,
