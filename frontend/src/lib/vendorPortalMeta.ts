@@ -54,31 +54,24 @@ const PORTAL_OVERRIDES: Record<
     defaultOwnerTitle: "Venue Partner",
     iconKey: "venue",
   },
-  videographers: {
-    headerBadge: "CLOCHE · VIDEOGRAPHER STUDIO",
-    portalSubtitle: "Videographer Portal",
-    businessNoun: "videography",
-    defaultOwnerTitle: "Videographer",
-    iconKey: "videographer",
-  },
   "bridal-studio": {
     headerBadge: "CLOCHE · BRIDAL STUDIO",
     portalSubtitle: "Bridal Studio Portal",
-    businessNoun: "bridal couture",
+    businessNoun: "bridal rentals",
     defaultOwnerTitle: "Designer",
     iconKey: "studio",
   },
   "groom-studio": {
     headerBadge: "CLOCHE · GROOM STUDIO",
     portalSubtitle: "Groom Studio Portal",
-    businessNoun: "groom couture",
+    businessNoun: "groom rentals",
     defaultOwnerTitle: "Designer",
     iconKey: "studio",
   },
   "wedding-studio": {
-    headerBadge: "CLOCHE · BRIDAL & GROOM STUDIO",
-    portalSubtitle: "Bridal & Groom Studio Portal",
-    businessNoun: "bridal & groom couture",
+    headerBadge: "CLOCHE · WEDDING STUDIO",
+    portalSubtitle: "Wedding Studio Portal",
+    businessNoun: "bridal & groom rentals",
     defaultOwnerTitle: "Studio Partner",
     iconKey: "studio",
   },
@@ -169,7 +162,7 @@ export function getVendorPortalCategoryMeta(
                           : "generic");
 
   const upperLabel = label.toUpperCase();
-  const isPhotographyCategory = slug === "photographers" || slug === "videographers";
+  const isPhotographyCategory = slug === "photographers";
 
   // Pull sensible starter presets from canonical chips if not photographer
   const chips = norm?.chips || [];

@@ -26,8 +26,17 @@ export function PhotographerPackagesSection({
 }: Props) {
   const categoryKey = resolveStep1CategoryKey(categorySlug, categoryName);
   const catConfig = getRegistrationConfigForCategory(categoryKey);
-  const isPhotoCategory = categoryKey === "photographer" || categoryKey === "videographer";
+  const isPhotoCategory = categoryKey === "photographer";
   const packageFields = catConfig.servicesAndPricing.packageFields || [];
+  const [collectionSideFilter, setCollectionSideFilter] = useState<string>("All");
+  const visiblePackages =
+    categoryKey === "wedding_studio" && collectionSideFilter !== "All"
+      ? packages.filter(
+          (p) =>
+            String(p.details?.collectionSide || "").toLowerCase() ===
+            collectionSideFilter.toLowerCase()
+        )
+      : packages;
 
   const [editing, setEditing] = useState<PhotographerPackageItem | null>(null);
   const [creating, setCreating] = useState(false);
@@ -446,7 +455,26 @@ export function PhotographerPackagesSection({
         </form>
       )}
 
-      {packages.length === 0 ? (
+      {categoryKey === "wedding_studio" && packages.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {["All", "Bridal Collection", "Groom Collection", "Couple Ensemble"].map((side) => (
+            <button
+              key={side}
+              type="button"
+              onClick={() => setCollectionSideFilter(side)}
+              className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
+                collectionSideFilter === side
+                  ? "bg-[#0F4C45] text-white border-[#0F4C45]"
+                  : "bg-white text-[#5E544D] border-[#E6DDD0] hover:border-[#C8A96A]"
+              }`}
+            >
+              {side}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {visiblePackages.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
           <Package className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
           <p className="text-sm font-medium text-[#2B2523]">
@@ -456,7 +484,7 @@ export function PhotographerPackagesSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {packages.map((pkg) => (
+          {visiblePackages.map((pkg) => (
             <div
               key={pkg.id}
               className={`rounded-2xl border bg-white p-6 flex flex-col justify-between gap-4 ${
@@ -468,6 +496,11 @@ export function PhotographerPackagesSection({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-serif text-xl font-semibold text-[#2B2523]">{pkg.name}</h3>
+                      {pkg.details?.collectionSide && (
+                        <span className="inline-flex items-center rounded-full bg-[#FAF7F2] border border-[#C8A96A]/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#7C5C24]">
+                          {String(pkg.details.collectionSide)}
+                        </span>
+                      )}
                       {pkg.isPopular && (
                         <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#7C5C24]">
                           <Star className="w-2.5 h-2.5 fill-[#C8A96A]" /> Featured

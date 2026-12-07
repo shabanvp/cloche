@@ -22,7 +22,6 @@ export const VENDOR_DASHBOARD_ROUTES: Partial<Record<CategorySlug, string>> = {
   "bridal-studio": "/vendor/dashboard",
   "groom-studio": "/vendor/dashboard",
   "wedding-studio": "/vendor/dashboard",
-  videographers: "/vendor/dashboard",
   "rental-services": "/vendor/dashboard",
   "cakes-desserts": "/vendor/dashboard",
   entertainment: "/vendor/dashboard",

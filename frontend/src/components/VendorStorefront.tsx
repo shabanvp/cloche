@@ -118,7 +118,6 @@ export function mapSlugToCategoryType(slug: CategorySlug | string): VendorCatego
     case "wedding-studio":
       return "weddingStudio";
     case "photographers":
-    case "videographers":
       return "photographer";
     case "makeup":
     case "mehendi":
@@ -156,7 +155,7 @@ export function getCategoryListingHref(categoryType: VendorCategoryType): string
     case "bridalStudio":
       return "/bridal-wear";
     case "weddingStudio":
-      return "/wedding-story";
+      return "/categories/wedding-studio";
     case "jewellery":
       return "/jewellery";
     case "invitation":

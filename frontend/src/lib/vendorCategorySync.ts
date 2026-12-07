@@ -62,23 +62,31 @@ export function buildCategoryExtensionWrite(
   const nowIso = new Date().toISOString();
 
   switch (categoryKey) {
-    case "photographer":
-    case "videographer":
+    case "photographer": {
+      const scope = String(attrs.mediaServiceScope || "").toLowerCase();
+      const offersVideo =
+        scope.includes("video") ||
+        scope.includes("both") ||
+        hasWord("cinematic") ||
+        hasWord("film") ||
+        hasWord("video");
+      const offersPhoto =
+        !scope || scope.includes("photo") || scope.includes("both") || hasWord("candid");
       return {
         table: "photographer_details",
         payload: {
           vendor_id: vendorId,
-          candid_photography: categoryKey === "photographer" ? hasWord("candid") || true : hasWord("candid"),
-          cinematic_video:
-            categoryKey === "videographer" || hasWord("cinematic") || hasWord("film") || hasWord("video"),
+          candid_photography: offersPhoto ? hasWord("candid") || true : false,
+          cinematic_video: offersVideo,
           drone_coverage:
             hasWord("drone") ||
             (draft.packages || []).some((p) => Boolean(p.details?.droneAddon)),
-          delivery_days: parseDeliveryDays(attrs.deliveryTimeline),
+          delivery_days: parseDeliveryDays(attrs.deliveryTimeline || attrs.videographyDeliveryTimeline),
           album_pages: toInt(attrs.albumSheets),
           updated_at: nowIso,
         },
       };
+    }
 
     case "venue":
       return {
@@ -150,15 +158,25 @@ export function buildCategoryExtensionWrite(
         },
       };
 
-    case "bridal_groom_studio":
+    case "bridal_studio":
+    case "groom_studio":
+    case "wedding_studio":
       return {
         table: "bridal_wear_details",
         payload: {
           vendor_id: vendorId,
           outfit_types: draft.servicesOffered || [],
           rental_available:
-            String(attrs.businessModel || "").toLowerCase().includes("rental") || hasWord("rental"),
-          custom_stitching: hasWord("stitching") || hasWord("tailor"),
+            categoryKey === "bridal_studio" ||
+            categoryKey === "groom_studio" ||
+            categoryKey === "wedding_studio" ||
+            String(attrs.businessModel || "").toLowerCase().includes("rental") ||
+            hasWord("rental"),
+          custom_stitching:
+            hasWord("stitching") ||
+            hasWord("tailor") ||
+            hasWord("alteration") ||
+            Boolean(attrs.alterationAvailability || attrs.bridalAlterationAvailability || attrs.groomAlterationAvailability),
           updated_at: nowIso,
         },
       };
@@ -311,8 +329,20 @@ export function buildVersionSectionPayloads(
     organic_henna_certified: categoryKey === "mehendi" ? capabilities.some((c) => c.toLowerCase().includes("natural")) : undefined,
     max_brides_per_day: attrs.dailyArtistCapacity ? String(attrs.dailyArtistCapacity) : undefined,
     rental_available:
+      categoryKey === "bridal_studio" ||
+      categoryKey === "groom_studio" ||
+      categoryKey === "wedding_studio" ||
       String(attrs.businessModel || "").toLowerCase().includes("rental") ||
       capabilities.some((c) => c.toLowerCase().includes("rental")),
+    media_service_scope: attrs.mediaServiceScope ? String(attrs.mediaServiceScope) : undefined,
+    videography_description: attrs.videographyDescription ? String(attrs.videographyDescription) : undefined,
+    bridal_collections: attrs.bridalCollections ? String(attrs.bridalCollections) : undefined,
+    groom_collections: attrs.groomCollections ? String(attrs.groomCollections) : undefined,
+    bridal_outfit_types: attrs.bridalOutfitTypes ? String(attrs.bridalOutfitTypes) : undefined,
+    groom_outfit_types: attrs.groomOutfitTypes ? String(attrs.groomOutfitTypes) : undefined,
+    rental_duration: attrs.rentalDuration ? String(attrs.rentalDuration) : undefined,
+    available_sizes: attrs.availableSizes ? String(attrs.availableSizes) : undefined,
+    alteration_availability: attrs.alterationAvailability ? String(attrs.alterationAvailability) : undefined,
     home_delivery_available:
       String(attrs.deliveryOption || "").toLowerCase().includes("delivery") ||
       String(attrs.deliveryOption || "").toLowerCase().includes("shipping") ||

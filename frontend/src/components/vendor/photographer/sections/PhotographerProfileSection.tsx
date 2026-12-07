@@ -62,13 +62,21 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
   });
 
   const updateCustomAttr = (key: string, value: any) => {
-    setForm((prev) => ({
-      ...prev,
-      customAttributes: {
-        ...(prev.customAttributes || {}),
-        [key]: value,
-      },
-    }));
+    setForm((prev) => {
+      const next = {
+        ...prev,
+        customAttributes: {
+          ...(prev.customAttributes || {}),
+          [key]: value,
+        },
+      };
+      if (key === "mediaServiceScope") {
+        const s = String(value || "").toLowerCase();
+        next.cinematicVideo = s.includes("video") || s.includes("both");
+        next.candidPhotography = s !== "videography";
+      }
+      return next;
+    });
   };
 
   const toggleCapabilityOption = (targetKey: string, option: string) => {
@@ -518,7 +526,15 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           </div>
         </div>
 
-        {catConfig.businessDetails.detailSections.map((section) => (
+        {catConfig.businessDetails.detailSections
+          .filter((section) => {
+            if (categoryKey === "photographer" && section.id === "videography-details") {
+              const scope = String(form.customAttributes?.mediaServiceScope || "");
+              return scope !== "Photography";
+            }
+            return true;
+          })
+          .map((section) => (
           <div key={section.id || section.title} className="space-y-3 pt-2 border-t border-[#F0EAE0]">
             <div>
               <h4 className="text-sm font-semibold text-[#2B2523]">{section.title}</h4>
@@ -616,7 +632,15 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           </div>
         )}
 
-        {catConfig.businessDetails.capabilityGroups.map((group) => {
+        {catConfig.businessDetails.capabilityGroups
+          .filter((group) => {
+            if (categoryKey === "photographer" && group.id === "videographyOfferings") {
+              const scope = String(form.customAttributes?.mediaServiceScope || "");
+              return scope !== "Photography";
+            }
+            return true;
+          })
+          .map((group) => {
           const activeList: string[] =
             group.id === "specialties"
               ? form.specializations

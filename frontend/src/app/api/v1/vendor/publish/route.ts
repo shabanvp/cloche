@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
-import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
+import { getSupabaseConfig } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
 
 // Category slug/key to canonical Supabase vendor_categories UUID mapping
@@ -13,8 +13,8 @@ const CATEGORY_MAP: Record<string, string> = {
   photographers: "5ea30983-409d-4263-b059-0061c3e583d3",
   "wedding-photographer": "5ea30983-409d-4263-b059-0061c3e583d3",
   "wedding-photographers": "5ea30983-409d-4263-b059-0061c3e583d3",
-  videographer: "04b8ec8d-547b-4496-8f19-29e5a1266cc3",
-  videographers: "04b8ec8d-547b-4496-8f19-29e5a1266cc3",
+  videographer: "5ea30983-409d-4263-b059-0061c3e583d3",
+  videographers: "5ea30983-409d-4263-b059-0061c3e583d3",
   bridal: "2c7e34e1-5945-473b-95ea-a1db34c6c01b",
   "bridal-studio": "2c7e34e1-5945-473b-95ea-a1db34c6c01b",
   groom: "83d80c46-baae-464a-865e-5a5601890401",
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
 
     const { url, serviceKey, anonKey } = getSupabaseConfig();
-    const apiKey = serviceKey;
+    const apiKey = serviceKey || anonKey;
 
     if (!url || !apiKey) {
       return NextResponse.json(
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
 
     if (targetVendorId) {
       const vRes = await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(targetVendorId)}&select=*,vendor_profiles(*)`, {
-        headers: getSupabaseAuthHeaders(apiKey),
+        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
       });
       if (vRes.ok) {
         const rows = await vRes.json();
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
 
     if (!vendorId && targetUserId) {
       const vRes = await fetch(`${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(targetUserId)}&select=*,vendor_profiles(*)`, {
-        headers: getSupabaseAuthHeaders(apiKey),
+        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
       });
       if (vRes.ok) {
         const rows = await vRes.json();
@@ -95,14 +95,14 @@ export async function POST(req: Request) {
     if (!vendorId && targetEmail) {
       // Lookup public.users by email
       const uRes = await fetch(`${url}/rest/v1/users?email=ilike.${encodeURIComponent(targetEmail)}&select=id`, {
-        headers: getSupabaseAuthHeaders(apiKey),
+        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
       });
       if (uRes.ok) {
         const uRows = await uRes.json();
         if (Array.isArray(uRows) && uRows.length > 0) {
           const matchedUserId = uRows[0].id;
           const vRes = await fetch(`${url}/rest/v1/vendors?user_id=eq.${encodeURIComponent(matchedUserId)}&select=*,vendor_profiles(*)`, {
-            headers: getSupabaseAuthHeaders(apiKey),
+            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
           });
           if (vRes.ok) {
             const rows = await vRes.json();
@@ -118,14 +118,14 @@ export async function POST(req: Request) {
     if (!vendorId && targetEmail) {
       // Lookup vendor_contacts by email
       const cRes = await fetch(`${url}/rest/v1/vendor_contacts?email=ilike.${encodeURIComponent(targetEmail)}&select=vendor_id`, {
-        headers: getSupabaseAuthHeaders(apiKey),
+        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
       });
       if (cRes.ok) {
         const cRows = await cRes.json();
         if (Array.isArray(cRows) && cRows.length > 0) {
           vendorId = cRows[0].vendor_id;
           const vRes = await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(vendorId!)}&select=*,vendor_profiles(*)`, {
-            headers: getSupabaseAuthHeaders(apiKey),
+            headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
           });
           if (vRes.ok) {
             const rows = await vRes.json();
@@ -160,7 +160,11 @@ export async function POST(req: Request) {
     // Update vendors table
     await fetch(`${url}/rest/v1/vendors?id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
-      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+      headers: {
+        "Content-Type": "application/json",
+        apikey: apiKey,
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify(vendorUpdatePayload),
     });
 
@@ -185,7 +189,7 @@ export async function POST(req: Request) {
 
     if (!currentProfile.cover_media_id) {
       const gRes = await fetch(`${url}/rest/v1/vendor_gallery?vendor_id=eq.${encodeURIComponent(vendorId)}&order=created_at.desc&limit=1&select=media_id`, {
-        headers: getSupabaseAuthHeaders(apiKey),
+        headers: { apikey: apiKey, Authorization: `Bearer ${apiKey}` },
       });
       if (gRes.ok) {
         const gRows = await gRes.json();
@@ -198,14 +202,22 @@ export async function POST(req: Request) {
     // Execute vendor_profiles PATCH
     await fetch(`${url}/rest/v1/vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
-      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+      headers: {
+        "Content-Type": "application/json",
+        apikey: apiKey,
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify(profileUpdatePayload),
     });
 
     // 4. Mark profile version published
     await fetch(`${url}/rest/v1/vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
-      headers: getSupabaseAuthHeaders(apiKey, { "Content-Type": "application/json" }),
+      headers: {
+        "Content-Type": "application/json",
+        apikey: apiKey,
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify({
         status: "published",
         published_at: new Date().toISOString(),
@@ -222,7 +234,7 @@ export async function POST(req: Request) {
       revalidatePath("/photographers");
       revalidatePath("/api/boutiques");
       revalidatePath("/api/v1/public/vendors");
-    } catch (_) {}
+    } catch (_) { }
 
     const resolvedSlug = profileUpdatePayload.slug || currentProfile.slug || vendorId;
 

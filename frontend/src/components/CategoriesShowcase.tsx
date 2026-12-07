@@ -111,6 +111,16 @@ function GroomIcon({ className = "w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" }: { className?
   );
 }
 
+function WeddingStudioIcon({ className = "w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 9l9-6 9 6" />
+      <path d="M5 10v10h14V10" />
+      <path d="M9 20v-6h6v6" />
+    </svg>
+  );
+}
+
 function CateringIcon({ className = "w-3.5 h-3.5 sm:w-4.5 sm:h-4.5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -222,6 +232,16 @@ export const showcaseCategories: CategoryItem[] = [
     image: "/images/groom-wear-cover.png",
     icon: GroomIcon,
     getCount: () => 14,
+  },
+  {
+    slug: "wedding-studio",
+    title: "Wedding Studio",
+    subtitle: "Bridal & Groom Clothing Rentals & Couple Ensembles",
+    bgColor: "#F7EBE5",
+    href: "/categories/wedding-studio",
+    image: "/images/wedding-studio-cover.png",
+    icon: WeddingStudioIcon,
+    getCount: () => 19,
   },
   {
     slug: "caterers",

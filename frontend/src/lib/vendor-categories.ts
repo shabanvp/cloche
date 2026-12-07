@@ -1147,12 +1147,6 @@ VENDOR_CATEGORIES["invitation-designers"] = {
   ...VENDOR_CATEGORIES.invitations,
   id: "invitation-designers",
 };
-VENDOR_CATEGORIES["videographers"] = {
-  ...VENDOR_CATEGORIES.photographers,
-  id: "videographers",
-  name: "VIDEOGRAPHERS",
-  badge: "Wedding Films",
-};
 
 function buildCanonicalVendorCategoryConfig(norm: CanonicalCategoryDefinition): VendorCategoryConfig {
   const Icon = norm.icon || Sparkles;
@@ -1231,14 +1225,6 @@ export function getCategoryConfig(categoryKey: string): VendorCategoryConfig | n
         id: "wedding-planners",
         name: "WEDDING PLANNERS",
         badge: "Full Planning",
-      };
-    }
-    if (norm.slug === "videographers") {
-      return {
-        ...base,
-        id: "videographers",
-        name: "VIDEOGRAPHERS",
-        badge: "Wedding Films",
       };
     }
     if (norm.slug === "invitation-designers") {

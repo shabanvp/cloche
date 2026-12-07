@@ -602,8 +602,7 @@ export const CATEGORY_VENDOR_LINKS: Record<string, { label: string; href: string
     { label: "Event Decorators", href: "/categories/decor-planning", emoji: "🎉", sub: "Colorful Seating Props" },
   ],
   "Wedding Photos": [
-    { label: "Photographers", href: "/photographers", emoji: "📸", sub: "Candid & Portrait Masters" },
-    { label: "Videographers", href: "/categories/videographers", emoji: "🎥", sub: "4K Cinematic Films & Drone" },
+    { label: "Photographers & Wedding Films", href: "/photographers", emoji: "📸", sub: "Candid, Portrait & 4K Cinema Masters" },
   ],
   "Seasonal Trends": [
     { label: "Destination Venues", href: "/venues", emoji: "🏖️", sub: "Backwater & Beach Resorts" },

@@ -36,7 +36,6 @@ export function SearchClient() {
     { label: "Groom Studio", value: "Groom Studio" },
     { label: "Wedding Studio", value: "Wedding Studio" },
     { label: "Photographers", value: "Photography" },
-    { label: "Videographer", value: "Videographer" },
     { label: "Makeup & Hair", value: "Makeup" },
     { label: "Mehendi Artists", value: "Mehendi" },
     { label: "Decor", value: "Decor" },

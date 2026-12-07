@@ -33,11 +33,11 @@ import {
   ShieldCheck,
   Shirt,
   Sparkles,
+  Store,
   Trash2,
   UploadCloud,
   Users,
   UtensilsCrossed,
-  Video,
   X,
 } from "lucide-react";
 import { RegistrationShell } from "./RegistrationShell";
@@ -73,10 +73,12 @@ function renderCategoryIcon(iconKey: CategoryCardDef["iconKey"], className = "h-
       return <Building2 className={className} strokeWidth={1.65} />;
     case "photographer":
       return <Camera className={className} strokeWidth={1.65} />;
-    case "videographer":
-      return <Video className={className} strokeWidth={1.65} />;
-    case "studio":
+    case "bridal_studio":
+      return <Sparkles className={className} strokeWidth={1.65} />;
+    case "groom_studio":
       return <Shirt className={className} strokeWidth={1.65} />;
+    case "wedding_studio":
+      return <Store className={className} strokeWidth={1.65} />;
     case "decorator":
       return <Flower2 className={className} strokeWidth={1.65} />;
     case "makeup":
@@ -968,12 +970,22 @@ export function VendorRegistrationWizard() {
         </div>
       ) : (
         <>
-          {/* ================= STEP 1 — CHOOSE YOUR BUSINESS CATEGORY ================= */}
+          {/* ================= STEP 1 — SELECT YOUR BUSINESS CATEGORY ================= */}
           {draft.currentStep === 1 && (
             <div className="space-y-6">
               <div>
+                <div className="mb-2.5 flex items-center gap-2">
+                  <img
+                    src="/logo.png"
+                    alt="CLOCHE"
+                    className="h-6 w-auto object-contain"
+                  />
+                  <span className="font-display text-sm font-bold tracking-[0.08em] text-[#0F4D3D]">
+                    CLOCHE
+                  </span>
+                </div>
                 <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
-                  Choose Your Business Category
+                  Select Your Business Category
                 </h2>
                 <p className="mt-1 text-sm text-[#4F493F]">
                   Select the type of business you operate. We&apos;ll tailor the next steps to your business.
@@ -1429,27 +1441,96 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Category-Specific Structured Business Details Sections */}
-              {categoryConfig.businessDetails.detailSections.map((section) => (
-                <div
-                  key={section.id}
-                  className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
-                >
-                  <div className="mb-3">
-                    <h3 className="font-display text-lg font-bold text-[#0F4D3D]">
-                      {section.title}
-                    </h3>
-                    {section.subtitle && (
-                      <p className="text-xs text-[#5E574C]">{section.subtitle}</p>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                    {section.fields.map((field) => renderCategoryCustomField(field, `reg-${section.id}`))}
-                  </div>
-                </div>
-              ))}
+              {categoryConfig.businessDetails.detailSections
+                .filter((section) => {
+                  if (draft.categoryKey === "photographer" && section.id === "videography-details") {
+                    const scope = String(draft.customAttributes?.mediaServiceScope || "");
+                    return scope === "Videography" || scope === "Both Photography and Videography";
+                  }
+                  return true;
+                })
+                .map((section) => {
+                  if (draft.categoryKey === "photographer" && section.id === "service-scope") {
+                    const scopeVal = String(draft.customAttributes?.mediaServiceScope || "");
+                    return (
+                      <div
+                        key={section.id}
+                        className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                      >
+                        <div className="mb-3">
+                          <h3 className="font-display text-lg font-bold text-[#0F4D3D]">
+                            What services do you offer?
+                          </h3>
+                          <p className="text-xs text-[#5E574C]">
+                            Select Photography, Videography, or Both Photography and Videography. Videography details remain completely optional for Photography-only studios.
+                          </p>
+                        </div>
+                        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                          {[
+                            "Photography",
+                            "Videography",
+                            "Both Photography and Videography",
+                          ].map((opt) => {
+                            const selected = scopeVal === opt;
+                            return (
+                              <button
+                                key={opt}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => setCustomAttr("mediaServiceScope", opt)}
+                                className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left text-xs font-semibold transition-all ${
+                                  selected
+                                    ? "border-2 border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D] shadow-xs"
+                                    : "border-[#DDD3BF] bg-white text-[#2E2A23] hover:border-[#0F4D3D]"
+                                }`}
+                              >
+                                <span>{opt}</span>
+                                <span
+                                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                                    selected
+                                      ? "border-[#0F4D3D] bg-[#0F4D3D] text-white"
+                                      : "border-[#C7BBA4] bg-white"
+                                  }`}
+                                >
+                                  {selected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div
+                      key={section.id}
+                      className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                    >
+                      <div className="mb-3">
+                        <h3 className="font-display text-lg font-bold text-[#0F4D3D]">
+                          {section.title}
+                        </h3>
+                        {section.subtitle && (
+                          <p className="text-xs text-[#5E574C]">{section.subtitle}</p>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                        {section.fields.map((field) => renderCategoryCustomField(field, `reg-${section.id}`))}
+                      </div>
+                    </div>
+                  );
+                })}
 
               {/* Category-Specific Capabilities / Facilities / Deliverables / Customisation Chips */}
-              {categoryConfig.businessDetails.capabilityGroups.map((group) => {
+              {categoryConfig.businessDetails.capabilityGroups
+                .filter((group) => {
+                  if (draft.categoryKey === "photographer" && group.id === "videographyOfferings") {
+                    const scope = String(draft.customAttributes?.mediaServiceScope || "");
+                    return scope === "Videography" || scope === "Both Photography and Videography";
+                  }
+                  return true;
+                })
+                .map((group) => {
                 const selectedItems = getCustomAttrList(group.id);
                 const allOptions = Array.from(new Set([...group.options, ...selectedItems]));
                 const isAddingCustom = activeCapInputGroup === group.id;
@@ -1600,7 +1681,21 @@ export function VendorRegistrationWizard() {
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {Array.from(
                     new Set([
-                      ...categoryConfig.servicesAndPricing.serviceOptions.map((s) => s.label),
+                      ...categoryConfig.servicesAndPricing.serviceOptions
+                        .filter((s) => {
+                          if (draft.categoryKey !== "photographer") return true;
+                          const scope = String(draft.customAttributes?.mediaServiceScope || "");
+                          if (scope !== "Photography") return true;
+                          const pureVideoServices = new Set([
+                            "Wedding Films",
+                            "Cinematic Wedding Videos",
+                            "Highlight Videos",
+                            "Full Wedding Coverage",
+                            "Pre-wedding Films",
+                          ]);
+                          return !pureVideoServices.has(s.label);
+                        })
+                        .map((s) => s.label),
                       ...draft.servicesOffered,
                     ])
                   ).map((label) => {
@@ -1790,11 +1885,18 @@ export function VendorRegistrationWizard() {
                             : "border-[#E3D8BF] bg-white"
                         }`}
                       >
-                        {pkg.isPopular && (
-                          <span className="mb-2 inline-block w-fit rounded-full bg-[#0F4D3D] px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                            Popular
-                          </span>
-                        )}
+                        <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                          {pkg.isPopular && (
+                            <span className="inline-block w-fit rounded-full bg-[#0F4D3D] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                              Popular
+                            </span>
+                          )}
+                          {pkg.details?.collectionSide && (
+                            <span className="inline-block w-fit rounded-full border border-[#D4B774] bg-[#FCF7EA] px-2.5 py-0.5 text-[10px] font-semibold text-[#6F541F]">
+                              {String(pkg.details.collectionSide)}
+                            </span>
+                          )}
+                        </div>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
                             <h3 className="font-display text-lg font-bold text-[#1D1B17]">

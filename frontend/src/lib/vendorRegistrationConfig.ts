@@ -68,8 +68,9 @@ export const REGISTRATION_STEPS: RegistrationStepDef[] = [
 export type Step1CategoryKey =
   | "venue"
   | "photographer"
-  | "videographer"
-  | "bridal_groom_studio"
+  | "bridal_studio"
+  | "groom_studio"
+  | "wedding_studio"
   | "decorator"
   | "makeup"
   | "mehendi"
@@ -86,8 +87,9 @@ export interface CategoryCardDef {
   iconKey:
     | "venue"
     | "photographer"
-    | "videographer"
-    | "studio"
+    | "bridal_studio"
+    | "groom_studio"
+    | "wedding_studio"
     | "decorator"
     | "makeup"
     | "mehendi"
@@ -116,19 +118,27 @@ export const STEP1_CATEGORIES: CategoryCardDef[] = [
     configuredFull: true,
   },
   {
-    key: "videographer",
-    label: "Videographer",
-    canonicalSlug: "videographers",
-    dbCategoryId: "04b8ec8d-547b-4496-8f19-29e5a1266cc3",
-    iconKey: "videographer",
+    key: "bridal_studio",
+    label: "Bridal Studio",
+    canonicalSlug: "bridal-studio",
+    dbCategoryId: "2c7e34e1-5945-473b-95ea-a1db34c6c01b",
+    iconKey: "bridal_studio",
     configuredFull: true,
   },
   {
-    key: "bridal_groom_studio",
-    label: "Bridal & Groom Studio",
+    key: "groom_studio",
+    label: "Groom Studio",
+    canonicalSlug: "groom-studio",
+    dbCategoryId: "83d80c46-baae-464a-865e-5a5601890401",
+    iconKey: "groom_studio",
+    configuredFull: true,
+  },
+  {
+    key: "wedding_studio",
+    label: "Wedding Studio",
     canonicalSlug: "wedding-studio",
     dbCategoryId: "3c71464e-89cd-4ffe-aaeb-ae6e95bcacff",
-    iconKey: "studio",
+    iconKey: "wedding_studio",
     configuredFull: true,
   },
   {
@@ -312,20 +322,18 @@ export function resolveStep1CategoryKey(
     const direct = getCategoryCardByKey(val);
     if (direct) return direct.key;
 
+    if (val === "bridal_groom_studio" || val === "wedding-studio" || val === "wedding_studio" || val.includes("wedding-studio") || val.includes("wedding studio") || val.includes("wedding-story")) {
+      return "wedding_studio";
+    }
+    if (val === "groom_studio" || val === "groom-studio" || val.includes("groom") || val.includes("sherwani")) {
+      return "groom_studio";
+    }
+    if (val === "bridal_studio" || val === "bridal-studio" || val.includes("bridal") || val.includes("bride") || val.includes("boutique") || val.includes("lehenga")) {
+      return "bridal_studio";
+    }
     if (val.includes("venue") || val.includes("banquet") || val.includes("resort")) return "venue";
-    if (val.includes("video") || val.includes("cinema") || val.includes("film")) return "videographer";
-    if (val.includes("photo")) return "photographer";
-    if (
-      val.includes("bridal") ||
-      val.includes("groom") ||
-      val.includes("boutique") ||
-      val.includes("attire") ||
-      val.includes("wedding-studio") ||
-      val.includes("wedding-story") ||
-      val.includes("brides-story") ||
-      val.includes("grooms-story")
-    ) {
-      return "bridal_groom_studio";
+    if (val.includes("photo") || val.includes("video") || val.includes("cinema") || val.includes("film")) {
+      return "photographer";
     }
     if (val.includes("planner") || val.includes("planning")) return "wedding_planner";
     if (val.includes("decor") || val.includes("flower") || val.includes("florist")) return "decorator";

@@ -3,7 +3,6 @@ import { revalidatePath } from "next/cache";
 const PUBLIC_STOREFRONT_PATHS = [
   "/venues",
   "/photographers",
-  "/videographers",
   "/bridal-wear",
   "/groom-wear",
   "/wedding-story",

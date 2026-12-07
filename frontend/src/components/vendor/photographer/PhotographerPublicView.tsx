@@ -538,8 +538,25 @@ export function PhotographerPublicView({
                   "Every celebration holds fleeting glances, quiet blessings, and vibrant traditions. Our photography studio approaches every wedding with patience, documentary honesty, and warm cinematic colour grading."}
               </p>
 
+              {vendor?.categoryDetails?.customAttributes?.videographyDescription && (
+                <div className="rounded-2xl border border-[#E5DAC8] bg-[#FAF7F2]/75 p-4 space-y-1">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#0F4C45]">
+                    Videography &amp; Wedding Films
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#4A3F3A] leading-relaxed">
+                    {String(vendor.categoryDetails.customAttributes.videographyDescription)}
+                  </p>
+                </div>
+              )}
+
               {/* Capabilities & Deliverables */}
               <div className="flex flex-wrap gap-2 pt-2">
+                {vendor?.categoryDetails?.customAttributes?.mediaServiceScope && (
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45]/10 border border-[#0F4C45]/25 px-3 py-1.5 text-xs font-semibold text-[#0F4C45]">
+                    <Camera className="w-3.5 h-3.5" />
+                    Offers: {String(vendor.categoryDetails.customAttributes.mediaServiceScope)}
+                  </span>
+                )}
                 {profileExtras.candidPhotography !== false && (
                   <span className="inline-flex items-center gap-1.5 rounded-xl bg-[#FAF7F2] border border-[#E5DAC8] px-3 py-1.5 text-xs font-medium text-[#26201D]">
                     <Check className="w-3.5 h-3.5 text-[#0F4C45]" /> Candid Wedding Photography

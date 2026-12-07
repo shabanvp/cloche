@@ -28,7 +28,6 @@ function getTypedDetailTableForCategory(categoryKey: Step1CategoryKey): string |
     case "venue":
       return "venue_details";
     case "photographer":
-    case "videographer":
       return "photographer_details";
     case "makeup":
       return "makeup_details";
@@ -37,7 +36,9 @@ function getTypedDetailTableForCategory(categoryKey: Step1CategoryKey): string |
     case "decorator":
     case "wedding_planner":
       return "decorator_details";
-    case "bridal_groom_studio":
+    case "bridal_studio":
+    case "groom_studio":
+    case "wedding_studio":
       return "bridal_wear_details";
     case "jewellery":
       return "jewellery_details";
@@ -690,13 +691,13 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     youtube: socials.youtube,
     facebook: socials.facebook,
     candidPhotography:
-      details && categoryKey in { photographer: 1, videographer: 1 }
+      details && categoryKey === "photographer"
         ? Boolean(details.candid_photography)
         : true,
     cinematicVideo:
-      details && categoryKey in { photographer: 1, videographer: 1 }
+      details && categoryKey === "photographer"
         ? Boolean(details.cinematic_video)
-        : categoryKey === "videographer",
+        : String(customAttributes?.mediaServiceScope || "").toLowerCase().includes("video"),
     droneCoverage: details ? Boolean(details.drone_coverage) : false,
     deliveryDays: details?.delivery_days ?? 30,
     albumPages: details?.album_pages ?? null,
@@ -962,11 +963,14 @@ export async function savePhotographerProfile(
         : Number(body.albumPages)
       : current.albumPages;
 
-  if (isPhotographerCategory(current.categorySlug) || isPhotographerCategory(current.categoryName) || categoryKey === "videographer") {
+  if (isPhotographerCategory(current.categorySlug) || isPhotographerCategory(current.categoryName) || categoryKey === "photographer") {
+    const scope = String(mergedCustomAttrs.mediaServiceScope || "").toLowerCase();
+    const resolvedCinematicVideo =
+      scope.includes("video") || scope.includes("both") ? true : cinematicVideo;
     await upsertTypedCategoryDetailRow("photographer_details", vendorId, {
       vendor_id: vendorId,
-      candid_photography: candidPhotography,
-      cinematic_video: cinematicVideo,
+      candid_photography: scope === "videography" ? false : candidPhotography,
+      cinematic_video: resolvedCinematicVideo,
       drone_coverage: droneCoverage,
       delivery_days: deliveryDays,
       album_pages: albumPages,
@@ -1847,7 +1851,11 @@ async function resolveVendorCatalogContext(vendorId: string) {
   const resolved = resolveVendorCategoryAndDashboard(v);
   const categoryKey = resolveStep1CategoryKey(resolved.categorySlug, resolved.categoryName);
   const isCatalogCategory =
-    categoryKey === "bridal_groom_studio" || categoryKey === "jewellery" || categoryKey === "invitation";
+    categoryKey === "bridal_studio" ||
+    categoryKey === "groom_studio" ||
+    categoryKey === "wedding_studio" ||
+    categoryKey === "jewellery" ||
+    categoryKey === "invitation";
   return { categoryKey, isCatalogCategory };
 }
 

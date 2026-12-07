@@ -27,7 +27,6 @@ export type CategorySlug =
   | "wedding-studio"
   | "venues"
   | "photographers"
-  | "videographers"
   | "makeup"
   | "mehendi"
   | "decor-planning"
@@ -253,35 +252,22 @@ export const CANONICAL_VENDOR_CATEGORIES: CanonicalCategoryDefinition[] = [
       "photographer",
       "photography",
       "wedding photographers",
-      "wedding photographer"
+      "wedding photographer",
+      "videographers",
+      "videographer",
+      "videography",
+      "wedding videographers",
+      "wedding videographer",
+      "wedding films"
     ],
-    description: "Candid, traditional, and cinematic storytelling for your day.",
+    description: "Candid, traditional, cinematic photography & wedding films for your day.",
     icon: Camera,
     image: "/images/photographers-cover.png",
     imageAlt: "A wedding couple photographed in an intimate portrait moment.",
     badge: "Storytelling",
-    detail: "Explore photographers who capture the feeling, the details, and the in-between moments.",
-    chips: ["Candid", "Traditional", "Editorial"],
-    searchPlaceholder: "Search photographers by name, style, or city...",
-    hasDashboard: true,
-  },
-  {
-    slug: "videographers",
-    title: "Videographers",
-    aliases: [
-      "videographers",
-      "videographer",
-      "videography",
-      "wedding videographers"
-    ],
-    description: "Film teams creating luxury highlights, reels, and feature edits.",
-    icon: Video,
-    image: sharedThumb.entertainment,
-    imageAlt: "A cinematic wedding production setup with lights and motion.",
-    badge: "Motion-led",
-    detail: "Choose a film style that turns your celebration into a timeless moving story.",
-    chips: ["Highlight films", "Reels", "Drone coverage"],
-    searchPlaceholder: "Search videographers by style, city...",
+    detail: "Explore photographers and wedding filmmakers who capture every candid moment and moving story.",
+    chips: ["Candid", "Traditional", "Wedding Films"],
+    searchPlaceholder: "Search photographers & wedding filmmakers by name, style, or city...",
     hasDashboard: true,
   },
   {
@@ -574,10 +560,10 @@ export const DB_CATEGORY_UUID_MAP: Record<string, CategorySlug> = {
   "554d5532-9201-4af5-be43-41e9c1775b0f": "mehendi",
   "1b8af477-920d-43e8-8c20-a191e934f170": "mehendi",
 
-  // Photography & Videography
+  // Photography (includes legacy Videography category records)
   "f31182bb-8edb-4356-8a80-fc3ba8e3557b": "photographers",
   "5ea30983-409d-4263-b059-0061c3e583d3": "photographers",
-  "04b8ec8d-547b-4496-8f19-29e5a1266cc3": "videographers",
+  "04b8ec8d-547b-4496-8f19-29e5a1266cc3": "photographers",
 
   // Bridal Studio & Wear
   "2c7e34e1-5945-473b-95ea-a1db34c6c01b": "bridal-studio",
@@ -689,10 +675,7 @@ export function normalizeCategory(rawCategory: string | null | undefined): Canon
   if (clean.includes("wedding") && (clean.includes("studio") || clean.includes("story"))) {
     return CANONICAL_VENDOR_CATEGORIES.find((c) => c.slug === "wedding-studio") || null;
   }
-  if (clean.includes("video") || clean.includes("film") || clean.includes("cinemat")) {
-    return CANONICAL_VENDOR_CATEGORIES.find((c) => c.slug === "videographers") || null;
-  }
-  if (clean.includes("photo") || clean.includes("camera")) {
+  if (clean.includes("photo") || clean.includes("camera") || clean.includes("video") || clean.includes("film") || clean.includes("cinemat")) {
     return CANONICAL_VENDOR_CATEGORIES.find((c) => c.slug === "photographers") || null;
   }
   if (clean.includes("makeup") || clean.includes("glam") || clean.includes("beauty")) {
@@ -806,7 +789,7 @@ export function getCategoryDiscoveryHref(category: string | null | undefined): s
   if (slug === "jewellery") return "/jewellery";
   if (slug === "bridal-studio") return "/categories/bridal-studio";
   if (slug === "groom-studio") return "/categories/groom-studio";
-  if (slug === "wedding-studio") return "/wedding-story";
+  if (slug === "wedding-studio") return "/categories/wedding-studio";
   if (slug) return `/categories/${slug}`;
 
   return "/vendors";
