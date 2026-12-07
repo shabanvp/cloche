@@ -340,17 +340,66 @@ export function PhotographerMessagesSection({
     );
   });
 
+  const vendorShellLockStyles = (
+    <style>{`
+      html:has([data-vendor-messages-shell="true"]),
+      body:has([data-vendor-messages-shell="true"]) {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+        overscroll-behavior: none !important;
+      }
+      body:has([data-vendor-messages-shell="true"]) > div:has([data-vendor-messages-shell="true"]) {
+        height: 100dvh !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      body:has([data-vendor-messages-shell="true"]) > div:has([data-vendor-messages-shell="true"]) > main {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+      }
+      body:has([data-vendor-messages-shell="true"]) .min-h-screen:has([data-vendor-messages-shell="true"]) {
+        height: 100% !important;
+        min-height: 0 !important;
+        max-height: 100dvh !important;
+        overflow: hidden !important;
+      }
+      body:has([data-vendor-messages-shell="true"]) .min-h-screen:has([data-vendor-messages-shell="true"]) > div.flex-1 {
+        height: 100% !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+      }
+      body:has([data-vendor-messages-shell="true"]) main:has(> [data-vendor-messages-shell="true"]) {
+        flex: 1 1 0% !important;
+        min-height: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: hidden !important;
+        padding-bottom: 12px !important;
+      }
+    `}</style>
+  );
+
   if (loading && threads.length === 0) {
     return (
-      <div className="flex items-center justify-center h-80 rounded-2xl border border-[#E6DDD0] bg-white">
-        <Loader2 className="w-6 h-6 animate-spin text-[#0F4C45]" />
-      </div>
+      <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        {vendorShellLockStyles}
+        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border border-[#E6DDD0] bg-white">
+          <Loader2 className="w-6 h-6 animate-spin text-[#0F4C45]" />
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className={`items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
+    <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
+      {vendorShellLockStyles}
+      <div className={`shrink-0 items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
         <div>
           <h2 className="font-serif text-2xl font-semibold text-[#2B2523] flex items-center gap-2">
             <span>Client Messages</span>
@@ -365,10 +414,10 @@ export function PhotographerMessagesSection({
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row rounded-2xl border border-[#E6DDD0] bg-white overflow-hidden h-[calc(100dvh-185px)] min-h-[500px] max-h-[760px] shadow-xs">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border border-[#E6DDD0] bg-white overflow-hidden shadow-xs">
         {/* Left Thread List (WhatsApp Web / Mobile Conversation List) */}
         <div
-          className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E6DDD0] flex flex-col min-h-0 bg-[#FFFFFF] ${
+          className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E6DDD0] flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] ${
             activeThread ? "hidden md:flex" : "flex flex-1 md:flex-none"
           }`}
         >
@@ -387,7 +436,7 @@ export function PhotographerMessagesSection({
           </div>
 
           {/* Conversation Items */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#F0EAE0]">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#F0EAE0]">
             {threads.length === 0 ? (
               <div className="p-10 text-center">
                 <MessageSquare className="w-7 h-7 mx-auto text-[#C8A96A] mb-2" />
@@ -485,7 +534,7 @@ export function PhotographerMessagesSection({
 
         {/* Right Conversation Window (Initially completely empty on desktop; hidden on mobile until selected) */}
         {activeThread ? (
-          <div className="flex-1 flex flex-col min-h-0 min-w-0 bg-[#FFFFFF]">
+          <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-[#FFFFFF]">
             {/* Header with Mobile Back Button & Customer Identity */}
             <div className="px-4 sm:px-5 py-3.5 bg-[#FAF7F2] border-b border-[#E6DDD0] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -532,7 +581,7 @@ export function PhotographerMessagesSection({
             </div>
 
               {/* Chat Message History */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-3 bg-[#FAF9F6]/60">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3 bg-[#FAF9F6]/60">
                 {activeThread.messages.map((msg) => {
                   const isVendor = msg.sender === "vendor";
                   const isSystem = msg.sender === "system";
@@ -625,13 +674,13 @@ export function PhotographerMessagesSection({
 
               {/* Chat Input Bar */}
               {activeThread.isOfficial ? (
-                <div className="p-3.5 border-t border-[#E6DDD0] bg-[#FAF7F2] text-center text-xs text-[#5E544D]">
+                <div className="shrink-0 p-3.5 border-t border-[#E6DDD0] bg-[#FAF7F2] text-center text-xs text-[#5E544D]">
                   Official notification channel from <span className="font-semibold text-[#0F4C45]">CLOCHE</span>. No reply is needed.
                 </div>
               ) : (
                 <form
                   onSubmit={handleSendReply}
-                  className="p-3.5 border-t border-[#E6DDD0] bg-white flex items-center gap-2.5"
+                  className="shrink-0 p-3.5 border-t border-[#E6DDD0] bg-white flex items-center gap-2.5"
                 >
                   <input
                     type="text"
@@ -655,6 +704,6 @@ export function PhotographerMessagesSection({
             <div className="hidden md:block flex-1 min-w-0 bg-white" />
           )}
       </div>
-    </div>
+    </section>
   );
 }

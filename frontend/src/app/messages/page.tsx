@@ -911,12 +911,33 @@ export default function MessagesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#082F2C]">
-      <main className="max-w-7xl mx-auto px-2 sm:px-6 lg:px-12 py-4 sm:py-6">
-        <div className="bg-white rounded-3xl border border-[#C8A96A]/20 shadow-[0_12px_45px_rgba(0,0,0,0.06)] overflow-hidden h-[calc(100dvh-108px)] min-h-[480px] sm:min-h-[560px] max-h-[820px] flex flex-col md:flex-row">
+    <div
+      data-messages-shell="true"
+      className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#FDFBF7] text-[#082F2C]"
+    >
+      <style>{`
+        html:has([data-messages-shell="true"]),
+        body:has([data-messages-shell="true"]) {
+          height: 100dvh !important;
+          max-height: 100dvh !important;
+          overflow: hidden !important;
+          overscroll-behavior: none !important;
+        }
+        body:has([data-messages-shell="true"]) {
+          display: flex !important;
+          flex-direction: column !important;
+        }
+        @media (max-width: 767px) {
+          body:has([data-messages-shell="true"]) .mobile-menu-floating-action {
+            display: none !important;
+          }
+        }
+      `}</style>
+      <main className="w-full max-w-7xl mx-auto flex-1 min-h-0 flex flex-col px-2 sm:px-6 lg:px-12 pt-2 pb-[72px] sm:py-4 md:pb-5 overflow-hidden">
+        <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#C8A96A]/20 shadow-[0_12px_45px_rgba(0,0,0,0.06)] overflow-hidden flex-1 min-h-0 flex flex-col md:flex-row">
           {/* LEFT COLUMN: Conversation List */}
           <div
-            className={`w-full md:w-[360px] lg:w-[400px] md:border-r border-[#C8A96A]/15 flex flex-col bg-[#FAF7F2]/50 min-h-0 ${
+            className={`w-full md:w-[360px] lg:w-[400px] md:border-r border-[#C8A96A]/15 flex flex-col bg-[#FAF7F2]/50 min-h-0 overflow-hidden ${
               selectedConvId ? "hidden md:flex" : "flex flex-1 md:flex-none"
             }`}
           >
@@ -971,7 +992,7 @@ export default function MessagesPage() {
             </div>
 
             {/* Conversation Items List */}
-            <div className="flex-1 overflow-y-auto divide-y divide-[#C8A96A]/10 flex flex-col">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#C8A96A]/10 flex flex-col">
               {isLoading ? (
                 <div className="p-8 text-center text-xs text-[#082F2C]/60 space-y-2 my-auto">
                   <RefreshCw className="w-5 h-5 text-[#C8A96A] animate-spin mx-auto" />
@@ -1159,7 +1180,7 @@ export default function MessagesPage() {
 
           {/* RIGHT COLUMN: Active Chat Thread or Empty Selection */}
           {selectedConversation ? (
-            <div className="flex-1 flex flex-col bg-white min-h-0">
+            <div className="flex-1 flex flex-col bg-white min-h-0 min-w-0 overflow-hidden">
               {/* Chat Thread Header */}
               <div className="px-4 py-3.5 border-b border-[#C8A96A]/15 bg-[#FAF7F2]/40 flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
@@ -1261,9 +1282,9 @@ export default function MessagesPage() {
                 </div>
               </div>
 
-              {/* Pinned Inquiry Summary Banner (hidden for official CLOCHE notices) */}
+              {/* Pinned Inquiry Summary Banner (hidden on mobile & hidden for official CLOCHE notices) */}
               {!selectedConversation.isOfficial && (
-              <div className="bg-[#FAF7F2] px-4 py-2.5 border-b border-[#C8A96A]/10 text-xs flex flex-wrap items-center justify-between gap-2 shrink-0">
+              <div className="hidden md:flex bg-[#FAF7F2] px-4 py-2.5 border-b border-[#C8A96A]/10 text-xs flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex flex-wrap items-center gap-3 text-[#082F2C]/80">
                   <span className="font-bold text-[#0F4C45] flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-[#C8A96A]" />
@@ -1313,8 +1334,8 @@ export default function MessagesPage() {
               )}
 
               {/* Message Stream */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gradient-to-b from-[#FAF7F2]/30 to-white">
-                <div className="text-center my-1">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-4 bg-gradient-to-b from-[#FAF7F2]/30 to-white">
+                <div className="hidden md:block text-center my-1">
                   <span className="bg-[#FAF7F2] text-[#082F2C]/50 border border-[#C8A96A]/20 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
                     Conversation via Cloche
                   </span>
@@ -1341,7 +1362,7 @@ export default function MessagesPage() {
                   return (
                     <React.Fragment key={msg.id}>
                       {showDayDivider && (
-                        <div className="text-center my-2">
+                        <div className="hidden md:block text-center my-2">
                           <span className="bg-white text-[#082F2C]/55 border border-[#C8A96A]/20 text-[10px] font-semibold px-3 py-1 rounded-full shadow-2xs">
                             {formatDayDividerLabel(msg.rawCreatedAt)}
                           </span>
