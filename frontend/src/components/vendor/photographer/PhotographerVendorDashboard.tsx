@@ -451,6 +451,13 @@ export function PhotographerVendorDashboard({
               </a>
             )}
             <a
+              href="/messages"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
+            >
+              <MessageSquare className="w-3.5 h-3.5 text-[#C8A96A]" />
+              View CLOCHE Messages
+            </a>
+            <a
               href="/"
               className="inline-flex items-center justify-center rounded-xl border border-[#E6DDD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#2B2523] hover:border-[#C8A96A]"
             >

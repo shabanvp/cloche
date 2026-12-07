@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedCustomerUser } from "@/lib/customerAuth";
 import { requireAuthenticatedVendor } from "@/lib/vendorAuth";
 import { supabaseFetch } from "@/lib/supabase";
+import {
+  listVendorOfficialNotifications,
+  markVendorOfficialNotificationsRead,
+  OFFICIAL_CLOCHE_AVATAR,
+  OFFICIAL_CLOCHE_CONVERSATION_ID,
+  OFFICIAL_CLOCHE_SENDER_NAME,
+} from "@/lib/officialNotifications";
 
 export interface QuotationLineItem {
   itemName: string;
@@ -21,6 +28,8 @@ export interface ChatMessage {
   rawCreatedAt?: string;
   isRead: boolean;
   isAutoReply?: boolean;
+  isOfficial?: boolean;
+  officialTitle?: string;
   leadId?: string;
   quotation?: {
     id?: string;
@@ -55,6 +64,7 @@ export interface ConversationItem {
   vendorCity: string;
   vendorPhone?: string;
   isVerified?: boolean;
+  isOfficial?: boolean;
   customerId?: string;
   customerName: string;
   customerAvatar?: string;
@@ -403,10 +413,22 @@ async function resolveSessionContext(req: Request) {
   }
 
   const hasVendorId = Boolean(vendorAuth && vendorAuth.vendorId);
+  const tokenHasVendorRole = Boolean(
+    vendorAuth?.user?.roles?.some((r) => {
+      const rl = String(r || "").toLowerCase();
+      return rl === "vendor" || rl === "partner";
+    })
+  );
   const targetVendorId = queryVendorId && hasVendorId ? queryVendorId : vendorAuth?.vendorId || null;
   const isVendorMode =
     hasVendorId &&
-    (Boolean(queryVendorId) || roleCookie === "vendor" || roleCookie === "partner" || (!customerUser?.userId && !customerUser?.email));
+    roleCookie !== "user" &&
+    roleCookie !== "customer" &&
+    (Boolean(queryVendorId) ||
+      roleCookie === "vendor" ||
+      roleCookie === "partner" ||
+      tokenHasVendorRole ||
+      (!customerUser?.userId && !customerUser?.email));
 
   if (isVendorMode && targetVendorId && vendorAuth) {
     const dbVendorUser = await resolveVerifiedCustomerProfile(
@@ -976,11 +998,12 @@ async function loadSessionConversations(
       );
     }
   } else if (session.mode === "vendor" && session.vendorId) {
-    const [vendorLeadsRes, rawCustomerLeads] = await Promise.all([
+    const [vendorLeadsRes, rawCustomerLeads, officialNotifs] = await Promise.all([
       supabaseFetch(
         `leads?vendor_id=eq.${encodeURIComponent(session.vendorId)}&deleted_at=is.null&order=created_at.desc&select=${LEADS_EMBED_SELECT}`
       ),
       session.customer ? fetchCustomerLeads(session.customer) : Promise.resolve([]),
+      listVendorOfficialNotifications(session.vendorId, session.dbUserId).catch(() => []),
     ]);
 
     const vendorLeads = Array.isArray(vendorLeadsRes.data) ? vendorLeadsRes.data : [];
@@ -996,7 +1019,7 @@ async function loadSessionConversations(
         "Vendor",
       email: session.vendorUser?.email || "",
       role:
-        vendorLeads.length === 0 && outgoingCustomerLeads.length > 0
+        vendorLeads.length === 0 && officialNotifs.length === 0 && outgoingCustomerLeads.length > 0
           ? "customer"
           : "vendor",
     };
@@ -1119,6 +1142,45 @@ async function loadSessionConversations(
 
       conversations = [...vendorConvs, ...customerConvs];
     }
+
+    if (officialNotifs.length > 0) {
+      const latestNotif = officialNotifs[officialNotifs.length - 1];
+      const unreadOfficial = officialNotifs.filter((n) => !n.isRead).length;
+      const officialMessages: ChatMessage[] = officialNotifs.map((n) => ({
+        id: n.id,
+        sender: "system",
+        senderName: OFFICIAL_CLOCHE_SENDER_NAME,
+        senderAvatar: OFFICIAL_CLOCHE_AVATAR,
+        text: n.text,
+        createdAt: formatMessageTime(n.createdAt),
+        rawCreatedAt: n.createdAt,
+        isRead: Boolean(n.isRead),
+        isOfficial: true,
+        officialTitle: n.title,
+      }));
+
+      conversations.push({
+        id: OFFICIAL_CLOCHE_CONVERSATION_ID,
+        viewerRole: "vendor",
+        vendorId: session.vendorId,
+        vendorName: OFFICIAL_CLOCHE_SENDER_NAME,
+        vendorCategory: "Official CLOCHE Team",
+        vendorAvatar: OFFICIAL_CLOCHE_AVATAR,
+        vendorCity: "CLOCHE Platform",
+        isVerified: true,
+        isOfficial: true,
+        customerName: OFFICIAL_CLOCHE_SENDER_NAME,
+        customerAvatar: OFFICIAL_CLOCHE_AVATAR,
+        eventType: "Official Account Notice",
+        status: "confirmed",
+        unreadCount: unreadOfficial,
+        lastMessageSnippet: latestNotif.text.split("\n")[0] || latestNotif.title,
+        lastMessageSender: "system",
+        lastMessageTime: formatMessageTime(latestNotif.createdAt),
+        lastActivityAt: latestNotif.createdAt,
+        messages: officialMessages,
+      });
+    }
   }
 
   conversations.sort(
@@ -1211,6 +1273,12 @@ export async function POST(req: Request) {
     }
 
     const trimmedText = text.trim();
+    if (conversationId === OFFICIAL_CLOCHE_CONVERSATION_ID) {
+      return NextResponse.json(
+        { success: false, statusCode: 400, error: { message: "Official CLOCHE notification messages are read-only." } },
+        { status: 400 }
+      );
+    }
     const session = await resolveSessionContext(req);
 
     if (session.mode === "guest") {
@@ -1848,36 +1916,41 @@ export async function PATCH(req: Request) {
     if (session.mode === "customer" && session.customer) {
       await markCustomerLeadsRead(session.customer);
     } else if (session.mode === "vendor" && session.vendorId) {
-      const isVendorLeadThread =
-        typeof conversationId === "string" && conversationId.startsWith("conv-vendor-lead-");
+      if (conversationId === OFFICIAL_CLOCHE_CONVERSATION_ID) {
+        await markVendorOfficialNotificationsRead(session.vendorId, session.dbUserId);
+        persistedReadIso = nowIso;
+      } else {
+        const isVendorLeadThread =
+          typeof conversationId === "string" && conversationId.startsWith("conv-vendor-lead-");
 
-      const handledAsOutgoingCustomer =
-        !isVendorLeadThread && session.customer
-          ? await markCustomerLeadsRead(session.customer, session.vendorId)
-          : false;
+        const handledAsOutgoingCustomer =
+          !isVendorLeadThread && session.customer
+            ? await markCustomerLeadsRead(session.customer, session.vendorId)
+            : false;
 
-      if (!handledAsOutgoingCustomer) {
-        const candidateIds = new Set<string>();
-        if (leadId) candidateIds.add(String(leadId));
-        if (Array.isArray(leadIds)) {
-          for (const id of leadIds) candidateIds.add(String(id));
-        }
-
-        if (candidateIds.size > 0) {
-          const res = await supabaseFetch(
-            `leads?id=in.(${Array.from(candidateIds).map((id) => encodeURIComponent(id)).join(",")})&vendor_id=eq.${encodeURIComponent(session.vendorId)}&deleted_at=is.null&select=id`
-          );
-          if (Array.isArray(res.data)) {
-            for (const r of res.data) targetLeadIds.push(String(r.id));
+        if (!handledAsOutgoingCustomer) {
+          const candidateIds = new Set<string>();
+          if (leadId) candidateIds.add(String(leadId));
+          if (Array.isArray(leadIds)) {
+            for (const id of leadIds) candidateIds.add(String(id));
           }
-        }
 
-        const readResults = await Promise.all(
-          targetLeadIds.map((id) =>
-            upsertReadActivity(id, "vendor_read", session.dbUserId)
-          )
-        );
-        if (readResults.length > 0) persistedReadIso = readResults[0];
+          if (candidateIds.size > 0) {
+            const res = await supabaseFetch(
+              `leads?id=in.(${Array.from(candidateIds).map((id) => encodeURIComponent(id)).join(",")})&vendor_id=eq.${encodeURIComponent(session.vendorId)}&deleted_at=is.null&select=id`
+            );
+            if (Array.isArray(res.data)) {
+              for (const r of res.data) targetLeadIds.push(String(r.id));
+            }
+          }
+
+          const readResults = await Promise.all(
+            targetLeadIds.map((id) =>
+              upsertReadActivity(id, "vendor_read", session.dbUserId)
+            )
+          );
+          if (readResults.length > 0) persistedReadIso = readResults[0];
+        }
       }
     }
 

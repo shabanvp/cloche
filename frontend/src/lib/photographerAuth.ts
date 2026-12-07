@@ -118,10 +118,10 @@ export async function requireAuthenticatedVendorPortal(
   if (approvalStatus !== "approved") {
     const errorMessage =
       approvalStatus === "rejected"
-        ? "Your vendor application was rejected by the admin team. Dashboard access is unavailable."
+        ? "Your vendor application was not approved by the CLOCHE team. Dashboard access is unavailable. Please check your CLOCHE messages or contact support for details."
         : approvalStatus === "suspended"
           ? "Your vendor account has been suspended. Please contact CLOCHE support."
-          : "Your vendor application is pending admin approval. Your Vendor Dashboard unlocks immediately after approval.";
+          : "Your registration is currently under review by the CLOCHE team. Your vendor dashboard will become available once your registration has been approved. We'll notify you through your CLOCHE message area as soon as there's an update. Thank you for your patience!";
     const code =
       approvalStatus === "rejected"
         ? "VENDOR_REJECTED"

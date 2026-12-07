@@ -2,10 +2,12 @@
 
 import { useState, useMemo, useEffect } from "react";
 import { 
-  Search, ShieldCheck, CheckCircle2, Ban, Eye, Store, Camera, 
-  Sparkles, MapPin, Phone, Mail, Calendar, Tag, ChevronRight, X, User, Check
+  Search, ShieldCheck, CheckCircle2, Ban, Eye, Store, Camera
 } from "lucide-react";
-import { Button } from "@/components/Button";
+import {
+  VendorVerificationModal,
+  type VendorSummarySeed,
+} from "@/components/admin/VendorVerificationModal";
 
 export type VendorRecord = {
   id: string | number;
@@ -17,7 +19,7 @@ export type VendorRecord = {
   city?: string;
   plan?: string;
   created_at?: string;
-  status: "active" | "pending" | "suspended";
+  status: "active" | "pending" | "suspended" | "rejected";
   publicationStatus?: "draft" | "under_review" | "published" | "changes_requested";
   description?: string;
   rating?: number;
@@ -25,14 +27,13 @@ export type VendorRecord = {
 
 const CATEGORY_TABS = [
   "All Categories",
-  "Bride's Story",
-  "Groom's Story",
-  "Wedding Story",
+  "Bridal Studio",
+  "Groom Studio",
+  "Wedding Studio",
   "Photographers",
-  "Bridal Boutiques",
-  "Groom Wear",
   "Makeup Artists",
   "Wedding Venues",
+  "Wedding Planners",
   "Catering & Feasts",
   "Decor & Planning",
   "Mehendi Artists",
@@ -262,18 +263,26 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
   const [selectedStatus, setSelectedStatus] = useState<string>("All Vendors");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [activeVendor, setActiveVendor] = useState<VendorRecord | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [vendorList, setVendorList] = useState<VendorRecord[]>(() => {
     return backendVendors.map((b) => ({
       id: b.id,
       boutique_name: b.boutique_name || b.name || "Partner Vendor",
       owner_name: b.owner_name || "Owner",
-      category: b.category || "Bridal Boutiques",
+      category: b.category || "Bridal Studio",
       email: b.email || "vendor@cloche.com",
       phone: b.phone || "+91 98765 43210",
       city: b.city || b.location || "Kerala, India",
       plan: b.plan || "Early Partner",
       created_at: b.created_at || "2026-04-01",
-      status: b.status === "suspended" ? "suspended" : b.status === "pending" ? "pending" : "active",
+      status:
+        b.status === "suspended"
+          ? "suspended"
+          : b.status === "rejected"
+          ? "rejected"
+          : b.status === "pending"
+          ? "pending"
+          : "active",
       publicationStatus: b.publicationStatus || b.publication_status,
       description: b.about || b.description || "Registered luxury vendor on Cloche marketplace.",
       rating: b.rating || 4.9
@@ -281,43 +290,51 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
   });
 
   useEffect(() => {
-    async function loadPendingQueue() {
+    async function loadAllBackendVendors() {
       try {
-        const res = await fetch("/api/v1/admin/vendors?status=pending", {
+        const res = await fetch("/api/v1/admin/vendors?status=all&limit=200", {
           cache: "no-store",
           credentials: "same-origin",
         });
         if (res.ok) {
           const json = await res.json();
           if (json.success && Array.isArray(json.data)) {
-            const pendingMapped: VendorRecord[] = json.data.map((b: Partial<VendorRecord> & Record<string, unknown>) => ({
-              id: b.id,
-              boutique_name: b.boutique || b.boutique_name || "Partner Vendor",
-              owner_name: b.ownerName || b.owner_name || "Owner",
-              category: b.category || "Vendor",
-              email: b.email || "",
-              phone: b.phone || "",
-              city: b.origin || b.city || "Kerala, India",
-              plan: b.plan || "Partner",
-              created_at: b.date || b.created_at,
-              status: (b.status === "suspended" ? "suspended" : b.status === "pending" ? "pending" : "active") as "active" | "pending" | "suspended",
-              publicationStatus: b.publicationStatus || b.publication_status,
-              description: b.description || "Registered partner application.",
+            const mapped: VendorRecord[] = json.data.map((b: Partial<VendorRecord> & Record<string, unknown>) => ({
+              id: b.id as string | number,
+              boutique_name: String(b.boutique || b.boutique_name || "Partner Vendor"),
+              owner_name: String(b.ownerName || b.owner_name || "Owner"),
+              category: String(b.category || "Vendor"),
+              email: String(b.email || ""),
+              phone: String(b.phone || ""),
+              city: String(b.origin || b.city || "Kerala, India"),
+              plan: String(b.plan || "Partner"),
+              created_at: String(b.date || b.created_at || ""),
+              status: (
+                b.status === "suspended"
+                  ? "suspended"
+                  : b.status === "rejected"
+                  ? "rejected"
+                  : b.status === "pending"
+                  ? "pending"
+                  : "active"
+              ) as VendorRecord["status"],
+              publicationStatus: (b.publicationStatus || b.publication_status) as VendorRecord["publicationStatus"],
+              description: String(b.about || b.description || "Registered partner application."),
               rating: 5.0,
             }));
 
             setVendorList((prev) => {
-              const pendingIds = new Set(pendingMapped.map((p) => String(p.id)));
-              const remaining = prev.filter((item) => !pendingIds.has(String(item.id)));
-              return [...pendingMapped, ...remaining];
+              const liveIds = new Set(mapped.map((p) => String(p.id)));
+              const remaining = prev.filter((item) => !liveIds.has(String(item.id)));
+              return [...mapped, ...remaining];
             });
           }
         }
       } catch (err) {
-        console.error("Failed to load pending queue:", err);
+        console.error("Failed to load vendor management directory:", err);
       }
     }
-    loadPendingQueue();
+    loadAllBackendVendors();
   }, []);
 
   // Filter vendors based on Category, Status, and Search Query
@@ -330,10 +347,14 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
 
         if (selLower.includes("photographer")) {
           if (!catLower.includes("photo") && !catLower.includes("video")) return false;
-        } else if (selLower.includes("boutique")) {
-          if (!catLower.includes("boutique") && !catLower.includes("bridal") && !catLower.includes("wear")) return false;
+        } else if (selLower.includes("bridal")) {
+          if (!catLower.includes("bridal") && !catLower.includes("boutique") && !catLower.includes("bride")) return false;
         } else if (selLower.includes("groom")) {
           if (!catLower.includes("groom") && !catLower.includes("suit")) return false;
+        } else if (selLower.includes("wedding studio")) {
+          if (!catLower.includes("wedding studio") && !catLower.includes("wedding story") && !catLower.includes("bridal and groom")) return false;
+        } else if (selLower.includes("wedding planner")) {
+          if (!catLower.includes("planner")) return false;
         } else if (selLower.includes("makeup")) {
           if (!catLower.includes("makeup") && !catLower.includes("hair") && !catLower.includes("beauty")) return false;
         } else if (selLower.includes("venue")) {
@@ -341,7 +362,7 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
         } else if (selLower.includes("catering")) {
           if (!catLower.includes("cater") && !catLower.includes("food") && !catLower.includes("sadya")) return false;
         } else if (selLower.includes("decor")) {
-          if (!catLower.includes("decor") && !catLower.includes("planner")) return false;
+          if (!catLower.includes("decor") && !catLower.includes("floral")) return false;
         } else if (selLower.includes("mehendi")) {
           if (!catLower.includes("mehendi") && !catLower.includes("henna")) return false;
         } else if (selLower.includes("invitation")) {
@@ -356,6 +377,7 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
       // Status filter
       if (selectedStatus === "Active" && v.status !== "active") return false;
       if (selectedStatus === "Pending Approval" && v.status !== "pending") return false;
+      if (selectedStatus === "Rejected" && v.status !== "rejected") return false;
       if (selectedStatus === "Suspended" && v.status !== "suspended") return false;
 
       // Search Query
@@ -383,13 +405,43 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
     }
   };
 
-  const handleToggleStatus = (id: string | number, newStatus: "active" | "suspended" | "pending") => {
-    setVendorList((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item))
-    );
-    if (activeVendor?.id === id) {
-      setActiveVendor((prev) => (prev ? { ...prev, status: newStatus } : null));
+  const handleVendorDecision = async (
+    id: string | number,
+    action: "approve" | "reject" | "suspend",
+    reason?: string
+  ) => {
+    const newStatus: VendorRecord["status"] =
+      action === "approve" ? "active" : action === "reject" ? "rejected" : "suspended";
+    const newPubStatus: VendorRecord["publicationStatus"] =
+      action === "approve" ? "published" : "draft";
+
+    const res = await fetch("/api/v1/admin/vendors", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ vendorId: String(id), action, reason }),
+    });
+    const json = await res.json();
+    if (!res.ok || !json?.success) {
+      setActionNotice(json?.error?.message || `Unable to ${action} vendor.`);
+      setTimeout(() => setActionNotice(null), 4000);
+      return;
     }
+
+    setVendorList((prev) =>
+      prev.map((item) =>
+        String(item.id) === String(id)
+          ? { ...item, status: newStatus, publicationStatus: newPubStatus }
+          : item
+      )
+    );
+    setActiveVendor(null);
+    setActionNotice(
+      action === "approve"
+        ? "Vendor approved, published, and official CLOCHE notification sent."
+        : `Vendor ${action}ed successfully.`
+    );
+    setTimeout(() => setActionNotice(null), 4000);
   };
 
   return (
@@ -409,6 +461,20 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
           </span>
         </div>
       </div>
+
+      {/* Action Notice Banner */}
+      {actionNotice && (
+        <div className="bg-[#0F4C45] text-[#FAF7F2] px-5 py-3 rounded-2xl text-xs font-semibold flex items-center justify-between shadow-sm">
+          <span>{actionNotice}</span>
+          <button
+            type="button"
+            onClick={() => setActionNotice(null)}
+            className="text-white/70 hover:text-white underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Category Pills Bar */}
       <div className="space-y-3">
@@ -436,7 +502,7 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
       {/* Status Filter & Search */}
       <div className="flex flex-col sm:flex-row justify-between gap-4 bg-white p-4 rounded-2xl border border-gold/15 shadow-sm">
         <div className="flex gap-2 overflow-x-auto pb-2 sm:pb-0 hide-scrollbar">
-          {["All Vendors", "Active", "Pending Approval", "Suspended"].map((tab) => (
+          {["All Vendors", "Active", "Pending Approval", "Rejected", "Suspended"].map((tab) => (
             <button
               key={tab}
               onClick={() => setSelectedStatus(tab)}
@@ -541,6 +607,10 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-200">
                             Pending
                           </span>
+                        ) : v.status === "rejected" ? (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-50 text-red-700 border border-red-200">
+                            Rejected
+                          </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-red-50 text-red-600 border border-red-200">
                             Suspended
@@ -562,14 +632,14 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
                     <td className="p-4 pr-6 text-right space-x-2">
                       <button
                         onClick={() => setActiveVendor(v)}
-                        className="inline-flex items-center gap-1 bg-gray-100 text-charcoal hover:bg-gray-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1.5 bg-[#0F4C45] text-white hover:bg-[#0C3D38] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5" /> Details
+                        <Eye className="w-3.5 h-3.5 text-[#C8A96A]" /> Review &amp; Verify
                       </button>
                       
                       <button
                         onClick={() => handleDeleteVendor(v.id)}
-                        className="inline-flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors"
+                        className="inline-flex items-center gap-1 bg-red-50 text-red-600 hover:bg-red-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                       >
                         <Ban className="w-3.5 h-3.5" /> Delete
                       </button>
@@ -582,117 +652,14 @@ export function VendorManagementClient({ backendVendors }: VendorManagementProps
         )}
       </div>
 
-      {/* Detail Drawer Modal */}
+      {/* Complete Verification & ID Proof Modal */}
       {activeVendor && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gold/20 space-y-6 animate-in zoom-in duration-200 relative">
-            <button
-              onClick={() => setActiveVendor(null)}
-              className="absolute right-6 top-6 text-charcoal/40 hover:text-charcoal p-1"
-            >
-              <X className="w-6 h-6" />
-            </button>
-
-            <div className="flex items-center gap-4 border-b border-gold/10 pb-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#0F4C45] text-white flex items-center justify-center font-serif text-2xl shadow-md">
-                {activeVendor.boutique_name.charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-[10px] uppercase font-bold tracking-widest text-gold bg-gold/10 px-2.5 py-0.5 rounded-full">
-                    {activeVendor.category}
-                  </span>
-                  {activeVendor.publicationStatus === "under_review" && (
-                    <span className="inline-block text-[11px] font-medium text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded border border-amber-200">
-                      Submitted for review
-                    </span>
-                  )}
-                  {activeVendor.publicationStatus === "draft" && (
-                    <span className="inline-block text-[11px] font-medium text-charcoal/60 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">
-                      Signup in progress
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-display text-2xl text-charcoal font-semibold mt-1">{activeVendor.boutique_name}</h3>
-                <p className="text-xs text-charcoal/60">Vendor ID: #{activeVendor.id}</p>
-              </div>
-            </div>
-
-            <div className="space-y-4 text-sm">
-              <div className="grid grid-cols-2 gap-4 bg-[#FBF8F1] p-4 rounded-2xl border border-gold/10">
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-charcoal/50 block">Contact Person</span>
-                  <span className="font-semibold text-charcoal flex items-center gap-1.5 mt-0.5">
-                    <User className="w-4 h-4 text-gold" /> {activeVendor.owner_name || "Partner"}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[11px] uppercase font-bold text-charcoal/50 block">Subscription Plan</span>
-                  <span className="font-semibold text-emerald flex items-center gap-1.5 mt-0.5">
-                    <Tag className="w-4 h-4 text-emerald" /> {activeVendor.plan || "Standard Partner"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-charcoal/80">
-                  <Mail className="w-4 h-4 text-gold shrink-0" />
-                  <a href={`mailto:${activeVendor.email}`} className="hover:underline">{activeVendor.email}</a>
-                </div>
-                <div className="flex items-center gap-2 text-charcoal/80">
-                  <Phone className="w-4 h-4 text-gold shrink-0" />
-                  <span>{activeVendor.phone || "+91 98765 43210"}</span>
-                </div>
-                <div className="flex items-center gap-2 text-charcoal/80">
-                  <MapPin className="w-4 h-4 text-gold shrink-0" />
-                  <span>{activeVendor.city || "Kerala, India"}</span>
-                </div>
-                <div className="flex items-center gap-2 text-charcoal/80">
-                  <Calendar className="w-4 h-4 text-gold shrink-0" />
-                  <span>Registered: {activeVendor.created_at || "2026-03-01"}</span>
-                </div>
-              </div>
-
-              {activeVendor.description && (
-                <div className="border-t border-gold/10 pt-4">
-                  <span className="text-[11px] uppercase font-bold text-charcoal/50 block mb-1">About Vendor</span>
-                  <p className="text-xs text-charcoal/80 leading-relaxed bg-[#F8F6F0] p-3 rounded-xl">
-                    {activeVendor.description}
-                  </p>
-                </div>
-              )}
-            </div>
-
-            {/* Actions */}
-            <div className="border-t border-gold/10 pt-4 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {activeVendor.status !== "active" && (
-                  <button
-                    onClick={() => handleToggleStatus(activeVendor.id, "active")}
-                    className="bg-emerald text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-emerald/90 transition-colors flex items-center gap-1"
-                  >
-                    <Check className="w-4 h-4" /> Approve & Activate
-                  </button>
-                )}
-                {activeVendor.status === "active" && (
-                  <button
-                    onClick={() => handleToggleStatus(activeVendor.id, "suspended")}
-                    className="bg-amber-500 text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-amber-600 transition-colors"
-                  >
-                    Suspend Vendor
-                  </button>
-                )}
-              </div>
-
-              <button
-                onClick={() => handleDeleteVendor(activeVendor.id)}
-                className="bg-red-50 text-red-600 hover:bg-red-100 px-4 py-2 rounded-xl text-xs font-semibold transition-colors"
-              >
-                Delete Vendor
-              </button>
-            </div>
-          </div>
-        </div>
+        <VendorVerificationModal
+          vendorId={activeVendor.id}
+          summarySeed={activeVendor as VendorSummarySeed}
+          onClose={() => setActiveVendor(null)}
+          onDecision={handleVendorDecision}
+        />
       )}
 
     </div>

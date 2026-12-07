@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { supabaseFetch } from "@/lib/supabase";
 import { requireAuthenticatedVendor } from "@/lib/vendorAuth";
+import { getVendorApprovalGateStatus } from "@/lib/photographerAuth";
 import type { AuthenticatedUser } from "@/lib/rbac";
 
 const MEHENDI_TOKENS = new Set([
@@ -84,6 +85,32 @@ export async function requireAuthenticatedMehendi(
       context: null,
       response: NextResponse.json(
         { error: "Forbidden: This endpoint is restricted to Mehendi Artist vendor accounts." },
+        { status: 403 }
+      ),
+    };
+  }
+
+  const approvalStatus = getVendorApprovalGateStatus(vendorRow);
+  if (approvalStatus !== "approved") {
+    const errorMessage =
+      approvalStatus === "rejected"
+        ? "Your vendor application was not approved by the CLOCHE team. Dashboard access is unavailable."
+        : approvalStatus === "suspended"
+          ? "Your vendor account has been suspended. Please contact CLOCHE support."
+          : "Your registration is currently under review by the CLOCHE team. Your vendor dashboard will become available once your registration has been approved. We'll notify you through your CLOCHE message area as soon as there's an update. Thank you for your patience!";
+    return {
+      context: null,
+      response: NextResponse.json(
+        {
+          error: errorMessage,
+          code:
+            approvalStatus === "rejected"
+              ? "VENDOR_REJECTED"
+              : approvalStatus === "suspended"
+                ? "VENDOR_SUSPENDED"
+                : "VENDOR_PENDING_APPROVAL",
+          approvalStatus,
+        },
         { status: 403 }
       ),
     };

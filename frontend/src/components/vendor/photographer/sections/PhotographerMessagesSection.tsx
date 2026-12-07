@@ -21,13 +21,16 @@ interface ChatMessageItem {
   createdAt: string;
   rawCreatedAt?: string;
   isRead?: boolean;
+  isOfficial?: boolean;
+  officialTitle?: string;
 }
 
 interface ConversationThreadItem {
   id: string;
-  leadId: string;
+  leadId?: string;
   leadIds?: string[];
   viewerRole: "customer" | "vendor";
+  isOfficial?: boolean;
   customerId?: string;
   customerName: string;
   customerAvatar?: string;
@@ -213,17 +216,21 @@ export function PhotographerMessagesSection({
 
   const activeThread = threads.find((t) => t.id === activeId) || threads[0] || null;
 
-  const markAsRead = useCallback(async (leadId: string) => {
+  const markAsRead = useCallback(async (thread: ConversationThreadItem) => {
     try {
       await fetch("/api/v1/messages", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ action: "mark_read", leadId }),
+        body: JSON.stringify({
+          action: "mark_read",
+          conversationId: thread.id,
+          leadId: thread.leadId,
+        }),
       });
       try {
         const ch = new BroadcastChannel("cloche_messages_realtime");
-        ch.postMessage({ type: "read_update", leadId });
+        ch.postMessage({ type: "read_update", leadId: thread.leadId || thread.id });
         ch.close();
       } catch {}
     } catch {
@@ -233,7 +240,7 @@ export function PhotographerMessagesSection({
 
   useEffect(() => {
     if (activeThread && activeThread.unreadCount > 0) {
-      markAsRead(activeThread.leadId).then(() => {
+      markAsRead(activeThread).then(() => {
         // Optimistically clear unread badge for active thread
         setThreads((prev) =>
           prev.map((t) => (t.id === activeThread.id ? { ...t, unreadCount: 0 } : t))
@@ -246,7 +253,7 @@ export function PhotographerMessagesSection({
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeThread || !replyText.trim()) return;
+    if (!activeThread || activeThread.isOfficial || !replyText.trim()) return;
     const textToSend = replyText.trim();
     setSending(true);
     setReplyText("");
@@ -416,11 +423,16 @@ export function PhotographerMessagesSection({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-1.5">
                         <span
-                          className={`text-sm truncate ${
+                          className={`text-sm truncate flex items-center gap-1.5 ${
                             hasUnread ? "font-bold text-[#2B2523]" : "font-semibold text-[#2B2523]"
                           }`}
                         >
-                          {thread.customerName}
+                          <span className="truncate">{thread.customerName}</span>
+                          {thread.isOfficial && (
+                            <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FAF7F2] shrink-0">
+                              Official
+                            </span>
+                          )}
                         </span>
                         <span
                           className={`text-[10px] shrink-0 ${
@@ -469,12 +481,22 @@ export function PhotographerMessagesSection({
                     textClass="text-xs"
                   />
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-sm text-[#2B2523] truncate">
-                      {activeThread.customerName}
-                    </h3>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="font-semibold text-sm text-[#2B2523] truncate">
+                        {activeThread.customerName}
+                      </h3>
+                      {activeThread.isOfficial && (
+                        <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FAF7F2]">
+                          Official
+                        </span>
+                      )}
+                    </div>
                     <p className="text-[11px] text-[#7A6F67] truncate">
-                      Verified Client • {activeThread.eventType}
-                      {activeThread.eventDate ? ` (${activeThread.eventDate})` : ""}
+                      {activeThread.isOfficial
+                        ? "Official CLOCHE Team Notification"
+                        : `Verified Client • ${activeThread.eventType}${
+                            activeThread.eventDate ? ` (${activeThread.eventDate})` : ""
+                          }`}
                     </p>
                   </div>
                 </div>
@@ -491,6 +513,29 @@ export function PhotographerMessagesSection({
                 {activeThread.messages.map((msg) => {
                   const isVendor = msg.sender === "vendor";
                   const isSystem = msg.sender === "system";
+
+                  if (msg.isOfficial) {
+                    return (
+                      <div key={msg.id} className="rounded-2xl border border-[#C8A96A]/45 bg-gradient-to-br from-[#FAF7F2] to-white p-5 shadow-xs space-y-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-2">
+                            <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FAF7F2]">
+                              CLOCHE · Official
+                            </span>
+                            {msg.officialTitle && (
+                              <span className="text-xs font-semibold text-[#0F4C45]">
+                                {msg.officialTitle}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-[#7A6F67]">{msg.createdAt}</span>
+                        </div>
+                        <p className="text-sm text-[#2B2523] whitespace-pre-wrap leading-relaxed">
+                          {msg.text}
+                        </p>
+                      </div>
+                    );
+                  }
 
                   if (isSystem) {
                     return (
@@ -556,26 +601,32 @@ export function PhotographerMessagesSection({
               </div>
 
               {/* Chat Input Bar */}
-              <form
-                onSubmit={handleSendReply}
-                className="p-3.5 border-t border-[#E6DDD0] bg-white flex items-center gap-2.5"
-              >
-                <input
-                  type="text"
-                  value={replyText}
-                  onChange={(e) => setReplyText(e.target.value)}
-                  placeholder={`Reply to ${activeThread.customerName}...`}
-                  className="flex-1 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#2B2523] placeholder:text-[#7A6F67] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors"
-                />
-                <button
-                  type="submit"
-                  disabled={sending || !replyText.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38] disabled:opacity-50 transition-colors shadow-xs"
+              {activeThread.isOfficial ? (
+                <div className="p-3.5 border-t border-[#E6DDD0] bg-[#FAF7F2] text-center text-xs text-[#5E544D]">
+                  Official notification channel from <span className="font-semibold text-[#0F4C45]">CLOCHE</span>. No reply is needed.
+                </div>
+              ) : (
+                <form
+                  onSubmit={handleSendReply}
+                  className="p-3.5 border-t border-[#E6DDD0] bg-white flex items-center gap-2.5"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Send</span>
-                </button>
-              </form>
+                  <input
+                    type="text"
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                    placeholder={`Reply to ${activeThread.customerName}...`}
+                    className="flex-1 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-4 py-2.5 text-sm text-[#2B2523] placeholder:text-[#7A6F67] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={sending || !replyText.trim()}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38] disabled:opacity-50 transition-colors shadow-xs"
+                  >
+                    <Send className="w-3.5 h-3.5" />
+                    <span>Send</span>
+                  </button>
+                </form>
+              )}
             </div>
           ) : (
             <div className="lg:col-span-2 flex items-center justify-center p-12 text-center text-[#7A6F67]">

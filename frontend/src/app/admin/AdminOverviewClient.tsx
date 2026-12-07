@@ -2,14 +2,21 @@
 
 import { useState, useEffect } from "react";
 import { 
-  Bell, Hourglass, ShoppingBag, Store, Users, CheckCircle2, Check, X
+  Bell, Eye, Hourglass, ShoppingBag, Store, Users, CheckCircle2
 } from "lucide-react";
 import { logAdminAction } from "@/lib/systemStore";
+import {
+  VendorVerificationModal,
+  type VendorSummarySeed,
+} from "@/components/admin/VendorVerificationModal";
 
 export type ApplicationRecord = {
   id: string;
   boutique: string;
+  ownerName?: string;
+  category?: string;
   email: string;
+  phone?: string;
   origin: string;
   date: string;
   status: "pending" | "approved" | "rejected";
@@ -20,7 +27,10 @@ type PendingVendorPayload = {
   id: string | number;
   vendorCode?: string;
   boutique?: string;
+  ownerName?: string;
+  category?: string;
   email?: string;
+  phone?: string;
   origin?: string;
   date?: string;
 };
@@ -34,6 +44,7 @@ type PendingVendorsResponse = {
 export function AdminOverviewClient({ metrics }: { metrics: { totalUsers?: number; totalBoutiques?: number } }) {
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [reviewingApp, setReviewingApp] = useState<ApplicationRecord | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -54,7 +65,10 @@ export function AdminOverviewClient({ metrics }: { metrics: { totalUsers?: numbe
           setApplications(result.data.map((vendor): ApplicationRecord => ({
             id: String(vendor.id),
             boutique: vendor.boutique || "Vendor Application",
+            ownerName: vendor.ownerName || undefined,
+            category: vendor.category || "Vendor",
             email: vendor.email || "",
+            phone: vendor.phone || undefined,
             origin: vendor.origin || "Kerala",
             date: vendor.date || new Date().toLocaleDateString("en-IN"),
             status: "pending",
@@ -71,49 +85,41 @@ export function AdminOverviewClient({ metrics }: { metrics: { totalUsers?: numbe
     return () => { isMounted = false; };
   }, []);
 
-  const handleApprove = async (app: ApplicationRecord) => {
+  const handleModalDecision = async (
+    vendorId: string | number,
+    action: "approve" | "reject" | "suspend",
+    reason?: string
+  ) => {
+    const app = applications.find((item) => item.id === String(vendorId));
     try {
       const response = await fetch("/api/v1/admin/vendors", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vendorId: app.id, action: "approve" }),
+        body: JSON.stringify({ vendorId: String(vendorId), action, reason }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) {
-        throw new Error(result?.error?.message || "Unable to approve the vendor application.");
+        throw new Error(result?.error?.message || `Unable to ${action} the vendor application.`);
       }
 
-      setApplications((current) => current.filter((item) => item.id !== app.id));
-      logAdminAction("Super Admin", "Super Admin", `Approved partnership application for '${app.boutique}'`, "Vendor Partnerships");
-      setActionNotice(`Partnership '${app.boutique}' APPROVED successfully!`);
-      setTimeout(() => setActionNotice(null), 3000);
-    } catch (error) {
-      console.error("Failed to approve vendor application:", error);
-      setActionNotice("Unable to approve the vendor application. Please try again.");
-      setTimeout(() => setActionNotice(null), 3000);
-    }
-  };
-
-  const handleReject = async (app: ApplicationRecord) => {
-    try {
-      const response = await fetch("/api/v1/admin/vendors", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ vendorId: app.id, action: "reject" }),
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success) {
-        throw new Error(result?.error?.message || "Unable to reject the vendor application.");
-      }
-
-      setApplications((current) => current.filter((item) => item.id !== app.id));
-      logAdminAction("Super Admin", "Super Admin", `Rejected partnership application for '${app.boutique}'`, "Vendor Partnerships");
-      setActionNotice(`Partnership '${app.boutique}' REJECTED.`);
-      setTimeout(() => setActionNotice(null), 3000);
-    } catch (error) {
-      console.error("Failed to reject vendor application:", error);
-      setActionNotice("Unable to reject the vendor application. Please try again.");
-      setTimeout(() => setActionNotice(null), 3000);
+      setApplications((current) => current.filter((item) => item.id !== String(vendorId)));
+      setReviewingApp(null);
+      logAdminAction(
+        "Super Admin",
+        "Super Admin",
+        `${action === "approve" ? "Approved" : action === "reject" ? "Rejected" : "Suspended"} partnership application for '${app?.boutique || vendorId}'`,
+        "Vendor Partnerships"
+      );
+      setActionNotice(
+        action === "approve"
+          ? `Partnership '${app?.boutique || vendorId}' APPROVED and official CLOCHE notification sent!`
+          : `Partnership '${app?.boutique || vendorId}' ${action.toUpperCase()}.`
+      );
+      setTimeout(() => setActionNotice(null), 4000);
+    } catch (error: any) {
+      console.error(`Failed to ${action} vendor application:`, error);
+      setActionNotice(error?.message || `Unable to ${action} the vendor application. Please try again.`);
+      setTimeout(() => setActionNotice(null), 4000);
     }
   };
 
@@ -194,9 +200,9 @@ export function AdminOverviewClient({ metrics }: { metrics: { totalUsers?: numbe
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-gold/10 pb-4">
           <div>
             <h2 className="font-display text-2xl font-semibold text-charcoal flex items-center gap-2">
-              <Hourglass className="w-6 h-6 text-gold" /> Pending Partnership Applications & Approval Actions
+              <Hourglass className="w-6 h-6 text-gold" /> Pending Partnership Applications &amp; Verification
             </h2>
-            <p className="text-xs text-charcoal/70 mt-1">Review new vendor partnership applications and click <strong>Approve</strong> or <strong>Reject</strong>.</p>
+            <p className="text-xs text-charcoal/70 mt-1">Open each application to inspect full registration details and uploaded ID proof before approving or rejecting.</p>
           </div>
           <span className="bg-gold/15 text-charcoal px-3 py-1 rounded-full text-xs font-bold uppercase">
             {applications.filter((a) => a.status === "pending").length} Pending Requests
@@ -242,17 +248,10 @@ export function AdminOverviewClient({ metrics }: { metrics: { totalUsers?: numbe
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
-                          onClick={() => handleApprove(app)}
-                          className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1 shadow-sm"
+                          onClick={() => setReviewingApp(app)}
+                          className="bg-[#0F4C45] hover:bg-[#0C3D38] text-white px-4 py-1.5 rounded-xl font-bold text-xs transition-colors inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
                         >
-                          <Check className="w-3.5 h-3.5" /> Approve
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleReject(app)}
-                          className="bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded-xl font-bold text-xs transition-colors flex items-center gap-1 shadow-sm"
-                        >
-                          <X className="w-3.5 h-3.5" /> Reject
+                          <Eye className="w-3.5 h-3.5 text-[#C8A96A]" /> Review &amp; Verify ID
                         </button>
                       </div>
                     ) : (
@@ -267,6 +266,25 @@ export function AdminOverviewClient({ metrics }: { metrics: { totalUsers?: numbe
           </table>
         </div>
       </section>
+
+      {reviewingApp && (
+        <VendorVerificationModal
+          vendorId={reviewingApp.id}
+          summarySeed={{
+            id: reviewingApp.id,
+            boutique_name: reviewingApp.boutique,
+            owner_name: reviewingApp.ownerName,
+            category: reviewingApp.category || "Vendor",
+            email: reviewingApp.email,
+            phone: reviewingApp.phone,
+            city: reviewingApp.origin,
+            created_at: reviewingApp.date,
+            status: reviewingApp.status,
+          } as VendorSummarySeed}
+          onClose={() => setReviewingApp(null)}
+          onDecision={handleModalDecision}
+        />
+      )}
 
     </div>
   );
