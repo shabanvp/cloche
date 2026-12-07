@@ -2,16 +2,33 @@
 
 import { useState } from "react";
 import { Check, Edit2, Loader2, Package, Plus, Star, Trash2, Upload } from "lucide-react";
+import {
+  getRegistrationConfigForCategory,
+  resolveStep1CategoryKey,
+} from "@/lib/vendorRegistrationConfig";
 import type { PhotographerPackageItem } from "../types";
 import { formatInr, uploadPhotographerAsset } from "../types";
 
 interface Props {
   packages: PhotographerPackageItem[];
+  categorySlug?: string;
+  categoryName?: string;
   onRefresh: () => Promise<void>;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
 
-export function PhotographerPackagesSection({ packages, onRefresh, showToast }: Props) {
+export function PhotographerPackagesSection({
+  packages,
+  categorySlug,
+  categoryName,
+  onRefresh,
+  showToast,
+}: Props) {
+  const categoryKey = resolveStep1CategoryKey(categorySlug, categoryName);
+  const catConfig = getRegistrationConfigForCategory(categoryKey);
+  const isPhotoCategory = categoryKey === "photographer" || categoryKey === "videographer";
+  const packageFields = catConfig.servicesAndPricing.packageFields || [];
+
   const [editing, setEditing] = useState<PhotographerPackageItem | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -24,6 +41,7 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
   const [coverageDuration, setCoverageDuration] = useState("");
   const [albumDetails, setAlbumDetails] = useState("");
   const [videoDetails, setVideoDetails] = useState("");
+  const [packageDetails, setPackageDetails] = useState<Record<string, string | boolean>>({});
   const [imageUrl, setImageUrl] = useState("");
   const [isPopular, setIsPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -37,11 +55,16 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
     setPrice("");
     setPriceOnRequest(false);
     setDescription("");
-    setFeaturesText("Candid & Traditional Coverage\nOnline Curated Gallery\nEdited High-Resolution Photos");
-    setPhotographersCount("2");
-    setCoverageDuration("Full Day (Up to 10 Hours)");
-    setAlbumDetails("40-Sheet Lay-Flat Archival Album");
-    setVideoDetails("5-Min Highlight Film + Full Ceremony Edit");
+    setFeaturesText(
+      isPhotoCategory
+        ? "Candid & Traditional Coverage\nOnline Curated Gallery\nEdited High-Resolution Photos"
+        : ""
+    );
+    setPhotographersCount(isPhotoCategory ? "2" : "");
+    setCoverageDuration(isPhotoCategory ? "Full Day (Up to 10 Hours)" : "");
+    setAlbumDetails(isPhotoCategory ? "40-Sheet Lay-Flat Archival Album" : "");
+    setVideoDetails(isPhotoCategory ? "5-Min Highlight Film + Full Ceremony Edit" : "");
+    setPackageDetails({});
     setImageUrl("");
     setIsPopular(false);
     setIsActive(true);
@@ -59,6 +82,16 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
     setCoverageDuration(pkg.coverageDuration || "");
     setAlbumDetails(pkg.albumDetails || "");
     setVideoDetails(pkg.videoDetails || "");
+    const existingDetails: Record<string, string | boolean> = {
+      ...(pkg.details || {}),
+    };
+    if (pkg.coverageDuration && !existingDetails.duration) existingDetails.duration = pkg.coverageDuration;
+    if (pkg.photographersCount != null && !existingDetails.teamCount) {
+      existingDetails.teamCount = String(pkg.photographersCount);
+    }
+    if (pkg.albumDetails && !existingDetails.albumSpecs) existingDetails.albumSpecs = pkg.albumDetails;
+    if (pkg.videoDetails && !existingDetails.videoAddon) existingDetails.videoAddon = pkg.videoDetails;
+    setPackageDetails(existingDetails);
     setImageUrl(pkg.imageUrl || "");
     setIsPopular(pkg.isPopular);
     setIsActive(pkg.isActive);
@@ -67,11 +100,11 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      showToast("Package name is required", "error");
+      showToast("Name / title is required", "error");
       return;
     }
     if (!priceOnRequest && (!price || Number(price) <= 0)) {
-      showToast("Enter a valid package price or choose Price on Request", "error");
+      showToast("Enter a valid price or choose Price on Request", "error");
       return;
     }
     setSaving(true);
@@ -92,10 +125,23 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
           price: priceOnRequest ? 0 : Number(price),
           description: description.trim(),
           features,
-          photographersCount: photographersCount ? Number(photographersCount) : null,
-          coverageDuration: coverageDuration.trim(),
-          albumDetails: albumDetails.trim(),
-          videoDetails: videoDetails.trim(),
+          details: packageDetails,
+          photographersCount: isPhotoCategory
+            ? photographersCount
+              ? Number(photographersCount)
+              : packageDetails.teamCount
+                ? Number(packageDetails.teamCount) || null
+                : null
+            : null,
+          coverageDuration: isPhotoCategory
+            ? (coverageDuration || String(packageDetails.duration || "")).trim()
+            : String(packageDetails.duration || packageDetails.validity || "").trim(),
+          albumDetails: isPhotoCategory
+            ? (albumDetails || String(packageDetails.albumSpecs || "")).trim()
+            : "",
+          videoDetails: isPhotoCategory
+            ? (videoDetails || String(packageDetails.videoAddon || packageDetails.filmDuration || "")).trim()
+            : "",
           imageUrl: imageUrl.trim(),
           isPopular,
           isActive,
@@ -106,9 +152,14 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
       setCreating(false);
       setEditing(null);
       await onRefresh();
-      showToast(editing ? "Package updated" : "Photography package created", "success");
+      showToast(
+        editing
+          ? `${catConfig.servicesAndPricing.isProductCatalog ? "Listing" : "Package"} updated`
+          : `${catConfig.servicesAndPricing.isProductCatalog ? "Listing" : "Package"} saved`,
+        "success"
+      );
     } catch (err: any) {
-      showToast(err?.message || "Failed to save package", "error");
+      showToast(err?.message || "Failed to save", "error");
     } finally {
       setSaving(false);
     }
@@ -164,10 +215,10 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="font-serif text-2xl font-semibold text-[#2B2523]">
-            Packages & Pricing
+            {catConfig.servicesAndPricing.packagesLabel}
           </h2>
           <p className="text-xs text-[#7A6F67] mt-0.5">
-            Create signature wedding photography collections with clear deliverables
+            {catConfig.servicesAndPricing.packagesHelpText || catConfig.servicesAndPricing.subtitle}
           </p>
         </div>
         <button
@@ -176,7 +227,7 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
           className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
         >
           <Plus className="w-4 h-4" />
-          Create Package
+          {catConfig.servicesAndPricing.isProductCatalog ? "Add Listing" : "Create Package"}
         </button>
       </div>
 
@@ -187,7 +238,9 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
-              {editing ? `Edit Package: ${editing.name}` : "New Photography Package"}
+              {editing
+                ? `Edit: ${editing.name}`
+                : `New ${catConfig.displayName} ${catConfig.servicesAndPricing.isProductCatalog ? "Item" : "Package"}`}
             </h3>
             <button
               type="button"
@@ -203,13 +256,19 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">Package Name *</label>
+              <label className="block text-xs font-medium text-[#5E544D] mb-1">
+                {catConfig.servicesAndPricing.isProductCatalog ? "Item / Suite Name *" : "Package Name *"}
+              </label>
               <input
                 type="text"
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Signature Two-Day Wedding Suite"
+                placeholder={
+                  catConfig.servicesAndPricing.isProductCatalog
+                    ? "e.g., Signature Bridal Kanjeevaram / Polki Set"
+                    : "e.g., Signature Wedding Package"
+                }
                 className={inputCls}
               />
             </div>
@@ -222,7 +281,7 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
                 disabled={priceOnRequest}
                 value={priceOnRequest ? "" : price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder={priceOnRequest ? "Price on Request enabled" : "e.g., 145000"}
+                placeholder={priceOnRequest ? "Price on Request enabled" : "e.g., 85000"}
                 className={`${inputCls} disabled:bg-[#FAF7F2]`}
               />
             </div>
@@ -240,50 +299,70 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">
-                Team Size (Photographers)
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={photographersCount}
-                onChange={(e) => setPhotographersCount(e.target.value)}
-                className={inputCls}
-              />
+          {packageFields.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+              {packageFields.map((pf) => {
+                const rawVal = packageDetails[pf.id];
+                if (pf.type === "boolean") {
+                  return (
+                    <label
+                      key={pf.id}
+                      className="flex items-center justify-between rounded-xl border border-[#E6DDD0] bg-[#FAF7F2]/60 px-3.5 py-2.5 text-xs font-medium text-[#2B2523] cursor-pointer"
+                    >
+                      <span>{pf.label}</span>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(rawVal)}
+                        onChange={(e) =>
+                          setPackageDetails((prev) => ({ ...prev, [pf.id]: e.target.checked }))
+                        }
+                        className="accent-[#0F4C45]"
+                      />
+                    </label>
+                  );
+                }
+                if (pf.type === "select") {
+                  return (
+                    <div key={pf.id}>
+                      <label className="block text-xs font-medium text-[#5E544D] mb-1">
+                        {pf.label}
+                      </label>
+                      <select
+                        value={String(rawVal ?? "")}
+                        onChange={(e) =>
+                          setPackageDetails((prev) => ({ ...prev, [pf.id]: e.target.value }))
+                        }
+                        className={inputCls}
+                      >
+                        <option value="">Select {pf.label}</option>
+                        {(pf.options || []).map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                }
+                return (
+                  <div key={pf.id}>
+                    <label className="block text-xs font-medium text-[#5E544D] mb-1">
+                      {pf.label}
+                    </label>
+                    <input
+                      type={pf.type === "number" ? "number" : "text"}
+                      value={String(rawVal ?? "")}
+                      onChange={(e) =>
+                        setPackageDetails((prev) => ({ ...prev, [pf.id]: e.target.value }))
+                      }
+                      placeholder={pf.placeholder}
+                      className={inputCls}
+                    />
+                  </div>
+                );
+              })}
             </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">Coverage Duration</label>
-              <input
-                type="text"
-                value={coverageDuration}
-                onChange={(e) => setCoverageDuration(e.target.value)}
-                placeholder="e.g., 2 Days · 8 hrs/day"
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">Album Deliverables</label>
-              <input
-                type="text"
-                value={albumDetails}
-                onChange={(e) => setAlbumDetails(e.target.value)}
-                placeholder="e.g., 50-Page Luxury Linen Album"
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">Video / Film Specs</label>
-              <input
-                type="text"
-                value={videoDetails}
-                onChange={(e) => setVideoDetails(e.target.value)}
-                placeholder="e.g., 4K Cinema Highlight + Full Film"
-                className={inputCls}
-              />
-            </div>
-          </div>
+          )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -370,7 +449,10 @@ export function PhotographerPackagesSection({ packages, onRefresh, showToast }: 
       {packages.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
           <Package className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-          <p className="text-sm font-medium text-[#2B2523]">No photography packages created yet</p>
+          <p className="text-sm font-medium text-[#2B2523]">
+            No {catConfig.displayName.toLowerCase()}{" "}
+            {catConfig.servicesAndPricing.isProductCatalog ? "listings" : "packages"} created yet
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">

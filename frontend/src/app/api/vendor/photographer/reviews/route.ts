@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { requireAuthenticatedPhotographer } from "@/lib/photographerAuth";
+import { revalidateAllVendorStorefronts } from "@/lib/revalidateStorefronts";
 import {
   listPhotographerReviews,
   replyToPhotographerReview,
@@ -8,13 +8,7 @@ import {
 } from "@/lib/photographerData";
 
 function revalidateStorefront(slug: string, vendorId: string) {
-  try {
-    revalidatePath("/photographers");
-    revalidatePath(`/photographers/${slug}`);
-    revalidatePath(`/photographers/${vendorId}`);
-  } catch {
-    // non-fatal
-  }
+  revalidateAllVendorStorefronts(slug, vendorId);
 }
 
 export async function GET(req: Request) {

@@ -1496,6 +1496,7 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
     reviewsRes,
     bookingsRes,
     categoryExtRes,
+    catTemplateRes,
     versionsRes,
     faqsRes,
   ] = await Promise.all([
@@ -1511,6 +1512,7 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
     supabaseFetch(`reviews?vendor_id=eq.${encodeURIComponent(vendorId)}&status=eq.published&order=created_at.desc&select=*`),
     supabaseFetch(`bookings?vendor_id=eq.${encodeURIComponent(vendorId)}&status=eq.completed&select=id`),
     supabaseFetch(`${extTable}?vendor_id=eq.${encodeURIComponent(vendorId)}&select=*`).catch(() => ({ data: [], error: null })),
+    supabaseFetch(`category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&select=*`).catch(() => ({ data: [], error: null })),
     supabaseFetch(`vendor_profile_versions?vendor_id=eq.${encodeURIComponent(vendorId)}&order=created_at.desc&limit=1&select=id,version_number,vendor_profile_version_sections(*)`).catch(() => ({ data: [], error: null })),
     supabaseFetch(`vendor_faqs?vendor_id=eq.${encodeURIComponent(vendorId)}&order=sort_order.asc,created_at.asc&select=*`).catch(() => ({ data: [], error: null })),
   ]);
@@ -1522,27 +1524,45 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
   const contact: any = firstRow(contactsRes.data) || {};
   const address: any = firstRow(addressRes.data) || {};
   const categoryDetailRaw: any = firstRow(categoryExtRes.data) || {};
+  const categoryExtTemplate: any = firstRow(catTemplateRes?.data) || {};
   const services = asArray<any>(servicesRes.data);
   const packages = asArray<any>(packagesRes.data);
   const gallery = asArray<any>(galleryRes.data);
   const catalog = asArray<any>(catalogRes.data);
   const reviews = asArray<any>(reviewsRes.data);
   const completedProjects = asArray(bookingsRes.data).length;
-  const dbFaqs = asArray<any>(faqsRes?.data);
+  const dbFaqsRaw = asArray<any>(faqsRes?.data);
 
-  // Extract saved draft version sections (storefront rich customization, venue spaces, packages, etc.)
+  // Extract saved draft version sections (storefront rich customization, venue spaces, packages, FAQs, etc.)
   const latestVersion = firstRow(versionsRes?.data);
   const versionSections = asArray<any>(latestVersion?.vendor_profile_version_sections);
   const categoryDetailsSection = versionSections.find((s: any) => s.section_name === "category_details")?.section_payload || {};
   const packagesVersionSection = versionSections.find((s: any) => s.section_name === "packages")?.section_payload || {};
+  const faqsVersionSection = versionSections.find((s: any) => s.section_name === "faqs")?.section_payload || {};
+  const hiddenFaqIds = new Set<string>(
+    Array.isArray(faqsVersionSection.faqHiddenIds) ? faqsVersionSection.faqHiddenIds.map(String) : []
+  );
+  const dbFaqs = dbFaqsRaw.filter((f: any) => !hiddenFaqIds.has(String(f.id)));
   const pkgExtrasMap = packagesVersionSection.packageExtras || {};
   const versionProfile = categoryDetailsSection.profile || {};
   const versionCategoryDetails = categoryDetailsSection.categoryDetails || {};
   const versionSf = versionProfile.storefront || {};
 
+  const templateCustomAttrs =
+    categoryExtTemplate?.custom_attributes && typeof categoryExtTemplate.custom_attributes === "object"
+      ? categoryExtTemplate.custom_attributes
+      : {};
+  const customAttributes =
+    templateCustomAttrs.customAttributes && typeof templateCustomAttrs.customAttributes === "object"
+      ? templateCustomAttrs.customAttributes
+      : versionCategoryDetails.full_attributes && typeof versionCategoryDetails.full_attributes === "object"
+        ? versionCategoryDetails.full_attributes
+        : templateCustomAttrs;
+
   const categoryDetail = {
     ...versionCategoryDetails,
     ...categoryDetailRaw,
+    customAttributes,
   };
 
   const mediaIds = [profile.logo_media_id, profile.cover_media_id].filter(Boolean);

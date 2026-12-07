@@ -300,6 +300,45 @@ export function getCategoryCardByKey(key: string | null | undefined): CategoryCa
   );
 }
 
+export function resolveStep1CategoryKey(
+  rawSlug?: string | null,
+  rawName?: string | null
+): Step1CategoryKey {
+  const candidates = [rawSlug, rawName]
+    .map((v) => String(v || "").trim().toLowerCase())
+    .filter(Boolean);
+
+  for (const val of candidates) {
+    const direct = getCategoryCardByKey(val);
+    if (direct) return direct.key;
+
+    if (val.includes("venue") || val.includes("banquet") || val.includes("resort")) return "venue";
+    if (val.includes("video") || val.includes("cinema") || val.includes("film")) return "videographer";
+    if (val.includes("photo")) return "photographer";
+    if (
+      val.includes("bridal") ||
+      val.includes("groom") ||
+      val.includes("boutique") ||
+      val.includes("attire") ||
+      val.includes("wedding-studio") ||
+      val.includes("wedding-story") ||
+      val.includes("brides-story") ||
+      val.includes("grooms-story")
+    ) {
+      return "bridal_groom_studio";
+    }
+    if (val.includes("planner") || val.includes("planning")) return "wedding_planner";
+    if (val.includes("decor") || val.includes("flower") || val.includes("florist")) return "decorator";
+    if (val.includes("makeup") || val.includes("mua")) return "makeup";
+    if (val.includes("mehendi") || val.includes("mehndi") || val.includes("henna")) return "mehendi";
+    if (val.includes("jewel")) return "jewellery";
+    if (val.includes("invit") || val.includes("card") || val.includes("stationery")) return "invitation";
+    if (val.includes("cater") || val.includes("food") || val.includes("culinary")) return "caterer";
+  }
+
+  return "photographer";
+}
+
 export function getRegistrationConfigForCategory(
   categoryKey: Step1CategoryKey | ""
 ): VendorCategoryRegistrationConfig {

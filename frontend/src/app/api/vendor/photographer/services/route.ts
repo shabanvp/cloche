@@ -1,25 +1,19 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import {
   requireAuthenticatedPhotographer,
   verifyVendorOwnedRow,
 } from "@/lib/photographerAuth";
+import { revalidateAllVendorStorefronts } from "@/lib/revalidateStorefronts";
 import {
-  PHOTOGRAPHY_SERVICE_PRESETS,
   createPhotographerService,
   listPhotographerServices,
   softDeletePhotographerService,
   updatePhotographerService,
 } from "@/lib/photographerData";
+import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
 
 function revalidateStorefront(slug: string, vendorId: string) {
-  try {
-    revalidatePath("/photographers");
-    revalidatePath(`/photographers/${slug}`);
-    revalidatePath(`/photographers/${vendorId}`);
-  } catch {
-    // non-fatal
-  }
+  revalidateAllVendorStorefronts(slug, vendorId);
 }
 
 export async function GET(req: Request) {
@@ -28,14 +22,15 @@ export async function GET(req: Request) {
 
   try {
     const services = await listPhotographerServices(context.vendorId);
+    const meta = getVendorPortalCategoryMeta(context.categorySlug, context.categoryName);
     return NextResponse.json({
       success: true,
       data: services,
-      presets: PHOTOGRAPHY_SERVICE_PRESETS,
+      presets: meta.servicePresets,
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err?.message || "Failed to load photography services." },
+      { error: err?.message || "Failed to load vendor services." },
       { status: 500 }
     );
   }

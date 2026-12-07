@@ -82,6 +82,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "This vendor profile is not linked to the authenticated account." }, { status: 403 });
     }
 
+    const approvalStatus = String(vendorRow.status || "").toLowerCase().trim();
+    const pubStatus = String(vendorRow.publication_status || "").toLowerCase().trim();
+    if (approvalStatus === "suspended" || pubStatus === "suspended") {
+      return NextResponse.json({ error: "Your vendor account is suspended." }, { status: 403 });
+    }
+    if (approvalStatus === "rejected" || pubStatus === "rejected") {
+      return NextResponse.json({ error: "Your vendor application was rejected." }, { status: 403 });
+    }
+    const isApproved =
+      approvalStatus === "active" ||
+      approvalStatus === "approved" ||
+      pubStatus === "published";
+
     const catResolved = resolved.resolvedCategory.categorySlug
       ? resolved.resolvedCategory
       : resolveVendorCategoryAndDashboard(vendorRow);
@@ -126,7 +139,9 @@ export async function POST(req: Request) {
         businessName: profileRow?.business_name || fullName,
         category: catResolved.categorySlug || "vendors",
         categoryName: catResolved.categoryName || "Vendor Partner",
-        redirectTo: "/vendor/dashboard",
+        isApproved,
+        approvalStatus: isApproved ? "approved" : "pending",
+        redirectTo: isApproved ? "/vendor/dashboard" : "/vendor/dashboard?status=pending",
       },
     });
 

@@ -1,3 +1,5 @@
+import type { Step1CategoryKey } from "@/lib/vendorRegistrationConfig";
+
 export type PhotographerTab =
   | "overview"
   | "leads"
@@ -16,9 +18,11 @@ export interface PhotographerProfileData {
   vendorCode: string | null;
   categorySlug?: string;
   categoryName?: string;
+  categoryKey?: Step1CategoryKey;
   status: string;
   publicationStatus: "draft" | "published" | string;
   isVerified: boolean;
+  profileCompletionPercentage?: number;
   businessName: string;
   slug: string;
   ownerName: string;
@@ -27,6 +31,7 @@ export interface PhotographerProfileData {
   about: string;
   experienceYears: number | null;
   startingPrice: number | null;
+  pricingNotes?: string;
   logoMediaId: string | null;
   logoUrl: string;
   coverMediaId: string | null;
@@ -52,6 +57,8 @@ export interface PhotographerProfileData {
   equipment: string[];
   styles: string[];
   specializations: string[];
+  customAttributes?: Record<string, any>;
+  categoryDetails?: Record<string, any>;
   rating: number;
   reviewCount: number;
 }
@@ -121,6 +128,7 @@ export interface PhotographerPackageItem {
   albumDetails: string;
   videoDetails: string;
   imageUrl: string;
+  details?: Record<string, string | boolean>;
   isPopular: boolean;
   isActive: boolean;
   sortOrder: number;

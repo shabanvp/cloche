@@ -51,33 +51,50 @@ import type {
   PhotographerVideoItem,
 } from "./types";
 
-export function PhotographerVendorDashboard() {
-  const [activeTab, setActiveTab] = useState<PhotographerTab>("overview");
+const ALLOWED_VENDOR_TABS: PhotographerTab[] = [
+  "overview",
+  "leads",
+  "inquiries",
+  "profile",
+  "services",
+  "portfolio",
+  "packages",
+  "reviews",
+  "faqs",
+  "messages",
+  "settings",
+];
+
+interface VendorApprovalGate {
+  approvalStatus: "pending" | "rejected" | "suspended";
+  code: string;
+  message: string;
+  businessName?: string;
+  categoryName?: string;
+  onboardingStage?: string | null;
+}
+
+export function PhotographerVendorDashboard({
+  initialTab = "overview",
+}: {
+  initialTab?: PhotographerTab | null;
+} = {}) {
+  const safeInitialTab: PhotographerTab =
+    initialTab && ALLOWED_VENDOR_TABS.includes(initialTab) ? initialTab : "overview";
+  const [activeTab, setActiveTab] = useState<PhotographerTab>(safeInitialTab);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const rawTab = new URLSearchParams(window.location.search).get("tab") as PhotographerTab | null;
-    const allowed: PhotographerTab[] = [
-      "overview",
-      "leads",
-      "inquiries",
-      "profile",
-      "services",
-      "portfolio",
-      "packages",
-      "reviews",
-      "faqs",
-      "messages",
-      "settings",
-    ];
-    if (rawTab && allowed.includes(rawTab)) {
+    if (rawTab && ALLOWED_VENDOR_TABS.includes(rawTab)) {
       setActiveTab(rawTab);
     }
   }, []);
   const [selectedChatLeadId, setSelectedChatLeadId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [togglingVis, setTogglingVis] = useState(false);
+  const [authGate, setAuthGate] = useState<VendorApprovalGate | null>(null);
 
   const [overview, setOverview] = useState<PhotographerOverviewBundle | null>(null);
   const [profile, setProfile] = useState<PhotographerProfileData | null>(null);
@@ -122,6 +139,31 @@ export function PhotographerVendorDashboard() {
         fqRes.json().catch(() => null),
       ]);
 
+      if (ovRes.status === 401 || prRes.status === 401) {
+        if (typeof window !== "undefined") {
+          window.location.href = "/vendor/login";
+        }
+        return;
+      }
+
+      if (ovRes.status === 403 || prRes.status === 403) {
+        const gateData = ovJ?.approvalStatus ? ovJ : prJ;
+        if (gateData) {
+          setAuthGate({
+            approvalStatus: gateData.approvalStatus || "pending",
+            code: gateData.code || "VENDOR_PENDING_APPROVAL",
+            message:
+              gateData.error ||
+              "Your vendor application is pending admin approval.",
+            businessName: gateData.businessName,
+            categoryName: gateData.categoryName,
+            onboardingStage: gateData.onboardingStage,
+          });
+          return;
+        }
+      }
+
+      setAuthGate(null);
       if (ovJ?.success && ovJ.data) {
         setOverview(ovJ.data);
         setUnreadMessages(ovJ.data.metrics?.unreadMessagesCount || 0);
@@ -148,6 +190,22 @@ export function PhotographerVendorDashboard() {
   useEffect(() => {
     refreshAll();
   }, [refreshAll]);
+
+  useEffect(() => {
+    if (authGate) return;
+    const poll = setInterval(() => {
+      fetch("/api/vendor/photographer/overview", { credentials: "include", cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((ovJ) => {
+          if (ovJ?.success && ovJ.data) {
+            setOverview(ovJ.data);
+            setUnreadMessages(ovJ.data.metrics?.unreadMessagesCount || 0);
+          }
+        })
+        .catch(() => null);
+    }, 15000);
+    return () => clearInterval(poll);
+  }, [authGate]);
 
   const handleOpenConversation = useCallback((leadId: string) => {
     setSelectedChatLeadId(leadId);
@@ -286,7 +344,7 @@ export function PhotographerVendorDashboard() {
               }}
               className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
                 active
-                  ? "bg-[#2B2523] text-[#FAF7F2] shadow-sm"
+                  ? "bg-[#0F4C45] text-[#FAF7F2] shadow-sm"
                   : "text-[#4A3F3A] hover:bg-[#FAF7F2]"
               }`}
             >
@@ -331,6 +389,86 @@ export function PhotographerVendorDashboard() {
       </div>
     </div>
   );
+
+  if (authGate) {
+    const isRejected = authGate.approvalStatus === "rejected";
+    const isSuspended = authGate.approvalStatus === "suspended";
+    const canResumeWizard = String(authGate.onboardingStage || "").startsWith("wizard_step_");
+
+    return (
+      <div className="min-h-screen bg-[#FAF7F2] text-[#2B2523] flex items-center justify-center p-4 sm:p-8">
+        <div className="max-w-lg w-full rounded-3xl border border-[#E6DDD0] bg-white p-7 sm:p-9 shadow-[0_12px_40px_rgba(15,76,69,0.08)] space-y-6">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#0F4C45]">
+              CLOCHE · PARTNER PORTAL
+            </span>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                isRejected || isSuspended
+                  ? "bg-red-50 text-red-700 border border-red-200"
+                  : "bg-amber-50 text-amber-800 border border-amber-200"
+              }`}
+            >
+              {isRejected ? "Application Not Approved" : isSuspended ? "Account Suspended" : "Pending Approval"}
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#0F4C45]">
+              {isRejected
+                ? "Application Not Approved"
+                : isSuspended
+                  ? "Partner Account Suspended"
+                  : "Application Under Admin Review"}
+            </h1>
+            <p className="text-sm text-[#5E544D] leading-relaxed">{authGate.message}</p>
+          </div>
+
+          {(authGate.businessName || authGate.categoryName) && (
+            <div className="rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] p-4 grid grid-cols-2 gap-3 text-xs">
+              {authGate.businessName && (
+                <div>
+                  <p className="text-[#7A6F67] uppercase tracking-wider text-[10px]">Business</p>
+                  <p className="font-semibold text-[#2B2523] mt-0.5">{authGate.businessName}</p>
+                </div>
+              )}
+              {authGate.categoryName && (
+                <div>
+                  <p className="text-[#7A6F67] uppercase tracking-wider text-[10px]">Category</p>
+                  <p className="font-semibold text-[#2B2523] mt-0.5">{authGate.categoryName}</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            {canResumeWizard && !isRejected && !isSuspended && (
+              <a
+                href="/vendor/register"
+                className="inline-flex items-center justify-center rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
+              >
+                Continue Registration
+              </a>
+            )}
+            <a
+              href="/"
+              className="inline-flex items-center justify-center rounded-xl border border-[#E6DDD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#2B2523] hover:border-[#C8A96A]"
+            >
+              Back to Marketplace
+            </a>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 ml-auto"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#2B2523] flex">
@@ -441,6 +579,8 @@ export function PhotographerVendorDashboard() {
               photos={photos}
               albums={albums}
               videos={videos}
+              categorySlug={portalMeta.categorySlug}
+              categoryName={portalMeta.categoryLabel}
               onRefresh={refreshAll}
               showToast={showToast}
             />
@@ -449,6 +589,8 @@ export function PhotographerVendorDashboard() {
           {activeTab === "packages" && (
             <PhotographerPackagesSection
               packages={packages}
+              categorySlug={portalMeta.categorySlug}
+              categoryName={portalMeta.categoryLabel}
               onRefresh={refreshAll}
               showToast={showToast}
             />

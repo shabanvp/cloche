@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { hashPassword, verifyPassword } from "@/lib/auth";
 import { getSupabaseAuthHeaders, getSupabaseConfig, signInWithSupabaseAuth, supabaseFetch } from "@/lib/supabase";
 import { requireAuthenticatedPhotographer } from "@/lib/photographerAuth";
+import { revalidateAllVendorStorefronts } from "@/lib/revalidateStorefronts";
 import {
   getPhotographerProfile,
   savePhotographerProfile,
@@ -10,13 +10,7 @@ import {
 } from "@/lib/photographerData";
 
 function revalidateStorefront(slug: string, vendorId: string) {
-  try {
-    revalidatePath("/photographers");
-    revalidatePath(`/photographers/${slug}`);
-    revalidatePath(`/photographers/${vendorId}`);
-  } catch {
-    // non-fatal
-  }
+  revalidateAllVendorStorefronts(slug, vendorId);
 }
 
 export async function GET(req: Request) {

@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { supabaseFetch } from "@/lib/supabase";
 import {
   requireAuthenticatedPhotographer,
   verifyVendorOwnedRow,
 } from "@/lib/photographerAuth";
+import { revalidateAllVendorStorefronts } from "@/lib/revalidateStorefronts";
 import {
   PHOTOGRAPHY_CATEGORIES,
   PhotographerPortfolioMeta,
@@ -16,17 +16,10 @@ import {
   updateGalleryPhotoItem,
   upsertVersionSection,
 } from "@/lib/photographerData";
+import { getRegistrationConfigForCategory, resolveStep1CategoryKey } from "@/lib/vendorRegistrationConfig";
 
 function revalidateStorefront(slug: string, vendorId: string) {
-  try {
-    revalidatePath("/photographers");
-    revalidatePath(`/photographers/${slug}`);
-    revalidatePath(`/photographers/${slug}/gallery`);
-    revalidatePath(`/photographers/${vendorId}`);
-    revalidatePath(`/photographers/${vendorId}/gallery`);
-  } catch {
-    // non-fatal
-  }
+  revalidateAllVendorStorefronts(slug, vendorId);
 }
 
 export async function GET(req: Request) {
@@ -35,14 +28,19 @@ export async function GET(req: Request) {
 
   try {
     const data = await listPhotographerPortfolio(context.vendorId);
+    const catKey = resolveStep1CategoryKey(context.categorySlug, context.categoryName);
+    const cfg = getRegistrationConfigForCategory(catKey);
+    const categoryPhotoTabs = cfg?.portfolio?.photoCategories?.length
+      ? ["All", ...cfg.portfolio.photoCategories]
+      : [...PHOTOGRAPHY_CATEGORIES];
     return NextResponse.json({
       success: true,
       data,
-      categories: PHOTOGRAPHY_CATEGORIES,
+      categories: categoryPhotoTabs,
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err?.message || "Failed to load photographer portfolio." },
+      { error: err?.message || "Failed to load vendor portfolio." },
       { status: 500 }
     );
   }

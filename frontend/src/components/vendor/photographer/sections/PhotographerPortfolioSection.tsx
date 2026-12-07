@@ -17,6 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { PHOTOGRAPHY_CATEGORIES } from "@/lib/photographerData";
+import {
+  getRegistrationConfigForCategory,
+  resolveStep1CategoryKey,
+} from "@/lib/vendorRegistrationConfig";
 import type {
   PhotographerAlbumItem,
   PhotographerPhotoItem,
@@ -28,6 +32,8 @@ interface Props {
   photos: PhotographerPhotoItem[];
   albums: PhotographerAlbumItem[];
   videos: PhotographerVideoItem[];
+  categorySlug?: string;
+  categoryName?: string;
   onRefresh: () => Promise<void>;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
@@ -36,12 +42,22 @@ export function PhotographerPortfolioSection({
   photos,
   albums,
   videos,
+  categorySlug,
+  categoryName,
   onRefresh,
   showToast,
 }: Props) {
+  const categoryKey = resolveStep1CategoryKey(categorySlug, categoryName);
+  const catConfig = getRegistrationConfigForCategory(categoryKey);
+  const portfolioCategories =
+    catConfig?.portfolio?.photoCategories?.length > 0
+      ? catConfig.portfolio.photoCategories
+      : [...PHOTOGRAPHY_CATEGORIES];
+  const defaultCategoryTag = portfolioCategories[0] || "Showcase";
+
   const [subTab, setSubTab] = useState<"photos" | "albums" | "videos">("photos");
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
-  const [uploadCategory, setUploadCategory] = useState<string>("Wedding");
+  const [uploadCategory, setUploadCategory] = useState<string>(defaultCategoryTag);
   const [uploadAlbumId, setUploadAlbumId] = useState<string>("");
   const [uploadCaption, setUploadCaption] = useState("");
   const [uploadingPhotos, setUploadingPhotos] = useState(false);
@@ -49,7 +65,7 @@ export function PhotographerPortfolioSection({
   // Album creation
   const [albumTitle, setAlbumTitle] = useState("");
   const [albumLocation, setAlbumLocation] = useState("");
-  const [albumCategory, setAlbumCategory] = useState("Wedding");
+  const [albumCategory, setAlbumCategory] = useState(defaultCategoryTag);
   const [albumDescription, setAlbumDescription] = useState("");
   const [albumCoverMediaId, setAlbumCoverMediaId] = useState<string | null>(null);
   const [albumCoverPreview, setAlbumCoverPreview] = useState("");
@@ -411,7 +427,7 @@ export function PhotographerPortfolioSection({
                   onChange={(e) => setUploadCategory(e.target.value)}
                   className="w-full rounded-xl border border-[#E5DAC8] bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#26201D]"
                 >
-                  {PHOTOGRAPHY_CATEGORIES.map((cat) => (
+                  {portfolioCategories.map((cat) => (
                     <option key={cat} value={cat}>
                       {cat}
                     </option>
@@ -475,7 +491,7 @@ export function PhotographerPortfolioSection({
 
           {/* Filter Pills */}
           <div className="flex flex-wrap gap-2">
-            {["All", ...PHOTOGRAPHY_CATEGORIES].map((cat) => (
+            {["All", ...portfolioCategories].map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -655,7 +671,7 @@ export function PhotographerPortfolioSection({
                 onChange={(e) => setAlbumCategory(e.target.value)}
                 className="rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
               >
-                {PHOTOGRAPHY_CATEGORIES.map((c) => (
+                {portfolioCategories.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -821,7 +837,7 @@ export function PhotographerPortfolioSection({
                   onChange={(e) => setVideoCategory(e.target.value)}
                   className="flex-1 rounded-xl border border-[#E5DAC8] px-3 py-2 text-xs text-[#26201D]"
                 >
-                  {PHOTOGRAPHY_CATEGORIES.map((c) => (
+                  {portfolioCategories.map((c) => (
                     <option key={c} value={c}>
                       {c}
                     </option>
@@ -955,7 +971,7 @@ export function PhotographerPortfolioSection({
                   onChange={(e) => setEditPhotoCat(e.target.value)}
                   className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
                 >
-                  {PHOTOGRAPHY_CATEGORIES.map((c) => (
+                  {portfolioCategories.map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
@@ -1066,7 +1082,7 @@ export function PhotographerPortfolioSection({
                 onChange={(e) => setEditAlbCategory(e.target.value)}
                 className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
               >
-                {PHOTOGRAPHY_CATEGORIES.map((c) => (
+                {portfolioCategories.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
@@ -1138,7 +1154,7 @@ export function PhotographerPortfolioSection({
               onChange={(e) => setEditVidCat(e.target.value)}
               className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
             >
-              {PHOTOGRAPHY_CATEGORIES.map((c) => (
+              {portfolioCategories.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>

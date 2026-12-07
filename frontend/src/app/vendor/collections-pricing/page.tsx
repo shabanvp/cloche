@@ -1,3 +1,7 @@
-import VendorPackagesPage from "../packages/page";
+"use client";
 
-export default VendorPackagesPage;
+import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
+
+export default function VendorCollectionsPricingPage() {
+  return <UnifiedVendorDashboard initialTab="packages" />;
+}

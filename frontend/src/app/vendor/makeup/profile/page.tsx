@@ -1,5 +1,7 @@
-import VendorMakeupEditPage from "../edit/page";
+"use client";
 
-export default function VendorProfilePage() {
-  return <VendorMakeupEditPage />;
+import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
+
+export default function MakeupProfilePage() {
+  return <UnifiedVendorDashboard initialTab="profile" />;
 }

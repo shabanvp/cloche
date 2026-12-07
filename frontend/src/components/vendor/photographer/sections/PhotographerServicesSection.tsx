@@ -4,6 +4,10 @@ import { useState } from "react";
 import { Edit2, Loader2, Plus, Sparkles, Trash2, Upload } from "lucide-react";
 import { PHOTOGRAPHY_SERVICE_PRESETS } from "@/lib/photographerData";
 import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
+import {
+  getRegistrationConfigForCategory,
+  resolveStep1CategoryKey,
+} from "@/lib/vendorRegistrationConfig";
 import type { PhotographerServiceItem } from "../types";
 import { formatInr, uploadPhotographerAsset } from "../types";
 
@@ -23,9 +27,18 @@ export function PhotographerServicesSection({
   showToast,
 }: Props) {
   const portalMeta = getVendorPortalCategoryMeta(categorySlug, categoryName);
+  const categoryKey = resolveStep1CategoryKey(categorySlug, categoryName);
+  const catConfig = getRegistrationConfigForCategory(categoryKey);
   const servicePresets = portalMeta.isPhotographyCategory
     ? PHOTOGRAPHY_SERVICE_PRESETS
-    : portalMeta.servicePresets;
+    : catConfig.servicesAndPricing.serviceOptions.length > 0
+      ? catConfig.servicesAndPricing.serviceOptions.map((opt, idx) => ({
+          key: `${categoryKey}_${idx}`,
+          name: opt.label,
+          description: `${portalMeta.categoryLabel}: ${opt.label}`,
+          priceUnit: categoryKey === "caterer" ? "per plate" : "per event",
+        }))
+      : portalMeta.servicePresets;
   const [editing, setEditing] = useState<PhotographerServiceItem | null>(null);
   const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");

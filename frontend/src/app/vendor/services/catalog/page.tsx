@@ -1,5 +1,7 @@
-import { redirect } from "next/navigation";
+"use client";
 
-export default function VendorServicesCatalogRoute() {
-  redirect("/vendor/services?tab=catalog");
+import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
+
+export default function VendorServicesCatalogPage() {
+  return <UnifiedVendorDashboard initialTab="packages" />;
 }

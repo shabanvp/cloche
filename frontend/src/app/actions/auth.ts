@@ -367,17 +367,27 @@ export async function login(formData: FormData) {
         sbToken: authResult?.session?.access_token,
       });
       if (resolvedVendor.vendor) {
+        const vStatus = String(resolvedVendor.vendor.status || "").toLowerCase().trim();
         const stage = String(resolvedVendor.vendor.onboarding_stage || "");
-        const pubStatus = String(resolvedVendor.vendor.publication_status || "");
+        const pubStatus = String(resolvedVendor.vendor.publication_status || "").toLowerCase().trim();
+
+        if (vStatus === "suspended" || pubStatus === "suspended") {
+          return { success: false, error: "Your vendor account has been suspended. Please contact customer support." };
+        }
+        if (vStatus === "rejected" || pubStatus === "rejected") {
+          return { success: false, error: "Your vendor application was not approved. Please contact CLOCHE support for further information." };
+        }
+
         const catResolved = resolvedVendor.resolvedCategory.categorySlug
           ? resolvedVendor.resolvedCategory
           : resolveVendorCategoryAndDashboard(resolvedVendor.vendor);
         vendorCategorySlug = catResolved.categorySlug;
-        if (
-          (stage.startsWith("wizard_step_") && pubStatus === "draft") ||
-          (stage === "submitted_for_review" && pubStatus === "under_review")
-        ) {
+
+        const isApproved = vStatus === "active" || vStatus === "approved" || pubStatus === "published";
+        if (stage.startsWith("wizard_step_") && pubStatus === "draft" && !isApproved) {
           redirectTo = "/vendor/register";
+        } else if (!isApproved) {
+          redirectTo = "/vendor/dashboard?status=pending";
         } else {
           redirectTo = catResolved.dashboardRoute || "/vendor/dashboard";
         }

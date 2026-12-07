@@ -6,6 +6,10 @@ import {
   getVendorPortalCategoryMeta,
   getVendorStorefrontPreviewHref,
 } from "@/lib/vendorPortalMeta";
+import {
+  getRegistrationConfigForCategory,
+  resolveStep1CategoryKey,
+} from "@/lib/vendorRegistrationConfig";
 import type { PhotographerProfileData } from "../types";
 import { uploadPhotographerAsset } from "../types";
 
@@ -16,6 +20,11 @@ interface Props {
 }
 
 export function PhotographerProfileSection({ profile, onRefresh, showToast }: Props) {
+  const categoryKey =
+    profile?.categoryKey ||
+    resolveStep1CategoryKey(profile?.categorySlug, profile?.categoryName);
+  const catConfig = getRegistrationConfigForCategory(categoryKey);
+
   const [form, setForm] = useState({
     businessName: profile?.businessName || "",
     ownerName: profile?.ownerName || "",
@@ -24,6 +33,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
     about: profile?.about || "",
     experienceYears: profile?.experienceYears != null ? String(profile.experienceYears) : "",
     startingPrice: profile?.startingPrice != null ? String(profile.startingPrice) : "",
+    pricingNotes: profile?.pricingNotes || "",
     city: profile?.city || "",
     state: profile?.state || "",
     pincode: profile?.pincode || "",
@@ -43,11 +53,46 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
     albumPages: profile?.albumPages != null ? String(profile.albumPages) : "",
     styles: (profile?.styles || []).join(", "),
     equipment: (profile?.equipment || []).join(", "),
+    specializations: profile?.specializations || [],
+    customAttributes: (profile?.customAttributes || {}) as Record<string, any>,
     logoMediaId: profile?.logoMediaId || null,
     logoUrl: profile?.logoUrl || "",
     coverMediaId: profile?.coverMediaId || null,
     coverUrl: profile?.coverUrl || "",
   });
+
+  const updateCustomAttr = (key: string, value: any) => {
+    setForm((prev) => ({
+      ...prev,
+      customAttributes: {
+        ...(prev.customAttributes || {}),
+        [key]: value,
+      },
+    }));
+  };
+
+  const toggleCapabilityOption = (targetKey: string, option: string) => {
+    setForm((prev) => {
+      if (targetKey === "specialties") {
+        const cur = prev.specializations || [];
+        const exists = cur.includes(option);
+        return {
+          ...prev,
+          specializations: exists ? cur.filter((x) => x !== option) : [...cur, option],
+        };
+      }
+      const attrs = prev.customAttributes || {};
+      const cur = Array.isArray(attrs[targetKey]) ? attrs[targetKey] : [];
+      const exists = cur.includes(option);
+      return {
+        ...prev,
+        customAttributes: {
+          ...attrs,
+          [targetKey]: exists ? cur.filter((x: string) => x !== option) : [...cur, option],
+        },
+      };
+    });
+  };
 
   const [saving, setSaving] = useState(false);
   const [uploadingKind, setUploadingKind] = useState<"logo" | "cover" | null>(null);
@@ -88,8 +133,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
         publicationStatus === "draft"
           ? "Saved as Draft (hidden from public listings)"
           : publicationStatus === "published"
-            ? "Photographer profile published live!"
-            : "Studio profile updated successfully",
+            ? `${portalMeta.categoryLabel} profile published live!`
+            : `${portalMeta.categoryLabel} profile updated successfully`,
         "success"
       );
     } catch (err: any) {
@@ -429,6 +474,183 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
         </div>
       </div>
 
+      {/* Category-Specific Business Attributes (Dynamic from Registration Schema) */}
+      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
+              {catConfig.displayName} Specific Details & Capabilities
+            </h3>
+            <p className="text-xs text-[#7A6F67] mt-0.5">
+              Fields collected during registration — edits synchronize directly to your live storefront
+            </p>
+          </div>
+          <span className="inline-flex rounded-full bg-[#0F4C45]/10 px-3 py-1 text-[11px] font-semibold text-[#0F4C45]">
+            {catConfig.displayName}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className={labelCls}>
+              {catConfig.businessDetails.leadPersonLabel || "Owner / Primary Lead"}
+            </label>
+            <input
+              type="text"
+              value={String(form.customAttributes?.leadPersonName ?? form.ownerName ?? "")}
+              onChange={(e) => updateCustomAttr("leadPersonName", e.target.value)}
+              placeholder={
+                catConfig.businessDetails.leadPersonPlaceholder ||
+                `Primary ${catConfig.businessDetails.leadPersonLabel || "Lead"}`
+              }
+              className={inputCls}
+            />
+          </div>
+          <div>
+            <label className={labelCls}>Pricing Notes & Policy Summary</label>
+            <input
+              type="text"
+              value={form.pricingNotes}
+              onChange={(e) => setForm({ ...form, pricingNotes: e.target.value })}
+              placeholder={catConfig.servicesAndPricing.pricingNotesPlaceholder}
+              className={inputCls}
+            />
+          </div>
+        </div>
+
+        {catConfig.businessDetails.detailSections.map((section) => (
+          <div key={section.id || section.title} className="space-y-3 pt-2 border-t border-[#F0EAE0]">
+            <div>
+              <h4 className="text-sm font-semibold text-[#2B2523]">{section.title}</h4>
+              {section.subtitle && (
+                <p className="text-xs text-[#7A6F67]">{section.subtitle}</p>
+              )}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {section.fields.map((field) => {
+                const val = form.customAttributes?.[field.id];
+                if (field.type === "select") {
+                  return (
+                    <div key={field.id}>
+                      <label className={labelCls}>{field.label}</label>
+                      <select
+                        value={String(val ?? "")}
+                        onChange={(e) => updateCustomAttr(field.id, e.target.value)}
+                        className={inputCls}
+                      >
+                        <option value="">Select {field.label}</option>
+                        {(field.options || []).map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  );
+                }
+                if (field.type === "textarea") {
+                  return (
+                    <div key={field.id} className="md:col-span-2">
+                      <label className={labelCls}>{field.label}</label>
+                      <textarea
+                        rows={2}
+                        value={String(val ?? "")}
+                        onChange={(e) => updateCustomAttr(field.id, e.target.value)}
+                        placeholder={field.placeholder}
+                        className={inputCls}
+                      />
+                    </div>
+                  );
+                }
+                return (
+                  <div key={field.id}>
+                    <label className={labelCls}>{field.label}</label>
+                    <input
+                      type={field.type === "number" ? "number" : "text"}
+                      value={String(val ?? "")}
+                      onChange={(e) => updateCustomAttr(field.id, e.target.value)}
+                      placeholder={field.placeholder}
+                      className={inputCls}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+
+        {(catConfig.servicesAndPricing.rateGuideFields || []).length > 0 && (
+          <div className="space-y-3 pt-2 border-t border-[#F0EAE0]">
+            <h4 className="text-sm font-semibold text-[#2B2523]">
+              {catConfig.displayName} Rate Guide & Estimates
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {(catConfig.servicesAndPricing.rateGuideFields || []).map((rf) => (
+                <div key={rf.id}>
+                  <label className={labelCls}>{rf.label}</label>
+                  {rf.type === "select" ? (
+                    <select
+                      value={String(form.customAttributes?.[rf.id] ?? "")}
+                      onChange={(e) => updateCustomAttr(rf.id, e.target.value)}
+                      className={inputCls}
+                    >
+                      <option value="">Select {rf.label}</option>
+                      {(rf.options || []).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      type={rf.type === "number" ? "number" : "text"}
+                      value={String(form.customAttributes?.[rf.id] ?? "")}
+                      onChange={(e) => updateCustomAttr(rf.id, e.target.value)}
+                      placeholder={rf.placeholder}
+                      className={inputCls}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {catConfig.businessDetails.capabilityGroups.map((group) => {
+          const activeList: string[] =
+            group.id === "specialties"
+              ? form.specializations
+              : Array.isArray(form.customAttributes?.[group.id])
+                ? form.customAttributes[group.id]
+                : [];
+
+          return (
+            <div key={group.id || group.title} className="space-y-2.5 pt-2 border-t border-[#F0EAE0]">
+              <h4 className="text-sm font-semibold text-[#2B2523]">{group.title}</h4>
+              <div className="flex flex-wrap gap-2">
+                {group.options.map((opt) => {
+                  const selected = activeList.includes(opt);
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => toggleCapabilityOption(group.id, opt)}
+                      className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
+                        selected
+                          ? "bg-[#0F4C45] text-white border-[#0F4C45]"
+                          : "bg-[#FAF7F2] text-[#4A3F3A] border-[#E6DDD0] hover:border-[#C8A96A]"
+                      }`}
+                    >
+                      {selected ? `✓ ${opt}` : opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* Photography Capabilities (only shown for Photography / Videography categories) */}
       {portalMeta.isPhotographyCategory && (
         <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
@@ -508,7 +730,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           type="button"
           disabled={saving}
           onClick={() => handleSave()}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#2B2523] px-6 py-3 text-sm font-semibold text-white hover:bg-[#3E3532] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0C3D38] disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           Save Business Profile

@@ -1,11 +1,75 @@
+import { createHash } from "crypto";
 import {
   fetchPublicVendorProfileFromDb,
   getSupabaseConfig,
   recalculateVendorRatingInDb,
   supabaseFetch,
 } from "@/lib/supabase";
-import { isPhotographerCategory, type PhotographerAuthContext } from "@/lib/photographerAuth";
+import {
+  getVendorApprovalGateStatus,
+  isPhotographerCategory,
+  type PhotographerAuthContext,
+} from "@/lib/photographerAuth";
 import { resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
+import {
+  getCategoryCardByKey,
+  resolveStep1CategoryKey,
+  type Step1CategoryKey,
+  type VendorRegistrationDraft,
+} from "@/lib/vendorRegistrationConfig";
+import {
+  buildCategoryExtensionWrite,
+  buildPackagePersistenceFields,
+  buildVersionSectionPayloads,
+} from "@/lib/vendorCategorySync";
+
+function getTypedDetailTableForCategory(categoryKey: Step1CategoryKey): string | null {
+  switch (categoryKey) {
+    case "venue":
+      return "venue_details";
+    case "photographer":
+    case "videographer":
+      return "photographer_details";
+    case "makeup":
+      return "makeup_details";
+    case "caterer":
+      return "catering_details";
+    case "decorator":
+    case "wedding_planner":
+      return "decorator_details";
+    case "bridal_groom_studio":
+      return "bridal_wear_details";
+    case "jewellery":
+      return "jewellery_details";
+    case "mehendi":
+      return "mehndi_details";
+    case "invitation":
+      return "invitation_details";
+    default:
+      return null;
+  }
+}
+
+async function upsertTypedCategoryDetailRow(
+  table: string,
+  vendorId: string,
+  payload: Record<string, any>
+) {
+  const { data: existing } = await supabaseFetch<any[]>(
+    `${table}?vendor_id=eq.${encodeURIComponent(vendorId)}&select=vendor_id&limit=1`
+  ).catch(() => ({ data: [] as any[] }));
+  if (Array.isArray(existing) && existing.length > 0) {
+    const res = await supabaseFetch(`${table}?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    }).catch(() => null);
+    return res;
+  }
+  return supabaseFetch(table, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }).catch(() => null);
+}
 
 export async function resolvePhotographerVendorByIdentifier(identifier: string) {
   const { data: profile } = await fetchPublicVendorProfileFromDb(identifier, {
@@ -144,6 +208,8 @@ export interface PhotographerPackageExtra {
   albumDetails?: string;
   videoDetails?: string;
   imageUrl?: string | null;
+  details?: Record<string, string | boolean>;
+  catalogItemId?: string | null;
 }
 
 export interface CustomerQuestionRecord {
@@ -173,6 +239,7 @@ export interface PhotographerBasicInfoMeta {
   specializations?: string[];
   contactName?: string;
   whatsapp?: string;
+  pricingNotes?: string;
 }
 
 export interface ReviewReportRecord {
@@ -388,11 +455,12 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     { data: contactRows },
     { data: addressRows },
     { data: socialRows },
-    { data: detailRows },
+    { data: catTemplateRows },
     basicMeta,
+    categoryDetailsSection,
   ] = await Promise.all([
     supabaseFetch<any[]>(
-      `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,profile_completion_percentage,is_verified,vendor_categories(id,name,slug)&limit=1`
+      `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,profile_completion_percentage,is_verified,service_areas,experience_years,working_hours,vendor_categories(id,name,slug)&limit=1`
     ),
     supabaseFetch<any[]>(
       `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
@@ -407,9 +475,10 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
       `vendor_social_links?vendor_id=eq.${encodeURIComponent(vendorId)}`
     ),
     supabaseFetch<any[]>(
-      `photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
-    ),
+      `category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+    ).catch(() => ({ data: [] as any[] })),
     readVersionSection<PhotographerBasicInfoMeta>(vendorId, "basic_info"),
+    readVersionSection<Record<string, any>>(vendorId, "category_details"),
   ]);
 
   const vendor = Array.isArray(vendorRows) ? vendorRows[0] : null;
@@ -424,16 +493,30 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
   const profile = Array.isArray(profileRows) ? profileRows[0] : null;
   const primaryContact = Array.isArray(contactRows) ? contactRows[0] : null;
   const address = Array.isArray(addressRows) ? addressRows[0] : null;
-  const details = Array.isArray(detailRows) ? detailRows[0] : null;
+  const catTemplate = Array.isArray(catTemplateRows) ? catTemplateRows[0] : null;
 
-  let userRow: any = null;
+  const resolvedCategory = resolveVendorCategoryAndDashboard(vendor);
+  const categorySlug = resolvedCategory.categorySlug || context?.categorySlug || "vendors";
+  const categoryName = resolvedCategory.categoryName || context?.categoryName || "Vendor Partner";
+  const categoryKey = resolveStep1CategoryKey(categorySlug, categoryName);
+  const extTable = getTypedDetailTableForCategory(categoryKey);
+
   const userId = vendor?.user_id || context?.userId;
-  if (userId) {
-    const { data: uRows } = await supabaseFetch<any[]>(
-      `users?id=eq.${encodeURIComponent(userId)}&select=id,email,full_name,name,phone&limit=1`
-    );
-    userRow = Array.isArray(uRows) ? uRows[0] : null;
-  }
+  const [{ data: uRows }, { data: detailRows }] = await Promise.all([
+    userId
+      ? supabaseFetch<any[]>(
+          `users?id=eq.${encodeURIComponent(userId)}&select=id,email,full_name,name,phone&limit=1`
+        )
+      : Promise.resolve({ data: [] as any[] }),
+    extTable
+      ? supabaseFetch<any[]>(
+          `${extTable}?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+        ).catch(() => ({ data: [] as any[] }))
+      : Promise.resolve({ data: [] as any[] }),
+  ]);
+
+  const userRow = Array.isArray(uRows) ? uRows[0] : null;
+  const details = Array.isArray(detailRows) ? detailRows[0] : null;
 
   // Resolve logo and cover media URLs
   const mediaIds = [profile?.logo_media_id, profile?.cover_media_id].filter(Boolean);
@@ -462,17 +545,108 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     }
   }
 
-  const resolvedCategory = resolveVendorCategoryAndDashboard(vendor);
-  const categorySlug = resolvedCategory.categorySlug || context?.categorySlug || "vendors";
-  const categoryName = resolvedCategory.categoryName || context?.categoryName || "Vendor Partner";
+  const templatePayload =
+    catTemplate?.custom_attributes && typeof catTemplate.custom_attributes === "object"
+      ? catTemplate.custom_attributes
+      : {};
+  const regDraft =
+    templatePayload.registrationDraft && typeof templatePayload.registrationDraft === "object"
+      ? templatePayload.registrationDraft
+      : {};
+  const versionCategoryDetails =
+    categoryDetailsSection?.categoryDetails && typeof categoryDetailsSection.categoryDetails === "object"
+      ? categoryDetailsSection.categoryDetails
+      : {};
+
+  // Build unified category customAttributes across registrationDraft, category_details, and typed legacy *_details
+  const legacyBackfill: Record<string, any> = {};
+  if (details) {
+    if (details.max_capacity != null) legacyBackfill.maxCapacity = String(details.max_capacity);
+    if (details.guest_rooms != null) legacyBackfill.roomsCount = String(details.guest_rooms);
+    if (details.veg_plate_price != null) legacyBackfill.vegPlatePrice = String(details.veg_plate_price);
+    if (details.non_veg_plate_price != null) legacyBackfill.nonVegPlatePrice = String(details.non_veg_plate_price);
+    if (details.veg_per_plate != null) legacyBackfill.vegPerPlate = String(details.veg_per_plate);
+    if (details.non_veg_per_plate != null) legacyBackfill.nonVegPerPlate = String(details.non_veg_per_plate);
+    if (details.min_order_quantity != null && categoryKey === "caterer") {
+      legacyBackfill.minGuestOrder = String(details.min_order_quantity);
+    }
+    if (details.max_order_quantity != null && categoryKey === "caterer") {
+      legacyBackfill.maxGuestCapacity = String(details.max_order_quantity);
+    }
+    if (details.min_order_quantity != null && categoryKey === "invitation") {
+      legacyBackfill.minOrderQty = String(details.min_order_quantity);
+    }
+    if (details.parking_capacity != null) legacyBackfill.parkingCapacity = String(details.parking_capacity);
+    if (details.decor_policy) legacyBackfill.outsideDecoratorPolicy = String(details.decor_policy);
+    if (details.delivery_days != null) legacyBackfill.deliveryTimeline = `${details.delivery_days} Days`;
+    if (details.album_pages != null) legacyBackfill.albumSheets = String(details.album_pages);
+    if (Array.isArray(details.brands_used) && details.brands_used.length > 0) {
+      legacyBackfill.brandsUsed = details.brands_used.join(", ");
+    }
+    if (details.studio_available !== undefined) {
+      legacyBackfill.studioOrFreelance = details.studio_available ? "Studio & On-Location" : "Freelance / On-Location";
+    }
+    if (details.trial_available !== undefined) {
+      legacyBackfill.trialAvailable = details.trial_available ? "Yes, Paid / Complimentary Trial" : "No";
+    }
+    if (details.lead_time_days != null) legacyBackfill.decorLeadTime = `${details.lead_time_days} Days`;
+    if (details.guest_capacity_per_hour != null) legacyBackfill.dailyArtistCapacity = String(details.guest_capacity_per_hour);
+  }
+
+  const customAttributes: Record<string, any> = {
+    ...legacyBackfill,
+    ...(typeof versionCategoryDetails.full_attributes === "object" && versionCategoryDetails.full_attributes
+      ? versionCategoryDetails.full_attributes
+      : {}),
+    ...(typeof templatePayload.customAttributes === "object" && templatePayload.customAttributes
+      ? templatePayload.customAttributes
+      : {}),
+    ...(typeof regDraft.customAttributes === "object" && regDraft.customAttributes
+      ? regDraft.customAttributes
+      : {}),
+  };
+
+  const rawServiceAreas = String(vendor?.service_areas || regDraft.serviceArea || "").trim();
+  const parsedServiceAreas = rawServiceAreas
+    ? rawServiceAreas.split(",").map((s) => s.trim()).filter(Boolean)
+    : [];
+  const areasServed =
+    Array.isArray(basicMeta.areasServed) && basicMeta.areasServed.length > 0
+      ? basicMeta.areasServed
+      : parsedServiceAreas;
+
+  const specializations =
+    Array.isArray(basicMeta.specializations) && basicMeta.specializations.length > 0
+      ? basicMeta.specializations
+      : Array.isArray(regDraft.specialties) && regDraft.specialties.length > 0
+        ? regDraft.specialties
+        : Array.isArray(versionCategoryDetails.specialties)
+          ? versionCategoryDetails.specialties
+          : [];
+
+  const expYears =
+    basicMeta.experienceYears ??
+    (vendor?.experience_years ? Number(vendor.experience_years) || null : null) ??
+    (regDraft.yearsExperience ? Number(regDraft.yearsExperience) || null : null);
 
   const ownerName =
     basicMeta.ownerName ||
+    customAttributes.leadPersonName ||
     userRow?.full_name ||
     userRow?.name ||
     primaryContact?.contact_name ||
     context?.ownerName ||
     categoryName;
+
+  const logoUrl =
+    (profile?.logo_media_id ? mediaMap.get(profile.logo_media_id) : "") ||
+    profile?.logo_url ||
+    "";
+  const coverUrl =
+    (profile?.cover_media_id ? mediaMap.get(profile.cover_media_id) : "") ||
+    profile?.cover_image ||
+    regDraft?.coverPhoto?.url ||
+    "";
 
   return {
     vendorId,
@@ -480,26 +654,34 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     status: vendor?.status || "pending",
     publicationStatus: vendor?.publication_status || "draft",
     isVerified: Boolean(vendor?.is_verified),
+    profileCompletionPercentage: Number(vendor?.profile_completion_percentage ?? 0),
     categorySlug,
     categoryName,
-    businessName: profile?.business_name || context?.businessName || "",
+    categoryKey,
+    businessName: profile?.business_name || regDraft?.businessName || context?.businessName || "",
     slug: profile?.slug || context?.slug || vendorId,
     ownerName,
-    tagline: profile?.tagline || "",
+    tagline: profile?.tagline || regDraft?.profileTitle || "",
     intro: basicMeta.intro || "",
-    about: profile?.about || "",
-    experienceYears: basicMeta.experienceYears ?? null,
-    startingPrice: profile?.starting_price != null ? Number(profile.starting_price) : null,
+    about: profile?.about || regDraft?.businessDescription || "",
+    experienceYears: expYears,
+    startingPrice:
+      profile?.starting_price != null
+        ? Number(profile.starting_price)
+        : regDraft?.startingPrice
+          ? Number(regDraft.startingPrice) || null
+          : null,
+    pricingNotes: basicMeta.pricingNotes || regDraft?.pricingNotes || versionCategoryDetails.pricing_notes || "",
     logoMediaId: profile?.logo_media_id || null,
-    logoUrl: profile?.logo_media_id ? mediaMap.get(profile.logo_media_id) || "" : "",
+    logoUrl,
     coverMediaId: profile?.cover_media_id || null,
-    coverUrl: profile?.cover_media_id ? mediaMap.get(profile.cover_media_id) || "" : "",
+    coverUrl,
     city: profile?.city || address?.city || "",
     state: profile?.state || address?.state || "",
     pincode: profile?.pincode || address?.pincode || "",
     addressLine1: address?.address_line1 || "",
     addressLine2: address?.address_line2 || "",
-    areasServed: Array.isArray(basicMeta.areasServed) ? basicMeta.areasServed : [],
+    areasServed,
     phone: primaryContact?.phone || userRow?.phone || "",
     whatsapp: primaryContact?.whatsapp || basicMeta.whatsapp || primaryContact?.phone || "",
     email: primaryContact?.email || userRow?.email || "",
@@ -507,14 +689,25 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
     website: socials.website,
     youtube: socials.youtube,
     facebook: socials.facebook,
-    candidPhotography: details ? Boolean(details.candid_photography) : true,
-    cinematicVideo: details ? Boolean(details.cinematic_video) : true,
+    candidPhotography:
+      details && categoryKey in { photographer: 1, videographer: 1 }
+        ? Boolean(details.candid_photography)
+        : true,
+    cinematicVideo:
+      details && categoryKey in { photographer: 1, videographer: 1 }
+        ? Boolean(details.cinematic_video)
+        : categoryKey === "videographer",
     droneCoverage: details ? Boolean(details.drone_coverage) : false,
     deliveryDays: details?.delivery_days ?? 30,
     albumPages: details?.album_pages ?? null,
     equipment: Array.isArray(basicMeta.equipment) ? basicMeta.equipment : [],
     styles: Array.isArray(basicMeta.styles) ? basicMeta.styles : [],
-    specializations: Array.isArray(basicMeta.specializations) ? basicMeta.specializations : [],
+    specializations,
+    customAttributes,
+    categoryDetails: {
+      ...versionCategoryDetails,
+      ...(details || {}),
+    },
     rating: Number(profile?.rating || 0),
     reviewCount: Number(profile?.review_count || 0),
   };
@@ -561,6 +754,8 @@ export async function savePhotographerProfile(
   const { vendorId, userId } = context;
 
   const current = await getPhotographerProfile(vendorId, context);
+  const categoryKey: Step1CategoryKey =
+    current.categoryKey || resolveStep1CategoryKey(current.categorySlug, current.categoryName);
 
   const nextBusinessName =
     typeof body.businessName === "string" ? body.businessName.trim() : current.businessName;
@@ -584,6 +779,13 @@ export async function savePhotographerProfile(
   }
 
   // Update vendor_profiles
+  const startingPriceNum =
+    body.startingPrice !== undefined
+      ? body.startingPrice === null || body.startingPrice === ""
+        ? null
+        : Number(body.startingPrice)
+      : current.startingPrice;
+
   const profilePatch: Record<string, any> = {
     business_name: nextBusinessName,
     tagline: typeof body.tagline === "string" ? body.tagline.trim() : current.tagline,
@@ -591,12 +793,7 @@ export async function savePhotographerProfile(
     city: typeof body.city === "string" ? body.city.trim() || current.city || "India" : current.city,
     state: typeof body.state === "string" ? body.state.trim() || current.state || "India" : current.state,
     pincode: typeof body.pincode === "string" ? body.pincode.trim() : current.pincode,
-    starting_price:
-      body.startingPrice !== undefined
-        ? body.startingPrice === null || body.startingPrice === ""
-          ? null
-          : Number(body.startingPrice)
-        : current.startingPrice,
+    starting_price: startingPriceNum,
     updated_at: new Date().toISOString(),
   };
 
@@ -606,11 +803,48 @@ export async function savePhotographerProfile(
   if (body.coverMediaId !== undefined) {
     profilePatch.cover_media_id = body.coverMediaId || null;
   }
+  if (typeof body.logoUrl === "string" && body.logoUrl.trim()) {
+    profilePatch.logo_url = body.logoUrl.trim();
+  }
+  if (typeof body.coverUrl === "string" && body.coverUrl.trim()) {
+    profilePatch.cover_image = body.coverUrl.trim();
+  }
 
   await supabaseFetch(`vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
     method: "PATCH",
     body: JSON.stringify(profilePatch),
   });
+
+  const parseList = (v: any, fallback: string[]) => {
+    if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean);
+    if (typeof v === "string") {
+      return v
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+    }
+    return fallback;
+  };
+
+  const nextAreasServed = parseList(body.areasServed, current.areasServed);
+  const nextEquipment = parseList(body.equipment, current.equipment);
+  const nextStyles = parseList(body.styles, current.styles);
+  const nextSpecializations = parseList(body.specializations, current.specializations);
+  const nextExpYears =
+    body.experienceYears !== undefined
+      ? body.experienceYears === "" || body.experienceYears === null
+        ? null
+        : Math.max(0, Number(body.experienceYears))
+      : current.experienceYears;
+
+  await supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
+    method: "PATCH",
+    body: JSON.stringify({
+      service_areas: nextAreasServed.join(", "),
+      ...(nextExpYears != null ? { experience_years: String(nextExpYears) } : {}),
+      updated_at: new Date().toISOString(),
+    }),
+  }).catch(() => null);
 
   // Upsert vendor_contacts primary
   const phoneVal = typeof body.phone === "string" ? body.phone.trim() : current.phone;
@@ -701,7 +935,16 @@ export async function savePhotographerProfile(
     });
   }
 
-  // Upsert photographer_details
+  // Merge category-specific customAttributes
+  const incomingCustomAttrs =
+    body.customAttributes && typeof body.customAttributes === "object" ? body.customAttributes : {};
+  const mergedCustomAttrs: Record<string, any> = {
+    ...(current.customAttributes || {}),
+    ...incomingCustomAttrs,
+    leadPersonName: incomingCustomAttrs.leadPersonName ?? current.customAttributes?.leadPersonName ?? nextOwnerName,
+  };
+
+  // Upsert category-specific typed extension table (*_details)
   const candidPhotography =
     body.candidPhotography !== undefined ? Boolean(body.candidPhotography) : current.candidPhotography;
   const cinematicVideo =
@@ -719,49 +962,153 @@ export async function savePhotographerProfile(
         : Number(body.albumPages)
       : current.albumPages;
 
-  if (isPhotographerCategory(current.categorySlug) || isPhotographerCategory(current.categoryName)) {
-    const { data: existingDet } = await supabaseFetch<any[]>(
-      `photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}&select=vendor_id&limit=1`
-    );
-    if (Array.isArray(existingDet) && existingDet.length > 0) {
-      await supabaseFetch(`photographer_details?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          candid_photography: candidPhotography,
-          cinematic_video: cinematicVideo,
-          drone_coverage: droneCoverage,
-          delivery_days: deliveryDays,
-          album_pages: albumPages,
-          updated_at: new Date().toISOString(),
-        }),
-      });
-    } else {
-      await supabaseFetch("photographer_details", {
-        method: "POST",
-        body: JSON.stringify({
-          vendor_id: vendorId,
-          candid_photography: candidPhotography,
-          cinematic_video: cinematicVideo,
-          drone_coverage: droneCoverage,
-          delivery_days: deliveryDays,
-          album_pages: albumPages,
-        }),
-      });
+  if (isPhotographerCategory(current.categorySlug) || isPhotographerCategory(current.categoryName) || categoryKey === "videographer") {
+    await upsertTypedCategoryDetailRow("photographer_details", vendorId, {
+      vendor_id: vendorId,
+      candid_photography: candidPhotography,
+      cinematic_video: cinematicVideo,
+      drone_coverage: droneCoverage,
+      delivery_days: deliveryDays,
+      album_pages: albumPages,
+      updated_at: new Date().toISOString(),
+    });
+  } else {
+    const [{ data: activeSvcRows }, existingDraftSection] = await Promise.all([
+      supabaseFetch<any[]>(
+        `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=name`
+      ).catch(() => ({ data: [] as any[] })),
+      supabaseFetch<any[]>(
+        `category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+      ).catch(() => ({ data: [] as any[] })),
+    ]);
+
+    const regDraftExisting =
+      Array.isArray(existingDraftSection.data) && existingDraftSection.data[0]?.custom_attributes?.registrationDraft
+        ? existingDraftSection.data[0].custom_attributes.registrationDraft
+        : {};
+
+    const synthDraft: VendorRegistrationDraft = {
+      vendorId,
+      categoryKey,
+      businessName: nextBusinessName,
+      profileTitle: profilePatch.tagline,
+      businessDescription: profilePatch.about,
+      location: [profilePatch.city, profilePatch.state].filter(Boolean).join(", "),
+      serviceArea: nextAreasServed.join(", "),
+      yearsExperience: nextExpYears != null ? String(nextExpYears) : "",
+      specialties: nextSpecializations,
+      customAttributes: mergedCustomAttrs,
+      servicesOffered: Array.isArray(activeSvcRows)
+        ? activeSvcRows.map((s) => String(s.name || "")).filter(Boolean)
+        : regDraftExisting.servicesOffered || [],
+      startingPrice: startingPriceNum != null ? String(startingPriceNum) : "",
+      pricingNotes:
+        typeof body.pricingNotes === "string"
+          ? body.pricingNotes.trim()
+          : regDraftExisting.pricingNotes || current.pricingNotes || "",
+      packages: Array.isArray(regDraftExisting.packages) ? regDraftExisting.packages : [],
+      coverPhoto: regDraftExisting.coverPhoto || null,
+      galleryPhotos: Array.isArray(regDraftExisting.galleryPhotos) ? regDraftExisting.galleryPhotos : [],
+      videoLink: regDraftExisting.videoLink || "",
+      businessProof: regDraftExisting.businessProof || null,
+      ownerIdProof: regDraftExisting.ownerIdProof || null,
+      acceptedTerms: true,
+      currentStep: 7,
+      applicationStatus: "pending_approval",
+    };
+
+    const typedWrite = buildCategoryExtensionWrite(vendorId, categoryKey, synthDraft, startingPriceNum);
+    if (typedWrite) {
+      await upsertTypedCategoryDetailRow(typedWrite.table, vendorId, typedWrite.payload);
     }
   }
 
-  // Save extended studio info into basic_info version section
-  const parseList = (v: any, fallback: string[]) => {
-    if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean);
-    if (typeof v === "string") {
-      return v
-        .split(",")
-        .map((x) => x.trim())
-        .filter(Boolean);
-    }
-    return fallback;
+  // Persist category_extension_template custom_attributes + sync registrationDraft
+  const { data: catTplRows } = await supabaseFetch<any[]>(
+    `category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+  ).catch(() => ({ data: [] as any[] }));
+  const existingTpl = Array.isArray(catTplRows) ? catTplRows[0] : null;
+  const existingTplAttrs =
+    existingTpl?.custom_attributes && typeof existingTpl.custom_attributes === "object"
+      ? existingTpl.custom_attributes
+      : {};
+  const existingRegDraft =
+    existingTplAttrs.registrationDraft && typeof existingTplAttrs.registrationDraft === "object"
+      ? existingTplAttrs.registrationDraft
+      : {};
+
+  const updatedRegDraft = {
+    ...existingRegDraft,
+    vendorId,
+    categoryKey,
+    businessName: nextBusinessName,
+    profileTitle: profilePatch.tagline,
+    businessDescription: profilePatch.about,
+    location: [profilePatch.city, profilePatch.state].filter(Boolean).join(", "),
+    serviceArea: nextAreasServed.join(", "),
+    yearsExperience: nextExpYears != null ? String(nextExpYears) : existingRegDraft.yearsExperience || "",
+    specialties: nextSpecializations,
+    customAttributes: mergedCustomAttrs,
+    startingPrice: startingPriceNum != null ? String(startingPriceNum) : existingRegDraft.startingPrice || "",
+    pricingNotes:
+      typeof body.pricingNotes === "string"
+        ? body.pricingNotes.trim()
+        : existingRegDraft.pricingNotes || current.pricingNotes || "",
   };
 
+  const nextTplCustomAttrs = {
+    ...existingTplAttrs,
+    categoryKey,
+    specialties: nextSpecializations,
+    customAttributes: mergedCustomAttrs,
+    registrationDraft: updatedRegDraft,
+  };
+
+  if (existingTpl?.vendor_id) {
+    await supabaseFetch(`category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        custom_attributes: nextTplCustomAttrs,
+        updated_at: new Date().toISOString(),
+      }),
+    }).catch(() => null);
+  } else {
+    await supabaseFetch("category_extension_template", {
+      method: "POST",
+      body: JSON.stringify({
+        vendor_id: vendorId,
+        custom_attributes: nextTplCustomAttrs,
+      }),
+    }).catch(() => null);
+  }
+
+  // Sync category_details section in vendor_profile_versions so public storefront gets fresh category attributes
+  const existingCatDetailsPayload = await readVersionSection<Record<string, any>>(vendorId, "category_details");
+  const { categoryDetailsSection } = buildVersionSectionPayloads(categoryKey, updatedRegDraft as any, []);
+  await replaceVersionSection(
+    vendorId,
+    "category_details",
+    {
+      ...existingCatDetailsPayload,
+      profile: {
+        ...(existingCatDetailsPayload?.profile || {}),
+        businessName: nextBusinessName,
+        tagline: profilePatch.tagline,
+        about: profilePatch.about,
+        city: profilePatch.city,
+        state: profilePatch.state,
+      },
+      categoryDetails: {
+        ...(existingCatDetailsPayload?.categoryDetails || {}),
+        ...categoryDetailsSection,
+        full_attributes: mergedCustomAttrs,
+        specialties: nextSpecializations,
+      },
+    },
+    userId
+  );
+
+  // Save extended studio info into basic_info version section
   await upsertVersionSection(
     vendorId,
     "basic_info",
@@ -770,16 +1117,13 @@ export async function savePhotographerProfile(
       contactName: nextOwnerName,
       whatsapp: whatsappVal,
       intro: typeof body.intro === "string" ? body.intro.trim() : current.intro,
-      experienceYears:
-        body.experienceYears !== undefined
-          ? body.experienceYears === "" || body.experienceYears === null
-            ? null
-            : Math.max(0, Number(body.experienceYears))
-          : current.experienceYears,
-      areasServed: parseList(body.areasServed, current.areasServed),
-      equipment: parseList(body.equipment, current.equipment),
-      styles: parseList(body.styles, current.styles),
-      specializations: parseList(body.specializations, current.specializations),
+      experienceYears: nextExpYears,
+      areasServed: nextAreasServed,
+      equipment: nextEquipment,
+      styles: nextStyles,
+      specializations: nextSpecializations,
+      pricingNotes:
+        typeof body.pricingNotes === "string" ? body.pricingNotes.trim() : current.pricingNotes || "",
     },
     userId
   );
@@ -799,11 +1143,18 @@ export async function setPhotographerPublicationStatus(
   publicationStatus: "draft" | "published",
   userId?: string | null
 ) {
+  const { data: vRows } = await supabaseFetch<any[]>(
+    `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,status,publication_status&limit=1`
+  );
+  const currentVendor = Array.isArray(vRows) ? vRows[0] : null;
+  if (!currentVendor || getVendorApprovalGateStatus(currentVendor) !== "approved") {
+    throw new Error("Forbidden: Only admin-approved vendors can change storefront publication visibility.");
+  }
+
   await supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
     method: "PATCH",
     body: JSON.stringify({
       publication_status: publicationStatus,
-      status: "active",
       updated_at: new Date().toISOString(),
     }),
   });
@@ -892,11 +1243,67 @@ export async function uploadPhotographerMediaFile(
         }
       }
       if (!publicUrl) {
-        console.warn("[PHOTOGRAPHER_UPLOAD] Supabase Storage failed:", errText);
+        console.warn("[VENDOR_UPLOAD] Supabase Storage failed:", errText);
       }
     }
   } catch (err) {
-    console.warn("[PHOTOGRAPHER_UPLOAD] Storage upload error:", err);
+    console.warn("[VENDOR_UPLOAD] Storage upload error:", err);
+  }
+
+  // Fallback to Cloudinary if Supabase Storage bucket upload failed
+  if (!publicUrl) {
+    try {
+      const cloudName =
+        process.env.CLOUDINARY_CLOUD_NAME ||
+        process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ||
+        "dycwsnzyd";
+      const apiKeyCloud = (process.env.CLOUDINARY_API_KEY || "").trim();
+      const apiSecretCloud = (process.env.CLOUDINARY_API_SECRET || "").trim();
+      const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`;
+      const folder = `cloche/vendors/${vendorId}/${kind}`;
+      const blob = new Blob([new Uint8Array(buffer)], { type: normalizedMime });
+
+      if (apiKeyCloud && apiSecretCloud) {
+        const timestamp = Math.round(Date.now() / 1000).toString();
+        const sigPayload = `folder=${folder}&timestamp=${timestamp}${apiSecretCloud}`;
+        const signature = createHash("sha1").update(sigPayload).digest("hex");
+        const fd = new FormData();
+        fd.append("file", blob, file.name || `${kind}.${ext}`);
+        fd.append("folder", folder);
+        fd.append("api_key", apiKeyCloud);
+        fd.append("timestamp", timestamp);
+        fd.append("signature", signature);
+        const cloudRes = await fetch(endpoint, { method: "POST", body: fd });
+        const cloudJson = await cloudRes.json().catch(() => ({}));
+        if (cloudRes.ok && cloudJson?.secure_url) {
+          publicUrl = String(cloudJson.secure_url);
+        }
+      }
+
+      if (!publicUrl) {
+        const presets = [
+          process.env.CLOUDINARY_UPLOAD_PRESET,
+          process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET,
+          "cloche_upload",
+          "cloche_uploads",
+          "ml_default",
+        ].filter((p): p is string => Boolean(p));
+        for (const preset of presets) {
+          const fd = new FormData();
+          fd.append("file", blob, file.name || `${kind}.${ext}`);
+          fd.append("upload_preset", preset);
+          fd.append("folder", folder);
+          const cloudRes = await fetch(endpoint, { method: "POST", body: fd });
+          const cloudJson = await cloudRes.json().catch(() => ({}));
+          if (cloudRes.ok && cloudJson?.secure_url) {
+            publicUrl = String(cloudJson.secure_url);
+            break;
+          }
+        }
+      }
+    } catch (cloudErr) {
+      console.warn("[VENDOR_UPLOAD] Cloudinary fallback error:", cloudErr);
+    }
   }
 
   if (!publicUrl) {
@@ -1400,6 +1807,16 @@ export async function listPhotographerPackages(vendorId: string) {
           })()
         : [];
     const priceNum = Number(p.price || 0);
+    const detailsObj: Record<string, string | boolean> = {
+      ...(ext.details && typeof ext.details === "object" ? ext.details : {}),
+    };
+    if (ext.coverageDuration && !detailsObj.duration) detailsObj.duration = ext.coverageDuration;
+    if (ext.photographersCount != null && !detailsObj.teamCount) detailsObj.teamCount = String(ext.photographersCount);
+    if (ext.albumDetails && !detailsObj.albumSpecs) detailsObj.albumSpecs = ext.albumDetails;
+    if (ext.videoDetails && !detailsObj.videoAddon && !detailsObj.filmDuration) {
+      detailsObj.videoAddon = ext.videoDetails;
+    }
+
     return {
       id: p.id,
       name: p.name,
@@ -1413,12 +1830,25 @@ export async function listPhotographerPackages(vendorId: string) {
       albumDetails: ext.albumDetails || "",
       videoDetails: ext.videoDetails || "",
       imageUrl: ext.imageUrl || "",
+      details: detailsObj,
       isPopular: Boolean(p.is_popular),
       isActive: p.is_active !== false,
       sortOrder: Number(p.sort_order ?? 0),
       createdAt: p.created_at,
     };
   });
+}
+
+async function resolveVendorCatalogContext(vendorId: string) {
+  const { data: vRows } = await supabaseFetch<any[]>(
+    `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,category_id,vendor_categories(id,slug,name)&limit=1`
+  ).catch(() => ({ data: [] as any[] }));
+  const v = Array.isArray(vRows) ? vRows[0] : null;
+  const resolved = resolveVendorCategoryAndDashboard(v);
+  const categoryKey = resolveStep1CategoryKey(resolved.categorySlug, resolved.categoryName);
+  const isCatalogCategory =
+    categoryKey === "bridal_groom_studio" || categoryKey === "jewellery" || categoryKey === "invitation";
+  return { categoryKey, isCatalogCategory };
 }
 
 export async function createPhotographerPackage(
@@ -1435,6 +1865,7 @@ export async function createPhotographerPackage(
     albumDetails?: string;
     videoDetails?: string;
     imageUrl?: string;
+    details?: Record<string, string | boolean>;
     isPopular?: boolean;
     isActive?: boolean;
   }
@@ -1445,10 +1876,39 @@ export async function createPhotographerPackage(
   const isPoR = Boolean(payload.priceOnRequest);
   const priceValue = isPoR ? 0 : Math.max(0, Number(payload.price || 0));
 
-  const { data: existing } = await supabaseFetch<any[]>(
-    `vendor_service_packages?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id`
-  );
+  const [{ data: existing }, catCtx] = await Promise.all([
+    supabaseFetch<any[]>(
+      `vendor_service_packages?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id`
+    ),
+    resolveVendorCatalogContext(vendorId),
+  ]);
   const sortOrder = Array.isArray(existing) ? existing.length : 0;
+
+  const incomingDetails: Record<string, string | boolean> = {
+    ...(payload.details && typeof payload.details === "object" ? payload.details : {}),
+  };
+  if (payload.coverageDuration) incomingDetails.duration = payload.coverageDuration;
+  if (payload.photographersCount != null) incomingDetails.teamCount = String(payload.photographersCount);
+  if (payload.albumDetails) incomingDetails.albumSpecs = payload.albumDetails;
+  if (payload.videoDetails) incomingDetails.videoAddon = payload.videoDetails;
+
+  const built = buildPackagePersistenceFields(
+    {
+      id: "new",
+      name: cleanName,
+      price: isPoR ? "0" : String(priceValue),
+      description: (payload.description || "").trim(),
+      inclusions: Array.isArray(payload.features)
+        ? payload.features.map((f) => f.trim()).filter(Boolean)
+        : [],
+      details: incomingDetails,
+    },
+    catCtx.categoryKey
+  );
+
+  const tagline = isPoR
+    ? "Price on Request"
+    : built.tagline || (payload.coverageDuration || "").trim();
 
   const { data, error } = await supabaseFetch<any[]>("vendor_service_packages", {
     method: "POST",
@@ -1456,12 +1916,10 @@ export async function createPhotographerPackage(
     body: JSON.stringify({
       vendor_id: vendorId,
       name: cleanName,
-      tagline: isPoR ? "Price on Request" : (payload.coverageDuration || "").trim(),
+      tagline,
       description: (payload.description || "").trim(),
       price: priceValue,
-      features: Array.isArray(payload.features)
-        ? payload.features.map((f) => f.trim()).filter(Boolean)
-        : [],
+      features: built.features,
       is_popular: Boolean(payload.isPopular),
       is_active: payload.isActive !== undefined ? Boolean(payload.isActive) : true,
       sort_order: sortOrder,
@@ -1474,6 +1932,29 @@ export async function createPhotographerPackage(
   }
 
   const created = data[0];
+
+  // Keep vendor_catalog_items synced for product-catalog categories
+  let catalogItemId: string | null = null;
+  if (catCtx.isCatalogCategory) {
+    const { data: catCreated } = await supabaseFetch<any[]>("vendor_catalog_items", {
+      method: "POST",
+      headers: { Prefer: "return=representation" },
+      body: JSON.stringify({
+        vendor_id: vendorId,
+        title: cleanName,
+        description: (payload.description || "").trim() || built.tagline || null,
+        price: priceValue,
+        image_url: (payload.imageUrl || "").trim() || null,
+        is_available: payload.isActive !== undefined ? Boolean(payload.isActive) : true,
+        status: "published",
+        sort_order: sortOrder,
+      }),
+    }).catch(() => ({ data: [] as any[] }));
+    if (Array.isArray(catCreated) && catCreated[0]?.id) {
+      catalogItemId = String(catCreated[0].id);
+    }
+  }
+
   const pkgSection = await readVersionSection<{ packageExtras?: Record<string, PhotographerPackageExtra> }>(
     vendorId,
     "packages"
@@ -1485,11 +1966,15 @@ export async function createPhotographerPackage(
       photographersCount:
         payload.photographersCount !== undefined && payload.photographersCount !== null
           ? Number(payload.photographersCount)
-          : null,
-      coverageDuration: (payload.coverageDuration || "").trim(),
-      albumDetails: (payload.albumDetails || "").trim(),
-      videoDetails: (payload.videoDetails || "").trim(),
+          : incomingDetails.teamCount
+            ? Number(incomingDetails.teamCount) || null
+            : null,
+      coverageDuration: String(payload.coverageDuration || incomingDetails.duration || "").trim(),
+      albumDetails: String(payload.albumDetails || incomingDetails.albumSpecs || "").trim(),
+      videoDetails: String(payload.videoDetails || incomingDetails.videoAddon || incomingDetails.filmDuration || "").trim(),
       imageUrl: (payload.imageUrl || "").trim(),
+      details: incomingDetails,
+      ...(catalogItemId ? { catalogItemId } : {}),
     },
   };
   await upsertVersionSection(vendorId, "packages", { packageExtras }, userId);
@@ -1512,15 +1997,27 @@ export async function updatePhotographerPackage(
     albumDetails?: string;
     videoDetails?: string;
     imageUrl?: string;
+    details?: Record<string, string | boolean>;
     isPopular?: boolean;
     isActive?: boolean;
   }
 ) {
-  const pkgSection = await readVersionSection<{ packageExtras?: Record<string, PhotographerPackageExtra> }>(
-    vendorId,
-    "packages"
-  );
+  const [pkgSection, catCtx] = await Promise.all([
+    readVersionSection<{ packageExtras?: Record<string, PhotographerPackageExtra> }>(vendorId, "packages"),
+    resolveVendorCatalogContext(vendorId),
+  ]);
   const currentExt = pkgSection.packageExtras?.[packageId] || {};
+
+  const nextDetails: Record<string, string | boolean> = {
+    ...(currentExt.details && typeof currentExt.details === "object" ? currentExt.details : {}),
+    ...(payload.details && typeof payload.details === "object" ? payload.details : {}),
+  };
+  if (payload.coverageDuration !== undefined) nextDetails.duration = payload.coverageDuration.trim();
+  if (payload.photographersCount !== undefined) {
+    nextDetails.teamCount = payload.photographersCount === null ? "" : String(payload.photographersCount);
+  }
+  if (payload.albumDetails !== undefined) nextDetails.albumSpecs = payload.albumDetails.trim();
+  if (payload.videoDetails !== undefined) nextDetails.videoAddon = payload.videoDetails.trim();
 
   const patch: Record<string, any> = { updated_at: new Date().toISOString() };
   if (payload.name !== undefined) {
@@ -1529,11 +2026,6 @@ export async function updatePhotographerPackage(
     patch.name = clean;
   }
   if (payload.description !== undefined) patch.description = payload.description.trim();
-  if (payload.features !== undefined) {
-    patch.features = Array.isArray(payload.features)
-      ? payload.features.map((f) => f.trim()).filter(Boolean)
-      : [];
-  }
   if (payload.isPopular !== undefined) patch.is_popular = Boolean(payload.isPopular);
   if (payload.isActive !== undefined) patch.is_active = Boolean(payload.isActive);
 
@@ -1543,11 +2035,43 @@ export async function updatePhotographerPackage(
     patch.price = nextPoR ? 0 : Math.max(0, Number(payload.price || 0));
   }
 
+  const built = buildPackagePersistenceFields(
+    {
+      id: packageId,
+      name: patch.name || "Package",
+      price: nextPoR ? "0" : String(patch.price ?? 0),
+      description: patch.description || "",
+      inclusions: Array.isArray(payload.features)
+        ? payload.features.map((f) => f.trim()).filter(Boolean)
+        : [],
+      details: nextDetails,
+    },
+    catCtx.categoryKey
+  );
+
+  if (payload.features !== undefined || payload.details !== undefined) {
+    patch.features = built.features;
+    patch.tagline = nextPoR ? "Price on Request" : built.tagline || nextDetails.duration || "";
+  }
+
   const { error } = await supabaseFetch(
     `vendor_service_packages?id=eq.${encodeURIComponent(packageId)}&vendor_id=eq.${encodeURIComponent(vendorId)}`,
     { method: "PATCH", body: JSON.stringify(patch) }
   );
   if (error) throw new Error(error.message || "Failed to update package.");
+
+  if (catCtx.isCatalogCategory && currentExt.catalogItemId) {
+    const catPatch: Record<string, any> = { updated_at: new Date().toISOString() };
+    if (patch.name !== undefined) catPatch.title = patch.name;
+    if (patch.description !== undefined) catPatch.description = patch.description;
+    if (patch.price !== undefined) catPatch.price = patch.price;
+    if (patch.is_active !== undefined) catPatch.is_available = patch.is_active;
+    if (payload.imageUrl !== undefined) catPatch.image_url = payload.imageUrl.trim() || null;
+    await supabaseFetch(
+      `vendor_catalog_items?id=eq.${encodeURIComponent(currentExt.catalogItemId)}&vendor_id=eq.${encodeURIComponent(vendorId)}`,
+      { method: "PATCH", body: JSON.stringify(catPatch) }
+    ).catch(() => null);
+  }
 
   const nextExt: PhotographerPackageExtra = {
     priceOnRequest: nextPoR,
@@ -1560,12 +2084,18 @@ export async function updatePhotographerPackage(
     coverageDuration:
       payload.coverageDuration !== undefined
         ? payload.coverageDuration.trim()
-        : currentExt.coverageDuration || "",
+        : String(nextDetails.duration || currentExt.coverageDuration || ""),
     albumDetails:
-      payload.albumDetails !== undefined ? payload.albumDetails.trim() : currentExt.albumDetails || "",
+      payload.albumDetails !== undefined
+        ? payload.albumDetails.trim()
+        : String(nextDetails.albumSpecs || currentExt.albumDetails || ""),
     videoDetails:
-      payload.videoDetails !== undefined ? payload.videoDetails.trim() : currentExt.videoDetails || "",
+      payload.videoDetails !== undefined
+        ? payload.videoDetails.trim()
+        : String(nextDetails.videoAddon || currentExt.videoDetails || ""),
     imageUrl: payload.imageUrl !== undefined ? payload.imageUrl.trim() : currentExt.imageUrl || "",
+    details: nextDetails,
+    catalogItemId: currentExt.catalogItemId || null,
   };
 
   await upsertVersionSection(
@@ -1578,6 +2108,12 @@ export async function updatePhotographerPackage(
 }
 
 export async function deletePhotographerPackage(vendorId: string, userId: string, packageId: string) {
+  const pkgSection = await readVersionSection<{ packageExtras?: Record<string, PhotographerPackageExtra> }>(
+    vendorId,
+    "packages"
+  );
+  const ext = pkgSection.packageExtras?.[packageId];
+
   await supabaseFetch(
     `vendor_service_packages?id=eq.${encodeURIComponent(packageId)}&vendor_id=eq.${encodeURIComponent(vendorId)}`,
     {
@@ -1585,10 +2121,17 @@ export async function deletePhotographerPackage(vendorId: string, userId: string
       body: JSON.stringify({ deleted_at: new Date().toISOString() }),
     }
   );
-  const pkgSection = await readVersionSection<{ packageExtras?: Record<string, PhotographerPackageExtra> }>(
-    vendorId,
-    "packages"
-  );
+
+  if (ext?.catalogItemId) {
+    await supabaseFetch(
+      `vendor_catalog_items?id=eq.${encodeURIComponent(ext.catalogItemId)}&vendor_id=eq.${encodeURIComponent(vendorId)}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ deleted_at: new Date().toISOString() }),
+      }
+    ).catch(() => null);
+  }
+
   const nextExtras = { ...(pkgSection.packageExtras || {}) };
   delete nextExtras[packageId];
   await upsertVersionSection(vendorId, "packages", { packageExtras: nextExtras }, userId);

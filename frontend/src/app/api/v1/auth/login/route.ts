@@ -573,9 +573,17 @@ export async function POST(req: Request) {
       if (!userRoles.includes("vendor")) userRoles.push("vendor");
       isVendorAccount = true;
 
-      if (vendorRecord && vendorRecord.publication_status === "suspended") {
+      const vStatus = String(vendorRecord?.status || "").toLowerCase().trim();
+      const vPub = String(vendorRecord?.publication_status || "").toLowerCase().trim();
+      if (vendorRecord && (vStatus === "suspended" || vPub === "suspended")) {
         return NextResponse.json(
           { success: false, statusCode: 403, error: { code: "VENDOR_SUSPENDED", message: "Your vendor account is suspended. Please contact support." } },
+          { status: 403 }
+        );
+      }
+      if (vendorRecord && (vStatus === "rejected" || vPub === "rejected")) {
+        return NextResponse.json(
+          { success: false, statusCode: 403, error: { code: "VENDOR_REJECTED", message: "Your vendor application was not approved. Dashboard access is restricted." } },
           { status: 403 }
         );
       }
@@ -624,7 +632,17 @@ export async function POST(req: Request) {
     if ((requestedRole === "vendor" || requestedRole === "partner") && vendorRecord) {
       const catResolved = resolveVendorCategoryAndDashboard(vendorRecord);
       vendorCategory = catResolved.categorySlug;
-      redirectTo = catResolved.dashboardRoute || "/vendor/dashboard";
+      const vStatus = String(vendorRecord.status || "").toLowerCase().trim();
+      const vPub = String(vendorRecord.publication_status || "").toLowerCase().trim();
+      const stage = String(vendorRecord.onboarding_stage || "");
+      const isApproved = vStatus === "active" || vStatus === "approved" || vPub === "published";
+      if (stage.startsWith("wizard_step_") && vPub === "draft" && !isApproved) {
+        redirectTo = "/vendor/register";
+      } else if (!isApproved) {
+        redirectTo = "/vendor/dashboard?status=pending";
+      } else {
+        redirectTo = catResolved.dashboardRoute || "/vendor/dashboard";
+      }
     }
 
     const vendorLookupStatus = vendorRecord

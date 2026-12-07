@@ -18,6 +18,22 @@ export function isPhotographerCategory(value?: string | null): boolean {
   return PHOTOGRAPHER_TOKENS.has(normalized) || normalized.includes("photograph");
 }
 
+export type VendorApprovalGateStatus = "approved" | "pending" | "rejected" | "suspended";
+
+export function getVendorApprovalGateStatus(vendorRow: {
+  status?: string | null;
+  publication_status?: string | null;
+}): VendorApprovalGateStatus {
+  const status = String(vendorRow?.status || "").toLowerCase().trim();
+  const pubStatus = String(vendorRow?.publication_status || "").toLowerCase().trim();
+  if (status === "rejected" || pubStatus === "rejected") return "rejected";
+  if (status === "suspended" || pubStatus === "suspended") return "suspended";
+  if (status === "active" || status === "approved" || pubStatus === "published") {
+    return "approved";
+  }
+  return "pending";
+}
+
 export interface PhotographerAuthContext {
   user: AuthenticatedUser;
   userId: string;
@@ -56,7 +72,7 @@ export async function requireAuthenticatedVendorPortal(
   const vendorId = auth.vendorId;
 
   const { data: vendorRows } = await supabaseFetch<any[]>(
-    `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,profile_completion_percentage,is_verified,vendor_categories(id,name,slug)&limit=1`
+    `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,onboarding_stage,category_id,profile_completion_percentage,is_verified,vendor_categories(id,name,slug)&limit=1`
   );
 
   const vendorRow = Array.isArray(vendorRows) && vendorRows.length > 0 ? vendorRows[0] : null;
@@ -96,6 +112,39 @@ export async function requireAuthenticatedVendorPortal(
     auth.user.fullName ||
     auth.user.email?.split("@")[0] ||
     "Partner";
+  const businessName = String(profileRow?.business_name || ownerName || "Vendor Studio").trim();
+  const approvalStatus = getVendorApprovalGateStatus(vendorRow);
+
+  if (approvalStatus !== "approved") {
+    const errorMessage =
+      approvalStatus === "rejected"
+        ? "Your vendor application was rejected by the admin team. Dashboard access is unavailable."
+        : approvalStatus === "suspended"
+          ? "Your vendor account has been suspended. Please contact CLOCHE support."
+          : "Your vendor application is pending admin approval. Your Vendor Dashboard unlocks immediately after approval.";
+    const code =
+      approvalStatus === "rejected"
+        ? "VENDOR_REJECTED"
+        : approvalStatus === "suspended"
+          ? "VENDOR_SUSPENDED"
+          : "VENDOR_PENDING_APPROVAL";
+
+    return {
+      context: null,
+      response: NextResponse.json(
+        {
+          error: errorMessage,
+          code,
+          approvalStatus,
+          businessName,
+          categorySlug: resolvedCat.categorySlug || "vendors",
+          categoryName: resolvedCat.categoryName || "Vendor Partner",
+          onboardingStage: vendorRow.onboarding_stage || null,
+        },
+        { status: 403 }
+      ),
+    };
+  }
 
   return {
     context: {
@@ -103,7 +152,7 @@ export async function requireAuthenticatedVendorPortal(
       userId,
       vendorId,
       ownerName: String(ownerName).trim(),
-      businessName: String(profileRow?.business_name || ownerName || "Vendor Studio").trim(),
+      businessName,
       slug: String(profileRow?.slug || vendorId).trim(),
       categorySlug: resolvedCat.categorySlug || "vendors",
       categoryName: resolvedCat.categoryName || "Vendor Partner",

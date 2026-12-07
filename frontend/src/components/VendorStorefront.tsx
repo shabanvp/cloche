@@ -405,36 +405,47 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       setChatMessages([]);
     }
 
-    // Sync with genuine DB conversations if modal opened
+    // Sync with genuine DB conversations if modal opened & poll for live vendor replies
     if (activeModal === "chat") {
-      fetch("/api/v1/messages", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((res) => {
-          if (res?.success && Array.isArray(res.data?.conversations)) {
-            const matchingConv = res.data.conversations.find(
-              (c: any) =>
-                String(c.vendorId) === String(vendor.id) ||
-                String(c.vendorId) === String(vendor.user_id) ||
-                (c.vendorName && vendor?.name && c.vendorName.toLowerCase() === vendor.name.toLowerCase())
-            );
+      let active = true;
+      const syncConversation = () => {
+        fetch("/api/v1/messages", { cache: "no-store", credentials: "include" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((res) => {
+            if (!active) return;
+            if (res?.success && Array.isArray(res.data?.conversations)) {
+              const matchingConv = res.data.conversations.find(
+                (c: any) =>
+                  String(c.vendorId) === String(vendor.id) ||
+                  String(c.vendorId) === String(vendor.user_id) ||
+                  (c.vendorName && vendor?.name && c.vendorName.toLowerCase() === vendor.name.toLowerCase())
+              );
 
-            if (matchingConv && Array.isArray(matchingConv.messages) && matchingConv.messages.length > 0) {
-              const mapped = matchingConv.messages.map((m: any) => ({
-                id: m.id,
-                sender: m.sender === "customer" ? ("user" as const) : ("vendor" as const),
-                text: m.text,
-                time: m.createdAt,
-              }));
-              setChatMessages(mapped);
-              try {
-                localStorage.setItem(storedKey, JSON.stringify(mapped));
-              } catch (e) {}
+              if (matchingConv && Array.isArray(matchingConv.messages) && matchingConv.messages.length > 0) {
+                const mapped = matchingConv.messages.map((m: any) => ({
+                  id: m.id,
+                  sender: m.sender === "customer" ? ("user" as const) : ("vendor" as const),
+                  text: m.text,
+                  time: m.createdAt,
+                }));
+                setChatMessages(mapped);
+                try {
+                  localStorage.setItem(storedKey, JSON.stringify(mapped));
+                } catch (e) {}
+              }
             }
-          }
-        })
-        .catch(() => null);
+          })
+          .catch(() => null);
+      };
+
+      syncConversation();
+      const pollTimer = setInterval(syncConversation, 5000);
+      return () => {
+        active = false;
+        clearInterval(pollTimer);
+      };
     }
-  }, [vendor?.id, vendor?.name, activeModal]);
+  }, [vendor?.id, vendor?.user_id, vendor?.name, activeModal]);
 
   // Auto-scroll chat to bottom
   React.useEffect(() => {
@@ -5055,42 +5066,75 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             {/* Simple WhatsApp-style Message Composer */}
             <div className="bg-white border-t border-gold/20 p-3 sm:p-4 shrink-0">
               <form
-                onSubmit={(e) => {
+                onSubmit={async (e) => {
                   e.preventDefault();
                   if (!enquiryMessage.trim()) return;
                   const userMsgText = enquiryMessage.trim();
                   const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-                  const newMsg = { id: `user-${Date.now()}`, sender: "user" as const, text: userMsgText, time: nowTime };
+                  const optimisticId = `user-${Date.now()}`;
+                  const newMsg = { id: optimisticId, sender: "user" as const, text: userMsgText, time: nowTime };
                   const updatedMessages = [...chatMessages, newMsg];
                   setChatMessages(updatedMessages);
                   setEnquiryMessage("");
                   try {
                     const key = `cloche_vendor_chat_${vendor?.id || "default"}`;
                     localStorage.setItem(key, JSON.stringify(updatedMessages));
-                  } catch (e) {}
-                  // Post to messages API so it persists to the database
-                  fetch("/api/v1/messages", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ text: userMsgText, sender: "customer", vendorId: vendor?.id || vendor?.user_id, conversationId: `conv-vendor-${vendor?.id || "default"}` }),
-                  }).catch(() => null);
-                  // Auto-reply from vendor after 1.5s
-                  setTimeout(() => {
-                    const vendorReply = {
-                      id: `vendor-${Date.now()}`,
-                      sender: "vendor" as const,
-                      text: `Hi! Thank you for reaching out to ${displayName}. We have received your message and will get back to you with pricing and availability shortly.`,
-                      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-                    };
-                    setChatMessages((prev) => {
-                      const withReply = [...prev, vendorReply];
-                      try {
-                        const key = `cloche_vendor_chat_${vendor?.id || "default"}`;
-                        localStorage.setItem(key, JSON.stringify(withReply));
-                      } catch (e) {}
-                      return withReply;
+                  } catch (err) {}
+
+                  try {
+                    const res = await fetch("/api/v1/messages", {
+                      method: "POST",
+                      credentials: "include",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        text: userMsgText,
+                        sender: "customer",
+                        vendorId: vendor?.id || vendor?.user_id,
+                        conversationId: `conv-vendor-${vendor?.id || "default"}`,
+                      }),
                     });
-                  }, 1500);
+
+                    if (res.status === 401) {
+                      setChatMessages((prev) => [
+                        ...prev,
+                        {
+                          id: `auth-prompt-${Date.now()}`,
+                          sender: "vendor" as const,
+                          text: "Please sign in as a customer to send direct messages and receive real-time replies in your Inbox.",
+                          time: nowTime,
+                        },
+                      ]);
+                      return;
+                    }
+
+                    if (res.ok) {
+                      const listRes = await fetch("/api/v1/messages", { cache: "no-store", credentials: "include" });
+                      const listJson = await listRes.json().catch(() => null);
+                      if (listJson?.success && Array.isArray(listJson.data?.conversations)) {
+                        const matchingConv = listJson.data.conversations.find(
+                          (c: any) =>
+                            String(c.vendorId) === String(vendor?.id) ||
+                            String(c.vendorId) === String(vendor?.user_id) ||
+                            (c.vendorName && vendor?.name && c.vendorName.toLowerCase() === vendor.name.toLowerCase())
+                        );
+                        if (matchingConv && Array.isArray(matchingConv.messages) && matchingConv.messages.length > 0) {
+                          const synced = matchingConv.messages.map((m: any) => ({
+                            id: m.id,
+                            sender: m.sender === "customer" ? ("user" as const) : ("vendor" as const),
+                            text: m.text,
+                            time: m.createdAt,
+                          }));
+                          setChatMessages(synced);
+                          try {
+                            const key = `cloche_vendor_chat_${vendor?.id || "default"}`;
+                            localStorage.setItem(key, JSON.stringify(synced));
+                          } catch (err) {}
+                        }
+                      }
+                    }
+                  } catch (err) {
+                    // keep optimistic message locally
+                  }
                 }}
                 className="flex items-end gap-2"
               >

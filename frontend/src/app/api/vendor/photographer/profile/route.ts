@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
 import { requireAuthenticatedPhotographer } from "@/lib/photographerAuth";
+import { revalidateAllVendorStorefronts } from "@/lib/revalidateStorefronts";
 import {
   getPhotographerProfile,
   savePhotographerProfile,
@@ -8,19 +8,7 @@ import {
 } from "@/lib/photographerData";
 
 function revalidateStorefront(slug?: string | null, vendorId?: string | null) {
-  try {
-    revalidatePath("/photographers");
-    if (slug) {
-      revalidatePath(`/photographers/${slug}`);
-      revalidatePath(`/photographers/${slug}/gallery`);
-    }
-    if (vendorId) {
-      revalidatePath(`/photographers/${vendorId}`);
-      revalidatePath(`/photographers/${vendorId}/gallery`);
-    }
-  } catch {
-    // non-fatal
-  }
+  revalidateAllVendorStorefronts(slug, vendorId);
 }
 
 export async function GET(req: Request) {
