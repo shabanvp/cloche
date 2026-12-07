@@ -1776,13 +1776,14 @@
         grid-template-columns: repeat(6, 1fr)
       }
     }
-  
-        /* =========================================================
+
+    /* =========================================================
        CLOCHE EXACT COMMON NAVBAR (Matches Header.tsx Pixel-for-Pixel)
        ========================================================= */
     :root {
       --cloche-nav-h: 56px;
     }
+
     @media (min-width: 768px) {
       :root {
         --cloche-nav-h: 96px;
@@ -1790,8 +1791,15 @@
     }
 
     @keyframes clochePulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.5;
+      }
     }
 
     .cloche-nav {
@@ -1819,12 +1827,14 @@
       width: 100%;
       box-sizing: border-box;
     }
+
     @media (min-width: 640px) {
       .cloche-nav-top {
         padding-left: 24px;
         padding-right: 24px;
       }
     }
+
     @media (min-width: 768px) {
       .cloche-nav-top {
         display: flex;
@@ -1832,6 +1842,7 @@
         align-items: center;
       }
     }
+
     @media (min-width: 1024px) {
       .cloche-nav-top {
         padding-left: 40px;
@@ -1839,6 +1850,7 @@
         font-size: 14px;
       }
     }
+
     @media (min-width: 1280px) {
       .cloche-nav-top {
         padding-left: 48px;
@@ -1864,9 +1876,11 @@
       text-decoration: none;
       transition: color 0.15s ease;
     }
+
     .cloche-nav-top-link:hover {
       color: #C8A96A;
     }
+
     .cloche-nav-top-icon {
       width: 16px;
       height: 16px;
@@ -1884,24 +1898,28 @@
       width: 100%;
       box-sizing: border-box;
     }
+
     @media (min-width: 640px) {
       .cloche-nav-main {
         padding-left: 24px;
         padding-right: 24px;
       }
     }
+
     @media (min-width: 768px) {
       .cloche-nav-main {
         padding-top: 16px;
         padding-bottom: 16px;
       }
     }
+
     @media (min-width: 1024px) {
       .cloche-nav-main {
         padding-left: 40px;
         padding-right: 40px;
       }
     }
+
     @media (min-width: 1280px) {
       .cloche-nav-main {
         padding-left: 48px;
@@ -1918,6 +1936,7 @@
       color: #FFFFFF;
       flex-shrink: 0;
     }
+
     .cloche-logo-box {
       position: relative;
       display: flex;
@@ -1926,18 +1945,21 @@
       width: 44px;
       height: 40px;
     }
+
     @media (min-width: 768px) {
       .cloche-logo-box {
         width: 55px;
         height: 48px;
       }
     }
+
     @media (min-width: 1024px) {
       .cloche-logo-box {
         width: 65px;
         height: 52px;
       }
     }
+
     @media (min-width: 1280px) {
       .cloche-logo-box {
         width: 70px;
@@ -1952,14 +1974,16 @@
       height: 100%;
       object-fit: contain;
       transform: scale(1.75);
-      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05));
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05));
       transform-origin: center;
     }
+
     @media (min-width: 768px) {
       .cloche-logo-img {
         transform: scale(1.8);
       }
     }
+
     @media (min-width: 1024px) {
       .cloche-logo-img {
         transform: scale(1.9);
@@ -1976,12 +2000,14 @@
       margin-top: 2px;
       line-height: 1;
     }
+
     @media (min-width: 768px) {
       .cloche-brand-text {
         font-size: 24px;
         margin-top: 4px;
       }
     }
+
     @media (min-width: 1024px) {
       .cloche-brand-text {
         font-size: 28px;
@@ -1996,11 +2022,13 @@
       font-weight: 600;
       font-size: 14px;
     }
+
     @media (min-width: 1024px) {
       .cloche-nav-links {
         display: flex;
       }
     }
+
     @media (min-width: 1280px) {
       .cloche-nav-links {
         gap: 32px;
@@ -2013,6 +2041,7 @@
       text-decoration: none;
       transition: color 0.15s ease;
     }
+
     .cloche-nav-link:hover {
       color: #C8A96A;
     }
@@ -2030,11 +2059,13 @@
       font-weight: 600;
       transition: all 0.15s ease;
     }
+
     .cloche-nav-aura-link:hover {
       background: rgba(255, 255, 255, 0.1);
       color: #C8A96A;
       border-color: rgba(200, 169, 106, 0.5);
     }
+
     .cloche-sparkle-icon {
       width: 14px;
       height: 14px;
@@ -2049,6 +2080,7 @@
       gap: 12px;
       flex-shrink: 0;
     }
+
     @media (min-width: 1024px) {
       .cloche-nav-actions {
         gap: 20px;
@@ -2071,25 +2103,30 @@
       padding: 0;
       transition: background-color 0.15s ease;
     }
+
     @media (min-width: 1024px) {
       .cloche-bell-btn {
         width: 40px;
         height: 40px;
       }
     }
+
     .cloche-bell-btn:hover {
       background: rgba(255, 255, 255, 0.2);
     }
+
     .cloche-bell-icon {
       width: 17px;
       height: 17px;
     }
+
     @media (min-width: 1024px) {
       .cloche-bell-icon {
         width: 20px;
         height: 20px;
       }
     }
+
     .cloche-bell-badge {
       position: absolute;
       right: 6px;
@@ -2117,9 +2154,11 @@
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.22);
       font-family: Inter, system-ui, -apple-system, sans-serif;
     }
+
     .cloche-notif-dropdown.open {
       display: block;
     }
+
     .cloche-notif-header {
       display: flex;
       align-items: center;
@@ -2129,6 +2168,7 @@
       padding: 12px 16px;
       color: #F7F3EC;
     }
+
     .cloche-notif-header-title {
       display: flex;
       align-items: center;
@@ -2137,6 +2177,7 @@
       font-size: 18px;
       font-weight: 700;
     }
+
     .cloche-notif-close-btn {
       background: none;
       border: none;
@@ -2146,14 +2187,17 @@
       line-height: 1;
       padding: 0;
     }
+
     .cloche-notif-close-btn:hover {
       color: #FFFFFF;
     }
+
     .cloche-notif-body {
       max-height: 320px;
       overflow-y: auto;
       padding: 12px;
     }
+
     .cloche-notif-item {
       display: flex;
       gap: 12px;
@@ -2163,9 +2207,11 @@
       color: inherit;
       transition: background-color 0.15s ease;
     }
+
     .cloche-notif-item:hover {
       background: rgba(11, 59, 54, 0.08);
     }
+
     .cloche-notif-item-icon {
       margin-top: 2px;
       display: flex;
@@ -2178,15 +2224,18 @@
       background: rgba(11, 59, 54, 0.1);
       color: #0B3B36;
     }
+
     .cloche-notif-item-content {
       min-width: 0;
     }
+
     .cloche-notif-item-title {
       display: block;
       font-size: 14px;
       font-weight: 700;
       color: #082F2C;
     }
+
     .cloche-notif-item-desc {
       display: block;
       margin-top: 4px;
@@ -2194,11 +2243,13 @@
       line-height: 1.25rem;
       color: rgba(8, 47, 44, 0.7);
     }
+
     .cloche-notif-footer {
       border-top: 1px solid rgba(200, 169, 106, 0.2);
       padding: 12px 16px;
       text-align: center;
     }
+
     .cloche-notif-footer-link {
       font-size: 12px;
       font-weight: 700;
@@ -2208,6 +2259,7 @@
       text-decoration: none;
       transition: color 0.15s ease;
     }
+
     .cloche-notif-footer-link:hover {
       color: #C8A96A;
     }
@@ -2226,6 +2278,7 @@
       transition: background-color 0.15s ease;
       white-space: nowrap;
     }
+
     @media (min-width: 768px) {
       .cloche-login-btn {
         display: inline-flex;
@@ -2233,12 +2286,14 @@
         justify-content: center;
       }
     }
+
     @media (min-width: 1024px) {
       .cloche-login-btn {
         padding: 10px 32px;
         font-size: 15px;
       }
     }
+
     .cloche-login-btn:hover {
       background: #186F61;
     }
@@ -2255,11 +2310,13 @@
       padding: 6px;
       transition: color 0.15s ease;
     }
+
     @media (min-width: 1024px) {
       .cloche-mobile-toggle {
         display: none;
       }
     }
+
     .cloche-mobile-toggle:hover {
       color: #C8A96A;
     }
@@ -2271,10 +2328,12 @@
       inset: 0;
       z-index: 99999;
     }
+
     .cloche-mobile-drawer.open {
       display: flex;
       justify-content: flex-end;
     }
+
     .cloche-drawer-overlay {
       position: absolute;
       inset: 0;
@@ -2283,6 +2342,7 @@
       -webkit-backdrop-filter: blur(2px);
       transition: opacity 0.3s ease;
     }
+
     .cloche-drawer-panel {
       position: relative;
       display: flex;
@@ -2297,10 +2357,17 @@
       animation: clocheSlideIn 0.3s ease-in-out;
       font-family: Inter, system-ui, -apple-system, sans-serif;
     }
+
     @keyframes clocheSlideIn {
-      from { transform: translateX(100%); }
-      to { transform: translateX(0); }
+      from {
+        transform: translateX(100%);
+      }
+
+      to {
+        transform: translateX(0);
+      }
     }
+
     .cloche-drawer-close {
       position: absolute;
       right: 24px;
@@ -2314,9 +2381,11 @@
       cursor: pointer;
       transition: color 0.15s ease;
     }
+
     .cloche-drawer-close:hover {
       color: #F7F3EC;
     }
+
     .cloche-drawer-scroll {
       position: relative;
       z-index: 1;
@@ -2328,6 +2397,7 @@
       overscroll-behavior: contain;
       padding: calc(env(safe-area-inset-top, 0px) + 64px) 20px calc(env(safe-area-inset-bottom, 0px) + 24px);
     }
+
     .cloche-drawer-profile {
       margin-bottom: 28px;
       display: flex;
@@ -2339,9 +2409,11 @@
       color: inherit;
       transition: background-color 0.15s ease;
     }
+
     .cloche-drawer-profile:hover {
       background: rgba(255, 255, 255, 0.1);
     }
+
     .cloche-drawer-avatar {
       display: flex;
       width: 56px;
@@ -2355,16 +2427,19 @@
       background: #0F4C45;
       box-shadow: 0 12px 22px rgba(0, 0, 0, 0.2);
     }
+
     .cloche-drawer-avatar-img {
       height: 100%;
       width: 100%;
       object-fit: contain;
       transform: scale(1.35);
     }
+
     .cloche-drawer-profile-info {
       min-width: 0;
       flex: 1;
     }
+
     .cloche-drawer-profile-name {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -2375,6 +2450,7 @@
       line-height: 1.5rem;
       color: #F7F3EC;
     }
+
     .cloche-drawer-profile-action {
       margin-top: 2px;
       overflow: hidden;
@@ -2384,9 +2460,11 @@
       line-height: 1.25rem;
       color: #D8C39A;
     }
+
     .cloche-drawer-section {
       margin-bottom: 28px;
     }
+
     .cloche-drawer-section-title {
       margin-bottom: 12px;
       padding: 0 12px;
@@ -2397,11 +2475,13 @@
       color: #C8A96A;
       font-family: Inter, system-ui, -apple-system, sans-serif;
     }
+
     .cloche-drawer-links {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
+
     .cloche-drawer-link {
       display: flex;
       min-height: 48px;
@@ -2414,21 +2494,25 @@
       font-size: 15px;
       transition: all 0.2s ease;
     }
+
     .cloche-drawer-link:hover {
       background: rgba(255, 255, 255, 0.07);
       color: #F7F3EC;
     }
+
     .cloche-drawer-link.active {
       background: #123F3A;
       color: #F7F3EC;
       box-shadow: inset 3px 0 0 #C8A96A;
     }
+
     .cloche-drawer-icon {
       width: 20px;
       height: 20px;
       flex-shrink: 0;
       color: #C8A96A;
     }
+
     .cloche-drawer-cta {
       margin-top: 20px;
       display: flex;
@@ -2443,9 +2527,11 @@
       box-shadow: 0 18px 34px rgba(0, 0, 0, 0.22);
       transition: transform 0.2s ease;
     }
+
     .cloche-drawer-cta:hover {
       transform: scale(1.02);
     }
+
     .cloche-drawer-cta-logo {
       display: flex;
       width: 58px;
@@ -2457,28 +2543,33 @@
       border-radius: 9999px;
       background: rgba(216, 195, 154, 0.55);
     }
+
     .cloche-drawer-cta-img {
       height: 100%;
       width: 100%;
       object-fit: contain;
       transform: scale(1.5);
     }
+
     .cloche-drawer-cta-text {
       min-width: 0;
       flex: 1;
     }
+
     .cloche-drawer-cta-title {
       font-size: 17px;
       font-weight: 700;
       line-height: 1.4rem;
       color: #082F2C;
     }
+
     .cloche-drawer-cta-sub {
       margin-top: 2px;
       font-size: 13px;
       line-height: 1.25rem;
       color: rgba(8, 47, 44, 0.8);
     }
+
     .cloche-drawer-cta-arrow {
       width: 24px;
       height: 24px;
@@ -2490,10 +2581,12 @@
     body.photographer-host-active {
       overflow: hidden !important;
     }
+
     body.photographer-host-active #cloche-common-nav,
     body.photographer-host-active .topbar {
       display: none !important;
     }
+
     #cloche-common-nav .cloche-nav-top,
     #cloche-common-nav .cloche-nav-links,
     #cloche-common-nav .cloche-bell-btn,
@@ -2501,11 +2594,13 @@
     #cloche-common-nav .cloche-mobile-drawer {
       display: none !important;
     }
+
     #cloche-common-nav .cloche-nav-main {
       min-height: 68px;
       padding-top: 8px;
       padding-bottom: 8px;
     }
+
     #cloche-common-nav .partner-registration-label {
       display: inline-flex;
       align-items: center;
@@ -2519,24 +2614,369 @@
       letter-spacing: .04em;
       white-space: nowrap;
     }
+
     #cloche-common-nav a:focus-visible {
       outline: 2px solid #D4AF37;
       outline-offset: 4px;
     }
+
     @media (max-width: 480px) {
       #cloche-common-nav .partner-registration-label {
         margin-left: 4px;
         padding: 5px 8px;
         font-size: 10px;
       }
-      #cloche-common-nav .cloche-nav-brand-wrap { gap: 7px; }
+
+      #cloche-common-nav .cloche-nav-brand-wrap {
+        gap: 7px;
+      }
+    }
+    /* ===== Premium Minimalist Luxury Partner Auth UI (UI-Only) ===== */
+    .screen.split.login.v-auth-screen {
+      position: relative;
+      display: block;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(196, 154, 69, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 88% 82%, rgba(15, 76, 69, 0.07) 0%, transparent 48%),
+        #FAF8F2;
+      min-height: calc(100dvh - var(--cloche-nav-h, 68px));
+      overflow-x: hidden;
+      padding: 0;
+    }
+
+    .v-auth-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .v-auth-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 16px calc(40px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .v-auth-editorial {
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .v-auth-mobile-brand {
+      margin-bottom: 12px;
+    }
+
+    .v-auth-mobile-brand .brand .word {
+      color: #0F4C45;
+      font-size: 38px;
+    }
+
+    .v-auth-mobile-brand .brand .orn {
+      color: #C49A45;
+    }
+
+    .v-auth-mobile-brand .brand .sub {
+      color: #9A762A;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      margin-right: -0.4em;
+    }
+
+    .v-auth-orn-star {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 10px 0 8px;
+      color: #C49A45;
+    }
+
+    .v-auth-orn-line {
+      display: block;
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(196, 154, 69, 0.65), transparent);
+    }
+
+    .v-auth-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 32px;
+      line-height: 1.08;
+      font-weight: 700;
+      color: #0F4C45;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+
+    .v-auth-sub {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #5A625D;
+      max-width: 34ch;
+    }
+
+    .v-auth-rule {
+      display: none;
+    }
+
+    .v-auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(196, 154, 69, 0.28);
+      border-radius: 22px;
+      padding: 22px 18px 24px;
+      box-shadow: 0 14px 38px rgba(15, 76, 69, 0.07), 0 2px 8px rgba(196, 154, 69, 0.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .v-auth-tabs {
+      display: flex;
+      gap: 4px;
+      background: #F5F0E3;
+      border: 1px solid rgba(196, 154, 69, 0.24);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+
+    .v-auth-tab-btn {
+      flex: 1;
+      min-height: 40px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6B6A60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+
+    .v-auth-tab-btn.active {
+      background: #FFFFFF;
+      color: #0F4C45;
+      box-shadow: 0 2px 8px rgba(15, 76, 69, 0.08);
+      border: 1px solid rgba(196, 154, 69, 0.22);
+    }
+
+    .v-auth-card .fld {
+      margin-top: 12px;
+    }
+
+    .v-auth-card .inp {
+      height: 52px;
+      border-radius: 12px;
+      border: 1px solid #E4DEC8;
+      background: #FFFEFA;
+      padding: 0 14px;
+      color: #6D746F;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .v-auth-card .inp:focus-within {
+      border-color: #0F4C45;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(15, 76, 69, 0.1);
+    }
+
+    .v-auth-card .fld.bad .inp {
+      border-color: var(--err);
+    }
+
+    .v-auth-card .inp input {
+      font-size: 16px;
+      color: #1D2825;
+    }
+
+    .v-auth-card .inp input::placeholder {
+      color: #8F8E84;
+      font-size: 14px;
+    }
+
+    .v-auth-pw-toggle {
+      min-width: 38px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      color: #6E716A;
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .v-auth-pw-toggle:hover {
+      color: #0F4C45;
+      background: rgba(15, 76, 69, 0.05);
+    }
+
+    .v-auth-forgot-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 9px;
+    }
+
+    .v-auth-forgot-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0F4C45;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .v-auth-card .btn {
+      height: 52px;
+      border-radius: 12px;
+      background: #0F4C45;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      box-shadow: 0 8px 20px rgba(15, 76, 69, 0.18);
+      transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    .v-auth-card .btn:hover:not([disabled]) {
+      background: #0C3D38;
+      filter: none;
+      box-shadow: 0 10px 24px rgba(15, 76, 69, 0.24);
+    }
+
+    .v-auth-card .btn:active:not([disabled]) {
+      transform: scale(0.99);
+    }
+
+    .v-auth-card .btn-o {
+      height: 48px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid #E4DEC9;
+      color: #212A27;
+      font-size: 14px;
+      font-weight: 500;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .v-auth-card .btn-o:hover {
+      border-color: #C49A45;
+      background: #FFFDF8;
+    }
+
+    .v-auth-card .divider {
+      margin: 18px 0 14px;
+      color: #6B6A61;
+      font-size: 12px;
+    }
+
+    .v-auth-card .divider::before,
+    .v-auth-card .divider::after {
+      background: linear-gradient(90deg, transparent, rgba(196, 154, 69, 0.35), transparent);
+    }
+
+    .v-auth-card .fine {
+      margin-top: 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #67665D;
+    }
+
+    .v-auth-card .fine .link {
+      color: #0F4C45;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .v-auth-diamond-sep {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 16px 0 4px;
+      color: #C49A45;
+    }
+
+    .v-auth-diamond-sep span.line {
+      flex: 1;
+      max-width: 96px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(196, 154, 69, 0.45), transparent);
+    }
+
+    @media (min-width: 900px) {
+      .screen.split.login.v-auth-screen {
+        display: flex;
+        align-items: center;
+      }
+
+      .v-auth-shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 456px);
+        gap: 56px;
+        align-items: center;
+        padding: 40px 48px 48px;
+      }
+
+      .v-auth-editorial {
+        max-width: 480px;
+        padding-right: 12px;
+      }
+
+      .v-auth-mobile-brand {
+        display: none;
+      }
+
+      .v-auth-title {
+        font-size: 52px;
+        line-height: 1.06;
+      }
+
+      .v-auth-sub {
+        font-size: 16px;
+        max-width: 38ch;
+        margin-top: 10px;
+      }
+
+      .v-auth-rule {
+        display: block;
+        width: 120px;
+        height: 1px;
+        margin-top: 18px;
+        background: linear-gradient(90deg, transparent, rgba(196, 154, 69, 0.65), transparent);
+      }
+
+      .v-auth-card {
+        padding: 32px 30px;
+        border-radius: 24px;
+      }
+
+      .v-auth-card .inp input {
+        font-size: 14.5px;
+      }
     }
 
   </style>
 </head>
 
 <body>
-    <!-- Common Cloche Navbar (Matches Header.tsx Pixel-for-Pixel) -->
+  <!-- Common Cloche Navbar (Matches Header.tsx Pixel-for-Pixel) -->
   <header id="cloche-common-nav" class="cloche-nav">
     <!-- Top Announcement Bar (Hidden on Mobile) -->
     <div class="cloche-nav-top">
@@ -2545,11 +2985,19 @@
       </div>
       <div class="cloche-nav-top-links">
         <a href="/review" class="cloche-nav-top-link">
-          <svg class="cloche-nav-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <svg class="cloche-nav-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
           <span>Write A Review</span>
         </a>
         <a href="/download" class="cloche-nav-top-link">
-          <svg class="cloche-nav-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+          <svg class="cloche-nav-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="2" />
+            <path d="M12 18h.01" />
+          </svg>
           <span>Download App</span>
         </a>
       </div>
@@ -2574,7 +3022,15 @@
         <a href="/real-weddings" class="cloche-nav-link">Real Weddings</a>
         <a href="/deals" class="cloche-nav-link">Deals</a>
         <a href="/genie" class="cloche-nav-aura-link">
-          <svg class="cloche-sparkle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
+          <svg class="cloche-sparkle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path d="M20 3v4" />
+            <path d="M22 5h-4" />
+            <path d="M4 17v2" />
+            <path d="M5 18H3" />
+          </svg>
           <span>Aura</span>
         </a>
       </nav>
@@ -2582,17 +3038,28 @@
       <!-- Right Actions -->
       <div class="cloche-nav-actions">
         <!-- Notification Bell -->
-        <button type="button" class="cloche-bell-btn" id="clocheBellBtn" aria-label="Open notifications" aria-expanded="false">
-          <svg class="cloche-bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <button type="button" class="cloche-bell-btn" id="clocheBellBtn" aria-label="Open notifications"
+          aria-expanded="false">
+          <svg class="cloche-bell-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
           <span class="cloche-bell-badge"></span>
         </button>
 
         <!-- Log In Button -->
-        <button type="button" class="cloche-login-btn" data-act="headerLogin" id="headerLoginBtn" style="cursor:pointer;font-family:inherit;">Log In</button>
+        <button type="button" class="cloche-login-btn" data-act="headerLogin" id="headerLoginBtn"
+          style="cursor:pointer;font-family:inherit;">Log In</button>
 
         <!-- Mobile Menu Toggle Button -->
         <button type="button" class="cloche-mobile-toggle" id="clocheNavToggle" aria-label="Toggle navigation">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
         </button>
       </div>
 
@@ -2600,19 +3067,27 @@
       <div id="clocheNotifDropdown" class="cloche-notif-dropdown">
         <div class="cloche-notif-header">
           <div class="cloche-notif-header-title">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8A96A" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C8A96A" stroke-width="2">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
             <span>Notifications</span>
           </div>
-          <button type="button" id="clocheNotifClose" class="cloche-notif-close-btn" aria-label="Close notifications">&times;</button>
+          <button type="button" id="clocheNotifClose" class="cloche-notif-close-btn"
+            aria-label="Close notifications">&times;</button>
         </div>
         <div class="cloche-notif-body">
           <a href="/login" class="cloche-notif-item">
             <span class="cloche-notif-item-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
             </span>
             <span class="cloche-notif-item-content">
               <span class="cloche-notif-item-title">Sign in for notifications</span>
-              <span class="cloche-notif-item-desc">Log in to see replies, appointment updates, and saved vendor alerts.</span>
+              <span class="cloche-notif-item-desc">Log in to see replies, appointment updates, and saved vendor
+                alerts.</span>
             </span>
           </a>
         </div>
@@ -2626,7 +3101,8 @@
     <div id="clocheMobileDrawer" class="cloche-mobile-drawer">
       <div class="cloche-drawer-overlay" id="clocheDrawerOverlay"></div>
       <div class="cloche-drawer-panel">
-        <button type="button" id="clocheDrawerClose" class="cloche-drawer-close" aria-label="Close menu">&times;</button>
+        <button type="button" id="clocheDrawerClose" class="cloche-drawer-close"
+          aria-label="Close menu">&times;</button>
         <div class="cloche-drawer-scroll">
           <!-- Profile Card -->
           <a href="/login" class="cloche-drawer-profile">
@@ -2644,31 +3120,63 @@
             <h3 class="cloche-drawer-section-title">Browse</h3>
             <nav class="cloche-drawer-links">
               <a href="/" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                  <polyline points="9 22 9 12 15 12 15 22" />
+                </svg>
                 <span>Home</span>
               </a>
               <a href="/venues" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
                 <span>Venues</span>
               </a>
               <a href="/boutiques" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
                 <span>Vendors</span>
               </a>
               <a href="/inspiration" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path
+                    d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
+                  <path d="M9 18h6" />
+                  <path d="M10 22h4" />
+                </svg>
                 <span>Inspiration</span>
               </a>
               <a href="/real-weddings" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M12 8c.8-1.5 2.7-1.5 3.5 0 .8 1.5-1.5 3.5-3.5 5-2-1.5-4.3-3.5-3.5-5 .8-1.5 2.7-1.5 3.5 0Z"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+                  <path d="M12 8c.8-1.5 2.7-1.5 3.5 0 .8 1.5-1.5 3.5-3.5 5-2-1.5-4.3-3.5-3.5-5 .8-1.5 2.7-1.5 3.5 0Z" />
+                </svg>
                 <span>Real Weddings</span>
               </a>
               <a href="/deals" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path
+                    d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+                </svg>
                 <span>Deals</span>
               </a>
               <a href="/genie" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path
+                    d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z" />
+                </svg>
                 <span>Aura AI Assistant</span>
               </a>
             </nav>
@@ -2679,19 +3187,39 @@
             <h3 class="cloche-drawer-section-title">Company</h3>
             <nav class="cloche-drawer-links">
               <a href="/about" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 16v-4" />
+                  <path d="M12 8h.01" />
+                </svg>
                 <span>About Cloche</span>
               </a>
               <a href="/partner" class="cloche-drawer-link active">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+                  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />
+                  <path d="M2 7h20" />
+                </svg>
                 <span>For Vendors</span>
               </a>
               <a href="/contact" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                </svg>
                 <span>Contact Us</span>
               </a>
               <a href="/contact" class="cloche-drawer-link">
-                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+                <svg class="cloche-drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.7">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <path d="M12 17h.01" />
+                </svg>
                 <span>Help & Support</span>
               </a>
             </nav>
@@ -2706,14 +3234,18 @@
               <div class="cloche-drawer-cta-title">List Your Business</div>
               <div class="cloche-drawer-cta-sub">Grow with Cloche</div>
             </div>
-            <svg class="cloche-drawer-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            <svg class="cloche-drawer-cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8">
+              <line x1="5" y1="12" x2="19" y2="12" />
+              <polyline points="12 5 19 12 12 19" />
+            </svg>
           </a>
         </div>
       </div>
     </div>
   </header>
   <script>
-    (function() {
+    (function () {
       const bellBtn = document.getElementById('clocheBellBtn');
       const notifDropdown = document.getElementById('clocheNotifDropdown');
       const notifClose = document.getElementById('clocheNotifClose');
@@ -2723,7 +3255,7 @@
       const drawerOverlay = document.getElementById('clocheDrawerOverlay');
 
       if (bellBtn && notifDropdown) {
-        bellBtn.addEventListener('click', function(e) {
+        bellBtn.addEventListener('click', function (e) {
           e.stopPropagation();
           const isOpen = notifDropdown.classList.toggle('open');
           bellBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -2731,21 +3263,21 @@
       }
 
       if (notifClose && notifDropdown) {
-        notifClose.addEventListener('click', function(e) {
+        notifClose.addEventListener('click', function (e) {
           e.stopPropagation();
           notifDropdown.classList.remove('open');
           if (bellBtn) bellBtn.setAttribute('aria-expanded', 'false');
         });
       }
 
-      document.addEventListener('click', function(e) {
+      document.addEventListener('click', function (e) {
         if (notifDropdown && !notifDropdown.contains(e.target) && e.target !== bellBtn && !bellBtn.contains(e.target)) {
           notifDropdown.classList.remove('open');
           if (bellBtn) bellBtn.setAttribute('aria-expanded', 'false');
         }
       });
 
-      window.addEventListener('scroll', function() {
+      window.addEventListener('scroll', function () {
         if (notifDropdown && notifDropdown.classList.contains('open')) {
           notifDropdown.classList.remove('open');
           if (bellBtn) bellBtn.setAttribute('aria-expanded', 'false');
@@ -2984,7 +3516,7 @@
           refresh_token: sess.refresh_token,
           expires_at: sess.expires_at || 0
         }));
-      } catch (_) {}
+      } catch (_) { }
     }
     async function restorePartnerSbSession() {
       if (!sb) return null;
@@ -3004,7 +3536,7 @@
             return restored.data.session;
           }
         }
-      } catch (_) {}
+      } catch (_) { }
       return null;
     }
 
@@ -3014,7 +3546,7 @@
       try {
         const sess = sb ? (await sb.auth.getSession()).data?.session : null;
         if (sess?.access_token) supaToken = sess.access_token;
-      } catch (_) {}
+      } catch (_) { }
       const bearer = supaToken || S.authToken || '';
       if (bearer) headers['Authorization'] = 'Bearer ' + bearer;
       if (S.authToken) headers['x-auth-token'] = S.authToken;
@@ -3056,7 +3588,7 @@
     }
 
     async function redirectPartnerToLogin() {
-      try { if (sb) await sb.auth.signOut({ scope: 'local' }); } catch (e) {}
+      try { if (sb) await sb.auth.signOut({ scope: 'local' }); } catch (e) { }
       S.user = null;
       S.vendor = null;
       const target = new URL(location.href);
@@ -3562,7 +4094,7 @@
             if (lJson?.success && Array.isArray(lJson.data?.leads || lJson.data)) {
               leadsList = lJson.data.leads || lJson.data;
             }
-          } catch (_) {}
+          } catch (_) { }
           S.dash = S.dash || {
             leads_week: leadsList.length,
             pending: leadsList.filter(x => x.status === 'new').length,
@@ -3622,7 +4154,7 @@
       const params = new URLSearchParams(location.search);
       if (params.get('tab') === 'login' || params.get('mode') === 'login') {
         S.authTab = 'login';
-        try { sessionStorage.removeItem('cloche_partner_is_new_reg'); } catch (_) {}
+        try { sessionStorage.removeItem('cloche_partner_is_new_reg'); } catch (_) { }
       } else {
         S.authTab = 'register';
       }
@@ -3637,7 +4169,7 @@
       try {
         hasExplicitPartnerSession = localStorage.getItem('cloche_partner_logged_in') === '1';
         isNewRegSession = sessionStorage.getItem('cloche_partner_is_new_reg') === '1';
-      } catch (_) {}
+      } catch (_) { }
       const forceLoginScreen = params.get('tab') === 'login' || params.get('mode') === 'login' || params.get('session') === 'expired';
       const forceRegisterScreen = params.get('tab') === 'register' || params.get('mode') === 'register' || params.get('signup') === '1';
 
@@ -3650,7 +4182,7 @@
           Object.keys(localStorage).forEach(k => {
             if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
           });
-        } catch (_) {}
+        } catch (_) { }
         S.user = null;
         S.vendor = null;
         S.authToken = '';
@@ -3659,7 +4191,7 @@
       } else {
         try {
           if (hasOAuthCallback) {
-            try { localStorage.setItem('cloche_partner_logged_in', '1'); } catch (_) {}
+            try { localStorage.setItem('cloche_partner_logged_in', '1'); } catch (_) { }
           }
           await restorePartnerSbSession();
           const { data } = await sb.auth.getSession();
@@ -3667,7 +4199,7 @@
             S.user = data.session.user;
             savePartnerSbSession(data.session);
           }
-          try { S.authToken = sessionStorage.getItem('cloche_partner_token') || (data?.session?.access_token || ''); } catch (_) {}
+          try { S.authToken = sessionStorage.getItem('cloche_partner_token') || (data?.session?.access_token || ''); } catch (_) { }
           if (!S.user) {
             const meHeaders = S.authToken ? { Authorization: 'Bearer ' + S.authToken } : {};
             const meRes = await fetch('/api/v1/auth/me', { headers: meHeaders, credentials: 'include', cache: 'no-store' }).catch(() => null);
@@ -3679,7 +4211,7 @@
             }
           }
           if (!S.user && !S.authToken) {
-            try { localStorage.removeItem('cloche_partner_logged_in'); } catch (_) {}
+            try { localStorage.removeItem('cloche_partner_logged_in'); } catch (_) { }
           }
           if (S.user || S.authToken) {
             await loadAll(true);
@@ -3752,76 +4284,117 @@
 
     function vLogin() {
       const isReg = S.authTab === 'register';
-      const terms = CFG.termsUrl ? `<p class="fine" style="margin-top:12px">By continuing you agree to the <a class="link" href="${esc(CFG.termsUrl)}" target="_blank" rel="noopener" style="display:inline;font-weight:500">Partner Terms</a>.</p>` : '';
+      const terms = CFG.termsUrl ? `<p class="fine" style="margin-top:14px">By continuing you agree to the <a class="link" href="${esc(CFG.termsUrl)}" target="_blank" rel="noopener" style="display:inline;font-weight:600">Partner Terms.</a></p>` : '';
       const u = S.user;
       const userIdent = u ? (u.email || u.phone || (u.user_metadata && (u.user_metadata.email || u.user_metadata.phone)) || 'Active Partner') : '';
-      return `<section class="screen split login">
-  <div class="hero">${scene(11, 'arch', 'dawn')}${brand('lg')}</div>
-  <div class="login-body">
-    ${S.loginVendorError ? `
-    <div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:12px;padding:14px;margin-bottom:16px;color:#991B1B">
-      <div style="font-size:13px;font-weight:600;margin-bottom:8px">${esc(S.loginVendorError)}</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button type="button" class="btn" data-act="retryVendorLookup" style="padding:7px 14px;font-size:12px;height:auto">Retry Opening Dashboard</button>
-        ${((S.profileConfirmedNotFound && !S.vendor) || (S.vendor && !isDashboardReadyVendor(S.vendor))) ? '<button type="button" class="btn-o" data-act="startRegistration" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Start New Registration</button>' : ''}
-        <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Sign out</button>
+      const diamondSvg = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0.5L10.1 5.9L15.5 8L10.1 10.1L8 15.5L5.9 10.1L0.5 8L5.9 5.9Z"/></svg>';
+      const archDecorBg = `
+        <svg class="v-auth-bg" viewBox="0 0 1440 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="clocheAuthGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#C49A45" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#C49A45" stop-opacity="0.08"/>
+            </linearGradient>
+            <linearGradient id="clocheAuthIvory" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#EFE7D6" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#FAF8F2" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <!-- Subtle architectural arch panels -->
+          <path d="M90 860V320C90 190 195 95 320 95C445 95 550 190 550 320V860" fill="none" stroke="url(#clocheAuthGold)" stroke-width="1.2"/>
+          <path d="M135 860V345C135 235 218 148 320 148C422 148 505 235 505 345V860" fill="url(#clocheAuthIvory)" stroke="url(#clocheAuthGold)" stroke-width="0.9"/>
+          <!-- Fine geometric champagne gold sweeps -->
+          <path d="M-40 690C240 610 560 720 980 655C1210 620 1350 560 1480 510" fill="none" stroke="url(#clocheAuthGold)" stroke-width="1.2"/>
+          <path d="M-20 735C290 665 610 770 1040 705C1260 670 1380 620 1480 580" fill="none" stroke="url(#clocheAuthGold)" stroke-width="0.8"/>
+          <circle cx="1220" cy="230" r="240" fill="none" stroke="url(#clocheAuthGold)" stroke-width="1"/>
+          <circle cx="1220" cy="230" r="190" fill="none" stroke="url(#clocheAuthGold)" stroke-width="0.6"/>
+          <!-- Minimalist Forest Green architectural corner sweep -->
+          <path d="M1175 860C1255 775 1350 740 1440 725V860Z" fill="#0F4C45" opacity="0.92"/>
+          <path d="M1140 860C1235 760 1335 720 1440 702" fill="none" stroke="#C49A45" stroke-width="1.3" opacity="0.55"/>
+        </svg>
+      `;
+
+      return `<section class="screen split login v-auth-screen">
+  ${archDecorBg}
+  <div class="v-auth-shell">
+    <div class="v-auth-editorial">
+      <div class="v-auth-mobile-brand">${brand('md')}</div>
+      <div class="v-auth-orn-star" aria-hidden="true">
+        <span class="v-auth-orn-line"></span>
+        ${diamondSvg}
+        <span class="v-auth-orn-line"></span>
       </div>
-    </div>
-    ` : ''}
-    ${u && !S.loginVendorError ? `
-    <div style="background:var(--soft);border:1px solid var(--emerald);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
-      <div>
-        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600">Currently Logged In</div>
-        <div style="font-weight:600;color:var(--emerald);font-size:13.5px">${esc(userIdent)}</div>
-      </div>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn" data-act="continueSession" style="padding:6px 12px;font-size:12px;height:auto">Continue &rarr;</button>
-        <button type="button" class="btn-o" data-act="signout" style="padding:6px 10px;font-size:12px;height:auto;border-color:var(--line);background:#fff">Sign out</button>
-      </div>
-    </div>
-    ` : ''}
-    <!-- Auth Mode Switcher -->
-    <div style="display:flex;background:var(--soft);padding:4px;border-radius:12px;margin-bottom:20px;border:1px solid var(--line);">
-      <button type="button" data-act="setTab" data-tab="login" style="flex:1;height:40px;border-radius:9px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .15s;${!isReg ? 'background:var(--card);color:var(--emerald);box-shadow:0 2px 6px rgba(0,0,0,.08);' : 'color:var(--muted);'}">Vendor Log In</button>
-      <button type="button" data-act="setTab" data-tab="register" style="flex:1;height:40px;border-radius:9px;font-size:13.5px;font-weight:600;display:flex;align-items:center;justify-content:center;transition:all .15s;${isReg ? 'background:var(--card);color:var(--emerald);box-shadow:0 2px 6px rgba(0,0,0,.08);' : 'color:var(--muted);'}">Register New Vendor</button>
+      <h1 class="v-auth-title">${isReg ? 'Register as Partner' : 'Welcome Back'}</h1>
+      <div class="v-auth-orn-star" style="margin:10px 0 4px" aria-hidden="true">${diamondSvg}</div>
+      <p class="v-auth-sub">${isReg ? 'Create your account and proceed directly to add your shop and service details.' : 'Log in with your registered mobile number or email and password.'}</p>
+      <div class="v-auth-rule" aria-hidden="true"></div>
     </div>
 
-    ${!isReg ? `
-    <h1>Welcome Back</h1>
-    <p class="subtitle">Log in with your registered mobile number or email and password.</p>
-    <div class="fld${bad('contact')}" style="margin-top:20px">
-      <div class="inp">${ic('user', 17)}<input id="contact" data-bind="contact" autocomplete="username" placeholder="Mobile Number or Email" aria-label="Mobile number or email" value="${esc(S.contact)}"></div>
-      ${ferr('contact')}
+    <div class="v-auth-card">
+      ${S.loginVendorError ? `
+      <div style="background:#FEF2F2;border:1px solid #FCA5A5;border-radius:12px;padding:14px;margin-bottom:16px;color:#991B1B">
+        <div style="font-size:13px;font-weight:600;margin-bottom:8px">${esc(S.loginVendorError)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" data-act="retryVendorLookup" style="padding:7px 14px;font-size:12px;height:auto">Retry Opening Dashboard</button>
+          ${((S.profileConfirmedNotFound && !S.vendor) || (S.vendor && !isDashboardReadyVendor(S.vendor))) ? '<button type="button" class="btn-o" data-act="startRegistration" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Start New Registration</button>' : ''}
+          <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;border-color:#FCA5A5;background:#fff;color:#991B1B">Sign out</button>
+        </div>
+      </div>
+      ` : ''}
+      ${u && !S.loginVendorError ? `
+      <div style="background:var(--soft);border:1px solid rgba(15,76,69,0.35);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div style="min-width:0">
+          <div style="font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.6px;font-weight:600">Currently Logged In</div>
+          <div style="font-weight:600;color:#0F4C45;font-size:13.5px;word-break:break-word">${esc(userIdent)}</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" data-act="continueSession" style="padding:7px 14px;font-size:12px;height:auto;width:auto">Continue &rarr;</button>
+          <button type="button" class="btn-o" data-act="signout" style="padding:7px 12px;font-size:12px;height:auto;width:auto;border-color:var(--line);background:#fff">Sign out</button>
+        </div>
+      </div>
+      ` : ''}
+
+      <!-- Auth Mode Switcher -->
+      <div class="v-auth-tabs" role="tablist" aria-label="Partner account mode">
+        <button type="button" role="tab" aria-selected="${!isReg}" data-act="setTab" data-tab="login" class="v-auth-tab-btn ${!isReg ? 'active' : ''}">Vendor Log In</button>
+        <button type="button" role="tab" aria-selected="${isReg}" data-act="setTab" data-tab="register" class="v-auth-tab-btn ${isReg ? 'active' : ''}">Register New Vendor</button>
+      </div>
+
+      ${!isReg ? `
+      <div class="fld${bad('contact')}">
+        <div class="inp">${ic('mail', 17)}<input id="contact" data-bind="contact" autocomplete="username" placeholder="Mobile Number or Email" aria-label="Mobile number or email" value="${esc(S.contact)}"></div>
+        ${ferr('contact')}
+      </div>
+      <div class="fld${bad('password')}">
+        <div class="inp">${ic('lock', 17)}<input id="password" type="${S.showPassword ? 'text' : 'password'}" data-bind="password" autocomplete="current-password" placeholder="Password" aria-label="Password" value="${esc(S.password || '')}">
+        <button type="button" data-act="togglePw" class="v-auth-pw-toggle" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
+        ${ferr('password')}
+      </div>
+      <div class="v-auth-forgot-row">
+        <a href="/forgot-password?role=vendor" target="_blank" class="v-auth-forgot-link">Forgot password?</a>
+      </div>
+      <div style="margin-top:16px"><button class="btn" data-act="login">Log In${ic('arrow', 18, 'arr')}</button></div>
+      <div class="divider">Or continue with</div>
+      <div class="stack"><button class="btn-o" data-act="google">${GOOGLE}Continue with Google</button><button class="btn-o" data-act="apple">${APPLE}Continue with Apple</button></div>
+      <p class="fine">New vendor? <button class="link" data-act="setTab" data-tab="register" style="font-size:12.5px">Register and add your shop details</button></p>
+      ` : `
+      <div class="fld${bad('contact')}">
+        <div class="inp">${ic('mail', 17)}<input id="contact" data-bind="contact" autocomplete="username" placeholder="Mobile Number or Email" aria-label="Mobile number or email" value="${esc(S.contact)}"></div>
+        ${ferr('contact')}
+      </div>
+      <div class="fld${bad('password')}">
+        <div class="inp">${ic('lock', 17)}<input id="password" type="${S.showPassword ? 'text' : 'password'}" data-bind="password" autocomplete="new-password" placeholder="Create a password (min. 6 characters)" aria-label="Password" value="${esc(S.password || '')}">
+        <button type="button" data-act="togglePw" class="v-auth-pw-toggle" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
+        ${ferr('password')}
+      </div>
+      <div style="margin-top:18px"><button class="btn" data-act="register">Register Now${ic('arrow', 18, 'arr')}</button></div>
+      ${terms}
+      <div class="v-auth-diamond-sep" aria-hidden="true"><span class="line"></span>${diamondSvg}<span class="line"></span></div>
+      <p class="fine" style="margin-top:10px">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
+      `}
     </div>
-    <div class="fld${bad('password')}" style="margin-top:12px">
-      <div class="inp">${ic('lock', 17)}<input id="password" type="${S.showPassword ? 'text' : 'password'}" data-bind="password" autocomplete="current-password" placeholder="Password" aria-label="Password" value="${esc(S.password || '')}">
-      <button type="button" data-act="togglePw" style="color:var(--muted);padding:4px;display:flex;" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
-      ${ferr('password')}
-    </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:8px">
-      <a href="/forgot-password?role=vendor" target="_blank" class="link" style="font-size:12px;color:var(--muted);text-decoration:none;">Forgot password?</a>
-    </div>
-    <div style="margin-top:16px"><button class="btn" data-act="login">Log In${ic('arrow', 18, 'arr')}</button></div>
-    <div class="divider">Or continue with</div>
-    <div class="stack"><button class="btn-o" data-act="google">${GOOGLE}Continue with Google</button><button class="btn-o" data-act="apple">${APPLE}Continue with Apple</button></div>
-    <p class="fine">New vendor? <button class="link" data-act="setTab" data-tab="register" style="font-size:12.5px">Register and add your shop details</button></p>
-    ` : `
-    <h1>Register as Partner</h1>
-    <p class="subtitle">Create your account and proceed directly to add your shop and service details.</p>
-    <div class="fld${bad('contact')}" style="margin-top:20px">
-      <div class="inp">${ic('user', 17)}<input id="contact" data-bind="contact" autocomplete="username" placeholder="Mobile Number or Email" aria-label="Mobile number or email" value="${esc(S.contact)}"></div>
-      ${ferr('contact')}
-    </div>
-    <div class="fld${bad('password')}" style="margin-top:12px">
-      <div class="inp">${ic('lock', 17)}<input id="password" type="${S.showPassword ? 'text' : 'password'}" data-bind="password" autocomplete="new-password" placeholder="Create a password (min. 6 characters)" aria-label="Password" value="${esc(S.password || '')}">
-      <button type="button" data-act="togglePw" style="color:var(--muted);padding:4px;display:flex;" aria-label="Toggle password visibility">${ic('eye', 17)}</button></div>
-      ${ferr('password')}
-    </div>
-    <div style="margin-top:16px"><button class="btn" data-act="register">Register Now${ic('arrow', 18, 'arr')}</button></div>
-        ${terms}
-    <p class="fine">Already registered? <button class="link" data-act="setTab" data-tab="login" style="font-size:12.5px">Log in with password</button></p>
-    `}
-  </div></section>`}
+  </div>
+</section>`}
 
     function vCategory() {
       return `<section class="screen"><div class="pad narrow" style="max-width:none">
@@ -3920,7 +4493,7 @@
       if (S.photoSessionReady) {
         const q = new URLSearchParams(location.search);
         const tabParam = q.get('p_tab') || q.get('tab');
-        const allowedTabs = ['overview','leads','inquiries','profile','services','portfolio','packages','reviews','faqs','messages','settings'];
+        const allowedTabs = ['overview', 'leads', 'inquiries', 'profile', 'services', 'portfolio', 'packages', 'reviews', 'faqs', 'messages', 'settings'];
         const safeTab = tabParam && allowedTabs.includes(tabParam) ? tabParam : '';
         const src = '/vendor/dashboard?host=partner' + (safeTab ? '&tab=' + encodeURIComponent(safeTab) : '');
         return `<div style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#FAF7F2"><iframe id="universalDashboardHost" src="${src}" title="Cloche Vendor Dashboard" style="width:100%;height:100%;border:0;display:block;background:#FAF7F2"></iframe></div>`;
@@ -4170,7 +4743,7 @@
       },
       startRegistration() {
         S.isNewRegistration = true;
-        try { sessionStorage.setItem('cloche_partner_is_new_reg', '1'); } catch (_) {}
+        try { sessionStorage.setItem('cloche_partner_is_new_reg', '1'); } catch (_) { }
         window.location.href = '/vendor/register';
       },
       async retryVendorLookup(t) {
@@ -4200,7 +4773,7 @@
         S.loginVendorError = '';
         S.profileConfirmedNotFound = false;
         S.isNewRegistration = false;
-        try { sessionStorage.removeItem('cloche_partner_is_new_reg'); } catch (_) {}
+        try { sessionStorage.removeItem('cloche_partner_is_new_reg'); } catch (_) { }
 
         await withBusy(t, 'Logging in\u2026', async () => {
           let authed = false;
@@ -4241,7 +4814,7 @@
                         supabase_user_id: established.data.session.user.id,
                       });
                     }
-                  } catch (e) {}
+                  } catch (e) { }
                 }
               }
             } else if (bRes.status >= 500) {
@@ -4283,7 +4856,7 @@
                     savePartnerSbSession(resPhone.data.session);
                     authed = true;
                   }
-                } catch (e) {}
+                } catch (e) { }
               }
               if (!authed) {
                 try {
@@ -4294,7 +4867,7 @@
                     savePartnerSbSession(resEmail.data.session);
                     authed = true;
                   }
-                } catch (e) {}
+                } catch (e) { }
               }
             }
           }
@@ -4317,7 +4890,7 @@
           try {
             localStorage.setItem('cloche_partner_logged_in', '1');
             if (S.authToken) sessionStorage.setItem('cloche_partner_token', S.authToken);
-          } catch (_) {}
+          } catch (_) { }
 
           // Successfully authenticated! Hydrate vendor state
           if (apiVendor) {
@@ -4370,7 +4943,7 @@
         S.err = {};
 
         await withBusy(t, 'Creating partner account\u2026', async () => {
-          try { localStorage.removeItem('cloche_active_vendor_identity'); } catch (_) {}
+          try { localStorage.removeItem('cloche_active_vendor_identity'); } catch (_) { }
           const email = p.email || `${digits10(p.phone)}@partner.cloche.luxury`;
           const phone = p.phone ? digits10(p.phone) : '';
 
@@ -4407,7 +4980,7 @@
               if (setRes?.data?.user) {
                 data = setRes.data;
               }
-            } catch (e) {}
+            } catch (e) { }
             if (!data?.user && serverSession?.user) {
               data = { session: serverSession, user: serverSession.user };
             }
@@ -4440,17 +5013,17 @@
           S.user = data.user;
           S.authToken = regJson?.data?.token || '';
           S.isNewRegistration = true;
-          try { sessionStorage.setItem('cloche_partner_is_new_reg', '1'); } catch (_) {}
+          try { sessionStorage.setItem('cloche_partner_is_new_reg', '1'); } catch (_) { }
           try {
             localStorage.setItem('cloche_partner_logged_in', '1');
             if (S.authToken) sessionStorage.setItem('cloche_partner_token', S.authToken);
-          } catch (_) {}
+          } catch (_) { }
           if (p.email) S.biz.email = p.email;
           if (phone) S.biz.phone = phone;
           try {
             if (p.email) localStorage.setItem('userEmail', p.email);
             if (phone) localStorage.setItem('userPhone', phone);
-          } catch (_) {}
+          } catch (_) { }
 
           toast('Account ready!');
           window.location.href = '/vendor/register';
@@ -4479,7 +5052,7 @@
           const catId = CAT_MAP[S.cat];
           try {
             if (S.vendor) applyState(await rpc('partner_set_category', { p_key: S.cat }), true);
-          } catch (e) {}
+          } catch (e) { }
           if (catId) {
             try {
               const sess = (await sb.auth.getSession()).data?.session;
@@ -4505,15 +5078,15 @@
                   S.vendor.category_id = catId;
                 }
               }
-            } catch (_) {}
+            } catch (_) { }
           }
           next('business');
         });
       },
       async bizNext(t) {
         const nameEl = $('#f-name'), ownerEl = $('#f-owner'), phoneEl = $('#f-phone'), emailEl = $('#f-email'),
-              pwEl = $('#f-pw'), addrEl = $('#f-addr'), cityEl = $('#f-city'), stateEl = $('#f-state'),
-              pinEl = $('#f-pin'), webEl = $('#f-web'), aboutEl = $('#f-about');
+          pwEl = $('#f-pw'), addrEl = $('#f-addr'), cityEl = $('#f-city'), stateEl = $('#f-state'),
+          pinEl = $('#f-pin'), webEl = $('#f-web'), aboutEl = $('#f-about');
 
         if (nameEl && nameEl.value !== undefined) S.biz.name = nameEl.value.trim();
         if (ownerEl && ownerEl.value !== undefined) S.biz.owner = ownerEl.value.trim();
@@ -4637,9 +5210,9 @@
                   method: 'PUT',
                   headers: profHeaders,
                   body: JSON.stringify({ vendorId: S.vendor.id, profile: { startingPrice: sp }, categoryDetails: S.ans })
-                }).catch(() => {});
+                }).catch(() => { });
               }
-            } catch (fallbackErr) {}
+            } catch (fallbackErr) { }
           }
           next('gallery');
         });
@@ -4770,7 +5343,7 @@
                   ...(targetCatId ? { category_id: targetCatId } : {})
                 })
               });
-            } catch (_) {}
+            } catch (_) { }
           }
 
           // 4. Update memory state to live
@@ -4785,14 +5358,14 @@
           S.ret = null;
           S.dash = null;
           S.isNewRegistration = false;
-          try { sessionStorage.removeItem('cloche_partner_is_new_reg'); } catch (_) {}
+          try { sessionStorage.removeItem('cloche_partner_is_new_reg'); } catch (_) { }
           toast('\uD83C\uDF89 Congratulations! Your profile is published and live on Cloche.');
           go('dashboard');
         });
       },
       menu(t, e) { e.stopPropagation(); $('#menu').classList.toggle('open') },
       async signout() {
-        try { await sb.auth.signOut(); } catch (e) {}
+        try { await sb.auth.signOut(); } catch (e) { }
         try {
           localStorage.removeItem('cloche_active_vendor_identity');
           localStorage.removeItem('cloche_partner_logged_in');
@@ -4802,11 +5375,11 @@
           Object.keys(localStorage).forEach(k => {
             if (k.startsWith('sb-') && k.includes('-auth-token')) localStorage.removeItem(k);
           });
-        } catch (e) {}
-        try { await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {}); } catch (e) {}
+        } catch (e) { }
+        try { await fetch('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => { }); } catch (e) { }
         S = freshState();
         S.authTab = 'login';
-        try { history.pushState({ s: 'login' }, '', '#login'); } catch (e) {}
+        try { history.pushState({ s: 'login' }, '', '#login'); } catch (e) { }
         render();
         window.scrollTo(0, 0);
       },
