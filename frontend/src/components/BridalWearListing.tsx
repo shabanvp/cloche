@@ -127,6 +127,7 @@ export function BridalWearListing() {
       image: item.image,
       location: item.location,
       rating: item.rating,
+      href: `/bridal-wear/${item.slug || item.id}`,
     });
   };
 

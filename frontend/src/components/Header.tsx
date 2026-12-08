@@ -92,6 +92,10 @@ export function Header({ session }: HeaderProps = {}) {
   }, [isAuthenticated]);
 
   const [wishlistCount, setWishlistCount] = useState(0);
+  const [globalToast, setGlobalToast] = useState<{
+    message: string;
+    type: "success" | "error";
+  } | null>(null);
 
   useEffect(() => {
     const updateCount = () => {
@@ -103,14 +107,34 @@ export function Header({ session }: HeaderProps = {}) {
 
     try {
       const { syncWishlistWithServer } = require("@/lib/wishlistStore");
+      const { syncSavedCollectionsWithServer } = require("@/lib/savedCollectionsStore");
+      const { syncSavedInspirationsWithServer } = require("@/lib/inspirationStore");
       syncWishlistWithServer().then(updateCount);
+      if (isAuthenticated) {
+        syncSavedCollectionsWithServer().catch(() => null);
+        syncSavedInspirationsWithServer().catch(() => null);
+      }
     } catch (e) {
       updateCount();
     }
 
+    let toastTimer: ReturnType<typeof setTimeout> | null = null;
+    const onGlobalToast = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ message?: string; type?: "success" | "error" }>)?.detail;
+      if (!detail?.message) return;
+      setGlobalToast({ message: detail.message, type: detail.type || "success" });
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => setGlobalToast(null), 3200);
+    };
+
     window.addEventListener("cloche_wishlist_updated", updateCount);
-    return () => window.removeEventListener("cloche_wishlist_updated", updateCount);
-  }, []);
+    window.addEventListener("cloche_toast", onGlobalToast);
+    return () => {
+      window.removeEventListener("cloche_wishlist_updated", updateCount);
+      window.removeEventListener("cloche_toast", onGlobalToast);
+      if (toastTimer) clearTimeout(toastTimer);
+    };
+  }, [isAuthenticated]);
 
   const [vendorState, setVendorState] = useState<{
     name: string;
@@ -493,6 +517,20 @@ export function Header({ session }: HeaderProps = {}) {
               </a>
             </div>
           </div>
+        </div>
+      )}
+
+      {globalToast && (
+        <div
+          role="status"
+          data-testid="global-saved-toast"
+          className={`fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto z-[9998] md:max-w-sm rounded-2xl px-4 py-3 text-xs font-semibold shadow-xl border backdrop-blur-md transition-all ${
+            globalToast.type === "error"
+              ? "bg-rose-950/95 text-rose-50 border-rose-400/40"
+              : "bg-[#0F4C45]/95 text-white border-[#C8A96A]/45"
+          }`}
+        >
+          {globalToast.message}
         </div>
       )}
     </header>

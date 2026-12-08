@@ -16,6 +16,8 @@ import { Footer } from "@/components/Footer";
 import { VendorCardImage } from "@/components/VendorCardImage";
 import { PaginationControls } from "@/components/PaginationControls";
 import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
+import { getWishlistItems, toggleWishlistItem } from "@/lib/wishlistStore";
+import { SAVED_EVENTS, SAVED_STORAGE_KEYS, bindCrossTabSavedListener, buildVendorProfileHref } from "@/lib/savedSync";
 import {
   CategoryConfig,
   VendorCategoryItem,
@@ -54,13 +56,17 @@ export function VendorCategoryListing({
     setIsLoading(true);
 
     const updateWishlistSet = () => {
-      const { getWishlistItems } = require("@/lib/wishlistStore");
       setWishlist(new Set(getWishlistItems().map((i: any) => String(i.id))));
     };
 
+    let unbindWishlist = () => {};
     if (typeof window !== "undefined") {
       updateWishlistSet();
-      window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
+      unbindWishlist = bindCrossTabSavedListener(
+        SAVED_EVENTS.vendors,
+        SAVED_STORAGE_KEYS.vendors,
+        updateWishlistSet
+      );
 
       const targetSlug = (categorySlug || "").toLowerCase().trim();
 
@@ -116,7 +122,7 @@ export function VendorCategoryListing({
 
     return () => {
       isMounted = false;
-      window.removeEventListener("cloche_wishlist_updated", updateWishlistSet);
+      unbindWishlist();
     };
   }, [categorySlug, categoryConfig]);
 
@@ -126,10 +132,13 @@ export function VendorCategoryListing({
     setCurrentPage(1);
   }, [categorySlug]);
 
-  const toggleWishlist = (vendor: VendorCategoryItem, e: React.MouseEvent) => {
+  const toggleWishlist = (
+    vendor: VendorCategoryItem,
+    cardHref: string,
+    e: React.MouseEvent
+  ) => {
     e.preventDefault();
     e.stopPropagation();
-    const { toggleWishlistItem } = require("@/lib/wishlistStore");
     toggleWishlistItem({
       id: vendor.id,
       name: vendor.name,
@@ -139,6 +148,7 @@ export function VendorCategoryListing({
       location: vendor.location,
       city: vendor.location ? vendor.location.split(",")[0] : "Kerala",
       rating: vendor.rating,
+      href: cardHref || buildVendorProfileHref(categorySlug, vendor.slug || vendor.id),
     });
   };
 
@@ -350,15 +360,18 @@ export function VendorCategoryListing({
 
                       {/* Wishlist Heart Button */}
                       <button
-                        onClick={(e) => toggleWishlist(vendor, e)}
-                        className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all shadow-sm ${
+                        type="button"
+                        data-testid={`listing-vendor-heart-${vendor.id}`}
+                        onClick={(e) => toggleWishlist(vendor, cardHref, e)}
+                        className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all shadow-sm cursor-pointer z-10 ${
                           isLiked
-                            ? "bg-red-500 text-white"
-                            : "bg-white/80 text-charcoal hover:bg-white hover:text-red-500"
+                            ? "bg-white text-rose-500 border border-rose-200"
+                            : "bg-white/85 text-charcoal hover:bg-white hover:text-rose-500"
                         }`}
-                        title="Add to Wishlist"
+                        aria-label={isLiked ? `Remove ${vendor.name} from saved vendors` : `Save ${vendor.name}`}
+                        title={isLiked ? "Remove from Saved Vendors" : "Save Vendor"}
                       >
-                        <Heart className={`w-4 h-4 ${isLiked ? "fill-white" : ""}`} />
+                        <Heart className={`w-4 h-4 ${isLiked ? "fill-rose-500 text-rose-500" : ""}`} />
                       </button>
                     </div>
 

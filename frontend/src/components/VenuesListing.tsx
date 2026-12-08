@@ -107,6 +107,7 @@ export function VenuesListing() {
 
   const toggleWishlist = (e: React.MouseEvent, venue: VenueDetail) => {
     e.preventDefault();
+    e.stopPropagation();
     const { toggleWishlistItem } = require("@/lib/wishlistStore");
     toggleWishlistItem({
       id: venue.id,
@@ -116,12 +117,7 @@ export function VenuesListing() {
       location: venue.location,
       rating: venue.rating,
       price: venue.startingPrice || (venue as any).price_per_plate,
-    });
-    setWishlist((prev) => {
-      const next = new Set(prev);
-      if (next.has(venue.id)) next.delete(venue.id);
-      else next.add(venue.id);
-      return next;
+      href: `/venues/${venue.id}`,
     });
   };
 
@@ -303,8 +299,8 @@ export function VenuesListing() {
                 <Heart
                   className="h-4 w-4 transition-colors"
                   style={{
-                    color: isWishlisted ? "#E8614A" : "#C8A96A",
-                    fill: isWishlisted ? "#E8614A" : "none",
+                    color: isWishlisted ? "#F43F5E" : "#C8A96A",
+                    fill: isWishlisted ? "#F43F5E" : "none",
                     strokeWidth: 1.8,
                   }}
                 />

@@ -11,6 +11,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Eye,
   Heart,
   Image as ImageIcon,
@@ -27,8 +28,30 @@ import {
   User,
   X,
 } from "lucide-react";
-import { removeWishlistItem, syncWishlistWithServer, WishlistItem } from "@/lib/wishlistStore";
-import { getSavedInspirations, removeSavedInspiration, SavedInspirationItem } from "@/lib/inspirationStore";
+import {
+  getWishlistItems,
+  removeWishlistItem,
+  syncWishlistWithServer,
+  WishlistItem,
+} from "@/lib/wishlistStore";
+import {
+  getSavedCollections,
+  removeSavedCollection,
+  syncSavedCollectionsWithServer,
+  type SavedCollectionItem,
+} from "@/lib/savedCollectionsStore";
+import {
+  getSavedInspirations,
+  removeSavedInspiration,
+  syncSavedInspirationsWithServer,
+  SavedInspirationItem,
+} from "@/lib/inspirationStore";
+import {
+  SAVED_EVENTS,
+  SAVED_STORAGE_KEYS,
+  bindCrossTabSavedListener,
+  clearAllSavedCaches,
+} from "@/lib/savedSync";
 import { fetchAuthenticatedUserProfile, resolveUserDisplayName } from "@/lib/userStore";
 import { logout } from "@/app/actions/auth";
 
@@ -98,6 +121,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
   // Saved Data States (populated strictly from authenticated user's session & stores)
   const [savedVendors, setSavedVendors] = useState<WishlistItem[]>([]);
   const [savedVenues, setSavedVenues] = useState<WishlistItem[]>([]);
+  const [savedCollections, setSavedCollections] = useState<SavedCollectionItem[]>([]);
   const [savedInspirations, setSavedInspirations] = useState<SavedInspirationItem[]>([]);
   const [selectedInspiration, setSelectedInspiration] = useState<SavedInspirationItem | null>(null);
 
@@ -206,7 +230,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
         try {
           const prevStoredId = localStorage.getItem("userId") || "";
           if (prevStoredId && resolvedId && prevStoredId !== resolvedId) {
-            localStorage.removeItem("cloche_wishlist");
+            clearAllSavedCaches();
           }
           if (resolvedId) localStorage.setItem("userId", resolvedId);
           if (finalName) localStorage.setItem("userName", finalName);
@@ -214,27 +238,27 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
           if (resolvedPhone) localStorage.setItem("userPhone", resolvedPhone);
         } catch {}
 
-        // Sync saved favorites for this authenticated user
-        const items = await syncWishlistWithServer();
+        // Hydrate from immediate local cache first, then sync with server for this authenticated user
+        setSavedVendors(getWishlistItems());
+        setSavedCollections(getSavedCollections());
+        setSavedInspirations(getSavedInspirations());
+
+        const [vendorItems, collectionItems, inspirationItems] = await Promise.all([
+          syncWishlistWithServer(),
+          syncSavedCollectionsWithServer(),
+          syncSavedInspirationsWithServer(),
+        ]);
         if (!mounted) return;
-        setSavedVendors(
-          items.filter(
-            (i) =>
-              (i.category || "").toLowerCase() !== "venue" &&
-              (i.category || "").toLowerCase() !== "venues"
-          )
-        );
+        setSavedVendors(vendorItems);
         setSavedVenues(
-          items.filter(
+          vendorItems.filter(
             (i) =>
               (i.category || "").toLowerCase() === "venue" ||
               (i.category || "").toLowerCase() === "venues"
           )
         );
-
-        try {
-          setSavedInspirations(getSavedInspirations());
-        } catch {}
+        setSavedCollections(collectionItems);
+        setSavedInspirations(inspirationItems);
       } catch (e) {
         console.error("Dashboard init error:", e);
       } finally {
@@ -244,33 +268,56 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
 
     initUserDashboard();
 
-    const handleInspirationsSync = () => setSavedInspirations(getSavedInspirations());
-    window.addEventListener("cloche_saved_inspirations_updated", handleInspirationsSync);
+    const unbindVendors = bindCrossTabSavedListener(
+      SAVED_EVENTS.vendors,
+      SAVED_STORAGE_KEYS.vendors,
+      () => {
+        const items = getWishlistItems();
+        setSavedVendors(items);
+        setSavedVenues(
+          items.filter(
+            (i) =>
+              (i.category || "").toLowerCase() === "venue" ||
+              (i.category || "").toLowerCase() === "venues"
+          )
+        );
+      }
+    );
+    const unbindCollections = bindCrossTabSavedListener(
+      SAVED_EVENTS.collections,
+      SAVED_STORAGE_KEYS.collections,
+      () => {
+        setSavedCollections(getSavedCollections());
+      }
+    );
+    const unbindInspirations = bindCrossTabSavedListener(
+      SAVED_EVENTS.inspirations,
+      SAVED_STORAGE_KEYS.inspirations,
+      () => {
+        setSavedInspirations(getSavedInspirations());
+      }
+    );
+
     return () => {
       mounted = false;
-      window.removeEventListener("cloche_saved_inspirations_updated", handleInspirationsSync);
+      unbindVendors();
+      unbindCollections();
+      unbindInspirations();
     };
   }, []);
-
-  const savedCollections = useMemo(() => {
-    return [...savedVendors, ...savedVenues].filter((item) => {
-      const cat = String(item.category || "").toLowerCase();
-      return (
-        cat.includes("studio") ||
-        cat.includes("bridal") ||
-        cat.includes("groom") ||
-        cat.includes("boutique") ||
-        cat.includes("jewel") ||
-        cat.includes("venue")
-      );
-    });
-  }, [savedVendors, savedVenues]);
 
   const handleSelectTab = (tabId: DashboardTab) => {
     setActiveTab(tabId);
     setSettingsSavedMsg(null);
     setSettingsErrorMsg(null);
     setPhotoFeedback(null);
+    if (tabId === "saved-collections") {
+      syncSavedCollectionsWithServer().then(setSavedCollections).catch(() => null);
+    } else if (tabId === "saved-vendors") {
+      syncWishlistWithServer().then(setSavedVendors).catch(() => null);
+    } else if (tabId === "saved-inspirations") {
+      syncSavedInspirationsWithServer().then(setSavedInspirations).catch(() => null);
+    }
     if (typeof window !== "undefined") {
       const url = tabId === "overview" ? "/user/dashboard" : `/user/dashboard?tab=${tabId}`;
       window.history.pushState({}, "", url);
@@ -288,6 +335,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
     } finally {
       if (typeof window !== "undefined") {
         try {
+          clearAllSavedCaches();
           localStorage.clear();
         } catch {}
         window.location.href = "/";
@@ -433,13 +481,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
 
   const handleRemoveVendor = (id: string | number) => {
     const updated = removeWishlistItem(id);
-    setSavedVendors(
-      updated.filter(
-        (i) =>
-          (i.category || "").toLowerCase() !== "venue" &&
-          (i.category || "").toLowerCase() !== "venues"
-      )
-    );
+    setSavedVendors(updated);
     setSavedVenues(
       updated.filter(
         (i) =>
@@ -447,6 +489,11 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
           (i.category || "").toLowerCase() === "venues"
       )
     );
+  };
+
+  const handleRemoveCollection = (collectionId: string | number) => {
+    const updated = removeSavedCollection(collectionId);
+    setSavedCollections(updated);
   };
 
   const handleRemoveInspiration = (id: string | number) => {
@@ -914,6 +961,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                     {(activeTab === "saved-venues" ? savedVenues : savedVendors).map((item) => (
                       <div
                         key={item.id}
+                        data-testid={`saved-vendor-card-${item.id}`}
                         className="rounded-2xl border border-[#E7D8BA] bg-[#FCF7EC] p-4 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-3 min-w-0">
@@ -949,9 +997,11 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                           </Link>
                           <button
                             type="button"
+                            data-testid={`remove-saved-vendor-${item.id}`}
                             onClick={() => handleRemoveVendor(item.id)}
                             className="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer"
                             title="Remove"
+                            aria-label={`Remove ${item.name}`}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1000,6 +1050,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                     {savedInspirations.map((item) => (
                       <div
                         key={item.id}
+                        data-testid={`saved-inspiration-card-${item.id}`}
                         onClick={() => setSelectedInspiration(item)}
                         className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-[#E7D8BA] cursor-pointer group bg-[#FAF2E3]"
                       >
@@ -1010,6 +1061,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                         />
                         <button
                           type="button"
+                          data-testid={`remove-saved-inspiration-${item.id}`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleRemoveInspiration(item.id);
@@ -1049,7 +1101,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                       Saved Collections
                     </h2>
                     <p className="text-xs text-[#6B5F4F]">
-                      Your shortlisted bridal studios, groom studios, wedding collections, and venues.
+                      Individual Bridal Studio, Groom Studio, Wedding Studio, and Jewellery collections you saved.
                     </p>
                   </div>
                   <Link href="/collections" className="text-xs font-bold text-[#0F4C45] hover:underline">
@@ -1061,38 +1113,76 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {savedCollections.map((item) => (
                       <div
-                        key={item.id}
+                        key={item.collectionId}
+                        data-testid={`saved-collection-card-${item.collectionId}`}
                         className="rounded-2xl border border-[#E7D8BA] bg-[#FCF7EC] overflow-hidden flex flex-col justify-between"
                       >
-                        <div className="aspect-[16/10] bg-[#EFE4CE] overflow-hidden">
-                          <img
-                            src={item.image || "/images/wedding-studio-cover.png"}
-                            alt={item.name}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div className="p-4 space-y-2">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A712C]">
-                            {item.category || "Collection"}
-                          </span>
-                          <h3 className="font-serif font-bold text-base text-[#1F1C18] truncate">
-                            {item.name}
-                          </h3>
-                          <div className="flex items-center justify-between pt-2 border-t border-[#E7D8BA]/60">
-                            <Link
-                              href={item.href || "/collections"}
-                              className="text-xs font-bold text-[#0F4C45] hover:underline"
+                        <div>
+                          <div className="relative aspect-[16/10] bg-[#EFE4CE] overflow-hidden">
+                            <img
+                              src={item.image || "/images/wedding-studio-cover.png"}
+                              alt={item.collectionName}
+                              onError={(e) => {
+                                e.currentTarget.src = "/images/wedding-studio-cover.png";
+                              }}
+                              className={`w-full h-full object-cover ${
+                                item.isAvailable ? "" : "opacity-80 grayscale-[15%]"
+                              }`}
+                            />
+                            <span
+                              data-testid={`saved-collection-status-${item.collectionId}`}
+                              className={`absolute top-2.5 right-2.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs inline-flex items-center gap-1 ${
+                                item.isAvailable
+                                  ? "bg-emerald-600 text-white"
+                                  : "bg-amber-600 text-white"
+                              }`}
                             >
-                              View Collection →
-                            </Link>
+                              {item.isAvailable ? (
+                                <CheckCircle2 className="w-3 h-3" />
+                              ) : (
+                                <Clock className="w-3 h-3" />
+                              )}
+                              {item.availabilityStatus}
+                            </span>
                             <button
                               type="button"
-                              onClick={() => handleRemoveVendor(item.id)}
-                              className="text-xs text-rose-600 hover:underline cursor-pointer"
+                              data-testid={`remove-saved-collection-${item.collectionId}`}
+                              onClick={() => handleRemoveCollection(item.collectionId)}
+                              aria-label={`Remove ${item.collectionName} from saved collections`}
+                              className="absolute top-2.5 left-2.5 p-2 rounded-full bg-white/95 text-rose-500 shadow hover:bg-rose-50 cursor-pointer"
+                              title="Remove from Saved Collections"
                             >
-                              Remove
+                              <Heart className="w-4 h-4 fill-rose-500" />
                             </button>
                           </div>
+
+                          <div className="p-4 space-y-1.5">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A712C] block">
+                              {item.category || "Collection"}
+                            </span>
+                            <h3 className="font-serif font-bold text-base text-[#1F1C18] truncate">
+                              {item.collectionName}
+                            </h3>
+                            <p className="text-xs font-medium text-[#5E5242] truncate">
+                              by {item.vendorName}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-4 pb-4 pt-2.5 border-t border-[#E7D8BA]/60 flex items-center justify-between gap-2">
+                          <Link
+                            href={item.vendorHref || "/vendors"}
+                            className="text-xs font-bold text-[#0F4C45] hover:underline truncate"
+                          >
+                            View Vendor Profile →
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveCollection(item.collectionId)}
+                            className="text-xs text-rose-600 hover:underline cursor-pointer shrink-0"
+                          >
+                            Remove
+                          </button>
                         </div>
                       </div>
                     ))}
@@ -1102,13 +1192,13 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                     <Sparkles className="w-9 h-9 text-[#C8A153] mx-auto opacity-75" />
                     <p className="text-sm font-semibold text-[#1F1C18]">No saved collections yet</p>
                     <p className="text-xs text-[#6B5F4F] max-w-sm mx-auto">
-                      Explore curated Bridal, Groom, and Wedding Studio couture collections on CLOCHE.
+                      Tap the heart on individual Bridal Studio, Groom Studio, Wedding Studio, or Jewellery collections to save them here.
                     </p>
                     <Link
                       href="/collections"
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C45] text-white text-xs font-semibold px-5 py-2.5"
                     >
-                      Explore Collections <ArrowRight className="w-3.5 h-3.5" />
+                      Browse Collections <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 )}

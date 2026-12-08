@@ -67,6 +67,7 @@ export function GroomWearListing() {
       image: item.image,
       location: item.location,
       rating: item.rating,
+      href: `/groom-wear/${item.slug || item.id}`,
     });
   };
 

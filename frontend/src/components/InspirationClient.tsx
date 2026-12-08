@@ -33,8 +33,14 @@ import {
   toggleSaveInspiration,
   isItemSavedInspiration,
   getSavedInspirations,
+  syncSavedInspirationsWithServer,
   SavedInspirationItem,
 } from "@/lib/inspirationStore";
+import {
+  SAVED_EVENTS,
+  SAVED_STORAGE_KEYS,
+  bindCrossTabSavedListener,
+} from "@/lib/savedSync";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -117,6 +123,7 @@ function PhotoCard({
         {/* Like Button */}
         <button
           type="button"
+          data-testid={`inspiration-heart-${item.id}`}
           onClick={onLike}
           className={`absolute top-2.5 right-2.5 sm:top-3 sm:right-3 p-2 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-md flex items-center justify-center min-w-[34px] min-h-[34px] sm:min-w-[38px] sm:min-h-[38px] active:scale-90 z-10 ${
             liked
@@ -173,6 +180,7 @@ function ColorThemeCard({
         {/* Like Button */}
         <button
           type="button"
+          data-testid={`inspiration-heart-${item.id}`}
           onClick={onLike}
           className={`absolute top-2.5 right-2.5 sm:top-3 sm:right-3 p-2 rounded-full backdrop-blur-md transition-all cursor-pointer shadow-md flex items-center justify-center min-w-[34px] min-h-[34px] sm:min-w-[38px] sm:min-h-[38px] active:scale-90 z-10 ${
             liked
@@ -309,10 +317,12 @@ export function InspirationClient() {
       setSavedMap(map);
     };
     syncInspirations();
-    window.addEventListener("cloche_saved_inspirations_updated", syncInspirations);
-    return () => {
-      window.removeEventListener("cloche_saved_inspirations_updated", syncInspirations);
-    };
+    syncSavedInspirationsWithServer().then(syncInspirations).catch(() => null);
+    return bindCrossTabSavedListener(
+      SAVED_EVENTS.inspirations,
+      SAVED_STORAGE_KEYS.inspirations,
+      syncInspirations
+    );
   }, []);
 
   const isItemLiked = useCallback(

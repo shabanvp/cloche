@@ -89,7 +89,7 @@ export interface StudioCollectionItem {
   name: string;
   title: string;
   description: string;
-  category: "Bridal" | "Groom";
+  category: string;
   price: number | null;
   priceUnit: string;
   imageUrl: string;

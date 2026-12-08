@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Star, MapPin, Heart, ArrowRight, Flame } from "lucide-react";
 import { isItemInWishlist, toggleWishlistItem } from "@/lib/wishlistStore";
+import { SAVED_EVENTS, SAVED_STORAGE_KEYS, bindCrossTabSavedListener, buildVendorProfileHref } from "@/lib/savedSync";
 import { VendorCardImage } from "@/components/VendorCardImage";
 import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
 
@@ -51,9 +52,13 @@ export function HomepageVendorCard({
       }
     };
     updateSaved();
-    window.addEventListener("cloche_wishlist_updated", updateSaved);
-    return () => window.removeEventListener("cloche_wishlist_updated", updateSaved);
+    return bindCrossTabSavedListener(SAVED_EVENTS.vendors, SAVED_STORAGE_KEYS.vendors, updateSaved);
   }, [vendor.id]);
+
+  const detailHref = buildVendorProfileHref(
+    vendor.categorySlug || vendor.category || "",
+    vendor.slug || vendor.id
+  );
 
   // Wishlist toggle handler with isolated event
   const handleWishlistClick = (e: React.MouseEvent) => {
@@ -68,7 +73,7 @@ export function HomepageVendorCard({
       image: imgSrc,
       city: vendor.city,
       rating: vendor.rating,
-      href: `/boutiques/${vendor.slug || vendor.id}`,
+      href: detailHref,
     });
   };
 
@@ -76,7 +81,7 @@ export function HomepageVendorCard({
 
   return (
     <Link
-      href={`/boutiques/${vendor.slug || vendor.id}`}
+      href={detailHref}
       className="flex-shrink-0 w-[280px] sm:w-[300px] md:w-auto snap-start bg-white rounded-2xl overflow-hidden border border-[#C6A568]/15 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
     >
       <div>
@@ -101,15 +106,16 @@ export function HomepageVendorCard({
           {/* Top Right: Wishlist Heart Button (Isolated from card link navigation) */}
           <button
             type="button"
+            data-testid={`vendor-heart-${vendor.id}`}
             onClick={handleWishlistClick}
             aria-label={isSaved ? "Remove from wishlist" : "Add to wishlist"}
             className={`absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 shadow-md backdrop-blur-md cursor-pointer z-10 active:scale-90 ${
               isSaved
-                ? "bg-[#064E43] text-[#C6A568]"
-                : "bg-white/90 text-[#242321]/70 hover:bg-white hover:text-red-500 hover:scale-105"
+                ? "bg-white text-rose-500 border border-rose-200"
+                : "bg-white/90 text-[#242321]/70 hover:bg-white hover:text-rose-500 hover:scale-105"
             }`}
           >
-            <Heart className={`w-4 h-4 transition-transform ${isSaved ? "fill-[#C6A568] text-[#C6A568]" : ""}`} />
+            <Heart className={`w-4 h-4 transition-transform ${isSaved ? "fill-rose-500 text-rose-500 scale-110" : ""}`} />
           </button>
 
           {/* Bottom Overlay Pill: Rating Badge */}

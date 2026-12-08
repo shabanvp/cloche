@@ -7,7 +7,7 @@ export async function GET(req: Request) {
     const authUser = await getAuthenticatedCustomerUser(req);
     if (!authUser) {
       return NextResponse.json(
-        { success: true, statusCode: 200, data: [] },
+        { success: true, authenticated: false, statusCode: 200, data: [] },
         { status: 200 }
       );
     }
@@ -25,7 +25,7 @@ export async function GET(req: Request) {
 
     console.log("[WISHLIST API GET] Successfully returned favorites count:", Array.isArray(data) ? data.length : 0);
     return NextResponse.json(
-      { success: true, statusCode: 200, data: data || [] },
+      { success: true, authenticated: true, statusCode: 200, data: data || [] },
       { status: 200 }
     );
   } catch (err: any) {
@@ -100,6 +100,13 @@ export async function DELETE(req: Request) {
     }
 
     const { error } = await removeFavoriteVendorInDb(authUser.userId, vendorId);
+
+    if (error) {
+      return NextResponse.json(
+        { success: false, statusCode: 500, error: { code: "DELETE_FAILED", message: error.message } },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json(
       { success: true, statusCode: 200, message: "Vendor removed from favorites." },

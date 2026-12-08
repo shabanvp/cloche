@@ -1,7 +1,11 @@
 import { normalizeCategory } from "@/lib/categories";
 
-export type StudioCollectionType = "wedding-studio" | "bridal-studio" | "groom-studio";
-export type OutfitCollectionCategory = "Bridal" | "Groom";
+export type StudioCollectionType =
+  | "wedding-studio"
+  | "bridal-studio"
+  | "groom-studio"
+  | "jewellery";
+export type OutfitCollectionCategory = string;
 
 export interface StudioCollectionConfig {
   eligible: boolean;
@@ -57,6 +61,31 @@ export function getStudioCollectionConfig(
     };
   }
 
+  if (
+    resolvedSlug === "jewellery" ||
+    resolvedSlug === "jewelry" ||
+    resolvedSlug === "jewellery-store" ||
+    rawName === "jewellery" ||
+    rawName === "jewelry" ||
+    rawName.includes("jewel")
+  ) {
+    return {
+      eligible: true,
+      studioType: "jewellery",
+      allowedCategories: [
+        "Bridal Jewellery",
+        "Temple Jewellery",
+        "Kundan & Polki",
+        "Diamond & Uncut",
+        "Antique Gold",
+      ],
+      defaultCategory: "Bridal Jewellery",
+      allowBoth: false,
+      sectionTitle: "Jewellery Collections",
+      sectionSubtitle: "Manage your bridal jewellery collections, photographs, rental pricing, and availability.",
+    };
+  }
+
   return {
     eligible: false,
     studioType: null,
@@ -75,6 +104,13 @@ export function resolveOutfitCategoryForStudio(
   if (!config.eligible) return "Bridal";
   if (config.studioType === "bridal-studio") return "Bridal";
   if (config.studioType === "groom-studio") return "Groom";
+  if (config.studioType === "jewellery") {
+    const raw = String(rawCategory || "").trim();
+    if (!raw || raw.toLowerCase() === "bridal" || raw.toLowerCase() === "groom") {
+      return config.defaultCategory;
+    }
+    return raw;
+  }
 
   const norm = String(rawCategory || "").toLowerCase();
   if (

@@ -98,9 +98,16 @@ export async function POST(req: Request) {
 
     let currentStyle: Record<string, any> = {};
     if (Array.isArray(existingPrefs) && existingPrefs.length > 0 && existingPrefs[0].style_preferences) {
-      currentStyle = typeof existingPrefs[0].style_preferences === "string" 
-        ? JSON.parse(existingPrefs[0].style_preferences) 
-        : existingPrefs[0].style_preferences;
+      const rawStyle = existingPrefs[0].style_preferences;
+      try {
+        if (Array.isArray(rawStyle) && rawStyle.length > 0) {
+          currentStyle = typeof rawStyle[0] === "string" ? JSON.parse(rawStyle[0]) : (rawStyle[0] || {});
+        } else if (typeof rawStyle === "string") {
+          currentStyle = JSON.parse(rawStyle);
+        } else if (typeof rawStyle === "object") {
+          currentStyle = rawStyle;
+        }
+      } catch (e) {}
     }
 
     if (budgetBreakdown !== undefined) currentStyle.budgetBreakdown = budgetBreakdown;

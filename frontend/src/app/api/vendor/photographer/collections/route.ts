@@ -87,7 +87,7 @@ export async function GET(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Collections management is available exclusively for Wedding Studio, Bridal Studio, and Groom Studio vendors.",
+          "Collections management is available exclusively for Bridal Studio, Groom Studio, Wedding Studio, and Jewellery vendors.",
         code: "COLLECTIONS_NOT_ELIGIBLE",
       },
       { status: 403 }
@@ -130,7 +130,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Collections management is available exclusively for Wedding Studio, Bridal Studio, and Groom Studio vendors.",
+          "Collections management is available exclusively for Bridal Studio, Groom Studio, Wedding Studio, and Jewellery vendors.",
         code: "COLLECTIONS_NOT_ELIGIBLE",
       },
       { status: 403 }
@@ -142,7 +142,7 @@ export async function POST(req: Request) {
     const title = String(body.name || body.title || "").trim();
     if (!title) {
       return NextResponse.json(
-        { error: "Outfit name is required." },
+        { error: "Collection item name is required." },
         { status: 400 }
       );
     }
@@ -260,7 +260,7 @@ export async function PATCH(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Collections management is available exclusively for Wedding Studio, Bridal Studio, and Groom Studio vendors.",
+          "Collections management is available exclusively for Bridal Studio, Groom Studio, Wedding Studio, and Jewellery vendors.",
         code: "COLLECTIONS_NOT_ELIGIBLE",
       },
       { status: 403 }
@@ -320,7 +320,7 @@ export async function PATCH(req: Request) {
       const nextTitle = String(body.name ?? body.title ?? "").trim();
       if (!nextTitle) {
         return NextResponse.json(
-          { error: "Outfit name cannot be empty." },
+          { error: "Collection item name cannot be empty." },
           { status: 400 }
         );
       }
@@ -425,7 +425,7 @@ export async function DELETE(req: Request) {
     return NextResponse.json(
       {
         error:
-          "Collections management is available exclusively for Wedding Studio, Bridal Studio, and Groom Studio vendors.",
+          "Collections management is available exclusively for Bridal Studio, Groom Studio, Wedding Studio, and Jewellery vendors.",
         code: "COLLECTIONS_NOT_ELIGIBLE",
       },
       { status: 403 }

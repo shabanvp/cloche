@@ -55,6 +55,13 @@ import { DB_CATEGORY_UUID_MAP, normalizeCategory, CategorySlug } from "@/lib/cat
 import { buildGoogleMapsDirectionsUrl } from "@/lib/locationUtils";
 import { VendorLocationStorefrontSection } from "@/components/vendor/VendorLocationStorefrontSection";
 import { StudioCollectionsSection } from "@/components/vendor/StudioCollectionsSection";
+import { isItemInWishlist, toggleWishlistItem } from "@/lib/wishlistStore";
+import {
+  SAVED_EVENTS,
+  SAVED_STORAGE_KEYS,
+  bindCrossTabSavedListener,
+  buildVendorProfileHref,
+} from "@/lib/savedSync";
 
 export interface SectionEmptyStateProps {
   icon?: React.ElementType;
@@ -385,6 +392,52 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
     );
   };
   const [isWishlisted, setIsWishlisted] = useState(false);
+
+  useEffect(() => {
+    const vId = String(vendor?.id || "").trim();
+    const refresh = () => setIsWishlisted(vId ? isItemInWishlist(vId) : false);
+    refresh();
+    return bindCrossTabSavedListener(
+      SAVED_EVENTS.vendors,
+      SAVED_STORAGE_KEYS.vendors,
+      refresh
+    );
+  }, [vendor?.id]);
+
+  const handleToggleVendorWishlist = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    const vId = String(vendor?.id || "").trim();
+    if (!vId) return;
+    const categoryStr = String(
+      vendor?.categoryLabel || vendor?.category || vendor?.categorySlug || "Vendor"
+    ).trim();
+    const catSlugOrName = String(
+      vendor?.categorySlug || vendor?.category || vendor?.categoryLabel || ""
+    ).trim();
+    const slugOrId = String(vendor?.slug || vId).trim();
+    toggleWishlistItem({
+      id: vId,
+      name: vendor?.business_name || vendor?.boutique_name || vendor?.name || "Wedding Partner",
+      category: categoryStr,
+      price: vendor?.startingPriceLabel || vendor?.startingPrice || "Contact for pricing",
+      image:
+        vendor?.cover_image ||
+        vendor?.coverImage ||
+        vendor?.image ||
+        vendor?.logo_url ||
+        vendor?.logo ||
+        sf?.coverImage ||
+        sf?.logo ||
+        "",
+      location: vendor?.address || vendor?.location || vendor?.city || "Kerala",
+      city: vendor?.city || vendor?.location || "Kerala",
+      rating: Number(vendor?.rating || 0),
+      href: buildVendorProfileHref(catSlugOrName, slugOrId),
+    });
+  };
   const [activeModal, setActiveModal] = useState<null | "quote" | "appointment" | "share" | "chat">(null);
   const [dateErrorMsg, setDateErrorMsg] = useState<string | null>(null);
   const [enquiryMessage, setEnquiryMessage] = useState<string>("");
@@ -720,7 +773,13 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
       norm === "boutique" ||
       norm === "boutiques";
 
-    return isBridal || isGroom || isWeddingStudio;
+    const isJewellery =
+      norm.includes("jewel") ||
+      norm.includes("gold") ||
+      norm.includes("diamond") ||
+      norm.includes("polki");
+
+    return isBridal || isGroom || isWeddingStudio || isJewellery;
   }, [vendor]);
 
   // Canonical Collections created by this Specific Studio / Boutique (Genuine vendor items only)
@@ -1590,9 +1649,11 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </Link>
 
             <button
-              onClick={() => setIsWishlisted(!isWishlisted)}
+              type="button"
+              data-testid="vendor-heart-desktop"
+              onClick={handleToggleVendorWishlist}
               className="w-10 h-10 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors flex items-center justify-center border border-white/20 cursor-pointer"
-              aria-label="Wishlist"
+              aria-label={isWishlisted ? "Remove from Saved Vendors" : "Save Vendor"}
             >
               <Heart className={`w-5 h-5 ${isWishlisted ? "text-rose-500 fill-rose-500" : "text-white"}`} />
             </button>
@@ -1789,8 +1850,10 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </button>
             <button
               type="button"
-              onClick={() => setIsWishlisted(!isWishlisted)}
+              data-testid="vendor-heart-mobile-top"
+              onClick={handleToggleVendorWishlist}
               className="bg-black/50 hover:bg-black/70 backdrop-blur-md text-white p-2.5 rounded-full border border-white/20 transition-all cursor-pointer"
+              aria-label={isWishlisted ? "Remove from Saved Vendors" : "Save Vendor"}
               title="Save to Wishlist"
             >
               <Heart className={`w-4 h-4 ${isWishlisted ? "text-rose-500 fill-rose-500" : "text-white"}`} />
@@ -1829,8 +1892,10 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
             <button
               type="button"
-              onClick={() => setIsWishlisted(!isWishlisted)}
+              data-testid="vendor-heart-mobile"
+              onClick={handleToggleVendorWishlist}
               className="text-charcoal/40 hover:text-rose-500 transition-colors p-1.5 cursor-pointer shrink-0"
+              aria-label={isWishlisted ? "Remove from Saved Vendors" : "Save Vendor"}
               title="Bookmark"
             >
               <Heart className={`w-5 h-5 ${isWishlisted ? "text-rose-500 fill-rose-500" : ""}`} />
@@ -4117,30 +4182,13 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </div>
 
             {/* 2. COLLECTIONS */}
-            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">
-              <h2 className="font-serif text-lg sm:text-xl font-bold text-charcoal border-b border-gold/10 pb-2.5">Bridal Jewellery Collections</h2>
-              {boutiqueCollectionsList.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {boutiqueCollectionsList.map((col: any) => (
-                    <div key={col.id} className="p-4 rounded-xl bg-[#FAF7F2] border border-gold/15 space-y-1">
-                      <span className="text-[10px] font-bold text-charcoal/50 uppercase tracking-wider">{col.category || "Jewellery"}</span>
-                      <h3 className="font-serif font-bold text-base text-charcoal">{col.name}</h3>
-                      <div className="pt-2 text-xs font-bold text-[#0F4C45]">
-                        <button onClick={() => handleOpenMessage()} className="underline">Inquire Collection</button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <SectionEmptyState
-                  icon={Gem}
-                  title="No collections added yet"
-                  message="Temple jewellery, kundan sets, and bridal uncut diamond collections will appear here once published."
-                  actionLabel="Inquire Collections"
-                  onAction={() => handleOpenMessage()}
-                />
-              )}
-            </div>
+            <StudioCollectionsSection
+              vendor={vendor}
+              displayName={displayName}
+              collections={boutiqueCollectionsList}
+              whatsapp={whatsapp}
+              onInquire={() => handleOpenMessage()}
+            />
 
             {/* 3. GALLERY / SHOWCASE */}
             <div className="bg-white rounded-2xl p-4 sm:p-6 border border-gold/15 shadow-2xs space-y-4">

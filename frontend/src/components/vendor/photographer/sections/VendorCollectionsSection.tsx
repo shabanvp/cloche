@@ -44,6 +44,10 @@ export function VendorCollectionsSection({
     [categorySlug, categoryName]
   );
 
+  const isJewellery = config.studioType === "jewellery";
+  const singularNoun = isJewellery ? "Jewellery Collection" : "Outfit";
+  const pluralNoun = isJewellery ? "jewellery collections" : "outfits";
+
   const [categoryFilter, setCategoryFilter] = useState<"all" | "Bridal" | "Groom">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "available" | "rented">("all");
   const [formOpen, setFormOpen] = useState(false);
@@ -99,7 +103,9 @@ export function VendorCollectionsSection({
     setDescription(item.description || "");
     setPrice(item.price != null && item.price > 0 ? String(item.price) : "");
     setOutfitCategory(
-      config.allowBoth ? item.category : config.defaultCategory
+      config.allowBoth || config.allowedCategories.length > 1
+        ? item.category || config.defaultCategory
+        : config.defaultCategory
     );
     setImages(item.images?.length ? item.images : item.imageUrl ? [item.imageUrl] : []);
     setIsAvailable(item.isAvailable);
@@ -119,8 +125,8 @@ export function VendorCollectionsSection({
         setImages((prev) => Array.from(new Set([...prev, ...uploadedUrls])));
         showToast(
           uploadedUrls.length === 1
-            ? "Outfit photo uploaded"
-            : `${uploadedUrls.length} outfit photos uploaded`,
+            ? `${singularNoun} photo uploaded`
+            : `${uploadedUrls.length} ${singularNoun.toLowerCase()} photos uploaded`,
           "success"
         );
       }
@@ -142,7 +148,7 @@ export function VendorCollectionsSection({
           next[index] = uploaded.url;
           return Array.from(new Set(next.filter(Boolean)));
         });
-        showToast("Outfit photograph replaced", "success");
+        showToast(`${singularNoun} photograph replaced`, "success");
       }
     } catch (err: any) {
       showToast(err?.message || "Failed to replace photo", "error");
@@ -166,7 +172,7 @@ export function VendorCollectionsSection({
   const handleSaveOutfit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      showToast("Outfit name is required.", "error");
+      showToast(`${singularNoun} name is required.`, "error");
       return;
     }
     setSaving(true);
@@ -179,7 +185,10 @@ export function VendorCollectionsSection({
           ...(editing ? { id: editing.id } : {}),
           name: name.trim(),
           description: description.trim(),
-          category: config.allowBoth ? outfitCategory : config.defaultCategory,
+          category:
+            config.allowBoth || config.allowedCategories.length > 1
+              ? outfitCategory
+              : config.defaultCategory,
           price: price.trim() === "" ? null : Number(price),
           imageUrl: images[0] || "",
           images,
@@ -189,15 +198,15 @@ export function VendorCollectionsSection({
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) {
-        throw new Error(json?.error || "Failed to save outfit.");
+        throw new Error(json?.error || `Failed to save ${singularNoun.toLowerCase()}.`);
       }
       setFormOpen(false);
       setEditing(null);
       await onRefresh();
       showToast(
         editing
-          ? "Outfit updated in your studio collection"
-          : "New outfit added to your studio collection",
+          ? `${singularNoun} updated in your collection`
+          : `New ${singularNoun.toLowerCase()} added to your collection`,
         "success"
       );
     } catch (err: any) {
@@ -295,14 +304,15 @@ export function VendorCollectionsSection({
               </button>
             </>
           ) : (
-            <button
-              type="button"
-              onClick={() => openCreate(config.defaultCategory)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38] cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Add {config.defaultCategory} Outfit
-            </button>
+              <button
+                type="button"
+                data-testid="add-collection-item-btn"
+                onClick={() => openCreate(config.defaultCategory)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38] cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                {isJewellery ? "Add Jewellery Collection" : `Add ${config.defaultCategory} Outfit`}
+              </button>
           )}
         </div>
       </div>
@@ -377,12 +387,18 @@ export function VendorCollectionsSection({
             <div className="bg-[#FAF7F2] border-b border-[#E6DDD0] px-6 py-4 flex items-center justify-between">
               <div>
                 <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
-                  {editing ? "Edit Collection Outfit" : "Add Outfit to Collection"}
+                  {editing
+                    ? `Edit ${singularNoun}`
+                    : isJewellery
+                      ? "Add Jewellery Collection"
+                      : "Add Outfit to Collection"}
                 </h3>
                 <p className="text-xs text-[#7A6F67] mt-0.5">
                   {config.allowBoth
                     ? "Choose Bridal or Groom collection, upload photographs, and set rental availability."
-                    : `${config.defaultCategory} collection item visible on your Cloche storefront.`}
+                    : isJewellery
+                      ? "Add jewellery details, upload photographs, and set rental availability."
+                      : `${config.defaultCategory} collection item visible on your Cloche storefront.`}
                 </p>
               </div>
               <button
@@ -397,16 +413,20 @@ export function VendorCollectionsSection({
             <form onSubmit={handleSaveOutfit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className={labelCls}>Outfit Name *</label>
+                  <label className={labelCls}>
+                    {isJewellery ? "Collection / Jewellery Name *" : "Outfit Name *"}
+                  </label>
                   <input
                     type="text"
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder={
-                      outfitCategory === "Groom"
-                        ? "e.g. Royal Ivory Velvet Sherwani"
-                        : "e.g. Crimson Zardozi Bridal Lehenga"
+                      isJewellery
+                        ? "e.g. Heritage Temple Bridal Necklace Set"
+                        : outfitCategory === "Groom"
+                          ? "e.g. Royal Ivory Velvet Sherwani"
+                          : "e.g. Crimson Zardozi Bridal Lehenga"
                     }
                     className={inputCls}
                   />
@@ -414,7 +434,7 @@ export function VendorCollectionsSection({
 
                 <div>
                   <label className={labelCls}>Collection Type</label>
-                  {config.allowBoth ? (
+                  {config.allowBoth || config.allowedCategories.length > 1 ? (
                     <select
                       value={outfitCategory}
                       onChange={(e) =>
@@ -422,8 +442,11 @@ export function VendorCollectionsSection({
                       }
                       className={inputCls}
                     >
-                      <option value="Bridal">Bridal Outfit Collection</option>
-                      <option value="Groom">Groom Outfit Collection</option>
+                      {config.allowedCategories.map((catOpt) => (
+                        <option key={catOpt} value={catOpt}>
+                          {config.allowBoth ? `${catOpt} Outfit Collection` : catOpt}
+                        </option>
+                      ))}
                     </select>
                   ) : (
                     <div className="rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3.5 py-2.5 text-sm font-medium text-[#0F4C45]">
@@ -479,20 +502,26 @@ export function VendorCollectionsSection({
 
               <div>
                 <label className={labelCls}>Description</label>
-                <textarea
-                  rows={3}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Fabric, embroidery details, included dupatta/accessories, available sizes, and fitting notes..."
-                  className={inputCls}
-                />
+                  <textarea
+                    rows={3}
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder={
+                      isJewellery
+                        ? "Gold purity / finish, gemstones, matching earrings/maang tikka included, rental duration & care notes..."
+                        : "Fabric, embroidery details, included dupatta/accessories, available sizes, and fitting notes..."
+                    }
+                    className={inputCls}
+                  />
               </div>
 
               {/* Outfit Photographs */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-medium text-[#5E544D]">
-                    Outfit Photographs ({images.length})
+                    {isJewellery
+                      ? `Jewellery Photographs (${images.length})`
+                      : `Outfit Photographs (${images.length})`}
                   </label>
                   <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-[#0F4C45] hover:border-[#0F4C45]">
                     {uploadingPhoto ? (
@@ -611,28 +640,30 @@ export function VendorCollectionsSection({
           <ShoppingBag className="w-8 h-8 text-[#C8A96A] mx-auto" />
           <div className="space-y-1">
             <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
-              {collections.length === 0
-                ? "No collection outfits added yet"
-                : "No outfits match the selected filter"}
-            </h3>
-            <p className="text-xs text-[#7A6F67] max-w-md mx-auto">
-              {collections.length === 0
-                ? `Showcase your signature ${
-                    config.allowBoth ? "bridal and groom" : config.defaultCategory.toLowerCase()
-                  } rental outfits with photos, optional pricing, and live availability.`
-                : "Try switching filters to view other outfits in your collection."}
-            </p>
-          </div>
-          {collections.length === 0 && (
-            <button
-              type="button"
-              onClick={() => openCreate(config.defaultCategory)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0C3D38] cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              Add First Outfit
-            </button>
-          )}
+                      {collections.length === 0
+                        ? `No ${pluralNoun} added yet`
+                        : `No ${pluralNoun} match the selected filter`}
+                    </h3>
+                    <p className="text-xs text-[#7A6F67] max-w-md mx-auto">
+                      {collections.length === 0
+                        ? isJewellery
+                          ? "Showcase your signature bridal jewellery collections with photos, optional pricing, and live availability."
+                          : `Showcase your signature ${
+                              config.allowBoth ? "bridal and groom" : config.defaultCategory.toLowerCase()
+                            } rental outfits with photos, optional pricing, and live availability.`
+                        : `Try switching filters to view other ${pluralNoun} in your collection.`}
+                    </p>
+                  </div>
+                  {collections.length === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => openCreate(config.defaultCategory)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0C3D38] cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      {isJewellery ? "Add First Jewellery Collection" : "Add First Outfit"}
+                    </button>
+                  )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -737,7 +768,7 @@ export function VendorCollectionsSection({
                     className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#2B2523] hover:border-[#0F4C45] cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
-                    Edit Outfit &amp; Photos
+                    Edit {isJewellery ? "Collection & Photos" : "Outfit & Photos"}
                   </button>
 
                   {confirmDeleteId === item.id ? (

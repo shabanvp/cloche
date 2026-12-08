@@ -19,6 +19,7 @@ import { normalizeCategory } from "@/lib/categories";
 import { VendorCardImage } from "@/components/VendorCardImage";
 import { PaginationControls } from "@/components/PaginationControls";
 import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
+import { buildVendorProfileHref } from "@/lib/savedSync";
 
 // Authoritative category resolution using verified registered database category
 function resolveCategory(boutique: Boutique): string {
@@ -27,7 +28,8 @@ function resolveCategory(boutique: Boutique): string {
 }
 
 function resolveDetailHref(boutique: Boutique): string {
-  return `/boutiques/${boutique.id}`;
+  const category = (boutique as any).category || (boutique as any).categorySlug || boutique.tags || "";
+  return buildVendorProfileHref(String(category), String((boutique as any).slug || boutique.id));
 }
 
 const CATEGORY_FILTERS = [
@@ -233,6 +235,7 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
       image: boutique.image_url || boutique.logo_url || boutique.logo,
       location: boutique.city,
       rating: boutique.rating,
+      href: resolveDetailHref(boutique),
     });
   };
 
@@ -436,13 +439,14 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
                     {/* Wishlist Button */}
                     <button
                       type="button"
+                      data-testid={`vendors-listing-heart-${boutique.id}`}
                       onClick={(e) => toggleWishlist(e, boutique)}
-                      className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/30 text-white backdrop-blur-md transition-transform active:scale-95 z-10"
+                      className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-charcoal shadow-sm backdrop-blur-md transition-transform active:scale-95 z-10 cursor-pointer"
                       aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
                     >
                       <Heart
                         className={`h-4 w-4 transition-colors ${
-                          isWishlisted ? "fill-red-500 text-red-500" : "text-white fill-none"
+                          isWishlisted ? "fill-rose-500 text-rose-500" : "text-charcoal/70 fill-none"
                         }`}
                       />
                     </button>

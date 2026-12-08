@@ -110,6 +110,7 @@ export function MehendiListing() {
       image: item.image,
       location: item.location,
       rating: item.rating,
+      href: `/mehendi-artists/${item.slug || item.id}`,
     });
   };
 

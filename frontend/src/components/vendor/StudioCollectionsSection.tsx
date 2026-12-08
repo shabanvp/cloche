@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   CheckCircle2,
   Clock,
   Eye,
+  Heart,
   MessageSquare,
   ShoppingBag,
   Sparkles,
@@ -14,6 +15,16 @@ import {
   getStudioCollectionConfig,
   resolveOutfitCategoryForStudio,
 } from "@/lib/studioCollections";
+import {
+  getSavedCollections,
+  toggleSavedCollection,
+} from "@/lib/savedCollectionsStore";
+import {
+  SAVED_EVENTS,
+  SAVED_STORAGE_KEYS,
+  bindCrossTabSavedListener,
+  buildVendorProfileHref,
+} from "@/lib/savedSync";
 
 interface Props {
   vendor: any;
@@ -44,6 +55,55 @@ export function StudioCollectionsSection({
   );
   const [selectedOutfit, setSelectedOutfit] = useState<any | null>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+  const [savedCollectionIds, setSavedCollectionIds] = useState<Set<string>>(
+    () => new Set()
+  );
+
+  useEffect(() => {
+    const refreshSaved = () => {
+      const items = getSavedCollections();
+      setSavedCollectionIds(new Set(items.map((item) => String(item.collectionId))));
+    };
+    refreshSaved();
+    return bindCrossTabSavedListener(
+      SAVED_EVENTS.collections,
+      SAVED_STORAGE_KEYS.collections,
+      refreshSaved
+    );
+  }, []);
+
+  const vendorIdStr = String(vendor?.id || vendor?.vendorId || "").trim();
+  const vendorSlugOrId = String(vendor?.slug || vendorIdStr || "").trim();
+  const vendorCategoryStr = String(
+    vendor?.categorySlug || vendor?.categoryLabel || vendor?.category || ""
+  ).trim();
+  const vendorProfileHref = buildVendorProfileHref(
+    vendorCategoryStr,
+    vendorSlugOrId
+  );
+
+  const handleToggleCollectionHeart = (col: any, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const colId = String(col.id || "").trim();
+    if (!colId) return;
+
+    toggleSavedCollection({
+      collectionId: colId,
+      collectionName: col.displayTitle || col.name || col.title || "Collection",
+      category: col.displayCategory || config.defaultCategory || "Collection",
+      image: col.coverPhoto || col.coverImage || col.image || "",
+      price: col.displayPrice || col.price || "",
+      vendorId: vendorIdStr || vendorSlugOrId,
+      vendorName: displayName,
+      vendorSlug: vendor?.slug || vendorIdStr,
+      vendorCategorySlug: vendorCategoryStr,
+      vendorHref: vendorProfileHref,
+      isAvailable: col.isAvailable !== false,
+      availabilityStatus:
+        col.isAvailable !== false ? "Available" : "Currently Rented Out",
+    });
+  };
 
   const normalizedItems = useMemo(() => {
     return (Array.isArray(collections) ? collections : []).map((col: any) => {
@@ -83,26 +143,34 @@ export function StudioCollectionsSection({
 
   if (!config.eligible) return null;
 
+  const isJewellery = config.studioType === "jewellery";
+
   const title =
     config.studioType === "bridal-studio"
       ? "Our Bridal Collections"
       : config.studioType === "groom-studio"
         ? "Our Groom Collections"
-        : "Our Bridal & Groom Collections";
+        : config.studioType === "jewellery"
+          ? "Our Jewellery Collections"
+          : "Our Bridal & Groom Collections";
 
   const subtitle =
     config.studioType === "bridal-studio"
       ? `Explore bridal rental lehengas, silk sarees, and couture gowns by ${displayName}`
       : config.studioType === "groom-studio"
         ? `Explore groom sherwanis, bandhgalas, and reception tuxedos by ${displayName}`
-        : `Explore coordinated bridal and groom rental outfits by ${displayName}`;
+        : config.studioType === "jewellery"
+          ? `Explore antique temple jewellery, kundan bridal sets, and diamond pieces by ${displayName}`
+          : `Explore coordinated bridal and groom rental outfits by ${displayName}`;
 
   const emptyMessage =
     config.studioType === "bridal-studio"
       ? "Bridal lehengas, silk sarees, and reception gown collections will appear here once published."
       : config.studioType === "groom-studio"
         ? "Groom velvet sherwanis, jodhpuri suits, and tuxedo collections will appear here once published."
-        : "Bridal and groom rental outfits will appear here once added by the studio.";
+        : config.studioType === "jewellery"
+          ? "Temple jewellery, kundan sets, and bridal diamond collections will appear here once published."
+          : "Bridal and groom rental outfits will appear here once added by the studio.";
 
   return (
     <>
@@ -177,26 +245,48 @@ export function StudioCollectionsSection({
                     )}
 
                     {/* Category Pill */}
-                    <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider text-white bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
+                    <span className="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wider text-white bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20 max-w-[42%] truncate">
                       {col.displayCategory}
                     </span>
 
-                    {/* Availability Status Pill */}
-                    <span
-                      data-testid={`collection-status-${col.id}`}
-                      className={`absolute top-3 right-3 text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1 ${
-                        col.isAvailable
-                          ? "bg-emerald-600 text-white"
-                          : "bg-amber-600 text-white"
-                      }`}
-                    >
-                      {col.isAvailable ? (
-                        <CheckCircle2 className="w-3 h-3" />
-                      ) : (
-                        <Clock className="w-3 h-3" />
-                      )}
-                      {col.availabilityLabel}
-                    </span>
+                    {/* Top Right Controls: Save Heart + Availability Status Pill */}
+                    <div className="absolute top-3 right-3 flex items-center gap-1.5 z-10">
+                      <span
+                        data-testid={`collection-status-${col.id}`}
+                        className={`text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1 ${
+                          col.isAvailable
+                            ? "bg-emerald-600 text-white"
+                            : "bg-amber-600 text-white"
+                        }`}
+                      >
+                        {col.isAvailable ? (
+                          <CheckCircle2 className="w-3 h-3" />
+                        ) : (
+                          <Clock className="w-3 h-3" />
+                        )}
+                        {col.availabilityLabel}
+                      </span>
+
+                      <button
+                        type="button"
+                        data-testid={`collection-heart-btn-${col.id}`}
+                        onClick={(e) => handleToggleCollectionHeart(col, e)}
+                        aria-label={
+                          savedCollectionIds.has(String(col.id))
+                            ? `Remove ${col.displayTitle} from saved collections`
+                            : `Save ${col.displayTitle} to saved collections`
+                        }
+                        className="w-8 h-8 rounded-full bg-white/95 backdrop-blur-md shadow-md border border-black/10 flex items-center justify-center transition-transform active:scale-90 hover:scale-105 cursor-pointer"
+                      >
+                        <Heart
+                          className={`w-4 h-4 transition-colors ${
+                            savedCollectionIds.has(String(col.id))
+                              ? "fill-rose-500 text-rose-500"
+                              : "text-charcoal/70 hover:text-rose-500"
+                          }`}
+                        />
+                      </button>
+                    </div>
 
                     {col.displayImages.length > 1 && (
                       <span className="absolute bottom-3 right-3 text-[10px] font-bold bg-black/60 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">
@@ -234,7 +324,7 @@ export function StudioCollectionsSection({
                     {col.availabilityLabel}
                   </span>
                   <span className="text-[#0F4C45] inline-flex items-center gap-1 group-hover:underline">
-                    <Eye className="w-3.5 h-3.5" /> View Outfit
+                    <Eye className="w-3.5 h-3.5" /> {isJewellery ? "View Collection" : "View Outfit"}
                   </span>
                 </div>
               </div>
@@ -290,13 +380,37 @@ export function StudioCollectionsSection({
                   {selectedOutfit.availabilityLabel}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOutfit(null)}
-                className="p-1.5 rounded-full bg-white border border-gold/20 text-charcoal/70 hover:text-charcoal cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  data-testid={`modal-collection-heart-btn-${selectedOutfit.id}`}
+                  onClick={(e) => handleToggleCollectionHeart(selectedOutfit, e)}
+                  aria-label={
+                    savedCollectionIds.has(String(selectedOutfit.id))
+                      ? "Remove from saved collections"
+                      : "Save collection"
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white border border-gold/25 px-3 py-1.5 text-xs font-bold text-charcoal hover:border-rose-300 cursor-pointer"
+                >
+                  <Heart
+                    className={`w-4 h-4 ${
+                      savedCollectionIds.has(String(selectedOutfit.id))
+                        ? "fill-rose-500 text-rose-500"
+                        : "text-charcoal/70"
+                    }`}
+                  />
+                  <span>
+                    {savedCollectionIds.has(String(selectedOutfit.id)) ? "Saved" : "Save"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOutfit(null)}
+                  className="p-1.5 rounded-full bg-white border border-gold/20 text-charcoal/70 hover:text-charcoal cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             <div className="p-5 sm:p-6 space-y-4 max-h-[80vh] overflow-y-auto">

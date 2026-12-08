@@ -101,6 +101,7 @@ export function PhotographersListing() {
       image: item.image,
       location: item.location,
       rating: item.rating,
+      href: `/photographers/${item.slug || item.id}`,
     });
   };
 

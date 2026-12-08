@@ -890,15 +890,23 @@ export async function recordEscrowTransactionInDb(escrowTxData: Record<string, a
 
 export async function resolveVendorUuid(vendorId: string): Promise<string | null> {
   if (!vendorId) return null;
-  const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(String(vendorId));
-  if (isUuid) return String(vendorId);
+  const raw = String(vendorId).trim();
+  const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(raw);
+  if (isUuid) return raw;
 
   try {
-    const existing = await supabaseFetch(
-      `vendors?vendor_code=eq.${encodeURIComponent(String(vendorId))}&select=id`
+    const byCodeOrSlug = await supabaseFetch<any[]>(
+      `vendors?or=(vendor_code.eq.${encodeURIComponent(raw)},slug.eq.${encodeURIComponent(raw)})&deleted_at=is.null&select=id&limit=1`
     );
-    if (existing.data && Array.isArray(existing.data) && existing.data.length > 0) {
-      return existing.data[0].id;
+    if (Array.isArray(byCodeOrSlug.data) && byCodeOrSlug.data.length > 0 && byCodeOrSlug.data[0]?.id) {
+      return String(byCodeOrSlug.data[0].id);
+    }
+
+    const byProfileSlug = await supabaseFetch<any[]>(
+      `vendor_profiles?slug=eq.${encodeURIComponent(raw)}&select=vendor_id&limit=1`
+    );
+    if (Array.isArray(byProfileSlug.data) && byProfileSlug.data.length > 0 && byProfileSlug.data[0]?.vendor_id) {
+      return String(byProfileSlug.data[0].vendor_id);
     }
   } catch (e) {}
 
@@ -1022,6 +1030,252 @@ export async function removeFavoriteVendorInDb(customerId: string, vendorId: str
 
   console.log("[removeFavoriteVendorInDb] Delete Result Error:", deleteRes.error);
   return deleteRes;
+}
+
+export interface CustomerSavedCollectionRecord {
+  collectionId: string;
+  collectionName: string;
+  category: string;
+  image: string;
+  price?: string | number | null;
+  vendorId: string;
+  vendorName: string;
+  vendorSlug?: string;
+  vendorCategorySlug?: string;
+  vendorHref: string;
+  isAvailable: boolean;
+  availabilityStatus: "Available" | "Currently Rented Out";
+  savedAt: number;
+}
+
+export interface CustomerSavedInspirationRecord {
+  id: string;
+  title: string;
+  category: string;
+  image: string;
+  savedAt: number;
+}
+
+function parseStylePreferencesMap(rawStyle: any): Record<string, any> {
+  if (!rawStyle) return {};
+  try {
+    if (Array.isArray(rawStyle) && rawStyle.length > 0) {
+      return typeof rawStyle[0] === "string"
+        ? JSON.parse(rawStyle[0])
+        : (rawStyle[0] || {});
+    }
+    if (typeof rawStyle === "string") {
+      return JSON.parse(rawStyle);
+    }
+    if (typeof rawStyle === "object") {
+      return { ...rawStyle };
+    }
+  } catch {}
+  return {};
+}
+
+export async function readCustomerSavedPrefsFromDb(
+  customerId: string,
+  userEmail?: string
+): Promise<{
+  resolvedUserId: string | null;
+  prefRowId: string | null;
+  styleMap: Record<string, any>;
+  error: any;
+}> {
+  const resolvedCustId = (await resolveUserUuid(customerId, userEmail)) || customerId;
+  if (!resolvedCustId) {
+    return {
+      resolvedUserId: null,
+      prefRowId: null,
+      styleMap: {},
+      error: new Error("Unable to resolve customer identity."),
+    };
+  }
+
+  const { data: existingPrefs, error } = await supabaseFetch<any[]>(
+    `user_preferences?user_id=eq.${encodeURIComponent(resolvedCustId)}&select=id,style_preferences&limit=1`
+  );
+  if (error) {
+    return { resolvedUserId: resolvedCustId, prefRowId: null, styleMap: {}, error };
+  }
+  const row = Array.isArray(existingPrefs) && existingPrefs.length > 0 ? existingPrefs[0] : null;
+  return {
+    resolvedUserId: resolvedCustId,
+    prefRowId: row?.id ? String(row.id) : null,
+    styleMap: parseStylePreferencesMap(row?.style_preferences),
+    error: null,
+  };
+}
+
+export async function writeCustomerSavedPrefsToDb(
+  customerId: string,
+  userEmail: string | undefined,
+  mutator: (styleMap: Record<string, any>) => Record<string, any>
+): Promise<{ styleMap: Record<string, any>; error: any }> {
+  const current = await readCustomerSavedPrefsFromDb(customerId, userEmail);
+  if (current.error || !current.resolvedUserId) {
+    return { styleMap: {}, error: current.error || new Error("Invalid customer.") };
+  }
+
+  const nextStyleMap = mutator({ ...current.styleMap });
+  const payload = {
+    style_preferences: [JSON.stringify(nextStyleMap)],
+    updated_at: new Date().toISOString(),
+  };
+
+  if (current.prefRowId) {
+    const res = await supabaseFetch<any[]>(
+      `user_preferences?id=eq.${encodeURIComponent(current.prefRowId)}`,
+      {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(payload),
+      }
+    );
+    return { styleMap: nextStyleMap, error: res.error };
+  }
+
+  const res = await supabaseFetch<any[]>("user_preferences", {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({
+      user_id: current.resolvedUserId,
+      ...payload,
+    }),
+  });
+  return { styleMap: nextStyleMap, error: res.error };
+}
+
+function buildSavedVendorHref(categorySlugOrName: string, slugOrId: string): string {
+  const slug = String(slugOrId || "").trim();
+  const c = String(categorySlugOrName || "").toLowerCase().trim();
+  if (!slug) return "/vendors";
+  if (c.includes("jewel")) return `/jewellery/${slug}`;
+  if (c.includes("bridal")) return `/bridal-wear/${slug}`;
+  if (c.includes("groom")) return `/groom-wear/${slug}`;
+  if (c.includes("wedding-studio") || c.includes("wedding-story") || c === "wedding studio") {
+    return `/wedding-story/${slug}`;
+  }
+  if (c.includes("boutique")) return `/boutiques/${slug}`;
+  if (c.includes("venue")) return `/venues/${slug}`;
+  if (c.includes("photo") || c.includes("video")) return `/photographers/${slug}`;
+  if (c.includes("makeup")) return `/makeup-artists/${slug}`;
+  if (c.includes("mehendi") || c.includes("mehndi")) return `/mehendi-artists/${slug}`;
+  if (c.includes("cater")) return `/catering/${slug}`;
+  if (c.includes("decor") || c.includes("planner")) return `/decor-planning/${slug}`;
+  if (c.includes("invit")) return `/invitations/${slug}`;
+  return `/vendors/${c || "general"}/${slug}`;
+}
+
+export async function fetchCustomerSavedCollectionsFromDb(
+  customerId: string,
+  userEmail?: string
+): Promise<{ data: CustomerSavedCollectionRecord[]; error: any }> {
+  const { styleMap, error } = await readCustomerSavedPrefsFromDb(customerId, userEmail);
+  if (error) return { data: [], error };
+
+  const storedList: CustomerSavedCollectionRecord[] = Array.isArray(styleMap.savedCollections)
+    ? styleMap.savedCollections
+    : [];
+  if (storedList.length === 0) return { data: [], error: null };
+
+  // Batch fetch live collection rows from vendor_catalog_items to keep availability status synchronized
+  const uuidIds = Array.from(
+    new Set(
+      storedList
+        .map((c) => String(c.collectionId || "").trim())
+        .filter((id) =>
+          /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id)
+        )
+    )
+  );
+
+  const liveMap = new Map<string, any>();
+  if (uuidIds.length > 0) {
+    const idFilter = `id=in.(${uuidIds.map((id) => encodeURIComponent(id)).join(",")})`;
+    const { data: liveRows } = await supabaseFetch<any[]>(
+      `vendor_catalog_items?${idFilter}&deleted_at=is.null&select=id,vendor_id,title,category,image_url,price,price_unit,is_available,vendor_catalog_images(image_url,sort_order)`
+    ).catch(() => ({ data: null }));
+
+    if (Array.isArray(liveRows) && liveRows.length > 0) {
+      const vIds = Array.from(new Set(liveRows.map((r) => r.vendor_id).filter(Boolean)));
+      const vendorMap = new Map<string, any>();
+      if (vIds.length > 0) {
+        const vFilter = `id=in.(${vIds.map((id) => encodeURIComponent(id)).join(",")})`;
+        const { data: vRows } = await supabaseFetch<any[]>(
+          `vendors?${vFilter}&select=id,slug,business_name,vendor_categories(slug,name),vendor_profiles(business_name,slug)`
+        ).catch(() => ({ data: null }));
+        if (Array.isArray(vRows)) {
+          vRows.forEach((v) => vendorMap.set(String(v.id), v));
+        }
+      }
+      liveRows.forEach((r) => {
+        liveMap.set(String(r.id), { ...r, vendorRow: vendorMap.get(String(r.vendor_id)) || null });
+      });
+    }
+  }
+
+  const enriched: CustomerSavedCollectionRecord[] = storedList.map((saved) => {
+    const live = liveMap.get(String(saved.collectionId));
+    if (!live) {
+      const isAvail = saved.isAvailable !== false;
+      return {
+        ...saved,
+        isAvailable: isAvail,
+        availabilityStatus: isAvail ? "Available" : "Currently Rented Out",
+      };
+    }
+
+    const vRow = live.vendorRow;
+    const vProfile = Array.isArray(vRow?.vendor_profiles)
+      ? vRow.vendor_profiles[0]
+      : vRow?.vendor_profiles;
+    const vCat = Array.isArray(vRow?.vendor_categories)
+      ? vRow.vendor_categories[0]
+      : vRow?.vendor_categories;
+
+    const sortedGallery = Array.isArray(live.vendor_catalog_images)
+      ? live.vendor_catalog_images
+          .slice()
+          .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+          .map((img: any) => img.image_url)
+          .filter(Boolean)
+      : [];
+
+    const isAvailable = live.is_available !== false;
+    const resolvedVendorName =
+      vProfile?.business_name || vRow?.business_name || saved.vendorName || "Wedding Partner";
+    const resolvedVendorSlug = vProfile?.slug || vRow?.slug || saved.vendorSlug || saved.vendorId;
+    const resolvedVendorCatSlug =
+      vCat?.slug || vCat?.name || saved.vendorCategorySlug || saved.category || "";
+    const resolvedHref =
+      saved.vendorHref ||
+      buildSavedVendorHref(resolvedVendorCatSlug, resolvedVendorSlug || String(live.vendor_id || saved.vendorId));
+
+    const priceNum = Number(live.price || 0);
+    const resolvedPrice =
+      Number.isFinite(priceNum) && priceNum > 0
+        ? `₹${priceNum.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`
+        : saved.price || "";
+
+    return {
+      ...saved,
+      collectionName: live.title || saved.collectionName,
+      category: live.category || saved.category,
+      image: live.image_url || sortedGallery[0] || saved.image || "",
+      price: resolvedPrice,
+      vendorId: String(live.vendor_id || saved.vendorId),
+      vendorName: resolvedVendorName,
+      vendorSlug: resolvedVendorSlug,
+      vendorCategorySlug: resolvedVendorCatSlug,
+      vendorHref: resolvedHref,
+      isAvailable,
+      availabilityStatus: isAvailable ? "Available" : "Currently Rented Out",
+    };
+  });
+
+  return { data: enriched, error: null };
 }
 
 export async function fetchRecentlyViewedFromDb(customerId: string) {

@@ -117,6 +117,7 @@ export function MakeupListing() {
       image: item.image,
       location: item.location || item.city,
       rating: item.rating,
+      href: `/makeup-artists/${item.slug || item.id}`,
     });
   };
 
