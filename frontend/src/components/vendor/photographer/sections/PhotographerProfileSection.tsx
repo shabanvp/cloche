@@ -10,7 +10,7 @@ import {
   getRegistrationConfigForCategory,
   resolveStep1CategoryKey,
 } from "@/lib/vendorRegistrationConfig";
-import { ED_BTN_GOLD_OUTLINE, ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
+import { ED_BTN_GOLD_OUTLINE, ED_BTN_HEADER_GOLD, ED_BTN_HEADER_OUTLINE, ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerProfileData } from "../types";
 import { uploadPhotographerAsset } from "../types";
 
@@ -170,8 +170,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">Business Profile</h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">Business Profile</h2>
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
             Information saved here powers your public Cloche {portalMeta.categoryLabel} storefront
           </p>
         </div>
@@ -182,7 +182,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
               href={previewHref}
               target="_blank"
               rel="noreferrer"
-              className={ED_BTN_SUBTLE}
+              className={ED_BTN_HEADER_OUTLINE}
             >
               Preview Public Profile
               <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" />
@@ -202,9 +202,9 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
             type="button"
             disabled={saving}
             onClick={() => handleSave(isPublished ? undefined : "published")}
-            className={ED_BTN_PRIMARY}
+            className={ED_BTN_HEADER_GOLD}
           >
-            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#C49A45]" />}
+            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#0F4C45]" />}
             {isPublished ? "Save & Keep Live" : "Save & Publish Live"}
           </button>
         </div>

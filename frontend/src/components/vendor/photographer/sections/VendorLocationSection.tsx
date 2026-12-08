@@ -24,7 +24,7 @@ import {
   type PlaceSearchSuggestion,
 } from "@/lib/locationUtils";
 import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
-import { ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
+import { ED_BTN_HEADER_GOLD, ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerProfileData } from "../types";
 
 interface Props {
@@ -421,10 +421,10 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
     <form onSubmit={handleSave} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">
             Location &amp; Google Maps
           </h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
             Set your exact shop address and map pin so couples can view your location and open Google Maps directions directly from your {portalMeta.categoryLabel} profile.
           </p>
         </div>
@@ -433,12 +433,12 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
           type="submit"
           disabled={saving}
           data-testid="save-location-btn"
-          className={`${ED_BTN_PRIMARY} px-5 shrink-0`}
+          className={`${ED_BTN_HEADER_GOLD} px-5 shrink-0`}
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
-            <CheckCircle2 className="w-4 h-4 text-[#C49A45]" />
+            <CheckCircle2 className="w-4 h-4 text-[#0F4C45]" />
           )}
           {saving ? "Saving..." : "Save Location Details"}
         </button>

@@ -18,7 +18,7 @@ import {
   getStudioCollectionConfig,
   type OutfitCollectionCategory,
 } from "@/lib/studioCollections";
-import { ED_BTN_GOLD_OUTLINE, ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL, ED_MODAL_BACKDROP, ED_MODAL_PANEL } from "../editorialTheme";
+import { ED_BTN_GOLD_OUTLINE, ED_BTN_HEADER_GOLD, ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL, ED_MODAL_BACKDROP, ED_MODAL_PANEL } from "../editorialTheme";
 import {
   formatInr,
   uploadPhotographerAsset,
@@ -278,10 +278,10 @@ export function VendorCollectionsSection({
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">
             {config.sectionTitle}
           </h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">{config.sectionSubtitle}</p>
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">{config.sectionSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {config.allowBoth ? (
@@ -289,7 +289,7 @@ export function VendorCollectionsSection({
               <button
                 type="button"
                 onClick={() => openCreate("Bridal")}
-                className={ED_BTN_PRIMARY}
+                className={ED_BTN_HEADER_GOLD}
               >
                 <Plus className="w-4 h-4" />
                 Add Bridal Outfit
@@ -308,7 +308,7 @@ export function VendorCollectionsSection({
                 type="button"
                 data-testid="add-collection-item-btn"
                 onClick={() => openCreate(config.defaultCategory)}
-                className={ED_BTN_PRIMARY}
+                className={ED_BTN_HEADER_GOLD}
               >
                 <Plus className="w-4 h-4" />
                 {isJewellery ? "Add Jewellery Collection" : `Add ${config.defaultCategory} Outfit`}

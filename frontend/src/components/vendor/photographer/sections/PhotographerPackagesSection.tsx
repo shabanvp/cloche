@@ -6,7 +6,7 @@ import {
   getRegistrationConfigForCategory,
   resolveStep1CategoryKey,
 } from "@/lib/vendorRegistrationConfig";
-import { ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
+import { ED_BTN_HEADER_GOLD, ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerPackageItem } from "../types";
 import { formatInr, uploadPhotographerAsset } from "../types";
 
@@ -225,17 +225,17 @@ export function PhotographerPackagesSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">
             {catConfig.servicesAndPricing.packagesLabel}
           </h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
             {catConfig.servicesAndPricing.packagesHelpText || catConfig.servicesAndPricing.subtitle}
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className={ED_BTN_PRIMARY}
+          className={ED_BTN_HEADER_GOLD}
         >
           <Plus className="w-4 h-4" />
           {catConfig.servicesAndPricing.isProductCatalog ? "Add Listing" : "Create Package"}

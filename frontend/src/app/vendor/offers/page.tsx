@@ -206,7 +206,7 @@ function VendorOffersContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#0F4C45] p-4 sm:p-8 space-y-8 font-sans pb-28">
+    <div className="min-h-screen bg-[#0F4C45] text-[#0F4C45] p-4 sm:p-8 space-y-8 font-sans pb-28">
       
       {/* Toast Notification */}
       {toastMessage && (

@@ -382,10 +382,10 @@ export function PhotographerPortfolioSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">
             Portfolio &amp; Gallery
           </h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
             Upload full-resolution imagery, organize story albums, add wedding films, and control public visibility
           </p>
         </div>

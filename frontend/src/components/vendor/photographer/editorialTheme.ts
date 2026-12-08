@@ -39,6 +39,12 @@ export const ED_SELECT =
 export const ED_BTN_PRIMARY =
   "inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3934] transition-colors disabled:opacity-50 cursor-pointer";
 
+export const ED_BTN_HEADER_GOLD =
+  "inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F0DEB0] via-[#D9B66C] to-[#C49A45] px-4 py-2 text-xs font-medium text-[#0F4C45] hover:brightness-95 transition-all disabled:opacity-50 cursor-pointer";
+
+export const ED_BTN_HEADER_OUTLINE =
+  "inline-flex items-center justify-center gap-1.5 rounded-full border border-[#C49A45]/65 bg-[#0F4C45] px-4 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3934] transition-colors disabled:opacity-50 cursor-pointer";
+
 export const ED_BTN_GOLD_OUTLINE =
   "inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#C49A45]/45 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#0F4C45] hover:border-[#C49A45] hover:bg-[#C49A45]/[0.07] transition-colors disabled:opacity-50 cursor-pointer";
 

@@ -117,8 +117,8 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">Business Settings</h2>
-        <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">Business Settings</h2>
+        <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
           Manage your studio account credentials, storefront visibility, and session security
         </p>
       </div>

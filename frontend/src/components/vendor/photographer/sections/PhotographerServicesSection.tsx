@@ -8,7 +8,7 @@ import {
   getRegistrationConfigForCategory,
   resolveStep1CategoryKey,
 } from "@/lib/vendorRegistrationConfig";
-import { ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
+import { ED_BTN_HEADER_GOLD, ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerServiceItem } from "../types";
 import { formatInr, uploadPhotographerAsset } from "../types";
 
@@ -157,17 +157,17 @@ export function PhotographerServicesSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">
             Services
           </h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
             Add standard {portalMeta.businessNoun} offerings or create custom specialty services
           </p>
         </div>
         <button
           type="button"
           onClick={() => openCreate()}
-          className={ED_BTN_PRIMARY}
+          className={ED_BTN_HEADER_GOLD}
         >
           <Plus className="w-4 h-4" />
           Add Custom Service

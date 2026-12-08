@@ -15,14 +15,14 @@ export default function VendorLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isAuthPage || typeof document === "undefined") return;
     const prevBg = document.body.style.backgroundColor;
-    document.body.style.backgroundColor = "#FFFFFF";
+    document.body.style.backgroundColor = "#0F4C45";
     return () => {
       document.body.style.backgroundColor = prevBg;
     };
   }, [isAuthPage]);
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#0F4C45] font-sans">
+    <div className="min-h-screen bg-[#0F4C45] text-[#FFFFFF] font-sans">
       <ErrorBoundary
         title="Vendor Portal Issue"
         message="Something went wrong while loading this vendor section. Please refresh or try again."

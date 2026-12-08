@@ -26,13 +26,13 @@ export default function VendorSubscriptionPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] px-4 py-8 sm:px-8 max-w-4xl mx-auto space-y-6 font-sans pb-28">
+    <div className="min-h-screen bg-[#0F4C45] px-4 py-8 sm:px-8 max-w-4xl mx-auto space-y-6 font-sans pb-28">
       {/* Editorial Back Navigation & Heading */}
-      <div className="space-y-3 pb-4 border-b border-[#0F4C45]/10">
+      <div className="space-y-3 pb-4 border-b border-[#C49A45]/30">
         <Link
           href="/vendor"
           aria-label="Back to Dashboard"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer group"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#C49A45]/45 bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer group"
         >
           <ArrowLeft className="w-4 h-4 text-[#C49A45] group-hover:-translate-x-0.5 transition-transform" />
           Back to Atelier
@@ -41,10 +41,10 @@ export default function VendorSubscriptionPage() {
           <p className="text-[10.5px] font-medium uppercase tracking-[0.18em] text-[#C49A45]">
             Cloche Partner Membership
           </p>
-          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#0F4C45] mt-1">
+          <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[#FFFFFF] mt-1">
             Subscription &amp; Membership
           </h1>
-          <p className="text-xs sm:text-sm font-normal text-[#0F4C45]/65 mt-1">
+          <p className="text-xs sm:text-sm font-normal text-[#FFFFFF]/75 mt-1">
             Manage plan features, verified partner badge status, and membership tiers for {businessName} ({currentPlan}).
           </p>
         </div>

@@ -401,14 +401,14 @@ export function PhotographerMessagesSection({
       {vendorShellLockStyles}
       <div className={`shrink-0 items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
         <div>
-          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45] flex items-center gap-2">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF] flex items-center gap-2">
             <span>Client Messages</span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium border border-[#C49A45]/40 bg-[#FFFFFF] text-[#0F4C45]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-medium border border-[#C49A45]/45 bg-[#FFFFFF] text-[#0F4C45]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C49A45] animate-pulse" />
               Real-time
             </span>
           </h2>
-          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+          <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
             Synchronized live with Cloche Message Center and customer inquiries
           </p>
         </div>

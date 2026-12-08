@@ -5,18 +5,19 @@ import {
   ArrowUpRight,
   Calendar,
   Check,
-  Clock,
+  CheckCircle2,
   Copy,
+  Eye,
   Globe,
   Image as ImageIcon,
   Inbox,
   Mail,
   MessageCircle,
   MessageSquare,
-  Package,
+  Pencil,
   Send,
   Share2,
-  Sparkles,
+  SlidersHorizontal,
   Star,
   Users,
   X,
@@ -28,12 +29,9 @@ import {
 } from "@/lib/vendorPortalMeta";
 import { VendorCategoryIcon, getPublicationToneClasses } from "../VendorCategoryIcon";
 import {
+  ED_BTN_HEADER_OUTLINE,
   ED_BTN_PRIMARY,
-  ED_BTN_SUBTLE,
   ED_CARD,
-  ED_CARD_INTERACTIVE,
-  ED_EYEBROW,
-  ED_GOLD_CARD,
   ED_GOLD_EYEBROW,
   ED_LEAD_STAGE_BADGE,
   ED_MODAL_BACKDROP,
@@ -46,6 +44,18 @@ import {
   type PhotographerReviewsBundle,
   type PhotographerTab,
 } from "../types";
+
+function getLeadInitials(name: string): string {
+  const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return (parts[0] || "CL").slice(0, 2).toUpperCase();
+}
+
+function formatCompactCount(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return "0";
+  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+  return String(Math.round(n));
+}
 
 interface Props {
   overview: PhotographerOverviewBundle | null;
@@ -73,8 +83,8 @@ export function PhotographerOverviewSection({
 
   if (loading && !overview) {
     return (
-      <div className="min-h-[360px] flex items-center justify-center rounded-2xl border border-[#0F4C45]/10 bg-[#FFFFFF]">
-        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#C49A45]/30 border-t-[#0F4C45]" />
+      <div className="min-h-[360px] flex items-center justify-center rounded-2xl border border-[#C49A45]/25 bg-[#0B3934]/40">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#C49A45]/35 border-t-[#C49A45]" />
       </div>
     );
   }
@@ -123,45 +133,6 @@ export function PhotographerOverviewSection({
         : "Complete your business details and portfolio to boost couple trust.";
 
   const featuredEnquiries = leads.slice(0, 4);
-  const latestReview = reviewsData?.reviews?.[0];
-
-  const activityItems: Array<{
-    id: string;
-    title: string;
-    detail: string;
-    tab: PhotographerTab;
-  }> = [];
-
-  if (featuredEnquiries[0]) {
-    activityItems.push({
-      id: `lead-${featuredEnquiries[0].id}`,
-      title: `Enquiry from ${featuredEnquiries[0].customerName}`,
-      detail: `${featuredEnquiries[0].eventType} · ${formatShortDate(featuredEnquiries[0].createdAt)}`,
-      tab: "inquiries",
-    });
-  }
-  if (latestReview) {
-    activityItems.push({
-      id: `rev-${latestReview.id}`,
-      title: `${latestReview.rating}★ review by ${latestReview.customerName}`,
-      detail: formatShortDate(latestReview.createdAt),
-      tab: "reviews",
-    });
-  }
-  activityItems.push({
-    id: "portfolio-status",
-    title: "Portfolio curation",
-    detail: `${m?.photosCount ?? 0} photos across ${m?.albumsCount ?? 0} story album${(m?.albumsCount ?? 0) === 1 ? "" : "s"}`,
-    tab: "portfolio",
-  });
-  activityItems.push({
-    id: "listing-status",
-    title: isPublished ? "Storefront live on Cloche" : "Storefront in Draft mode",
-    detail: isPublished
-      ? `Visible to couples browsing ${portalMeta.categoryLabel}`
-      : "Publish when ready to appear in public searches",
-    tab: "settings",
-  });
 
   const handleOpenShare = async () => {
     setCopied(false);
@@ -218,70 +189,57 @@ export function PhotographerOverviewSection({
     label: string;
     value: string | number;
     caption: string;
-    cta: string;
     icon: any;
     onClick: () => void;
   }> = [
     {
       label: "Total Leads",
       value: totalLeads,
-      caption: "Couples connected with your studio",
-      cta: "View Leads",
+      caption: pendingInquiries > 0 ? `${pendingInquiries} pending` : "Active pipeline",
       icon: Users,
       onClick: () => onNavigateTab("leads"),
     },
     {
-      label: "Pending Inquiries",
-      value: pendingInquiries,
-      caption: "Enquiries awaiting a reply",
-      cta: "Review Inquiries",
-      icon: Inbox,
-      onClick: () => onNavigateTab("inquiries"),
-    },
-    {
-      label: "Packages & Pricing",
-      value: activePackagesCount,
-      caption: `${m?.activeServicesCount ?? 0} service offering${(m?.activeServicesCount ?? 0) === 1 ? "" : "s"} listed`,
-      cta: "Manage Packages",
-      icon: Package,
-      onClick: () => onNavigateTab("packages"),
-    },
-    {
-      label: "Reviews & Ratings",
-      value: totalReviews > 0 ? avgRating.toFixed(1) : "—",
-      caption: totalReviews > 0 ? `${totalReviews} verified review${totalReviews === 1 ? "" : "s"}` : "Awaiting first review",
-      cta: "View Reviews",
+      label: "Average Rating",
+      value: totalReviews > 0 ? avgRating.toFixed(1) : "0.0",
+      caption: `${totalReviews} review${totalReviews === 1 ? "" : "s"}`,
       icon: Star,
       onClick: () => onNavigateTab("reviews"),
+    },
+    {
+      label: "New Messages",
+      value: unreadMessages,
+      caption: `${activePackagesCount} package${activePackagesCount === 1 ? "" : "s"}`,
+      icon: MessageSquare,
+      onClick: () => onNavigateTab("messages"),
+    },
+    {
+      label: "Profile Views",
+      value: formatCompactCount(m?.profileViewsCount ?? 0),
+      caption: `${m?.photosCount ?? 0} photo${(m?.photosCount ?? 0) === 1 ? "" : "s"}`,
+      icon: Eye,
+      onClick: () => onNavigateTab("portfolio"),
     },
   ];
 
   const quickActions = [
     {
-      title: "Portfolio & Gallery",
-      subtitle: `${m?.photosCount ?? 0} photos · ${m?.albumsCount ?? 0} albums`,
+      title: "Manage Portfolio",
       icon: ImageIcon,
       onClick: () => onNavigateTab("portfolio"),
     },
     {
-      title: "Packages & Pricing",
-      subtitle: `${activePackagesCount} active package${activePackagesCount === 1 ? "" : "s"}`,
-      icon: Package,
-      onClick: () => onNavigateTab("packages"),
+      title: "Update Services",
+      icon: SlidersHorizontal,
+      onClick: () => onNavigateTab("services"),
     },
     {
-      title: "Messages",
-      subtitle:
-        unreadMessages > 0
-          ? `${unreadMessages} unread message${unreadMessages === 1 ? "" : "s"}`
-          : "Client conversations",
-      badge: unreadMessages > 0 ? unreadMessages : undefined,
+      title: "View Messages",
       icon: MessageSquare,
       onClick: () => onNavigateTab("messages"),
     },
     {
       title: "Share Profile",
-      subtitle: "Send link to couples",
       icon: Share2,
       onClick: handleOpenShare,
     },
@@ -291,14 +249,47 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div className="space-y-7">
-      {/* Row 1: Editorial White Welcome Atelier + Profile Readiness */}
+    <div className="space-y-6">
+      {/* Greeting Banner Directly on Royal Green Canvas */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-serif text-2xl sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
+            Welcome back, {studioName || ownerDisplayName}!
+          </h1>
+          <p className="text-xs sm:text-[13.5px] font-normal text-[#FFFFFF]/75 mt-1 max-w-2xl">
+            Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
+          </p>
+        </div>
+
+        {previewHref && (
+          <a
+            href={previewHref}
+            target="_blank"
+            rel="noreferrer"
+            className={`${ED_BTN_HEADER_OUTLINE} shrink-0 self-start sm:self-auto`}
+          >
+            <span>View Profile</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.75} />
+          </a>
+        )}
+      </div>
+
+      {/* Row 1: Pure White Business Hero Card (8 cols) + Profile Completion Card (4 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div
-          className={`lg:col-span-8 ${ED_CARD} border-t-2 border-t-[#C49A45] p-6 sm:p-7 flex flex-col justify-between gap-5`}
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-            <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl overflow-hidden border border-[#C49A45]/40 bg-[#FFFFFF] shrink-0 flex items-center justify-center">
+        <div className="lg:col-span-8 rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          {/* Delicate Architectural Arch Watermark Inside Card */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-2 right-4 w-36 h-36 text-[#0F4C45] opacity-[0.045]"
+            viewBox="0 0 160 160"
+            fill="none"
+          >
+            <path d="M20 160V76C20 42 46 18 80 18C114 18 140 42 140 76V160" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M40 160V82C40 56 58 38 80 38C102 38 120 56 120 82V160" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
+
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-5 min-w-0 flex-1">
+            <div className="w-24 h-20 sm:w-32 sm:h-28 rounded-xl overflow-hidden border border-[#C49A45]/35 bg-[#0F4C45]/[0.04] shrink-0 flex items-center justify-center">
               {thumbnailUrl ? (
                 <img
                   src={thumbnailUrl}
@@ -306,16 +297,12 @@ export function PhotographerOverviewSection({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-6 h-6 text-[#C49A45]" />
+                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-7 h-7 text-[#C49A45]" />
               )}
             </div>
 
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-0.5 text-[11px] font-medium text-[#0F4C45]">
-                  <Sparkles className="w-3 h-3 text-[#C49A45]" strokeWidth={1.65} />
-                  {studioName}
-                </span>
                 <button
                   type="button"
                   disabled={togglingVisibility}
@@ -327,81 +314,82 @@ export function PhotographerOverviewSection({
                       : statusTone.badge
                   }`}
                 >
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      statusMeta.tone === "published" ? "bg-[#C49A45]" : statusTone.dot
-                    }`}
-                  />
+                  <CheckCircle2 className="w-3 h-3 text-[#C49A45]" strokeWidth={1.9} />
                   {statusMeta.label}
                 </button>
+                <span className="inline-flex items-center rounded-full border border-[#C49A45]/35 bg-[#FFFFFF] px-2.5 py-0.5 text-[10.5px] font-medium text-[#0F4C45]/75">
+                  {portalMeta.categoryLabel}
+                </span>
               </div>
 
               <div>
-                <h2 className="font-serif text-2xl sm:text-[28px] font-normal text-[#0F4C45] tracking-tight leading-snug">
-                  Welcome back, {ownerDisplayName}
+                <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
+                  {studioName}
                 </h2>
-                <p className="text-xs sm:text-[13px] font-normal text-[#0F4C45]/70 mt-1 max-w-2xl leading-relaxed">
+                <p className="text-xs sm:text-[13px] font-normal text-[#0F4C45]/75 mt-1 line-clamp-1">
                   {studioDesc}
+                </p>
+                <p className="text-[11.5px] font-normal text-[#0F4C45]/55 mt-1.5 line-clamp-1">
+                  {statusMeta.description}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#0F4C45]/10">
-            <span className="text-xs font-normal text-[#0F4C45]/65">
-              {statusMeta.description}
-            </span>
-            <div className="flex items-center gap-2.5 shrink-0">
-              {previewHref && (
-                <a
-                  href={previewHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={ED_BTN_SUBTLE}
-                >
-                  Preview Public Profile
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.65} />
-                </a>
-              )}
-            </div>
+          <div className="relative z-10 shrink-0 self-start sm:self-end">
+            <button
+              type="button"
+              onClick={() => onNavigateTab("profile")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/60 bg-[#FFFFFF] px-4 py-1.5 text-xs font-medium text-[#0F4C45] hover:bg-[#C49A45]/10 transition-colors cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.7} />
+              <span>Edit Profile</span>
+            </button>
           </div>
         </div>
 
-        {/* Profile Readiness */}
-        <div className={`lg:col-span-4 ${ED_GOLD_CARD} p-6 flex flex-col justify-between gap-4`}>
-          <div className="space-y-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className={ED_EYEBROW}>Profile Completion</span>
-              <span className="font-serif text-2xl font-normal text-[#0F4C45]">
-                {completion}%
-              </span>
-            </div>
+        {/* Profile Completion Card */}
+        <div className="lg:col-span-4 rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between gap-4">
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-2 right-2 w-28 h-28 text-[#0F4C45] opacity-[0.04]"
+            viewBox="0 0 120 120"
+            fill="none"
+          >
+            <path d="M18 120V56C18 32 36 14 60 14C84 14 102 32 102 56V120" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
 
-            <div className="h-[3px] w-full rounded-full bg-[#0F4C45]/10 overflow-hidden">
+          <div className="relative z-10 space-y-3">
+            <p className="font-serif text-base font-medium text-[#0F4C45]">
+              Profile Completion
+            </p>
+            <p className="font-serif text-3xl sm:text-[34px] font-medium text-[#0F4C45] leading-none tabular-nums">
+              {completion}%
+            </p>
+            <div className="h-2 w-full rounded-full bg-[#0F4C45]/10 overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#C49A45] transition-all duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-[#C49A45] to-[#E6CA85] transition-all duration-500"
                 style={{ width: `${completion}%` }}
               />
             </div>
-
             <p className="text-xs font-normal text-[#0F4C45]/70 leading-relaxed">
               {completionSummary}
             </p>
           </div>
 
-          <div className="pt-3.5 border-t border-[#0F4C45]/10 flex items-center justify-between">
+          <div className="relative z-10 pt-2">
             <button
               type="button"
               onClick={() => onNavigateTab(completion < 100 ? nextMissingTab : "profile")}
-              className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-[#0F4C45] underline underline-offset-4 hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
-              {completion < 100 ? "Complete missing details →" : "Refine business profile →"}
+              {completion < 100 ? "Complete Profile →" : "Review Profile →"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Row 2: Balanced White Editorial Statistics Grid */}
+      {/* Row 2: 4 Pure White Statistics Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => {
           const Icon = card.icon;
@@ -410,50 +398,47 @@ export function PhotographerOverviewSection({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className={`group text-left ${ED_CARD_INTERACTIVE} p-5 flex flex-col justify-between gap-4 cursor-pointer`}
+              className="group text-left rounded-2xl border border-[#C49A45]/20 bg-[#FFFFFF] p-5 flex flex-col justify-between gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className={ED_EYEBROW}>{card.label}</span>
-                <span className="w-8 h-8 rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] text-[#C49A45] flex items-center justify-center shrink-0 group-hover:border-[#C49A45] transition-colors">
-                  <Icon className="w-4 h-4" strokeWidth={1.6} />
+                <span className="w-9 h-9 rounded-full bg-[#C49A45]/15 text-[#C49A45] flex items-center justify-center shrink-0">
+                  <Icon className="w-4 h-4" strokeWidth={1.7} />
+                </span>
+                <span className="text-[11px] font-medium text-[#C49A45]">
+                  {card.caption}
                 </span>
               </div>
 
-              <div className="space-y-1">
-                <p className="font-serif text-[26px] font-normal text-[#0F4C45] leading-none">
+              <div>
+                <p className="font-serif text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
                   {card.value}
                 </p>
-                <p className="text-[11.5px] font-normal text-[#0F4C45]/60 truncate">
-                  {card.caption}
+                <p className="text-xs font-normal text-[#0F4C45]/75 mt-1.5">
+                  {card.label}
                 </p>
-              </div>
-
-              <div className="pt-2.5 border-t border-[#0F4C45]/8 flex items-center justify-between text-[11.5px] font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors">
-                <span>{card.cta}</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.65} />
               </div>
             </button>
           );
         })}
       </div>
 
-      {/* Row 3: Asymmetrical Featured Enquiries (7 cols) + Recent Activity & Quick Actions (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Featured Recent Enquiries */}
-        <section className={`lg:col-span-7 ${ED_CARD} p-6 space-y-4`}>
+      {/* Row 3: Asymmetrical Recent Leads (7 cols) + Quick Actions (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Recent Leads White Card */}
+        <section className={`lg:col-span-7 ${ED_CARD} border-[#C49A45]/25 p-5 sm:p-6 space-y-4`}>
           <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#0F4C45]/10">
-            <div>
-              <p className={ED_GOLD_EYEBROW}>Client Pipeline</p>
-              <h3 className="font-serif text-lg font-medium text-[#0F4C45] mt-0.5">
-                Recent Enquiries
+            <div className="flex items-center gap-2.5">
+              <span className="w-[3px] h-5 rounded-full bg-[#C49A45]" />
+              <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
+                Recent Leads
               </h3>
             </div>
             <button
               type="button"
-              onClick={() => onNavigateTab("inquiries")}
+              onClick={() => onNavigateTab("leads")}
               className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
-              Review all →
+              View All →
             </button>
           </div>
 
@@ -461,141 +446,79 @@ export function PhotographerOverviewSection({
             <div className="rounded-xl border border-dashed border-[#C49A45]/40 bg-[#FFFFFF] py-9 px-5 text-center space-y-1.5">
               <Inbox className="w-6 h-6 text-[#C49A45] mx-auto" strokeWidth={1.5} />
               <p className="font-serif text-sm font-medium text-[#0F4C45]">
-                No client enquiries yet
+                No client leads yet
               </p>
               <p className="text-xs font-normal text-[#0F4C45]/60 max-w-sm mx-auto">
-                Couples discovering your Cloche storefront will appear here with event dates and preferences.
+                Couples discovering your Cloche profile will appear here with event dates and preferences.
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#0F4C45]/8">
+            <div className="divide-y divide-[#0F4C45]/10">
               {featuredEnquiries.map((inq) => (
-                <div
+                <button
                   key={inq.id}
-                  className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  type="button"
+                  onClick={() => onNavigateTab("leads")}
+                  className="w-full py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 text-left hover:bg-[#0F4C45]/[0.02] rounded-lg px-1.5 transition-colors cursor-pointer"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-medium text-sm text-[#0F4C45] truncate">
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <span className="w-8 h-8 rounded-full bg-[#0F4C45] text-[#FFFFFF] text-[11px] font-medium flex items-center justify-center shrink-0">
+                      {getLeadInitials(inq.customerName)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs sm:text-[13px] font-medium text-[#0F4C45] truncate">
                         {inq.customerName}
-                      </span>
-                      {inq.isUnread && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#C49A45] shrink-0" />
-                      )}
+                      </p>
+                      <p className="text-[11px] font-normal text-[#0F4C45]/65 truncate flex items-center gap-1.5">
+                        <span>{inq.eventType}</span>
+                        <span>·</span>
+                        <Calendar className="w-3 h-3 text-[#C49A45] shrink-0" strokeWidth={1.6} />
+                        <span>{formatShortDate(inq.createdAt)}</span>
+                      </p>
                     </div>
-                    <p className="text-xs font-normal text-[#0F4C45]/65 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span>{inq.eventType}</span>
-                      <span>·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <Calendar className="w-3 h-3 text-[#C49A45]" strokeWidth={1.6} />
-                        {formatShortDate(inq.eventDate)}
-                      </span>
-                      {inq.location && (
-                        <>
-                          <span>·</span>
-                          <span className="truncate">{inq.location}</span>
-                        </>
-                      )}
-                    </p>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-normal ${
-                        ED_LEAD_STAGE_BADGE[inq.stage] || "border-[#0F4C45]/20 text-[#0F4C45]"
-                      }`}
-                    >
-                      {inq.stage}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onNavigateTab("inquiries")}
-                      className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer"
-                    >
-                      Open
-                    </button>
-                  </div>
-                </div>
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium shrink-0 ${
+                      ED_LEAD_STAGE_BADGE[inq.stage] || "border-[#0F4C45]/20 text-[#0F4C45]"
+                    }`}
+                  >
+                    {inq.stage}
+                  </span>
+                </button>
               ))}
             </div>
           )}
         </section>
 
-        {/* Right Column: Recent Activity + Compact Quick Actions */}
-        <div className="lg:col-span-5 space-y-5">
-          {/* Recent Activity */}
-          <section className={`${ED_CARD} p-6 space-y-4`}>
-            <div className="flex items-center justify-between pb-3 border-b border-[#0F4C45]/10">
-              <div>
-                <p className={ED_GOLD_EYEBROW}>Studio Log</p>
-                <h3 className="font-serif text-lg font-medium text-[#0F4C45] mt-0.5">
-                  Recent Activity
-                </h3>
-              </div>
-              <Clock className="w-4 h-4 text-[#C49A45]" strokeWidth={1.6} />
-            </div>
+        {/* Quick Actions White Card */}
+        <section className={`lg:col-span-5 ${ED_CARD} border-[#C49A45]/25 p-5 sm:p-6 space-y-4 flex flex-col justify-between`}>
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#0F4C45]/10">
+            <span className="w-[3px] h-5 rounded-full bg-[#C49A45]" />
+            <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
+              Quick Actions
+            </h3>
+          </div>
 
-            <div className="space-y-3">
-              {activityItems.map((act) => (
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3 flex-1 items-stretch">
+            {quickActions.map((act) => {
+              const Icon = act.icon;
+              return (
                 <button
-                  key={act.id}
+                  key={act.title}
                   type="button"
-                  onClick={() => onNavigateTab(act.tab)}
-                  className="w-full text-left flex items-start gap-3 group cursor-pointer"
+                  onClick={act.onClick}
+                  className="group rounded-xl border border-[#0F4C45]/12 bg-[#FFFFFF] p-3.5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-[#C49A45] hover:bg-[#C49A45]/[0.05] transition-colors cursor-pointer"
                 >
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#C49A45] shrink-0" />
-                  <div className="min-w-0 flex-1 border-b border-[#0F4C45]/8 pb-2.5 group-last:border-b-0 group-last:pb-0">
-                    <p className="text-xs font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors truncate">
-                      {act.title}
-                    </p>
-                    <p className="text-[11px] font-normal text-[#0F4C45]/60 mt-0.5 truncate">
-                      {act.detail}
-                    </p>
-                  </div>
+                  <Icon className="w-6 h-6 text-[#C49A45] group-hover:scale-105 transition-transform" strokeWidth={1.65} />
+                  <span className="text-[11.5px] font-medium text-[#0F4C45] leading-snug">
+                    {act.title}
+                  </span>
                 </button>
-              ))}
-            </div>
-          </section>
-
-          {/* Compact Quick Actions */}
-          <section className="space-y-2.5">
-            <h3 className={ED_EYEBROW}>Quick Actions</h3>
-            <div className="grid grid-cols-2 gap-3">
-              {quickActions.map((act) => {
-                const Icon = act.icon;
-                return (
-                  <button
-                    key={act.title}
-                    type="button"
-                    onClick={act.onClick}
-                    className={`group ${ED_CARD_INTERACTIVE} p-4 text-left flex flex-col justify-between gap-3 cursor-pointer`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="w-8 h-8 rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] text-[#0F4C45] flex items-center justify-center">
-                        <Icon className="w-4 h-4 text-[#C49A45]" strokeWidth={1.6} />
-                      </span>
-                      {act.badge !== undefined ? (
-                        <span className="rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-medium text-[#FFFFFF]">
-                          {act.badge}
-                        </span>
-                      ) : (
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      )}
-                    </div>
-                    <div>
-                      <p className="font-serif text-[13.5px] font-medium text-[#0F4C45] truncate">
-                        {act.title}
-                      </p>
-                      <p className="text-[11px] font-normal text-[#0F4C45]/60 mt-0.5 truncate">
-                        {act.subtitle}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        </div>
+              );
+            })}
+          </div>
+        </section>
       </div>
 
       {/* Share Profile Modal */}

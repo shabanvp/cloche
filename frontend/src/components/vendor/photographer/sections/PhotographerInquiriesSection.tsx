@@ -73,8 +73,8 @@ export function PhotographerInquiriesSection({ leads, onOpenConversation }: Prop
     <div className="space-y-4">
       {/* Compact Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">Inquiries</h2>
-        <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#C49A45]/35 bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-normal text-[#0F4C45]/70">
+        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">Inquiries</h2>
+        <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#C49A45]/45 bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-normal text-[#0F4C45]/75">
           <span>Pending Inquiries:</span>
           <span className="font-medium text-[#0F4C45]">{pendingCount}</span>
         </div>

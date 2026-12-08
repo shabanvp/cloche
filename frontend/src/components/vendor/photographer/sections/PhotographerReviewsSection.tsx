@@ -89,8 +89,8 @@ export function PhotographerReviewsSection({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">Reviews &amp; Ratings</h2>
-        <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
+        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF]">Reviews &amp; Ratings</h2>
+        <p className="text-xs font-normal text-[#FFFFFF]/75 mt-0.5">
           Genuine client reviews from verified couples. Respond publicly to build trust.
         </p>
       </div>

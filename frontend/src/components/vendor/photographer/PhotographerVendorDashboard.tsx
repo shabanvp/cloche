@@ -17,6 +17,7 @@ import {
   MessageSquare,
   Package,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
@@ -361,44 +362,20 @@ export function PhotographerVendorDashboard({
   const ownerInitial = (ownerDisplayName || businessTitle || "C").charAt(0).toUpperCase();
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#0F4C45] text-[#FFFFFF]">
-      {/* Compact Boutique Atelier Brand Strip */}
-      <div className="px-5 pt-6 pb-5 border-b border-[#FFFFFF]/10">
-        <div className="flex items-center justify-between gap-2 mb-4">
-          <div className="flex items-center gap-2">
-            <span className="h-[1px] w-3 bg-[#C49A45]" />
-            <span className="text-[10px] font-medium uppercase tracking-[0.24em] text-[#C49A45]">
-              Cloche Atelier
-            </span>
-          </div>
-          <span className="h-1.5 w-1.5 rounded-full bg-[#C49A45]" />
-        </div>
+    <div className="flex flex-col h-full bg-[#0F4C45] text-[#FFFFFF] relative overflow-hidden">
+      {/* Subtle Architectural Arch Watermark */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-6 -left-6 w-52 h-52 text-[#C49A45] opacity-[0.07]"
+        viewBox="0 0 200 200"
+        fill="none"
+      >
+        <path d="M25 200V95C25 50 60 20 100 20C140 20 175 50 175 95V200" stroke="currentColor" strokeWidth="1.5" />
+        <path d="M45 200V102C45 68 70 42 100 42C130 42 155 68 155 102V200" stroke="currentColor" strokeWidth="1.2" />
+      </svg>
 
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#0B3934] text-[#FFFFFF] overflow-hidden border border-[#C49A45]/45 flex items-center justify-center shrink-0">
-            {profile?.logoUrl || overview?.logoUrl ? (
-              <img
-                src={profile?.logoUrl || overview?.logoUrl}
-                alt={businessTitle}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-4 h-4 text-[#FFFFFF]" />
-            )}
-          </div>
-          <div className="min-w-0">
-            <p className="font-serif font-normal text-[14.5px] text-[#FFFFFF] truncate leading-snug">
-              {businessTitle}
-            </p>
-            <p className="text-[10.5px] font-normal text-[#FFFFFF]/65 truncate mt-0.5">
-              {portalMeta.portalSubtitle}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Airy Navigation */}
-      <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-1">
+      {/* Navigation */}
+      <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-5 space-y-1">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -415,33 +392,28 @@ export function PhotographerVendorDashboard({
                 setNotifOpen(false);
                 setProfileMenuOpen(false);
               }}
+              aria-current={active ? "page" : undefined}
               className={`relative w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-200 cursor-pointer ${
                 active
-                  ? "bg-[#FFFFFF]/[0.09] text-[#FFFFFF] font-medium"
-                  : "text-[#FFFFFF]/80 font-normal hover:bg-[#FFFFFF]/[0.05] hover:text-[#FFFFFF]"
+                  ? "bg-gradient-to-r from-[#F0DEB0] via-[#D9B66C] to-[#C49A45] text-[#0F4C45] font-medium shadow-[0_4px_14px_rgba(196,154,69,0.28)]"
+                  : "text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF]"
               }`}
             >
-              {active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-0 top-2 bottom-2 w-[2px] rounded-full bg-[#C49A45]"
-                />
-              )}
               <span className="flex items-center gap-3 min-w-0">
                 <Icon
-                  className={`w-[15px] h-[15px] shrink-0 transition-colors ${
-                    active ? "text-[#FFFFFF]" : "text-[#FFFFFF]/75"
+                  className={`w-4 h-4 shrink-0 transition-colors ${
+                    active ? "text-[#0F4C45]" : "text-[#FFFFFF]/85"
                   }`}
-                  strokeWidth={1.6}
+                  strokeWidth={1.65}
                 />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge !== undefined && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-normal border ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
                     active
-                      ? "border-[#C49A45]/75 bg-[#0B3934] text-[#FFFFFF]"
-                      : "border-[#FFFFFF]/20 bg-[#FFFFFF]/[0.06] text-[#FFFFFF]/85"
+                      ? "bg-[#0F4C45] text-[#FFFFFF]"
+                      : "bg-[#C49A45] text-[#0F4C45]"
                   }`}
                 >
                   {item.badge}
@@ -450,27 +422,36 @@ export function PhotographerVendorDashboard({
             </button>
           );
         })}
+
+        <Link
+          href="/vendor/subscription"
+          onClick={() => setMobileMenuOpen(false)}
+          className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all"
+        >
+          <ShieldCheck className="w-4 h-4 shrink-0 text-[#FFFFFF]/85" strokeWidth={1.65} />
+          <span className="truncate">Subscription</span>
+        </Link>
       </nav>
 
-      {/* Boutique Footer Controls */}
-      <div className="px-3.5 py-4 border-t border-[#FFFFFF]/10 space-y-1.5">
+      {/* Bottom Footer Controls */}
+      <div className="relative z-10 px-3.5 py-4 border-t border-[#C49A45]/25 space-y-1">
         {storefrontHref && (
           <a
             href={storefrontHref}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded-xl border border-[#FFFFFF]/15 bg-[#FFFFFF]/[0.05] px-3.5 py-2.5 text-xs font-normal text-[#FFFFFF] hover:border-[#C49A45]/60 hover:bg-[#FFFFFF]/[0.1] transition-colors"
+            className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-normal text-[#FFFFFF]/90 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors"
           >
-            <span>View Storefront</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.65} />
+            <span>View Profile</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.7} />
           </a>
         )}
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-normal text-[#FFFFFF]/75 hover:bg-[#FFFFFF]/[0.06] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-normal text-[#FFFFFF]/85 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors cursor-pointer"
         >
-          <LogOut className="w-3.5 h-3.5 text-[#FFFFFF]/75" strokeWidth={1.65} />
+          <LogOut className="w-4 h-4 text-[#FFFFFF]/85" strokeWidth={1.65} />
           Sign Out
         </button>
       </div>
@@ -565,236 +546,247 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#0F4C45] flex">
-      {/* Compact Desktop Sidebar */}
-      <aside className="hidden lg:block w-60 shrink-0 sticky top-0 h-screen">
-        <SidebarContent />
-      </aside>
+    <div className="min-h-screen bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
+      {/* Top Royal Green Header Bar with Subtle Gold Divider */}
+      <header className="sticky top-0 z-30 h-16 bg-[#0F4C45] border-b border-[#C49A45]/45 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="lg:hidden p-2 rounded-xl border border-[#C49A45]/35 bg-[#0B3934] text-[#FFFFFF] hover:border-[#C49A45] transition-colors cursor-pointer"
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" strokeWidth={1.65} />
+          </button>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div className="fixed inset-0 bg-[#0F4C45]/40 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative w-72 max-w-[85vw] h-full bg-[#0F4C45] z-10">
+          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
+            <img
+              src="/logo.png"
+              alt="Cloche Logo"
+              className="h-8 w-auto object-contain"
+            />
+            <span className="font-serif text-xl sm:text-2xl tracking-wide font-medium text-[#FFFFFF]">
+              Cloche
+            </span>
+          </Link>
+
+          <span className="hidden md:inline-flex items-center gap-1.5 ml-2 rounded-full border border-[#C49A45]/35 bg-[#0B3934] px-3 py-0.5 text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#C49A45]">
+            {portalMeta.headerBadge}
+          </span>
+        </div>
+
+        {/* Right Header Controls: Status Pill + Notifications + Profile Avatar */}
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0">
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/40 bg-[#0B3934] px-3 py-1 text-[11px] font-medium text-[#FFFFFF]"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C49A45]" />
+            {statusMeta.pillLabel}
+          </span>
+
+          {/* Notification Bell Access */}
+          <div className="relative">
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              aria-label="Close navigation menu"
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#FFFFFF]/80 bg-[#0B3934] hover:text-[#FFFFFF] z-20 cursor-pointer"
+              aria-label="Notifications"
+              onClick={() => {
+                setNotifOpen((prev) => !prev);
+                setProfileMenuOpen(false);
+              }}
+              className="relative inline-flex items-center justify-center w-9 h-9 rounded-full text-[#FFFFFF] hover:bg-[#FFFFFF]/10 transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <Bell className="w-5 h-5" strokeWidth={1.65} />
+              {totalNotifications > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C49A45] text-[#0F4C45] text-[10px] font-medium flex items-center justify-center">
+                  {totalNotifications > 99 ? "99+" : totalNotifications}
+                </span>
+              )}
             </button>
-            <SidebarContent />
+
+            {notifOpen && (
+              <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl border border-[#C49A45]/35 bg-[#FFFFFF] text-[#0F4C45] shadow-[0_12px_36px_rgba(11,57,52,0.35)] p-4 z-40 space-y-3">
+                <div className="flex items-center justify-between pb-2 border-b border-[#0F4C45]/10">
+                  <span className="font-serif text-sm font-medium text-[#0F4C45]">Studio Notifications</span>
+                  <button
+                    type="button"
+                    onClick={() => setNotifOpen(false)}
+                    className="text-[#0F4C45]/55 hover:text-[#0F4C45] p-0.5 cursor-pointer"
+                    aria-label="Close notifications"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("inquiries");
+                      setNotifOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between rounded-xl border border-[#0F4C45]/10 px-3 py-2 text-left hover:border-[#C49A45] transition-colors cursor-pointer"
+                  >
+                    <span className="text-[#0F4C45]">Pending inquiries</span>
+                    <span className="font-medium text-[#C49A45]">{pendingInquiriesCount}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedChatLeadId(null);
+                      setActiveTab("messages");
+                      setNotifOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between rounded-xl border border-[#0F4C45]/10 px-3 py-2 text-left hover:border-[#C49A45] transition-colors cursor-pointer"
+                  >
+                    <span className="text-[#0F4C45]">Unread client messages</span>
+                    <span className="font-medium text-[#C49A45]">{unreadMessages}</span>
+                  </button>
+                  {recentAlertItems.length > 0 && (
+                    <div className="pt-1 space-y-1.5">
+                      <p className="text-[10px] uppercase tracking-[0.14em] text-[#0F4C45]/50">
+                        Latest Inquiries
+                      </p>
+                      {recentAlertItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            setActiveTab("inquiries");
+                            setNotifOpen(false);
+                          }}
+                          className="w-full text-left rounded-lg px-2.5 py-1.5 hover:bg-[#0F4C45]/[0.04] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                        >
+                          <span className="truncate text-[#0F4C45] font-medium">{item.customerName}</span>
+                          <span className="text-[10.5px] text-[#C49A45] shrink-0">{item.stage}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <span className="hidden sm:block h-5 w-[1px] bg-[#C49A45]/35" />
+
+          {/* Profile Quick Access */}
+          <div className="relative">
+            <button
+              type="button"
+              aria-label="Vendor Profile Menu"
+              onClick={() => {
+                setProfileMenuOpen((prev) => !prev);
+                setNotifOpen(false);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              <span className="w-9 h-9 rounded-full bg-[#0B3934] text-[#FFFFFF] overflow-hidden border border-[#C49A45]/75 flex items-center justify-center text-xs font-serif shrink-0">
+                {profile?.logoUrl || overview?.logoUrl ? (
+                  <img
+                    src={profile?.logoUrl || overview?.logoUrl}
+                    alt={businessTitle}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  ownerInitial
+                )}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#FFFFFF]/85" />
+            </button>
+
+            {profileMenuOpen && (
+              <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#C49A45]/35 bg-[#FFFFFF] text-[#0F4C45] shadow-[0_12px_36px_rgba(11,57,52,0.35)] p-3 z-40 space-y-2">
+                <div className="px-2 py-1.5 border-b border-[#0F4C45]/10">
+                  <p className="font-serif text-sm font-medium text-[#0F4C45] truncate">{businessTitle}</p>
+                  <p className="text-[11px] text-[#0F4C45]/60 truncate">{portalMeta.categoryLabel}</p>
+                </div>
+                <div className="space-y-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("profile");
+                      setProfileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-[#0F4C45] hover:bg-[#0F4C45]/[0.04] transition-colors cursor-pointer"
+                  >
+                    <UserIcon className="w-3.5 h-3.5 text-[#C49A45]" />
+                    Business Profile
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("settings");
+                      setProfileMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-[#0F4C45] hover:bg-[#0F4C45]/[0.04] transition-colors cursor-pointer"
+                  >
+                    <Settings className="w-3.5 h-3.5 text-[#C49A45]" />
+                    Account Settings
+                  </button>
+                  {storefrontHref && (
+                    <a
+                      href={storefrontHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setProfileMenuOpen(false)}
+                      className="w-full flex items-center justify-between rounded-xl px-2.5 py-2 text-[#0F4C45] hover:bg-[#0F4C45]/[0.04] transition-colors"
+                    >
+                      <span>View Storefront</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" />
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-[#0F4C45]/80 hover:bg-[#C49A45]/[0.08] hover:text-[#0F4C45] transition-colors border-t border-[#0F4C45]/10 mt-1 pt-2 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5 text-[#C49A45]" />
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </header>
 
-      {/* Main Editorial Workspace */}
-      <div className="flex-1 min-w-0 flex flex-col bg-[#FFFFFF]">
-        {/* Clean White Editorial Header */}
-        <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur-md border-b border-[#0F4C45]/10 px-4 sm:px-8 lg:px-10 py-3.5 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer"
-              aria-label="Open menu"
-            >
-              <Menu className="w-5 h-5" strokeWidth={1.65} />
-            </button>
+      <div className="flex-1 flex relative">
+        {/* Compact Desktop Sidebar */}
+        <aside className="hidden lg:block w-60 shrink-0 sticky top-16 h-[calc(100vh-4rem)] border-r border-[#C49A45]/35 bg-[#0F4C45]">
+          <SidebarContent />
+        </aside>
 
-            {/* Editorial Brand Signature + Greeting */}
-            <Link href="/" className="hidden sm:inline-flex items-center gap-2 pr-3.5 border-r border-[#C49A45]/35 shrink-0">
-              <span className="font-serif text-lg tracking-[0.12em] font-medium text-[#C49A45] uppercase">
-                Cloche
-              </span>
-            </Link>
-
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-[0.18em] font-medium text-[#C49A45] truncate">
-                {portalMeta.headerBadge}
-              </p>
-              <h1 className="font-serif text-base sm:text-[19px] font-medium text-[#0F4C45] truncate leading-tight">
-                Welcome back, {ownerDisplayName}!
-              </h1>
-            </div>
-          </div>
-
-          {/* Right Header Controls: Status Pill + Notifications + Profile */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <span
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium border ${statusTone.badge}`}
-            >
-              <span className={`w-1.5 h-1.5 rounded-full ${statusTone.dot}`} />
-              {statusMeta.pillLabel}
-            </span>
-
-            {/* Notification Bell Access */}
-            <div className="relative">
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div className="fixed inset-0 bg-[#0B3934]/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
+            <div className="relative w-72 max-w-[85vw] h-full bg-[#0F4C45] border-r border-[#C49A45]/35 z-10">
               <button
                 type="button"
-                aria-label="Notifications"
-                onClick={() => {
-                  setNotifOpen((prev) => !prev);
-                  setProfileMenuOpen(false);
-                }}
-                className="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-[#0F4C45]/12 bg-[#FFFFFF] text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer"
+                onClick={() => setMobileMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-[#FFFFFF]/80 bg-[#0B3934] hover:text-[#FFFFFF] z-20 cursor-pointer"
               >
-                <Bell className="w-4 h-4" strokeWidth={1.65} />
-                {totalNotifications > 0 && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#C49A45] ring-2 ring-[#FFFFFF]" />
-                )}
+                <X className="w-5 h-5" />
               </button>
-
-              {notifOpen && (
-                <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl border border-[#C49A45]/30 bg-[#FFFFFF] shadow-[0_12px_36px_rgba(15,76,69,0.12)] p-4 z-40 space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[#0F4C45]/10">
-                    <span className="font-serif text-sm font-medium text-[#0F4C45]">Studio Notifications</span>
-                    <button
-                      type="button"
-                      onClick={() => setNotifOpen(false)}
-                      className="text-[#0F4C45]/55 hover:text-[#0F4C45] p-0.5 cursor-pointer"
-                      aria-label="Close notifications"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="space-y-2 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("inquiries");
-                        setNotifOpen(false);
-                      }}
-                      className="w-full flex items-center justify-between rounded-xl border border-[#0F4C45]/10 px-3 py-2 text-left hover:border-[#C49A45] transition-colors cursor-pointer"
-                    >
-                      <span className="text-[#0F4C45]">Pending inquiries</span>
-                      <span className="font-medium text-[#C49A45]">{pendingInquiriesCount}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedChatLeadId(null);
-                        setActiveTab("messages");
-                        setNotifOpen(false);
-                      }}
-                      className="w-full flex items-center justify-between rounded-xl border border-[#0F4C45]/10 px-3 py-2 text-left hover:border-[#C49A45] transition-colors cursor-pointer"
-                    >
-                      <span className="text-[#0F4C45]">Unread client messages</span>
-                      <span className="font-medium text-[#C49A45]">{unreadMessages}</span>
-                    </button>
-                    {recentAlertItems.length > 0 && (
-                      <div className="pt-1 space-y-1.5">
-                        <p className="text-[10px] uppercase tracking-[0.14em] text-[#0F4C45]/50">
-                          Latest Inquiries
-                        </p>
-                        {recentAlertItems.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            onClick={() => {
-                              setActiveTab("inquiries");
-                              setNotifOpen(false);
-                            }}
-                            className="w-full text-left rounded-lg px-2.5 py-1.5 hover:bg-[#0F4C45]/[0.04] transition-colors flex items-center justify-between gap-2 cursor-pointer"
-                          >
-                            <span className="truncate text-[#0F4C45] font-medium">{item.customerName}</span>
-                            <span className="text-[10.5px] text-[#C49A45] shrink-0">{item.stage}</span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Profile Quick Access */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-label="Vendor Profile Menu"
-                onClick={() => {
-                  setProfileMenuOpen((prev) => !prev);
-                  setNotifOpen(false);
-                }}
-                className="inline-flex items-center gap-2 rounded-full border border-[#0F4C45]/12 bg-[#FFFFFF] pl-1 pr-2.5 py-1 hover:border-[#C49A45] transition-colors cursor-pointer"
-              >
-                <span className="w-7 h-7 rounded-full bg-[#0F4C45] text-[#FFFFFF] overflow-hidden flex items-center justify-center text-xs font-serif shrink-0">
-                  {profile?.logoUrl || overview?.logoUrl ? (
-                    <img
-                      src={profile?.logoUrl || overview?.logoUrl}
-                      alt={businessTitle}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    ownerInitial
-                  )}
-                </span>
-                <span className="hidden sm:inline max-w-[120px] truncate text-xs font-medium text-[#0F4C45]">
-                  {businessTitle}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-[#C49A45]" />
-              </button>
-
-              {profileMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#C49A45]/30 bg-[#FFFFFF] shadow-[0_12px_36px_rgba(15,76,69,0.12)] p-3 z-40 space-y-2">
-                  <div className="px-2 py-1.5 border-b border-[#0F4C45]/10">
-                    <p className="font-serif text-sm font-medium text-[#0F4C45] truncate">{businessTitle}</p>
-                    <p className="text-[11px] text-[#0F4C45]/60 truncate">{portalMeta.categoryLabel}</p>
-                  </div>
-                  <div className="space-y-1 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("profile");
-                        setProfileMenuOpen(false);
-                      }}
-                      className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-[#0F4C45] hover:bg-[#0F4C45]/[0.04] transition-colors cursor-pointer"
-                    >
-                      <UserIcon className="w-3.5 h-3.5 text-[#C49A45]" />
-                      Business Profile
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveTab("settings");
-                        setProfileMenuOpen(false);
-                      }}
-                      className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-[#0F4C45] hover:bg-[#0F4C45]/[0.04] transition-colors cursor-pointer"
-                    >
-                      <Settings className="w-3.5 h-3.5 text-[#C49A45]" />
-                      Account Settings
-                    </button>
-                    {storefrontHref && (
-                      <a
-                        href={storefrontHref}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => setProfileMenuOpen(false)}
-                        className="w-full flex items-center justify-between rounded-xl px-2.5 py-2 text-[#0F4C45] hover:bg-[#0F4C45]/[0.04] transition-colors"
-                      >
-                        <span>View Storefront</span>
-                        <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" />
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-2 rounded-xl px-2.5 py-2 text-[#0F4C45]/80 hover:bg-[#C49A45]/[0.08] hover:text-[#0F4C45] transition-colors border-t border-[#0F4C45]/10 mt-1 pt-2 cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5 text-[#C49A45]" />
-                      Sign Out
-                    </button>
-                  </div>
-                </div>
-              )}
+              <SidebarContent />
             </div>
           </div>
-        </header>
+        )}
 
-        <main className="flex-1 px-4 py-6 sm:px-8 lg:px-10 sm:py-8 max-w-6xl w-full mx-auto">
+        {/* Main Workspace Canvas (Royal Forest Green with Delicate Arch Backdrop) */}
+        <div className="flex-1 min-w-0 relative overflow-x-clip bg-[#0F4C45]">
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 w-[520px] h-[340px] text-[#C49A45] opacity-[0.07]"
+            viewBox="0 0 520 340"
+            fill="none"
+          >
+            <path d="M120 340V145C120 75 180 28 245 28C310 28 370 75 370 145V340" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M295 340V160C295 102 342 60 398 60C454 60 500 102 500 160V340" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
+          </svg>
+          <main className="relative z-10 flex-1 px-4 py-6 sm:px-8 lg:px-10 sm:py-8 max-w-6xl w-full mx-auto">
           {activeTab === "overview" && (
             <PhotographerOverviewSection
               overview={overview}
@@ -935,7 +927,8 @@ export function PhotographerVendorDashboard({
               showToast={showToast}
             />
           )}
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );
