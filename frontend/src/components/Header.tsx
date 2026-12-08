@@ -19,8 +19,6 @@ export function Header({ session }: HeaderProps = {}) {
   const [unreadCount, setUnreadCount] = useState(1);
   const pathname = usePathname();
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
-  const isUserDashboardPortal =
-    pathname === "/user/dashboard" || pathname?.startsWith("/user/dashboard/");
   const isAuthenticated = Boolean(session?.token);
   const isVendorDashboardPortal =
     pathname === "/vendor" ||
@@ -168,7 +166,7 @@ export function Header({ session }: HeaderProps = {}) {
         applyVendorData(identity);
       } else {
         // If no vendor record returned, check if authenticated customer
-        fetch("/api/v1/auth/me")
+        fetch("/api/v1/auth/me", { cache: "no-store", credentials: "include" })
           .then((res) => (res.ok ? res.json() : null))
           .then((json) => {
             if (json?.data?.user && isMounted) {
@@ -196,19 +194,32 @@ export function Header({ session }: HeaderProps = {}) {
       }
     };
 
+    const handleCustomerProfileUpdate = (e: any) => {
+      if (!isMounted) return;
+      if (e?.detail) {
+        setVendorState((prev) => ({
+          ...prev,
+          ...(e.detail.name !== undefined ? { name: String(e.detail.name) } : {}),
+          ...(e.detail.avatarUrl !== undefined ? { logo: String(e.detail.avatarUrl || "") } : {}),
+        }));
+      }
+    };
+
     if (typeof window !== "undefined") {
       window.addEventListener("cloche_vendor_profile_updated", handleProfileUpdate);
+      window.addEventListener("cloche_customer_profile_updated", handleCustomerProfileUpdate);
     }
 
     return () => {
       isMounted = false;
       if (typeof window !== "undefined") {
         window.removeEventListener("cloche_vendor_profile_updated", handleProfileUpdate);
+        window.removeEventListener("cloche_customer_profile_updated", handleCustomerProfileUpdate);
       }
     };
   }, [session]);
 
-  if (isAuthRoute || isVendorDashboardPortal || isVendorRegistration || isUserDashboardPortal) return null;
+  if (isAuthRoute || isVendorDashboardPortal || isVendorRegistration) return null;
 
   let profileLink = "/user/dashboard";
   if (vendorState.isVendor || session?.role === "vendor" || session?.role === "partner") {
@@ -409,8 +420,13 @@ export function Header({ session }: HeaderProps = {}) {
               >
                 <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#D8C39A]/60 bg-[#0F4C45] text-white shadow-[0_12px_22px_rgba(0,0,0,0.2)]">
                   {vendorState.logo && (vendorState.logo.startsWith("data:") || vendorState.logo.startsWith("http") || vendorState.logo.startsWith("/")) ? (
-                    <img src={vendorState.logo} alt={vendorState.name} className="h-full w-full object-cover" />
-                  ) : vendorState.isVendor && vendorState.name ? (
+                    <img
+                      src={vendorState.logo}
+                      alt={vendorState.name}
+                      onError={() => setVendorState((prev) => ({ ...prev, logo: "" }))}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : vendorState.name ? (
                     <span className="font-serif text-2xl font-bold text-white">{vendorState.name.charAt(0).toUpperCase()}</span>
                   ) : session ? (
                     <span className="font-serif text-2xl font-bold text-white">U</span>

@@ -35,6 +35,7 @@ export async function GET(req: Request) {
       `${url}/rest/v1/users?id=eq.${encodeURIComponent(authUser.userId)}&select=id,email,full_name,name,phone,avatar_url,is_verified,created_at`,
       {
         headers: getSupabaseAuthHeaders(dbKey),
+        cache: "no-store",
       }
     ).catch(() => null);
 

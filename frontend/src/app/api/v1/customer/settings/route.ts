@@ -121,7 +121,9 @@ export async function PATCH(req: Request) {
       if (profile.full_name !== undefined) userUpdatePayload.full_name = String(profile.full_name).trim();
       if (profile.name !== undefined) userUpdatePayload.name = String(profile.name).trim();
       if (profile.phone !== undefined) userUpdatePayload.phone = String(profile.phone).trim();
-      if (profile.avatar_url !== undefined) userUpdatePayload.avatar_url = profile.avatar_url;
+      if (profile.avatar_url !== undefined) {
+        userUpdatePayload.avatar_url = profile.avatar_url ? String(profile.avatar_url).trim() : null;
+      }
     }
 
     if (Object.keys(userUpdatePayload).length > 0) {

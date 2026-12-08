@@ -1,34 +1,29 @@
 "use client";
 
-import { useState, useEffect, useMemo, useCallback } from "react";
+import { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   Building2,
-  Calendar,
+  Camera,
   CheckCircle2,
-  CheckSquare,
   ChevronLeft,
   ChevronRight,
-  DollarSign,
   Eye,
   Heart,
   Image as ImageIcon,
   LayoutGrid,
   Loader2,
   LogOut,
-  Mail,
   MapPin,
-  MessageSquare,
   Pencil,
-  Phone,
-  Plus,
   Settings,
   Sparkles,
   Store,
   Trash2,
+  Upload,
   User,
   X,
 } from "lucide-react";
@@ -44,43 +39,32 @@ type DashboardTab =
   | "saved-venues"
   | "saved-collections"
   | "saved-inspirations"
-  | "checklist"
-  | "budget"
-  | "enquiries"
   | "settings";
 
-interface ChecklistItem {
-  id: string;
-  task: string;
-  category: string;
-  completed: boolean;
-}
-
-interface BudgetItem {
-  id: string;
-  category: string;
-  estimated: number;
-  actual: number;
-}
-
 interface UserDashboardClientProps {
-  initialTab?: DashboardTab;
+  initialTab?: string;
 }
 
-const DEFAULT_CHECKLIST: ChecklistItem[] = [
-  { id: "chk-1", task: "Finalize Wedding Date & City", category: "General", completed: false },
-  { id: "chk-2", task: "Shortlist & Book Main Venue", category: "Venues", completed: false },
-  { id: "chk-3", task: "Book Lead Photographer & Videographer", category: "Photography", completed: false },
-  { id: "chk-4", task: "Book Bridal Makeup Artist", category: "Makeup", completed: false },
-  { id: "chk-5", task: "Select Stage Decorator & Florist", category: "Decor", completed: false },
-  { id: "chk-6", task: "Finalize Feast / Sadya Menu with Caterer", category: "Catering", completed: false },
-  { id: "chk-7", task: "Order Custom E-Invites & Cards", category: "Invites", completed: false },
+const VALID_TABS: DashboardTab[] = [
+  "overview",
+  "profile",
+  "saved-vendors",
+  "saved-venues",
+  "saved-collections",
+  "saved-inspirations",
+  "settings",
 ];
 
+const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
+function normalizeTab(raw?: string | null): DashboardTab {
+  if (!raw || raw === "profile") return "overview";
+  return VALID_TABS.includes(raw as DashboardTab) ? (raw as DashboardTab) : "overview";
+}
+
 export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {}) {
-  const normalizedInitial: DashboardTab =
-    initialTab === "profile" ? "overview" : initialTab || "overview";
-  const [activeTab, setActiveTab] = useState<DashboardTab>(normalizedInitial);
+  const [activeTab, setActiveTab] = useState<DashboardTab>(() => normalizeTab(initialTab));
 
   // Authenticated User Profile State
   const [userId, setUserId] = useState("");
@@ -90,10 +74,23 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
   const [city, setCity] = useState("");
   const [weddingDate, setWeddingDate] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  // Settings Feedback
+  // Profile Photo Upload / Preview / Replace / Remove State
+  const galleryInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingPreviewUrl, setPendingPreviewUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [removingAvatar, setRemovingAvatar] = useState(false);
+  const [photoFeedback, setPhotoFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  // Profile Text Settings Feedback
   const [savingSettings, setSavingSettings] = useState(false);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState<string | null>(null);
   const [settingsErrorMsg, setSettingsErrorMsg] = useState<string | null>(null);
@@ -103,47 +100,30 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
   const [savedVenues, setSavedVenues] = useState<WishlistItem[]>([]);
   const [savedInspirations, setSavedInspirations] = useState<SavedInspirationItem[]>([]);
   const [selectedInspiration, setSelectedInspiration] = useState<SavedInspirationItem | null>(null);
-  const [enquiries, setEnquiries] = useState<any[]>([]);
-
-  // Checklist & Budget Planner
-  const [checklist, setChecklist] = useState<ChecklistItem[]>(DEFAULT_CHECKLIST);
-  const [newTaskInput, setNewTaskInput] = useState("");
-  const [totalBudget, setTotalBudget] = useState(0);
-  const [budgetItems, setBudgetItems] = useState<BudgetItem[]>([]);
-  const [newCategoryInput, setNewCategoryInput] = useState("");
-  const [newEstimatedInput, setNewEstimatedInput] = useState("");
-  const [newActualInput, setNewActualInput] = useState("");
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
-      const tabParam = params.get("tab") as DashboardTab | null;
-      if (
-        tabParam &&
-        [
-          "overview",
-          "profile",
-          "saved-vendors",
-          "saved-venues",
-          "saved-collections",
-          "saved-inspirations",
-          "checklist",
-          "budget",
-          "enquiries",
-          "settings",
-        ].includes(tabParam)
-      ) {
-        setActiveTab(tabParam === "profile" ? "overview" : tabParam);
+      const tabParam = params.get("tab");
+      if (tabParam) {
+        setActiveTab(normalizeTab(tabParam));
       }
     }
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pendingPreviewUrl) {
+        URL.revokeObjectURL(pendingPreviewUrl);
+      }
+    };
+  }, [pendingPreviewUrl]);
 
   useEffect(() => {
     let mounted = true;
 
     async function initUserDashboard() {
       try {
-        // 1. Load live settings & authenticated user identity from backend
         const [settingsRes, dashRes] = await Promise.all([
           fetch("/api/v1/customer/settings", { cache: "no-store", credentials: "include" })
             .then((r) => (r.ok ? r.json() : null))
@@ -182,6 +162,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
           resolvedPhone = resolvedPhone || String(u.phone || "").trim();
           resolvedCity = resolvedCity || String(u.city || "").trim();
           resolvedDate = resolvedDate || String(u.weddingDate || "").trim();
+          resolvedAvatar = resolvedAvatar || String(u.avatarUrl || u.avatar_url || "").trim();
         }
 
         if (!resolvedName || !resolvedEmail) {
@@ -203,30 +184,37 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
         }
 
         if (!mounted) return;
+        const finalName = resolvedName || resolveUserDisplayName();
         setUserId(resolvedId);
-        setUserName(resolvedName || resolveUserDisplayName());
+        setUserName(finalName);
         setUserEmail(resolvedEmail);
         setPhone(resolvedPhone);
         setCity(resolvedCity);
         setWeddingDate(resolvedDate);
         setAvatarUrl(resolvedAvatar);
+        setAvatarLoadError(false);
 
-        // Keep localStorage aligned strictly with the authenticated user
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("cloche_customer_profile_updated", {
+              detail: { name: finalName, avatarUrl: resolvedAvatar },
+            })
+          );
+        }
+
+        // Scope localStorage cleanly to active authenticated user
         try {
           const prevStoredId = localStorage.getItem("userId") || "";
           if (prevStoredId && resolvedId && prevStoredId !== resolvedId) {
             localStorage.removeItem("cloche_wishlist");
-            localStorage.removeItem("cloche_user_checklist");
-            localStorage.removeItem("cloche_user_budget_items");
-            localStorage.removeItem("cloche_user_total_budget");
           }
           if (resolvedId) localStorage.setItem("userId", resolvedId);
-          if (resolvedName) localStorage.setItem("userName", resolvedName);
+          if (finalName) localStorage.setItem("userName", finalName);
           if (resolvedEmail) localStorage.setItem("userEmail", resolvedEmail);
           if (resolvedPhone) localStorage.setItem("userPhone", resolvedPhone);
         } catch {}
 
-        // 2. Sync favorites from server for this authenticated user
+        // Sync saved favorites for this authenticated user
         const items = await syncWishlistWithServer();
         if (!mounted) return;
         setSavedVendors(
@@ -244,37 +232,8 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
           )
         );
 
-        if (dashRes?.success && Array.isArray(dashRes.data?.inquiries)) {
-          setEnquiries(dashRes.data.inquiries);
-        }
-
-        // 3. Load inspirations & user-scoped checklist/budget
         try {
           setSavedInspirations(getSavedInspirations());
-        } catch {}
-
-        const scopeKey = resolvedId ? `_${resolvedId}` : "";
-        try {
-          const savedChecklist =
-            localStorage.getItem(`cloche_user_checklist${scopeKey}`) ||
-            localStorage.getItem("cloche_user_checklist");
-          if (savedChecklist) {
-            const parsed = JSON.parse(savedChecklist);
-            if (Array.isArray(parsed) && parsed.length > 0) setChecklist(parsed);
-          }
-          const savedBudget =
-            localStorage.getItem(`cloche_user_budget_items${scopeKey}`) ||
-            localStorage.getItem("cloche_user_budget_items");
-          if (savedBudget) {
-            const parsed = JSON.parse(savedBudget);
-            if (Array.isArray(parsed)) setBudgetItems(parsed);
-          }
-          const savedTotalBudget =
-            localStorage.getItem(`cloche_user_total_budget${scopeKey}`) ||
-            localStorage.getItem("cloche_user_total_budget");
-          if (savedTotalBudget !== null && !Number.isNaN(Number(savedTotalBudget))) {
-            setTotalBudget(Number(savedTotalBudget));
-          }
         } catch {}
       } catch (e) {
         console.error("Dashboard init error:", e);
@@ -294,7 +253,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
   }, []);
 
   const savedCollections = useMemo(() => {
-    const studioOrBoutique = [...savedVendors, ...savedVenues].filter((item) => {
+    return [...savedVendors, ...savedVenues].filter((item) => {
       const cat = String(item.category || "").toLowerCase();
       return (
         cat.includes("studio") ||
@@ -305,13 +264,13 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
         cat.includes("venue")
       );
     });
-    return studioOrBoutique;
   }, [savedVendors, savedVenues]);
 
   const handleSelectTab = (tabId: DashboardTab) => {
     setActiveTab(tabId);
     setSettingsSavedMsg(null);
     setSettingsErrorMsg(null);
+    setPhotoFeedback(null);
     if (typeof window !== "undefined") {
       const url = tabId === "overview" ? "/user/dashboard" : `/user/dashboard?tab=${tabId}`;
       window.history.pushState({}, "", url);
@@ -333,6 +292,142 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
         } catch {}
         window.location.href = "/";
       }
+    }
+  };
+
+  // Profile Photo Selection (Gallery / Computer File OR Mobile Camera)
+  const handleSelectPhotoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    setPhotoFeedback(null);
+
+    const mime = String(file.type || "").toLowerCase();
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const validExt = ["jpg", "jpeg", "png", "webp"].includes(ext);
+    if (!ALLOWED_IMAGE_TYPES.includes(mime) && !(mime === "" && validExt)) {
+      setPhotoFeedback({
+        type: "error",
+        text: "Please select a valid JPG, PNG, or WebP image.",
+      });
+      return;
+    }
+
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoFeedback({
+        type: "error",
+        text: "Image size must be 5 MB or smaller.",
+      });
+      return;
+    }
+
+    if (pendingPreviewUrl) {
+      URL.revokeObjectURL(pendingPreviewUrl);
+    }
+
+    const previewObjectUrl = URL.createObjectURL(file);
+    setPendingFile(file);
+    setPendingPreviewUrl(previewObjectUrl);
+  };
+
+  const handleCancelPhotoPreview = () => {
+    if (pendingPreviewUrl) {
+      URL.revokeObjectURL(pendingPreviewUrl);
+    }
+    setPendingFile(null);
+    setPendingPreviewUrl(null);
+    setPhotoFeedback(null);
+  };
+
+  const handleSaveSelectedPhoto = async () => {
+    if (!pendingFile) return;
+    setUploadingAvatar(true);
+    setPhotoFeedback(null);
+
+    try {
+      const fd = new FormData();
+      fd.append("file", pendingFile);
+
+      const res = await fetch("/api/v1/customer/avatar", {
+        method: "POST",
+        credentials: "include",
+        body: fd,
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success || !json?.data?.avatarUrl) {
+        throw new Error(json?.error?.message || "Could not upload profile photo.");
+      }
+
+      const savedUrl = String(json.data.avatarUrl);
+      setAvatarUrl(savedUrl);
+      setAvatarLoadError(false);
+      if (pendingPreviewUrl) {
+        URL.revokeObjectURL(pendingPreviewUrl);
+      }
+      setPendingFile(null);
+      setPendingPreviewUrl(null);
+      setPhotoFeedback({
+        type: "success",
+        text: "Profile photo updated successfully.",
+      });
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("cloche_customer_profile_updated", {
+            detail: { name: displayName, avatarUrl: savedUrl },
+          })
+        );
+      }
+    } catch (err: any) {
+      setPhotoFeedback({
+        type: "error",
+        text: err?.message || "Failed to save profile photo.",
+      });
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    setRemovingAvatar(true);
+    setPhotoFeedback(null);
+    try {
+      const res = await fetch("/api/v1/customer/avatar", {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.error?.message || "Failed to remove profile photo.");
+      }
+
+      if (pendingPreviewUrl) {
+        URL.revokeObjectURL(pendingPreviewUrl);
+      }
+      setPendingFile(null);
+      setPendingPreviewUrl(null);
+      setAvatarUrl("");
+      setAvatarLoadError(false);
+      setPhotoFeedback({
+        type: "success",
+        text: "Profile photo removed.",
+      });
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("cloche_customer_profile_updated", {
+            detail: { name: displayName, avatarUrl: "" },
+          })
+        );
+      }
+    } catch (err: any) {
+      setPhotoFeedback({
+        type: "error",
+        text: err?.message || "Could not remove profile photo.",
+      });
+    } finally {
+      setRemovingAvatar(false);
     }
   };
 
@@ -371,7 +466,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
     if (savedInspirations.length <= 1 || selectedInspirationIndex === -1) return;
     const prevIdx = (selectedInspirationIndex - 1 + savedInspirations.length) % savedInspirations.length;
     setSelectedInspiration(savedInspirations[prevIdx]);
-  }, [savedInspirations, selectedInspirationIndex]);
+  }, [selectedInspiration, savedInspirations, selectedInspirationIndex]);
 
   const handleNextInspiration = useCallback(() => {
     if (savedInspirations.length <= 1 || selectedInspirationIndex === -1) return;
@@ -379,79 +474,21 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
     setSelectedInspiration(savedInspirations[nextIdx]);
   }, [savedInspirations, selectedInspirationIndex]);
 
-  const scopeSuffix = userId ? `_${userId}` : "";
-
-  const handleToggleChecklist = (id: string) => {
-    setChecklist((prev) => {
-      const updated = prev.map((item) =>
-        item.id === id ? { ...item, completed: !item.completed } : item
-      );
-      try {
-        localStorage.setItem(`cloche_user_checklist${scopeSuffix}`, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-  };
-
-  const handleAddChecklist = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTaskInput.trim()) return;
-    setChecklist((prev) => {
-      const updated = [
-        ...prev,
-        { id: `chk-${Date.now()}`, task: newTaskInput.trim(), category: "General", completed: false },
-      ];
-      try {
-        localStorage.setItem(`cloche_user_checklist${scopeSuffix}`, JSON.stringify(updated));
-      } catch {}
-      return updated;
-    });
-    setNewTaskInput("");
-  };
-
-  const handleAddBudgetItem = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newCategoryInput.trim() || !newEstimatedInput) return;
-    const updated = [
-      ...budgetItems,
-      {
-        id: `b-${Date.now()}`,
-        category: newCategoryInput.trim(),
-        estimated: Number(newEstimatedInput) || 0,
-        actual: newActualInput ? Number(newActualInput) || 0 : 0,
-      },
-    ];
-    setBudgetItems(updated);
-    try {
-      localStorage.setItem(`cloche_user_budget_items${scopeSuffix}`, JSON.stringify(updated));
-    } catch {}
-    setNewCategoryInput("");
-    setNewEstimatedInput("");
-    setNewActualInput("");
-  };
-
-  const handleRemoveBudgetItem = (id: string) => {
-    const updated = budgetItems.filter((i) => i.id !== id);
-    setBudgetItems(updated);
-    try {
-      localStorage.setItem(`cloche_user_budget_items${scopeSuffix}`, JSON.stringify(updated));
-    } catch {}
-  };
-
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingSettings(true);
     setSettingsSavedMsg(null);
     setSettingsErrorMsg(null);
     try {
+      const cleanName = userName.trim();
       const res = await fetch("/api/v1/customer/settings", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           profile: {
-            full_name: userName.trim(),
-            name: userName.trim(),
+            full_name: cleanName,
+            name: cleanName,
             phone: phone.trim(),
             city: city.trim(),
             wedding_date: weddingDate,
@@ -461,11 +498,18 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
       const data = await res.json().catch(() => null);
       if (res.ok && data?.success) {
         try {
-          localStorage.setItem("userName", userName.trim());
+          localStorage.setItem("userName", cleanName);
           localStorage.setItem("userPhone", phone.trim());
           localStorage.setItem("userCity", city.trim());
           localStorage.setItem("weddingDate", weddingDate);
         } catch {}
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("cloche_customer_profile_updated", {
+              detail: { name: cleanName, avatarUrl },
+            })
+          );
+        }
         setSettingsSavedMsg("Your profile details have been saved.");
       } else {
         setSettingsErrorMsg(data?.error?.message || "Failed to save profile settings.");
@@ -489,14 +533,40 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
     { id: "settings", label: "Profile Settings", icon: Settings },
   ];
 
-  const completedTasks = checklist.filter((i) => i.completed).length;
-  const checklistProgress =
-    checklist.length > 0 ? Math.round((completedTasks / checklist.length) * 100) : 0;
+  const displayName = userName.trim() || "User";
+  const initialLetter = displayName.charAt(0).toUpperCase() || "U";
+  const hasSavedPhoto = Boolean(avatarUrl && !avatarLoadError);
+  const shownAvatarSrc = pendingPreviewUrl || (hasSavedPhoto ? avatarUrl : "");
 
-  const displayName = userName || "Welcome";
-  const initialLetter = displayName.charAt(0).toUpperCase() || "C";
+  const renderAvatarVisual = (
+    containerClass: string,
+    letterClass: string,
+    testId?: string
+  ) => (
+    <div
+      data-testid={testId}
+      className={`${containerClass} rounded-full overflow-hidden flex items-center justify-center shrink-0 select-none`}
+    >
+      {shownAvatarSrc ? (
+        <img
+          src={shownAvatarSrc}
+          alt={displayName}
+          onError={() => {
+            if (!pendingPreviewUrl) {
+              setAvatarLoadError(true);
+            }
+          }}
+          className="w-full h-full object-cover"
+        />
+      ) : (
+        <span data-testid={testId ? `${testId}-initial` : undefined} className={letterClass}>
+          {initialLetter}
+        </span>
+      )}
+    </div>
+  );
 
-  // 4 Signature Hub Cards matching reference layout
+  // 4 Feature Cards Grid (Wedding Checklist, Budget Planner, Messages & Inquiry removed strictly)
   const hubCards: Array<{
     id: DashboardTab;
     title: string;
@@ -540,44 +610,26 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-[#FAF2E3] font-sans text-[#1F1C18] pb-20 md:pb-0">
-      {/* ── DASHBOARD TOP EMERALD HEADER BAR (DESKTOP & MOBILE) ── */}
-      <header className="sticky top-0 z-40 flex items-center justify-between px-4 sm:px-8 lg:px-10 py-2.5 md:py-3.5 bg-[#0B3B2D] text-white shadow-sm border-b border-white/10">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0">
-          <div className="relative flex items-center justify-center w-10 h-9 md:w-12 md:h-10">
-            <img
-              src="/logo.png"
-              alt="Cloche Logo"
-              className="w-full h-full object-contain scale-[1.7] origin-center"
-            />
-          </div>
-          <span className="font-display text-[19px] md:text-[24px] font-bold tracking-wider text-[#E6CFA0]">
-            CLOCHE
-          </span>
-        </Link>
+      {/* Hidden File Inputs shared by Mobile & Desktop Profile Photo Uploader */}
+      <input
+        ref={galleryInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        onChange={handleSelectPhotoFile}
+        data-testid="profile-photo-gallery-input"
+        className="hidden"
+      />
+      <input
+        ref={cameraInputRef}
+        type="file"
+        accept="image/*"
+        capture="user"
+        onChange={handleSelectPhotoFile}
+        data-testid="profile-photo-camera-input"
+        className="hidden"
+      />
 
-        <div className="flex items-center gap-3">
-          <Link
-            href="/messages"
-            aria-label="Messages"
-            className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
-            title="Messages"
-          >
-            <MessageSquare className="w-4 h-4 text-[#E6CFA0]" />
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            data-testid="dashboard-logout-btn"
-            className="rounded-full border border-[#D4B87C]/60 bg-transparent hover:bg-white/10 px-4 py-1.5 text-xs md:text-[13px] font-medium text-[#F7F3EC] transition-colors cursor-pointer disabled:opacity-60"
-          >
-            {isLoggingOut ? "Logging out..." : "Logout"}
-          </button>
-        </div>
-      </header>
-
-      {/* ── MAIN SHELL: LEFT EMERALD SIDEBAR (DESKTOP) + CONTENT CANVAS ── */}
+      {/* ── MAIN SHELL: LEFT EMERALD SIDEBAR (DESKTOP) + CONTENT CANVAS (Shared <Header /> stays on top via RootLayout) ── */}
       <div className="flex-1 flex flex-col md:flex-row max-w-[1440px] w-full mx-auto">
         {/* Desktop Emerald Left Sidebar */}
         <aside className="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between bg-[#0B3B2D] text-white p-6 relative overflow-hidden">
@@ -585,19 +637,15 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
             {/* Avatar & Greeting */}
             <div className="flex flex-col items-center text-center pt-2 space-y-2.5">
               <div className="relative">
-                <div className="w-24 h-24 rounded-full border-2 border-[#DFC99B] bg-[#165341] overflow-hidden flex items-center justify-center shadow-lg">
-                  {avatarUrl ? (
-                    <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="font-display text-3xl font-bold text-[#E6CFA0]">
-                      {initialLetter}
-                    </span>
-                  )}
-                </div>
+                {renderAvatarVisual(
+                  "w-24 h-24 border-2 border-[#DFC99B] bg-[#165341] shadow-lg",
+                  "font-display text-3xl font-bold text-[#E6CFA0]",
+                  "desktop-sidebar-avatar"
+                )}
                 <button
                   type="button"
                   onClick={() => handleSelectTab("settings")}
-                  aria-label="Edit profile"
+                  aria-label="Edit profile photo"
                   className="absolute bottom-0.5 right-0.5 w-7 h-7 rounded-full bg-[#FAF2E3] text-[#0B3B2D] border border-[#DFC99B] flex items-center justify-center shadow cursor-pointer hover:scale-105 transition-transform"
                 >
                   <Pencil className="w-3.5 h-3.5" />
@@ -638,39 +686,18 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
               })}
             </nav>
 
-            {/* Quick Planning Links */}
-            <div className="pt-4 border-t border-white/10 space-y-1">
+            {/* Logout Option inside Sidebar */}
+            <div className="pt-4 border-t border-white/10">
               <button
                 type="button"
-                onClick={() => handleSelectTab("checklist")}
-                className={`w-full flex items-center justify-between px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                  activeTab === "checklist"
-                    ? "bg-white/15 text-[#E6CFA0] font-semibold"
-                    : "text-[#F7F3EC]/75 hover:bg-white/10"
-                }`}
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                data-testid="dashboard-logout-btn"
+                className="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl border border-[#D4B87C]/35 text-[13px] font-medium text-[#F7F3EC] hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-60"
               >
-                <span className="flex items-center gap-2.5">
-                  <CheckSquare className="w-3.5 h-3.5" /> Wedding Checklist
-                </span>
-                <span className="text-[11px] opacity-80">{checklistProgress}%</span>
+                <LogOut className="w-4 h-4 text-[#DFBA6A] shrink-0" />
+                <span>{isLoggingOut ? "Logging out..." : "Logout"}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => handleSelectTab("budget")}
-                className={`w-full flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
-                  activeTab === "budget"
-                    ? "bg-white/15 text-[#E6CFA0] font-semibold"
-                    : "text-[#F7F3EC]/75 hover:bg-white/10"
-                }`}
-              >
-                <DollarSign className="w-3.5 h-3.5" /> Budget Planner
-              </button>
-              <Link
-                href="/messages"
-                className="w-full flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs text-[#F7F3EC]/75 hover:bg-white/10 transition-colors"
-              >
-                <MessageSquare className="w-3.5 h-3.5" /> Messages &amp; Enquiries
-              </Link>
             </div>
           </div>
 
@@ -690,7 +717,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
 
         {/* Main Content Canvas */}
         <main className="flex-1 min-w-0 bg-[#FAF2E3]">
-          {/* Mobile Arched Floral Profile Banner (when on overview) */}
+          {/* Mobile Profile Header Card (Overview) */}
           {activeTab === "overview" && (
             <div className="md:hidden relative overflow-hidden bg-[#F7EEDB] pt-5 pb-6 px-5 text-center border-b border-[#E7D8BA]">
               <img
@@ -699,21 +726,28 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                 aria-hidden="true"
                 className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-35"
               />
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                data-testid="mobile-dashboard-logout-btn"
+                className="relative z-20 ml-auto mb-1 flex items-center gap-1 rounded-full border border-[#D4B87C] bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#0F4C45] shadow-2xs cursor-pointer"
+              >
+                <LogOut className="w-3 h-3" />
+                <span>{isLoggingOut ? "..." : "Logout"}</span>
+              </button>
+
               <div className="relative z-10 flex flex-col items-center space-y-2">
                 <div className="relative">
-                  <div className="w-20 h-20 rounded-full border-2 border-[#D4B87C] bg-[#0B3B2D] overflow-hidden flex items-center justify-center shadow-md">
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt={displayName} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="font-display text-2xl font-bold text-[#E6CFA0]">
-                        {initialLetter}
-                      </span>
-                    )}
-                  </div>
+                  {renderAvatarVisual(
+                    "w-20 h-20 border-2 border-[#D4B87C] bg-[#0B3B2D] shadow-md",
+                    "font-display text-2xl font-bold text-[#E6CFA0]",
+                    "mobile-overview-avatar"
+                  )}
                   <button
                     type="button"
                     onClick={() => handleSelectTab("settings")}
-                    aria-label="Edit profile"
+                    aria-label="Edit profile photo"
                     className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-white text-[#0B3B2D] border border-[#D4B87C] flex items-center justify-center shadow cursor-pointer"
                   >
                     <Pencil className="w-3 h-3" />
@@ -737,7 +771,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
           <div className="p-4 sm:p-6 lg:p-8 space-y-6">
             {/* Sub-tab Back Bar */}
             {activeTab !== "overview" && (
-              <div className="flex items-center justify-between gap-3 pb-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
                 <button
                   type="button"
                   onClick={() => handleSelectTab("overview")}
@@ -746,16 +780,25 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                   <ArrowLeft className="w-3.5 h-3.5" />
                   Back to Dashboard
                 </button>
-                <span className="text-xs font-medium text-[#6C5E4B]">
-                  Signed in as <strong>{displayName}</strong>
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-[#6C5E4B]">
+                    Signed in as <strong>{displayName}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className="md:hidden inline-flex items-center gap-1 rounded-full border border-[#D4B87C] bg-white px-3 py-1.5 text-[11px] font-semibold text-[#0F4C45] cursor-pointer"
+                  >
+                    <LogOut className="w-3 h-3" /> Logout
+                  </button>
+                </div>
               </div>
             )}
 
             {/* ── VIEW 1: PERSONAL DASHBOARD OVERVIEW ── */}
             {activeTab === "overview" && (
               <div className="space-y-6">
-                {/* Personal Dashboard Header Banner (Desktop with right-side white roses) */}
                 <div className="relative rounded-3xl overflow-hidden border border-[#E7D8BA] bg-[#FAF4E8] p-5 sm:p-7 md:p-8 text-center md:text-left shadow-xs">
                   <img
                     src="/images/user-dashboard-floral.jpg"
@@ -875,10 +918,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <img
-                            src={
-                              item.image ||
-                              "/images/vendors-fallback.png"
-                            }
+                            src={item.image || "/images/venues-cover.png"}
                             alt={item.name}
                             onError={(e) => {
                               e.currentTarget.src = "/images/venues-cover.png";
@@ -1075,19 +1115,145 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
               </div>
             )}
 
-            {/* ── VIEW 5: PROFILE SETTINGS ── */}
+            {/* ── VIEW 5: PROFILE SETTINGS (WITH WHATSAPP/INSTAGRAM-STYLE PHOTO MANAGEMENT) ── */}
             {activeTab === "settings" && (
-              <div className="bg-white rounded-3xl border border-[#E7D8BA] p-5 sm:p-7 space-y-5 shadow-xs">
+              <div className="bg-white rounded-3xl border border-[#E7D8BA] p-5 sm:p-7 space-y-6 shadow-xs">
                 <div className="border-b border-[#EFE4CE] pb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-display text-xl font-bold text-[#0F4C45]">
                       Profile Settings
                     </h2>
                     <p className="text-xs text-[#6B5F4F]">
-                      Manage your personal details saved on your CLOCHE account.
+                      Manage your profile photo and personal details saved on your CLOCHE account.
                     </p>
                   </div>
                   <span className="text-xs text-[#6B5F4F]">{userEmail}</span>
+                </div>
+
+                {/* WhatsApp / Instagram Style Profile Photo Card */}
+                <div
+                  data-testid="profile-photo-manager"
+                  className="rounded-2xl border border-[#E7D8BA] bg-[#FCF7EC] p-4 sm:p-5 space-y-4"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+                    <div className="relative mx-auto sm:mx-0 shrink-0">
+                      {renderAvatarVisual(
+                        "w-24 h-24 sm:w-28 sm:h-28 border-2 border-[#D4B87C] bg-[#0B3B2D] shadow-md",
+                        "font-display text-3xl sm:text-4xl font-bold text-[#E6CFA0]",
+                        "settings-profile-avatar"
+                      )}
+                      {pendingPreviewUrl && (
+                        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-bold text-white shadow">
+                          Preview
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0 space-y-3 text-center sm:text-left">
+                      <div>
+                        <h3 className="font-display text-base font-bold text-[#0F4C45]">
+                          Profile Photo
+                        </h3>
+                        <p className="text-xs text-[#6B5F4F] mt-0.5">
+                          {pendingPreviewUrl
+                            ? "Previewing your selected photo. Save to update across all your devices."
+                            : hasSavedPhoto
+                              ? "Your current profile photo is visible across your dashboard and account."
+                              : `No photo uploaded yet — showing "${initialLetter}" for ${displayName}.`}
+                        </p>
+                      </div>
+
+                      {/* Photo Selection / Preview / Replace / Remove Controls */}
+                      {pendingPreviewUrl ? (
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                          <button
+                            type="button"
+                            disabled={uploadingAvatar}
+                            onClick={handleSaveSelectedPhoto}
+                            data-testid="save-avatar-btn"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C45] hover:bg-[#0B3B2D] px-5 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer disabled:opacity-60"
+                          >
+                            {uploadingAvatar ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <CheckCircle2 className="w-3.5 h-3.5" />
+                            )}
+                            {uploadingAvatar ? "Saving Photo..." : "Save Photo"}
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={uploadingAvatar}
+                            onClick={handleCancelPhotoPreview}
+                            data-testid="cancel-avatar-preview-btn"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C5AA] bg-white hover:bg-[#FAF2E3] px-4 py-2.5 text-xs font-semibold text-[#4E463B] cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => galleryInputRef.current?.click()}
+                            data-testid="choose-photo-gallery-btn"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C45] hover:bg-[#0B3B2D] px-4 py-2.5 text-xs font-semibold text-white transition-colors cursor-pointer"
+                          >
+                            <Upload className="w-3.5 h-3.5" />
+                            {hasSavedPhoto ? "Change Photo" : "Upload Photo"}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => cameraInputRef.current?.click()}
+                            data-testid="capture-photo-camera-btn"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#0F4C45] bg-white hover:bg-[#0F4C45]/5 px-4 py-2.5 text-xs font-semibold text-[#0F4C45] transition-colors cursor-pointer"
+                          >
+                            <Camera className="w-3.5 h-3.5" />
+                            Take Photo
+                          </button>
+
+                          {hasSavedPhoto && (
+                            <button
+                              type="button"
+                              disabled={removingAvatar}
+                              onClick={handleRemoveAvatar}
+                              data-testid="remove-avatar-btn"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 hover:bg-rose-100 px-4 py-2.5 text-xs font-semibold text-rose-700 transition-colors cursor-pointer disabled:opacity-60"
+                            >
+                              {removingAvatar ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                              Remove Photo
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <p className="text-[11px] text-[#7D7060]">
+                        Supports JPG, PNG, or WebP up to 5 MB.
+                      </p>
+                    </div>
+                  </div>
+
+                  {photoFeedback && (
+                    <div
+                      data-testid="avatar-feedback-msg"
+                      className={`rounded-xl px-4 py-2.5 text-xs font-medium flex items-center gap-2 ${
+                        photoFeedback.type === "success"
+                          ? "border border-emerald-200 bg-emerald-50 text-emerald-900"
+                          : "border border-rose-200 bg-rose-50 text-rose-800"
+                      }`}
+                    >
+                      {photoFeedback.type === "success" && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                      )}
+                      <span>{photoFeedback.text}</span>
+                    </div>
+                  )}
                 </div>
 
                 {settingsSavedMsg && (
@@ -1185,160 +1351,6 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
                     </button>
                   </div>
                 </form>
-              </div>
-            )}
-
-            {/* ── VIEW 6: CHECKLIST ── */}
-            {activeTab === "checklist" && (
-              <div className="bg-white rounded-3xl border border-[#E7D8BA] p-5 sm:p-7 space-y-5 shadow-xs">
-                <div className="flex items-center justify-between border-b border-[#EFE4CE] pb-4">
-                  <div>
-                    <h2 className="font-display text-xl font-bold text-[#0F4C45]">Wedding Checklist</h2>
-                    <p className="text-xs text-[#6B5F4F]">
-                      {completedTasks} of {checklist.length} tasks completed ({checklistProgress}%)
-                    </p>
-                  </div>
-                </div>
-                <form onSubmit={handleAddChecklist} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={newTaskInput}
-                    onChange={(e) => setNewTaskInput(e.target.value)}
-                    placeholder="Add a wedding planning task..."
-                    className="flex-1 rounded-xl border border-[#DFD4C2] bg-[#FCF7EC] px-3.5 py-2 text-sm outline-none focus:border-[#0F4C45]"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-xl bg-[#0F4C45] text-white px-4 py-2 text-xs font-semibold flex items-center gap-1 cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4" /> Add
-                  </button>
-                </form>
-                <div className="space-y-2">
-                  {checklist.map((item) => (
-                    <label
-                      key={item.id}
-                      className="flex items-center gap-3 p-3 rounded-xl border border-[#EFE4CE] bg-[#FCF7EC] cursor-pointer"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={item.completed}
-                        onChange={() => handleToggleChecklist(item.id)}
-                        className="h-4 w-4 accent-[#0F4C45]"
-                      />
-                      <span
-                        className={`text-sm ${
-                          item.completed ? "line-through text-[#8D7F6B]" : "text-[#1F1C18]"
-                        }`}
-                      >
-                        {item.task}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ── VIEW 7: BUDGET PLANNER ── */}
-            {activeTab === "budget" && (
-              <div className="bg-white rounded-3xl border border-[#E7D8BA] p-5 sm:p-7 space-y-5 shadow-xs">
-                <div className="border-b border-[#EFE4CE] pb-4">
-                  <h2 className="font-display text-xl font-bold text-[#0F4C45]">Budget Planner</h2>
-                  <p className="text-xs text-[#6B5F4F]">Track your wedding expenses clearly.</p>
-                </div>
-                <div className="max-w-xs">
-                  <label className="block text-xs font-semibold text-[#5E5242] mb-1">
-                    Total Planned Budget (₹)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={totalBudget || ""}
-                    onChange={(e) => {
-                      const val = Number(e.target.value) || 0;
-                      setTotalBudget(val);
-                      try {
-                        localStorage.setItem(`cloche_user_total_budget${scopeSuffix}`, String(val));
-                      } catch {}
-                    }}
-                    placeholder="e.g. 500000"
-                    className="w-full rounded-xl border border-[#DFD4C2] bg-[#FCF7EC] px-3.5 py-2 text-sm outline-none focus:border-[#0F4C45]"
-                  />
-                </div>
-                <form onSubmit={handleAddBudgetItem} className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input
-                    type="text"
-                    value={newCategoryInput}
-                    onChange={(e) => setNewCategoryInput(e.target.value)}
-                    placeholder="Category (e.g. Venue)"
-                    className="rounded-xl border border-[#DFD4C2] bg-[#FCF7EC] px-3 py-2 text-xs outline-none"
-                  />
-                  <input
-                    type="number"
-                    value={newEstimatedInput}
-                    onChange={(e) => setNewEstimatedInput(e.target.value)}
-                    placeholder="Estimated (₹)"
-                    className="rounded-xl border border-[#DFD4C2] bg-[#FCF7EC] px-3 py-2 text-xs outline-none"
-                  />
-                  <input
-                    type="number"
-                    value={newActualInput}
-                    onChange={(e) => setNewActualInput(e.target.value)}
-                    placeholder="Actual (₹)"
-                    className="rounded-xl border border-[#DFD4C2] bg-[#FCF7EC] px-3 py-2 text-xs outline-none"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-xl bg-[#0F4C45] text-white px-4 py-2 text-xs font-semibold cursor-pointer"
-                  >
-                    Add Expense
-                  </button>
-                </form>
-                <div className="space-y-2">
-                  {budgetItems.map((b) => (
-                    <div
-                      key={b.id}
-                      className="flex items-center justify-between p-3 rounded-xl border border-[#EFE4CE] bg-[#FCF7EC] text-xs"
-                    >
-                      <span className="font-semibold text-[#1F1C18]">{b.category}</span>
-                      <div className="flex items-center gap-3">
-                        <span>Est: ₹{b.estimated.toLocaleString("en-IN")}</span>
-                        <span>Actual: ₹{b.actual.toLocaleString("en-IN")}</span>
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveBudgetItem(b.id)}
-                          className="text-rose-600 cursor-pointer"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* ── VIEW 8: ENQUIRIES ── */}
-            {activeTab === "enquiries" && (
-              <div className="bg-white rounded-3xl border border-[#E7D8BA] p-5 sm:p-7 space-y-4 shadow-xs">
-                <div className="flex items-center justify-between border-b border-[#EFE4CE] pb-4">
-                  <h2 className="font-display text-xl font-bold text-[#0F4C45]">Enquiries &amp; Quotes</h2>
-                  <Link href="/messages" className="text-xs font-bold text-[#0F4C45] hover:underline">
-                    Open Messages →
-                  </Link>
-                </div>
-                {enquiries.length > 0 ? (
-                  <div className="space-y-3">
-                    {enquiries.map((inq: any, i: number) => (
-                      <div key={inq.id || i} className="p-4 rounded-2xl border border-[#E7D8BA] bg-[#FCF7EC] text-xs space-y-1">
-                        <div className="font-bold text-sm text-[#0F4C45]">{inq.vendors?.name || inq.vendor_name || "Vendor Enquiry"}</div>
-                        <p className="text-[#5E5242]">{inq.message || inq.notes || "Inquiry submitted"}</p>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[#6B5F4F]">No enquiries submitted yet.</p>
-                )}
               </div>
             )}
           </div>
