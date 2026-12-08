@@ -96,21 +96,21 @@ export function PackageEditorModal({
       aria-labelledby="pkg-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[2px]"
     >
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#E5DAC2] bg-[#FCF9F1] p-6 shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#E8DFCC] pb-3">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-[#E5E7EB] bg-[#FFFFFF] p-6 shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
           <div>
-            <h3 id="pkg-modal-title" className="font-display text-2xl font-bold text-[#0F4D3D]">
+            <h3 id="pkg-modal-title" className="font-display text-2xl font-bold text-[#0F4C45]">
               {initialPackage
                 ? `Edit ${pkgMeta.packageEntitySingular}`
                 : `Add ${pkgMeta.packageEntitySingular}`}
             </h3>
-            <p className="text-xs text-[#6B6256]">{categoryConfig.displayName} pricing & specifications</p>
+            <p className="text-xs text-[#6B7280]">{categoryConfig.displayName} pricing & specifications</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close package dialog"
-            className="rounded-lg p-1.5 text-[#5D564B] hover:bg-[#EFE7D6]"
+            className="rounded-lg p-1.5 text-[#4B5563] hover:bg-[#F3F4F6]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -125,7 +125,7 @@ export function PackageEditorModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#3D372E]" htmlFor="pkg-name">
+              <label className="mb-1 block text-xs font-semibold text-[#374151]" htmlFor="pkg-name">
                 {pkgMeta.packageEntitySingular} Name *
               </label>
               <input
@@ -134,16 +134,16 @@ export function PackageEditorModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={`e.g. Signature ${pkgMeta.packageEntitySingular}`}
-                className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] focus:border-[#0F4D3D] focus:outline-none"
+                className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0F4C45] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold text-[#3D372E]" htmlFor="pkg-price">
+              <label className="mb-1 block text-xs font-semibold text-[#374151]" htmlFor="pkg-price">
                 {pkgMeta.packagePriceLabel} *
               </label>
-              <div className="flex items-center rounded-xl border border-[#D9CEBA] bg-white px-3.5 focus-within:border-[#0F4D3D]">
-                <span className="mr-1.5 text-sm font-semibold text-[#7A6A4E]">₹</span>
+              <div className="flex items-center rounded-xl border border-[#D1D5DB] bg-white px-3.5 focus-within:border-[#0F4C45]">
+                <span className="mr-1.5 text-sm font-semibold text-[#4B5563]">₹</span>
                 <input
                   id="pkg-price"
                   type="text"
@@ -151,15 +151,15 @@ export function PackageEditorModal({
                   value={price}
                   onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))}
                   placeholder="45000"
-                  className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] focus:outline-none"
+                  className="w-full bg-transparent py-2.5 text-sm text-[#111827] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {nonBooleanFields.length > 0 && (
-            <div className="rounded-2xl border border-[#E6DAC2] bg-[#F7F1E4] p-4">
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#0F4D3D]">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
+              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#0F4C45]">
                 {categoryConfig.displayName} Specific Details
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -168,7 +168,7 @@ export function PackageEditorModal({
                   return (
                     <div key={field.id}>
                       <label
-                        className="mb-1 block text-[11.5px] font-semibold text-[#3D372E]"
+                        className="mb-1 block text-[11.5px] font-semibold text-[#374151]"
                         htmlFor={`pkg-field-${field.id}`}
                       >
                         {field.label}
@@ -178,7 +178,7 @@ export function PackageEditorModal({
                           id={`pkg-field-${field.id}`}
                           value={val}
                           onChange={(e) => handleDetailChange(field.id, e.target.value)}
-                          className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3 py-2 text-xs text-[#1F1C17] focus:border-[#0F4D3D] focus:outline-none"
+                          className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111827] focus:border-[#0F4C45] focus:outline-none"
                         >
                           <option value="">Select {field.label.toLowerCase()}</option>
                           {(field.options || []).map((opt) => (
@@ -202,7 +202,7 @@ export function PackageEditorModal({
                             )
                           }
                           placeholder={field.placeholder || ""}
-                          className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3 py-2 text-xs text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+                          className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F4C45] focus:outline-none"
                         />
                       )}
                     </div>
@@ -211,7 +211,7 @@ export function PackageEditorModal({
               </div>
 
               {booleanFields.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2 pt-2 border-t border-[#E4D7BE]">
+                <div className="mt-3 flex flex-wrap gap-2 pt-2 border-t border-[#E5E7EB]">
                   {booleanFields.map((field) => {
                     const checked = details[field.id] === true;
                     return (
@@ -219,15 +219,15 @@ export function PackageEditorModal({
                         key={field.id}
                         className={`flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                           checked
-                            ? "border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D]"
-                            : "border-[#D9CEBA] bg-white text-[#353029]"
+                            ? "border-[#0F4C45] bg-[#F0F6F4] text-[#0F4C45]"
+                            : "border-[#D1D5DB] bg-white text-[#374151]"
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={(e) => handleDetailChange(field.id, e.target.checked)}
-                          className="h-3.5 w-3.5 accent-[#0F4D3D]"
+                          className="h-3.5 w-3.5 accent-[#0F4C45]"
                         />
                         <span>{field.label}</span>
                       </label>
@@ -239,7 +239,7 @@ export function PackageEditorModal({
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#3D372E]" htmlFor="pkg-desc">
+            <label className="mb-1 block text-xs font-semibold text-[#374151]" htmlFor="pkg-desc">
               Description / Notes
             </label>
             <textarea
@@ -248,19 +248,19 @@ export function PackageEditorModal({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Summarize what makes this option great for couples"
-              className="w-full resize-none rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] focus:border-[#0F4D3D] focus:outline-none"
+              className="w-full resize-none rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#0F4C45] focus:outline-none"
             />
           </div>
 
           <div>
             <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-semibold text-[#3D372E]">
+              <label className="text-xs font-semibold text-[#374151]">
                 {pkgMeta.inclusionsLabel}
               </label>
               <button
                 type="button"
                 onClick={handleAddInclusion}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F4D3D] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0F4C45] hover:underline"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Item
@@ -274,13 +274,13 @@ export function PackageEditorModal({
                     value={inc}
                     onChange={(e) => handleInclusionChange(idx, e.target.value)}
                     placeholder={pkgMeta.inclusionPlaceholder}
-                    className="flex-1 rounded-xl border border-[#D9CEBA] bg-white px-3 py-2 text-sm text-[#1F1C17] focus:border-[#0F4D3D] focus:outline-none"
+                    className="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#0F4C45] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => handleRemoveInclusion(idx)}
                     aria-label="Remove item"
-                    className="rounded-lg p-2 text-[#8C7B65] hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-lg p-2 text-[#6B7280] hover:bg-rose-50 hover:text-rose-600"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -289,27 +289,27 @@ export function PackageEditorModal({
             </div>
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5DAC2] bg-[#F7F1E3] px-3.5 py-2.5 text-xs font-medium text-[#2E2A23]">
+          <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-xs font-medium text-[#1F2937]">
             <input
               type="checkbox"
               checked={isPopular}
               onChange={(e) => setIsPopular(e.target.checked)}
-              className="h-4 w-4 accent-[#0F4D3D]"
+              className="h-4 w-4 accent-[#0F4C45]"
             />
             <span>Highlight as &ldquo;Popular&rdquo; featured option</span>
           </label>
 
-          <div className="flex items-center justify-end gap-3 border-t border-[#E8DFCC] pt-4">
+          <div className="flex items-center justify-end gap-3 border-t border-[#E5E7EB] pt-4">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full border border-[#D4C8B1] bg-white px-5 py-2.5 text-sm font-medium text-[#2D2922] hover:bg-[#F5EFE1]"
+              className="rounded-full border border-[#D1D5DB] bg-white px-5 py-2.5 text-sm font-medium text-[#1F2937] hover:bg-[#F3F4F6]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="rounded-full bg-[#0F4D3D] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0B3A2E]"
+              className="rounded-full bg-[#0F4C45] px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-[#0B3B2D]"
             >
               Save {pkgMeta.packageEntitySingular}
             </button>

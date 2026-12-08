@@ -236,7 +236,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
   };
 
   const inputShellCls =
-    "flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[#DFD4C2] bg-[#FCF8F0] px-3.5 transition-colors focus-within:border-[#0F4C45] focus-within:bg-white shadow-[0_1px_2px_rgba(15,76,69,0.03)]";
+    "flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 transition-colors focus-within:border-[#0F4C45] focus-within:bg-white shadow-[0_1px_2px_rgba(15,76,69,0.03)]";
 
   const renderFormContent = () => (
     <div className="space-y-3.5">
@@ -280,7 +280,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
       {mode === "register" ? (
         <form data-testid="user-register-form" onSubmit={handleRegisterSubmit} className="space-y-3">
           <div className={inputShellCls}>
-            <UserRound className="h-4 w-4 shrink-0 text-[#5C5347]" strokeWidth={1.7} />
+            <UserRound className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
               type="text"
               name="name"
@@ -290,12 +290,12 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Full Name"
               aria-label="Full Name"
-              className="w-full bg-transparent text-[13.5px] text-[#1F1C18] outline-none placeholder:text-[#7E7364]"
+              className="w-full bg-transparent text-[13.5px] text-[#111827] outline-none placeholder:text-[#6B7280]"
             />
           </div>
 
           <div className={inputShellCls}>
-            <Mail className="h-4 w-4 shrink-0 text-[#5C5347]" strokeWidth={1.7} />
+            <Mail className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
               type="email"
               name="email"
@@ -305,12 +305,12 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               onChange={(e) => setRegEmail(e.target.value)}
               placeholder="Email Address"
               aria-label="Email Address"
-              className="w-full bg-transparent text-[13.5px] text-[#1F1C18] outline-none placeholder:text-[#7E7364]"
+              className="w-full bg-transparent text-[13.5px] text-[#111827] outline-none placeholder:text-[#6B7280]"
             />
           </div>
 
           <div className={inputShellCls}>
-            <Smartphone className="h-4 w-4 shrink-0 text-[#5C5347]" strokeWidth={1.7} />
+            <Smartphone className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
               type="tel"
               name="phone"
@@ -319,12 +319,12 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               onChange={(e) => setPhone(e.target.value)}
               placeholder="Mobile Number"
               aria-label="Mobile Number"
-              className="w-full bg-transparent text-[13.5px] text-[#1F1C18] outline-none placeholder:text-[#7E7364]"
+              className="w-full bg-transparent text-[13.5px] text-[#111827] outline-none placeholder:text-[#6B7280]"
             />
           </div>
 
           <div className={inputShellCls}>
-            <Lock className="h-4 w-4 shrink-0 text-[#5C5347]" strokeWidth={1.7} />
+            <Lock className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
               type={showRegPassword ? "text" : "password"}
               name="password"
@@ -335,13 +335,13 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               onChange={(e) => setRegPassword(e.target.value)}
               placeholder="Password"
               aria-label="Password"
-              className="w-full bg-transparent text-[13.5px] text-[#1F1C18] outline-none placeholder:text-[#7E7364]"
+              className="w-full bg-transparent text-[13.5px] text-[#111827] outline-none placeholder:text-[#6B7280]"
             />
             <button
               type="button"
               onClick={() => setShowRegPassword((s) => !s)}
               aria-label={showRegPassword ? "Hide password" : "Show password"}
-              className="text-[#6F6558] hover:text-[#0F4C45] cursor-pointer p-0.5"
+              className="text-[#6B7280] hover:text-[#0F4C45] cursor-pointer p-0.5"
             >
               {showRegPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -364,36 +364,36 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
           </button>
 
           <div className="flex items-center gap-3 py-0.5">
-            <div className="h-px flex-1 bg-[#DED4C2]" />
-            <span className="text-[11px] font-medium text-[#7A6F62]">or</span>
-            <div className="h-px flex-1 bg-[#DED4C2]" />
+            <div className="h-px flex-1 bg-[#E5E7EB]" />
+            <span className="text-[11px] font-medium text-[#6B7280]">or</span>
+            <div className="h-px flex-1 bg-[#E5E7EB]" />
           </div>
 
           <button
             type="button"
             data-testid="switch-to-login-btn"
             onClick={() => switchMode("login")}
-            className="w-full min-h-[40px] rounded-full border border-[#D4C5AA] bg-[#FCF8F0]/90 hover:bg-white text-[#2B2523] text-[12.5px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer"
+            className="w-full min-h-[40px] rounded-full border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[#1F2937] text-[12.5px] font-medium flex items-center justify-center gap-1 transition-colors cursor-pointer"
           >
             <span>Already have an account?</span>
-            <span className="font-semibold text-[#9F7837] underline underline-offset-2">Login</span>
+            <span className="font-semibold text-[#0F4C45] underline underline-offset-2">Login</span>
           </button>
 
           <div className="text-center pt-0.5">
             <button
               type="button"
               onClick={() => setShowHowItWorks(true)}
-              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#554B3F] hover:text-[#0F4C45] cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#4B5563] hover:text-[#0F4C45] cursor-pointer"
             >
               <span>How Our Website Works?</span>
-              <HelpCircle className="h-3.5 w-3.5 text-[#8E7A55]" />
+              <HelpCircle className="h-3.5 w-3.5 text-[#C8A96A]" />
             </button>
           </div>
         </form>
       ) : (
         <form data-testid="user-login-form" onSubmit={handleLoginSubmit} className="space-y-3.5">
           <div className={inputShellCls}>
-            <Mail className="h-4 w-4 shrink-0 text-[#5C5347]" strokeWidth={1.7} />
+            <Mail className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
               type="email"
               name="email"
@@ -403,12 +403,12 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               onChange={(e) => setLoginEmail(e.target.value)}
               placeholder="Email Address"
               aria-label="Email Address"
-              className="w-full bg-transparent text-[13.5px] text-[#1F1C18] outline-none placeholder:text-[#7E7364]"
+              className="w-full bg-transparent text-[13.5px] text-[#111827] outline-none placeholder:text-[#6B7280]"
             />
           </div>
 
           <div className={inputShellCls}>
-            <Lock className="h-4 w-4 shrink-0 text-[#5C5347]" strokeWidth={1.7} />
+            <Lock className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
               type={showLoginPassword ? "text" : "password"}
               name="password"
@@ -418,32 +418,32 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               onChange={(e) => setLoginPassword(e.target.value)}
               placeholder="Password"
               aria-label="Password"
-              className="w-full bg-transparent text-[13.5px] text-[#1F1C18] outline-none placeholder:text-[#7E7364]"
+              className="w-full bg-transparent text-[13.5px] text-[#111827] outline-none placeholder:text-[#6B7280]"
             />
             <button
               type="button"
               onClick={() => setShowLoginPassword((s) => !s)}
               aria-label={showLoginPassword ? "Hide password" : "Show password"}
-              className="text-[#6F6558] hover:text-[#0F4C45] cursor-pointer p-0.5"
+              className="text-[#6B7280] hover:text-[#0F4C45] cursor-pointer p-0.5"
             >
               {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
 
           <div className="flex items-center justify-between gap-2 text-[12px] pt-0.5">
-            <label className="inline-flex items-center gap-2 text-[#2B2523] font-medium cursor-pointer select-none">
+            <label className="inline-flex items-center gap-2 text-[#1F2937] font-medium cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-[#C8B99B] accent-[#0F4C45] cursor-pointer"
+                className="h-3.5 w-3.5 rounded border-[#D1D5DB] accent-[#0F4C45] cursor-pointer"
               />
               <span>Remember Me</span>
             </label>
 
             <Link
               href={requestedRole === "admin" ? "/forgot-password?role=admin" : "/forgot-password"}
-              className="text-[#8E6B30] hover:text-[#0F4C45] font-medium underline underline-offset-2"
+              className="text-[#0F4C45] hover:text-[#0B3B2D] font-medium underline underline-offset-2"
             >
               Forgot Password?
             </Link>
@@ -470,10 +470,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               type="button"
               data-testid="switch-to-register-btn"
               onClick={() => switchMode("register")}
-              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#3F3931] cursor-pointer"
+              className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#4B5563] cursor-pointer"
             >
               <span>Don&apos;t have an account?</span>
-              <span className="font-semibold text-[#9F7837] underline underline-offset-2">
+              <span className="font-semibold text-[#0F4C45] underline underline-offset-2">
                 Register
               </span>
             </button>
@@ -484,9 +484,9 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
   );
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-[#FAF2E4] font-sans text-[#1F1C18]">
-      {/* Emerald Auth Top Bar (Desktop & Mobile) */}
-      <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 lg:px-12 py-2.5 md:py-3.5 bg-[#0B3B2D] text-white shadow-sm">
+    <div className="min-h-screen w-full flex flex-col bg-white font-sans text-[#111827]">
+      {/* Royal Green Auth Top Bar (Desktop & Mobile) */}
+      <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 lg:px-12 py-2.5 md:py-3.5 bg-[#0F4C45] text-white shadow-sm">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <div className="relative flex items-center justify-center w-10 h-9 md:w-12 md:h-10">
             <img
@@ -495,7 +495,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               className="w-full h-full object-contain scale-[1.7] origin-center"
             />
           </div>
-          <span className="font-display text-[19px] md:text-[24px] font-bold tracking-wider text-[#E6CFA0]">
+          <span className="font-display text-[19px] md:text-[24px] font-bold tracking-wider text-[#C8A96A]">
             CLOCHE
           </span>
         </Link>
@@ -503,14 +503,14 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
         <button
           type="button"
           onClick={() => switchMode(mode === "register" ? "login" : "register")}
-          className="text-[13px] md:text-[14.5px] font-medium tracking-wide text-[#F7F3EC] hover:text-[#E6CFA0] transition-colors cursor-pointer"
+          className="text-[13px] md:text-[14.5px] font-medium tracking-wide text-white hover:text-[#C8A96A] transition-colors cursor-pointer"
         >
           {mode === "register" ? "Login" : "Register"}
         </button>
       </header>
 
       {/* ═════════ DESKTOP / LAPTOP LAYOUT (md+) ═════════ */}
-      <main className="hidden md:flex relative flex-1 items-center justify-center px-6 py-10 overflow-hidden">
+      <main className="hidden md:flex relative flex-1 items-center justify-center px-6 py-10 overflow-hidden bg-white">
         {/* Shared Wedding Floral Background Image (same across Registration & Login) */}
         <img
           src={SHARED_AUTH_BG}
@@ -518,21 +518,21 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center scale-105 blur-[3px]"
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(250,242,226,0.28),rgba(11,59,45,0.42))]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.45),rgba(15,76,69,0.52))]" />
 
-        {/* Centered Cream Parchment Two-Column Card */}
-        <div className="relative z-10 w-full max-w-[820px] rounded-[28px] border border-[#DFC99B]/80 bg-[#FAF2E3]/95 shadow-[0_24px_64px_rgba(11,36,28,0.32)] overflow-hidden backdrop-blur-md">
+        {/* Centered White Two-Column Card */}
+        <div className="relative z-10 w-full max-w-[820px] rounded-[28px] border border-[#E5E7EB] bg-white/97 shadow-[0_24px_64px_rgba(15,76,69,0.22)] overflow-hidden backdrop-blur-md">
           {/* Subtle Floral Accents */}
           <img
             src={SHARED_FLORAL_ACCENT}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-multiply"
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover opacity-15 mix-blend-multiply"
           />
 
           <div className="relative z-10 grid grid-cols-12 items-center">
             {/* Left Showcase Column */}
-            <div className="col-span-5 p-8 lg:p-10 flex flex-col justify-between min-h-[430px] border-r border-[#E6D6B9]/70">
+            <div className="col-span-5 p-8 lg:p-10 flex flex-col justify-between min-h-[430px] border-r border-[#E5E7EB]">
               <div className="text-center space-y-2.5">
                 <h1 className="font-display italic text-3xl lg:text-[34px] leading-tight font-semibold text-[#0F4C45]">
                   {mode === "register" ? (
@@ -545,24 +545,24 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
                     "Welcome Back!"
                   )}
                 </h1>
-                <p className="text-[13px] leading-relaxed text-[#4E463B]">
+                <p className="text-[13px] leading-relaxed text-[#4B5563]">
                   {mode === "register"
                     ? "Join CLOCHE and explore the best wedding vendors"
                     : "Log in to continue your wedding journey with CLOCHE"}
                 </p>
 
                 <div className="flex items-center justify-center gap-2 pt-1">
-                  <span className="h-px w-10 bg-[#D7C096]" />
-                  <Heart className="h-3.5 w-3.5 fill-[#B8924C] text-[#B8924C]" />
-                  <span className="h-px w-10 bg-[#D7C096]" />
+                  <span className="h-px w-10 bg-[#C8A96A]/60" />
+                  <Heart className="h-3.5 w-3.5 fill-[#C8A96A] text-[#C8A96A]" />
+                  <span className="h-px w-10 bg-[#C8A96A]/60" />
                 </div>
 
                 {mode === "register" ? (
-                  <p className="font-display italic text-[14px] text-[#5B4E3C] pt-1">
+                  <p className="font-display italic text-[14px] text-[#0F4C45] pt-1">
                     Plan &bull; Dream &bull; Celebrate
                   </p>
                 ) : (
-                  <ul className="space-y-2.5 text-left pt-2 max-w-[220px] mx-auto text-[12.5px] font-medium text-[#2F2A24]">
+                  <ul className="space-y-2.5 text-left pt-2 max-w-[220px] mx-auto text-[12.5px] font-medium text-[#1F2937]">
                     <li className="flex items-center gap-2.5">
                       <span className="w-6 h-6 rounded-full bg-[#0F4C45] text-white flex items-center justify-center shrink-0">
                         <Bookmark className="w-3 h-3" />
@@ -586,7 +586,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               </div>
 
               {/* Subtle Soft Couple Portrait Motif at Bottom Left */}
-              <div className="mt-5 mx-auto w-44 h-28 rounded-2xl overflow-hidden border border-[#DEC89F]/70 shadow-sm opacity-90">
+              <div className="mt-5 mx-auto w-44 h-28 rounded-2xl overflow-hidden border border-[#C8A96A]/45 shadow-sm opacity-90">
                 <img
                   src={SHARED_AUTH_BG}
                   alt="Cloche Wedding Couple"
@@ -602,19 +602,19 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
       </main>
 
       {/* ═════════ MOBILE LAYOUT (< md) ═════════ */}
-      <main className="md:hidden relative flex-1 flex flex-col bg-[#FAF2E3] overflow-x-hidden">
+      <main className="md:hidden relative flex-1 flex flex-col bg-white overflow-x-hidden">
         {/* Top Shared Wedding Banner Image */}
-        <div className="relative w-full h-48 sm:h-56 shrink-0 overflow-hidden bg-[#173E35]">
+        <div className="relative w-full h-48 sm:h-56 shrink-0 overflow-hidden bg-[#0F4C45]">
           <img
             src={SHARED_AUTH_BG}
             alt="Cloche Wedding Celebration"
             className="w-full h-full object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-[#FAF2E3]/30" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-white/40" />
         </div>
 
-        {/* Arched Cream Card Overlapping Banner */}
-        <div className="relative z-10 -mt-8 flex-1 rounded-t-[36px] border-t-2 border-[#D9C092] bg-[#FAF2E3] px-5 pt-6 pb-10 flex flex-col justify-between shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
+        {/* Arched White Card Overlapping Banner */}
+        <div className="relative z-10 -mt-8 flex-1 rounded-t-[36px] border-t-2 border-[#C8A96A]/65 bg-white px-5 pt-6 pb-10 flex flex-col justify-between shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
           <div className="max-w-sm w-full mx-auto space-y-4">
             <div className="text-center space-y-1.5">
               <h1 className="font-display italic text-[28px] leading-tight font-semibold text-[#0F4C45]">
@@ -628,20 +628,20 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
                   "Welcome Back!"
                 )}
               </h1>
-              <p className="text-[12.5px] leading-snug text-[#4E463B] max-w-[240px] mx-auto">
+              <p className="text-[12.5px] leading-snug text-[#4B5563] max-w-[240px] mx-auto">
                 {mode === "register"
                   ? "Join CLOCHE and explore the best wedding vendors"
                   : "Log in to continue your wedding journey with CLOCHE"}
               </p>
 
               <div className="flex items-center justify-center gap-2 pt-0.5">
-                <span className="h-px w-10 bg-[#D7C096]" />
-                <Heart className="h-3 w-3 fill-[#B8924C] text-[#B8924C]" />
-                <span className="h-px w-10 bg-[#D7C096]" />
+                <span className="h-px w-10 bg-[#C8A96A]/60" />
+                <Heart className="h-3 w-3 fill-[#C8A96A] text-[#C8A96A]" />
+                <span className="h-px w-10 bg-[#C8A96A]/60" />
               </div>
 
               {mode === "register" && (
-                <p className="font-display italic text-[13px] text-[#5B4E3C]">
+                <p className="font-display italic text-[13px] text-[#0F4C45]">
                   Plan &bull; Dream &bull; Celebrate
                 </p>
               )}
@@ -650,10 +650,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
             {renderFormContent()}
           </div>
 
-          {/* Subtle Emerald Bottom Decorative Wave */}
+          {/* Subtle Royal Green Bottom Decorative Wave */}
           <div
             aria-hidden="true"
-            className="pointer-events-none mt-6 -mx-5 -mb-10 h-10 bg-gradient-to-r from-[#FAF2E3] via-[#0F4C45]/90 to-[#0B3B2D] rounded-tl-[80px] border-t border-[#C8A96A]/50"
+            className="pointer-events-none mt-6 -mx-5 -mb-10 h-10 bg-gradient-to-r from-white via-[#0F4C45]/90 to-[#0B3B2D] rounded-tl-[80px] border-t border-[#C8A96A]/60"
           />
         </div>
       </main>
@@ -666,21 +666,21 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-[#FAF2E3] border border-[#D9C092] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl"
+            className="bg-white border border-[#E5E7EB] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-[#E6D6B9] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
               <h2 className="font-display text-lg font-bold text-[#0F4C45]">
                 How CLOCHE Works
               </h2>
               <button
                 type="button"
                 onClick={() => setShowHowItWorks(false)}
-                className="p-1.5 rounded-full hover:bg-white text-[#5C5347] cursor-pointer"
+                className="p-1.5 rounded-full hover:bg-[#F3F4F6] text-[#4B5563] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <ol className="space-y-2.5 text-xs sm:text-sm text-[#3F3931] leading-relaxed list-decimal pl-4">
+            <ol className="space-y-2.5 text-xs sm:text-sm text-[#374151] leading-relaxed list-decimal pl-4">
               <li>Create your free account to unlock your personal wedding dashboard.</li>
               <li>Explore verified venues, photographers, studios, and wedding artisans.</li>
               <li>Save your favourite vendors, outfits, and inspirations in one place.</li>
@@ -689,7 +689,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
             <button
               type="button"
               onClick={() => setShowHowItWorks(false)}
-              className="w-full py-2.5 rounded-full bg-[#0F4C45] text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-2.5 rounded-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white text-xs font-semibold cursor-pointer"
             >
               Got It
             </button>

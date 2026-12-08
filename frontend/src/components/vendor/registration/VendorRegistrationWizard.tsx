@@ -101,15 +101,15 @@ function renderCategoryIcon(iconKey: CategoryCardDef["iconKey"], className = "h-
 function renderServiceIcon(icon: string) {
   switch (icon) {
     case "film":
-      return <Film className="h-4 w-4 text-[#0F4D3D]" />;
+      return <Film className="h-4 w-4 text-[#0F4C45]" />;
     case "album":
-      return <Images className="h-4 w-4 text-[#0F4D3D]" />;
+      return <Images className="h-4 w-4 text-[#0F4C45]" />;
     case "users":
-      return <Users className="h-4 w-4 text-[#0F4D3D]" />;
+      return <Users className="h-4 w-4 text-[#0F4C45]" />;
     case "sparkles":
-      return <Sparkles className="h-4 w-4 text-[#0F4D3D]" />;
+      return <Sparkles className="h-4 w-4 text-[#0F4C45]" />;
     default:
-      return <Camera className="h-4 w-4 text-[#0F4D3D]" />;
+      return <Camera className="h-4 w-4 text-[#0F4C45]" />;
   }
 }
 
@@ -278,14 +278,14 @@ export function VendorRegistrationWizard() {
     return (
       <div key={field.id} className={colClass}>
         <label
-          className="mb-1.5 block text-xs font-semibold text-[#2E2A23]"
+          className="mb-1.5 block text-xs font-semibold text-[#1F2937]"
           htmlFor={`${idPrefix}-${field.id}`}
         >
           {field.label}
           {field.required && <span className="text-rose-600"> *</span>}
         </label>
         {field.type === "select" ? (
-          <div className="relative flex items-center rounded-xl border border-[#D9CEBA] bg-white focus-within:border-[#0F4D3D]">
+          <div className="relative flex items-center rounded-xl border border-[#D1D5DB] bg-white focus-within:border-[#0F4C45]">
             <select
               id={`${idPrefix}-${field.id}`}
               value={val}
@@ -293,7 +293,7 @@ export function VendorRegistrationWizard() {
                 setCustomAttr(field.id, e.target.value);
                 if (err) setErrors((prev) => ({ ...prev, [`attr_${field.id}`]: "" }));
               }}
-              className="w-full appearance-none bg-transparent py-2.5 pl-3.5 pr-9 text-sm text-[#1F1C17] focus:outline-none"
+              className="w-full appearance-none bg-transparent py-2.5 pl-3.5 pr-9 text-sm text-[#111827] focus:outline-none"
             >
               <option value="">Select {field.label.toLowerCase()}</option>
               {(field.options || []).map((opt) => (
@@ -302,7 +302,7 @@ export function VendorRegistrationWizard() {
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6F685B]" />
+            <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6B7280]" />
           </div>
         ) : field.type === "textarea" ? (
           <textarea
@@ -311,7 +311,7 @@ export function VendorRegistrationWizard() {
             value={val}
             onChange={(e) => setCustomAttr(field.id, e.target.value)}
             placeholder={field.placeholder || ""}
-            className="w-full resize-none rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+            className="w-full resize-none rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F4C45] focus:outline-none"
           />
         ) : (
           <input
@@ -326,8 +326,8 @@ export function VendorRegistrationWizard() {
               )
             }
             placeholder={field.placeholder || ""}
-            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none ${
-              err ? "border-rose-400" : "border-[#D9CEBA] focus:border-[#0F4D3D]"
+            className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
+              err ? "border-rose-400" : "border-[#D1D5DB] focus:border-[#0F4C45]"
             }`}
           />
         )}
@@ -908,8 +908,8 @@ export function VendorRegistrationWizard() {
         onSelectStep={() => {}}
       >
         <div className="flex min-h-[380px] flex-col items-center justify-center gap-3 text-center">
-          <Loader2 className="h-8 w-8 animate-spin text-[#0F4D3D]" />
-          <p className="text-sm font-medium text-[#4F493E]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#0F4C45]" />
+          <p className="text-sm font-medium text-[#4B5563]">
             Loading your vendor registration workspace...
           </p>
         </div>
@@ -929,40 +929,40 @@ export function VendorRegistrationWizard() {
     >
       {/* FINAL SCREEN — APPROVAL PENDING (Not Step 8) */}
       {isSubmitted ? (
-        <div className="relative w-full rounded-[28px] border border-[#DFD2B6] bg-[#FCF9F0]/95 px-6 py-12 text-center shadow-[0_24px_60px_rgba(30,25,18,0.12)] backdrop-blur-md sm:px-12 sm:py-14">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#DFD2B6] bg-[#FAF6EB] shadow-sm">
+        <div className="relative w-full rounded-[28px] border border-[#E5E7EB] bg-[#FFFFFF]/95 px-6 py-12 text-center shadow-[0_24px_60px_rgba(15,76,69,0.08)] backdrop-blur-md sm:px-12 sm:py-14">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm">
             <div className="relative">
-              <Clock className="h-11 w-11 text-[#0F4D3D]" strokeWidth={1.7} />
-              <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#FAF6EB] bg-[#D9A72A] text-white">
+              <Clock className="h-11 w-11 text-[#0F4C45]" strokeWidth={1.7} />
+              <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#FFFFFF] bg-[#C8A96A] text-white">
                 <Clock className="h-3.5 w-3.5 stroke-[2.5]" />
               </span>
             </div>
           </div>
 
           <div className="mx-auto max-w-lg">
-            <h1 className="font-display text-[34px] font-bold tracking-tight text-[#0F4D3D] sm:text-[42px]">
+            <h1 className="font-display text-[34px] font-bold tracking-tight text-[#0F4C45] sm:text-[42px]">
               Approval Pending
             </h1>
-            <p className="mt-3 text-[17px] font-medium text-[#2A2620] sm:text-[18px]">
+            <p className="mt-3 text-[17px] font-medium text-[#1F2937] sm:text-[18px]">
               Your application has been submitted successfully.
             </p>
-            <p className="mt-3 text-[14px] leading-relaxed text-[#524B40] sm:text-[15px]">
+            <p className="mt-3 text-[14px] leading-relaxed text-[#4B5563] sm:text-[15px]">
               Our CLOCHE team will review your documents and vendor profile. You will be notified once your vendor account is approved.
             </p>
 
             <div className="mt-8 flex justify-center">
               <Link
                 href="/"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-8 py-3 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(15,77,61,0.24)] transition-all hover:bg-[#0B3A2E]"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-3 text-[15px] font-semibold text-white shadow-[0_10px_24px_rgba(15,76,69,0.24)] transition-all hover:bg-[#0B3B2D]"
               >
                 <span>Go to Home</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
 
-            <div className="mt-8 border-t border-[#E6DAC0] pt-5 flex flex-col items-center gap-2">
+            <div className="mt-8 border-t border-[#E5E7EB] pt-5 flex flex-col items-center gap-2">
               <img src="/logo.png" alt="CLOCHE" className="h-5 w-auto opacity-85" />
-              <p className="font-display text-sm italic text-[#5B5449]">
+              <p className="font-display text-sm italic text-[#4B5563]">
                 Thank you for joining the CLOCHE community!
               </p>
             </div>
@@ -980,14 +980,14 @@ export function VendorRegistrationWizard() {
                     alt="CLOCHE"
                     className="h-6 w-auto object-contain"
                   />
-                  <span className="font-display text-sm font-bold tracking-[0.08em] text-[#0F4D3D]">
+                  <span className="font-display text-sm font-bold tracking-[0.08em] text-[#0F4C45]">
                     CLOCHE
                   </span>
                 </div>
-                <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
+                <h2 className="font-display text-[26px] font-bold text-[#0F4C45] sm:text-[30px]">
                   Select Your Business Category
                 </h2>
-                <p className="mt-1 text-sm text-[#4F493F]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   Select the type of business you operate. We&apos;ll tailor the next steps to your business.
                 </p>
               </div>
@@ -1042,24 +1042,24 @@ export function VendorRegistrationWizard() {
                       }}
                       className={`relative flex min-h-[96px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3.5 text-center transition-all sm:min-h-[110px] sm:px-3 ${
                         isSelected
-                          ? "border-2 border-[#0F4D3D] bg-[#F1F6F1] shadow-[0_8px_20px_rgba(15,77,61,0.12)]"
-                          : "border-[#E4DAC3] bg-[#FBF6EB] hover:border-[#BDAA86] hover:bg-[#FAF3E4]"
+                          ? "border-2 border-[#0F4C45] bg-[#F0F6F4] shadow-[0_8px_20px_rgba(15,76,69,0.12)]"
+                          : "border-[#E5E7EB] bg-[#FFFFFF] hover:border-[#C8A96A] hover:bg-[#F9FAFB]"
                       }`}
                     >
                       {isSelected && (
                         <span
                           aria-hidden="true"
-                          className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F4D3D] text-white shadow-xs"
+                          className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-[#0F4C45] text-white shadow-xs"
                         >
                           <Check className="h-3 w-3 stroke-[3]" />
                         </span>
                       )}
-                      <span className={isSelected ? "text-[#0F4D3D]" : "text-[#29251F]"}>
+                      <span className={isSelected ? "text-[#0F4C45]" : "text-[#1F2937]"}>
                         {renderCategoryIcon(cat.iconKey, "h-6 w-6 sm:h-7 sm:w-7")}
                       </span>
                       <span
                         className={`text-[11.5px] leading-tight sm:text-[13px] ${
-                          isSelected ? "font-semibold text-[#0F4D3D]" : "font-medium text-[#29251F]"
+                          isSelected ? "font-semibold text-[#0F4C45]" : "font-medium text-[#1F2937]"
                         }`}
                       >
                         {cat.label}
@@ -1069,12 +1069,12 @@ export function VendorRegistrationWizard() {
                 })}
               </div>
 
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={handleStep1SaveAndExit}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] transition-colors hover:border-[#0F4D3D] hover:bg-[#F7F1E4] disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] transition-colors hover:border-[#0F4C45] hover:bg-[#F9FAFB] disabled:opacity-60"
                 >
                   Save and Exit
                 </button>
@@ -1082,7 +1082,7 @@ export function VendorRegistrationWizard() {
                   type="button"
                   disabled={saving}
                   onClick={handleStep1Continue}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] transition-all hover:bg-[#0B3A2E] disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] transition-all hover:bg-[#0B3B2D] disabled:opacity-60"
                 >
                   <span>{saving ? "Saving..." : "Continue"}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -1095,10 +1095,10 @@ export function VendorRegistrationWizard() {
           {draft.currentStep === 2 && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
+                <h2 className="font-display text-[26px] font-bold text-[#0F4C45] sm:text-[30px]">
                   Business Details
                 </h2>
-                <p className="mt-1 text-sm text-[#4F493F]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   {categoryConfig.businessDetails.subtitle}
                 </p>
               </div>
@@ -1106,7 +1106,7 @@ export function VendorRegistrationWizard() {
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {/* Business Name */}
                 <div className={categoryConfig.businessDetails.leadPersonLabel ? "" : ""}>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-biz-name">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-biz-name">
                     {categoryConfig.businessDetails.businessNameLabel} <span className="text-rose-600">*</span>
                   </label>
                   <input
@@ -1118,8 +1118,8 @@ export function VendorRegistrationWizard() {
                       setErrors((prev) => ({ ...prev, businessName: "" }));
                     }}
                     placeholder={categoryConfig.businessDetails.businessNamePlaceholder}
-                    className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none ${
-                      errors.businessName ? "border-rose-400" : "border-[#D9CEBA] focus:border-[#0F4D3D]"
+                    className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
+                      errors.businessName ? "border-rose-400" : "border-[#D1D5DB] focus:border-[#0F4C45]"
                     }`}
                   />
                   {errors.businessName && (
@@ -1130,7 +1130,7 @@ export function VendorRegistrationWizard() {
                 {/* Category-Specific Lead Contact / Director / Artist / Showroom Name */}
                 {categoryConfig.businessDetails.leadPersonLabel && (
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-lead-person">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-lead-person">
                       {categoryConfig.businessDetails.leadPersonLabel}
                     </label>
                     <input
@@ -1139,14 +1139,14 @@ export function VendorRegistrationWizard() {
                       value={getCustomAttrStr("leadPersonName")}
                       onChange={(e) => setCustomAttr("leadPersonName", e.target.value)}
                       placeholder={categoryConfig.businessDetails.leadPersonPlaceholder || ""}
-                      className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+                      className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F4C45] focus:outline-none"
                     />
                   </div>
                 )}
 
                 {/* Profile Title */}
                 <div className={categoryConfig.businessDetails.leadPersonLabel ? "md:col-span-2" : ""}>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-prof-title">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-prof-title">
                     {categoryConfig.businessDetails.profileTitleLabel} <span className="text-rose-600">*</span>
                   </label>
                   <input
@@ -1158,8 +1158,8 @@ export function VendorRegistrationWizard() {
                       setErrors((prev) => ({ ...prev, profileTitle: "" }));
                     }}
                     placeholder={categoryConfig.businessDetails.profileTitlePlaceholder}
-                    className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none ${
-                      errors.profileTitle ? "border-rose-400" : "border-[#D9CEBA] focus:border-[#0F4D3D]"
+                    className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
+                      errors.profileTitle ? "border-rose-400" : "border-[#D1D5DB] focus:border-[#0F4C45]"
                     }`}
                   />
                   {errors.profileTitle && (
@@ -1169,7 +1169,7 @@ export function VendorRegistrationWizard() {
 
                 {/* Business Description */}
                 <div className="md:col-span-2">
-                  <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-biz-desc">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-biz-desc">
                     Business description <span className="text-rose-600">*</span>
                   </label>
                   <textarea
@@ -1182,33 +1182,33 @@ export function VendorRegistrationWizard() {
                       setErrors((prev) => ({ ...prev, businessDescription: "" }));
                     }}
                     placeholder={categoryConfig.businessDetails.descriptionPlaceholder}
-                    className={`w-full resize-none rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none ${
-                      errors.businessDescription ? "border-rose-400" : "border-[#D9CEBA] focus:border-[#0F4D3D]"
+                    className={`w-full resize-none rounded-xl border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none ${
+                      errors.businessDescription ? "border-rose-400" : "border-[#D1D5DB] focus:border-[#0F4C45]"
                     }`}
                   />
                   <div className="mt-1 flex items-center justify-between text-[11px]">
                     <span className="font-medium text-rose-600">{errors.businessDescription || ""}</span>
-                    <span className="text-[#6F685B]">{draft.businessDescription.length} / 1000</span>
+                    <span className="text-[#6B7280]">{draft.businessDescription.length} / 1000</span>
                   </div>
                 </div>
 
                 {/* Location */}
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#2E2A23]" htmlFor="reg-location">
+                    <label className="text-xs font-semibold text-[#1F2937]" htmlFor="reg-location">
                       Location <span className="text-rose-600">*</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setCustomLocationMode((prev) => !prev)}
-                      className="text-[11px] font-semibold text-[#0F4D3D] hover:underline"
+                      className="text-[11px] font-semibold text-[#0F4C45] hover:underline"
                     >
                       {customLocationMode ? "Choose from list" : "Enter custom city"}
                     </button>
                   </div>
                   {customLocationMode ? (
-                    <div className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 ${errors.location ? "border-rose-400" : "border-[#D9CEBA] focus-within:border-[#0F4D3D]"}`}>
-                      <MapPin className="h-4 w-4 shrink-0 text-[#6F685B]" />
+                    <div className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 ${errors.location ? "border-rose-400" : "border-[#D1D5DB] focus-within:border-[#0F4C45]"}`}>
+                      <MapPin className="h-4 w-4 shrink-0 text-[#6B7280]" />
                       <input
                         id="reg-location"
                         type="text"
@@ -1218,12 +1218,12 @@ export function VendorRegistrationWizard() {
                           setErrors((prev) => ({ ...prev, location: "" }));
                         }}
                         placeholder="e.g. Kochi, Kerala"
-                        className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] focus:outline-none"
+                        className="w-full bg-transparent py-2.5 text-sm text-[#111827] focus:outline-none"
                       />
                     </div>
                   ) : (
-                    <div className={`relative flex items-center rounded-xl border bg-white ${errors.location ? "border-rose-400" : "border-[#D9CEBA] focus-within:border-[#0F4D3D]"}`}>
-                      <MapPin className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6F685B]" />
+                    <div className={`relative flex items-center rounded-xl border bg-white ${errors.location ? "border-rose-400" : "border-[#D1D5DB] focus-within:border-[#0F4C45]"}`}>
+                      <MapPin className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6B7280]" />
                       <select
                         id="reg-location"
                         value={draft.location}
@@ -1231,7 +1231,7 @@ export function VendorRegistrationWizard() {
                           setDraft((prev) => ({ ...prev, location: e.target.value }));
                           setErrors((prev) => ({ ...prev, location: "" }));
                         }}
-                        className="w-full appearance-none bg-transparent py-2.5 pl-10 pr-9 text-sm text-[#1F1C17] focus:outline-none"
+                        className="w-full appearance-none bg-transparent py-2.5 pl-10 pr-9 text-sm text-[#111827] focus:outline-none"
                       >
                         <option value="">Select primary location</option>
                         {COMMON_LOCATIONS.map((loc) => (
@@ -1240,7 +1240,7 @@ export function VendorRegistrationWizard() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6F685B]" />
+                      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6B7280]" />
                     </div>
                   )}
                   {errors.location && <p className="mt-1 text-xs font-medium text-rose-600">{errors.location}</p>}
@@ -1249,20 +1249,20 @@ export function VendorRegistrationWizard() {
                 {/* Service Area */}
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#2E2A23]" htmlFor="reg-service-area">
+                    <label className="text-xs font-semibold text-[#1F2937]" htmlFor="reg-service-area">
                       Service area <span className="text-rose-600">*</span>
                     </label>
                     <button
                       type="button"
                       onClick={() => setCustomServiceAreaMode((prev) => !prev)}
-                      className="text-[11px] font-semibold text-[#0F4D3D] hover:underline"
+                      className="text-[11px] font-semibold text-[#0F4C45] hover:underline"
                     >
                       {customServiceAreaMode ? "Choose from list" : "Enter custom area"}
                     </button>
                   </div>
                   {customServiceAreaMode ? (
-                    <div className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 ${errors.serviceArea ? "border-rose-400" : "border-[#D9CEBA] focus-within:border-[#0F4D3D]"}`}>
-                      <MapPin className="h-4 w-4 shrink-0 text-[#6F685B]" />
+                    <div className={`flex items-center gap-2 rounded-xl border bg-white px-3.5 ${errors.serviceArea ? "border-rose-400" : "border-[#D1D5DB] focus-within:border-[#0F4C45]"}`}>
+                      <MapPin className="h-4 w-4 shrink-0 text-[#6B7280]" />
                       <input
                         id="reg-service-area"
                         type="text"
@@ -1272,12 +1272,12 @@ export function VendorRegistrationWizard() {
                           setErrors((prev) => ({ ...prev, serviceArea: "" }));
                         }}
                         placeholder="e.g. Kochi - Ernakulam, Thrissur"
-                        className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] focus:outline-none"
+                        className="w-full bg-transparent py-2.5 text-sm text-[#111827] focus:outline-none"
                       />
                     </div>
                   ) : (
-                    <div className={`relative flex items-center rounded-xl border bg-white ${errors.serviceArea ? "border-rose-400" : "border-[#D9CEBA] focus-within:border-[#0F4D3D]"}`}>
-                      <MapPin className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6F685B]" />
+                    <div className={`relative flex items-center rounded-xl border bg-white ${errors.serviceArea ? "border-rose-400" : "border-[#D1D5DB] focus-within:border-[#0F4C45]"}`}>
+                      <MapPin className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6B7280]" />
                       <select
                         id="reg-service-area"
                         value={draft.serviceArea}
@@ -1285,7 +1285,7 @@ export function VendorRegistrationWizard() {
                           setDraft((prev) => ({ ...prev, serviceArea: e.target.value }));
                           setErrors((prev) => ({ ...prev, serviceArea: "" }));
                         }}
-                        className="w-full appearance-none bg-transparent py-2.5 pl-10 pr-9 text-sm text-[#1F1C17] focus:outline-none"
+                        className="w-full appearance-none bg-transparent py-2.5 pl-10 pr-9 text-sm text-[#111827] focus:outline-none"
                       >
                         <option value="">Select service area</option>
                         {COMMON_SERVICE_AREAS.map((area) => (
@@ -1294,7 +1294,7 @@ export function VendorRegistrationWizard() {
                           </option>
                         ))}
                       </select>
-                      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6F685B]" />
+                      <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6B7280]" />
                     </div>
                   )}
                   {errors.serviceArea && (
@@ -1304,11 +1304,11 @@ export function VendorRegistrationWizard() {
 
                 {/* Years of Experience */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-exp">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-exp">
                     Years of Experience <span className="text-rose-600">*</span>
                   </label>
-                  <div className={`relative flex items-center rounded-xl border bg-white ${errors.yearsExperience ? "border-rose-400" : "border-[#D9CEBA] focus-within:border-[#0F4D3D]"}`}>
-                    <Calendar className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6F685B]" />
+                  <div className={`relative flex items-center rounded-xl border bg-white ${errors.yearsExperience ? "border-rose-400" : "border-[#D1D5DB] focus-within:border-[#0F4C45]"}`}>
+                    <Calendar className="pointer-events-none absolute left-3.5 h-4 w-4 text-[#6B7280]" />
                     <select
                       id="reg-exp"
                       value={draft.yearsExperience}
@@ -1316,7 +1316,7 @@ export function VendorRegistrationWizard() {
                         setDraft((prev) => ({ ...prev, yearsExperience: e.target.value }));
                         setErrors((prev) => ({ ...prev, yearsExperience: "" }));
                       }}
-                      className="w-full appearance-none bg-transparent py-2.5 pl-10 pr-9 text-sm text-[#1F1C17] focus:outline-none"
+                      className="w-full appearance-none bg-transparent py-2.5 pl-10 pr-9 text-sm text-[#111827] focus:outline-none"
                     >
                       <option value="">Select years of experience</option>
                       {categoryConfig.businessDetails.experienceOptions.map((opt) => (
@@ -1325,7 +1325,7 @@ export function VendorRegistrationWizard() {
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6F685B]" />
+                    <ChevronDown className="pointer-events-none absolute right-3 h-4 w-4 text-[#6B7280]" />
                   </div>
                   {errors.yearsExperience && (
                     <p className="mt-1 text-xs font-medium text-rose-600">{errors.yearsExperience}</p>
@@ -1334,7 +1334,7 @@ export function VendorRegistrationWizard() {
 
                 {/* Specialties */}
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]">
                     {categoryConfig.businessDetails.specialtiesLabel} <span className="text-rose-600">*</span>
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -1360,15 +1360,15 @@ export function VendorRegistrationWizard() {
                           }}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
                             active
-                              ? "border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D]"
-                              : "border-[#DDD3BF] bg-white text-[#353029] hover:border-[#B6A584]"
+                              ? "border-[#0F4C45] bg-[#F0F6F4] text-[#0F4C45]"
+                              : "border-[#D1D5DB] bg-white text-[#374151] hover:border-[#C8A96A]"
                           }`}
                         >
                           <span
                             className={`flex h-4 w-4 items-center justify-center rounded border ${
                               active
-                                ? "border-[#0F4D3D] bg-[#0F4D3D] text-white"
-                                : "border-[#C7BBA4] bg-white"
+                                ? "border-[#0F4C45] bg-[#0F4C45] text-white"
+                                : "border-[#D1D5DB] bg-white"
                             }`}
                           >
                             {active && <Check className="h-3 w-3 stroke-[3]" />}
@@ -1382,7 +1382,7 @@ export function VendorRegistrationWizard() {
                       <button
                         type="button"
                         onClick={() => setShowCustomSpecialty((prev) => !prev)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#D4B774] bg-[#FCF7EA] px-3 py-1.5 text-xs font-semibold text-[#6F541F] hover:bg-[#F5EBD0]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#C8A96A] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#0F4C45] hover:bg-[#F3F4F6]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add Specialty</span>
@@ -1411,7 +1411,7 @@ export function VendorRegistrationWizard() {
                           }
                         }}
                         placeholder="Type custom specialty..."
-                        className="flex-1 rounded-xl border border-[#D9CEBA] bg-white px-3 py-1.5 text-xs focus:border-[#0F4D3D] focus:outline-none"
+                        className="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs focus:border-[#0F4C45] focus:outline-none"
                       />
                       <button
                         type="button"
@@ -1427,7 +1427,7 @@ export function VendorRegistrationWizard() {
                           setCustomSpecialtyInput("");
                           setShowCustomSpecialty(false);
                         }}
-                        className="rounded-xl bg-[#0F4D3D] px-3.5 py-1.5 text-xs font-semibold text-white"
+                        className="rounded-xl bg-[#0F4C45] px-3.5 py-1.5 text-xs font-semibold text-white"
                       >
                         Add
                       </button>
@@ -1455,13 +1455,13 @@ export function VendorRegistrationWizard() {
                     return (
                       <div
                         key={section.id}
-                        className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                        className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 sm:p-5"
                       >
                         <div className="mb-3">
-                          <h3 className="font-display text-lg font-bold text-[#0F4D3D]">
+                          <h3 className="font-display text-lg font-bold text-[#0F4C45]">
                             What services do you offer?
                           </h3>
-                          <p className="text-xs text-[#5E574C]">
+                          <p className="text-xs text-[#4B5563]">
                             Select Photography, Videography, or Both Photography and Videography. Videography details remain completely optional for Photography-only studios.
                           </p>
                         </div>
@@ -1480,16 +1480,16 @@ export function VendorRegistrationWizard() {
                                 onClick={() => setCustomAttr("mediaServiceScope", opt)}
                                 className={`flex items-center justify-between gap-2 rounded-xl border px-3.5 py-3 text-left text-xs font-semibold transition-all ${
                                   selected
-                                    ? "border-2 border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D] shadow-xs"
-                                    : "border-[#DDD3BF] bg-white text-[#2E2A23] hover:border-[#0F4D3D]"
+                                    ? "border-2 border-[#0F4C45] bg-[#F0F6F4] text-[#0F4C45] shadow-xs"
+                                    : "border-[#D1D5DB] bg-white text-[#1F2937] hover:border-[#0F4C45]"
                                 }`}
                               >
                                 <span>{opt}</span>
                                 <span
                                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
                                     selected
-                                      ? "border-[#0F4D3D] bg-[#0F4D3D] text-white"
-                                      : "border-[#C7BBA4] bg-white"
+                                      ? "border-[#0F4C45] bg-[#0F4C45] text-white"
+                                      : "border-[#D1D5DB] bg-white"
                                   }`}
                                 >
                                   {selected && <Check className="h-2.5 w-2.5 stroke-[3]" />}
@@ -1504,14 +1504,14 @@ export function VendorRegistrationWizard() {
                   return (
                     <div
                       key={section.id}
-                      className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                      className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 sm:p-5"
                     >
                       <div className="mb-3">
-                        <h3 className="font-display text-lg font-bold text-[#0F4D3D]">
+                        <h3 className="font-display text-lg font-bold text-[#0F4C45]">
                           {section.title}
                         </h3>
                         {section.subtitle && (
-                          <p className="text-xs text-[#5E574C]">{section.subtitle}</p>
+                          <p className="text-xs text-[#4B5563]">{section.subtitle}</p>
                         )}
                       </div>
                       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
@@ -1537,14 +1537,14 @@ export function VendorRegistrationWizard() {
                 return (
                   <div
                     key={group.id}
-                    className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5"
+                    className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 sm:p-5"
                   >
                     <div className="mb-2.5">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4D3D]">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#0F4C45]">
                         {group.title}
                       </h3>
                       {group.subtitle && (
-                        <p className="mt-0.5 text-xs text-[#5E574C]">{group.subtitle}</p>
+                        <p className="mt-0.5 text-xs text-[#4B5563]">{group.subtitle}</p>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1564,15 +1564,15 @@ export function VendorRegistrationWizard() {
                             }
                             className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all ${
                               active
-                                ? "border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D]"
-                                : "border-[#DDD3BF] bg-white text-[#353029] hover:border-[#B6A584]"
+                                ? "border-[#0F4C45] bg-[#F0F6F4] text-[#0F4C45]"
+                                : "border-[#D1D5DB] bg-white text-[#374151] hover:border-[#C8A96A]"
                             }`}
                           >
                             <span
                               className={`flex h-4 w-4 items-center justify-center rounded border ${
                                 active
-                                  ? "border-[#0F4D3D] bg-[#0F4D3D] text-white"
-                                  : "border-[#C7BBA4] bg-white"
+                                  ? "border-[#0F4C45] bg-[#0F4C45] text-white"
+                                  : "border-[#D1D5DB] bg-white"
                               }`}
                             >
                               {active && <Check className="h-3 w-3 stroke-[3]" />}
@@ -1588,7 +1588,7 @@ export function VendorRegistrationWizard() {
                           onClick={() =>
                             setActiveCapInputGroup(isAddingCustom ? null : group.id)
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[#D4B774] bg-[#FCF7EA] px-3 py-1.5 text-xs font-semibold text-[#6F541F] hover:bg-[#F5EBD0]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#C8A96A] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#0F4C45] hover:bg-[#F3F4F6]"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           <span>Add Other</span>
@@ -1605,7 +1605,7 @@ export function VendorRegistrationWizard() {
                             setCustomCapInputs((prev) => ({ ...prev, [group.id]: e.target.value }))
                           }
                           placeholder={`Add custom ${group.title.toLowerCase()}...`}
-                          className="flex-1 rounded-xl border border-[#D9CEBA] bg-white px-3 py-1.5 text-xs focus:border-[#0F4D3D] focus:outline-none"
+                          className="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs focus:border-[#0F4C45] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -1617,7 +1617,7 @@ export function VendorRegistrationWizard() {
                             setCustomCapInputs((prev) => ({ ...prev, [group.id]: "" }));
                             setActiveCapInputGroup(null);
                           }}
-                          className="rounded-xl bg-[#0F4D3D] px-3.5 py-1.5 text-xs font-semibold text-white"
+                          className="rounded-xl bg-[#0F4C45] px-3.5 py-1.5 text-xs font-semibold text-white"
                         >
                           Add
                         </button>
@@ -1628,11 +1628,11 @@ export function VendorRegistrationWizard() {
               })}
 
               {/* Buttons */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(1)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D]"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -1642,7 +1642,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
                   >
                     <Save className="h-4 w-4" />
                     <span>Save as Draft</span>
@@ -1651,7 +1651,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleStep2Continue}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] hover:bg-[#0B3B2D] disabled:opacity-60"
                   >
                     <span>{saving ? "Saving..." : "Save & Continue"}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -1665,17 +1665,17 @@ export function VendorRegistrationWizard() {
           {draft.currentStep === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
+                <h2 className="font-display text-[26px] font-bold text-[#0F4C45] sm:text-[30px]">
                   Services &amp; Pricing
                 </h2>
-                <p className="mt-1 text-sm text-[#4F493F]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   {categoryConfig.servicesAndPricing.subtitle}
                 </p>
               </div>
 
               {/* Services Offered */}
               <div>
-                <label className="mb-2 block text-xs font-semibold text-[#2E2A23]">
+                <label className="mb-2 block text-xs font-semibold text-[#1F2937]">
                   {categoryConfig.servicesAndPricing.servicesLabel} <span className="text-rose-600">*</span>
                 </label>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -1719,21 +1719,21 @@ export function VendorRegistrationWizard() {
                         }}
                         className={`flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                           selected
-                            ? "border-[#0F4D3D] bg-[#F2F7F3] shadow-xs"
-                            : "border-[#DDD3BF] bg-white hover:border-[#B5A585]"
+                            ? "border-[#0F4C45] bg-[#F0F6F4] shadow-xs"
+                            : "border-[#D1D5DB] bg-white hover:border-[#C8A96A]"
                         }`}
                       >
                         <span className="flex items-center gap-2 min-w-0">
                           {renderServiceIcon(optMeta?.icon || "camera")}
-                          <span className="truncate text-[13px] font-medium text-[#221E18]">
+                          <span className="truncate text-[13px] font-medium text-[#111827]">
                             {label}
                           </span>
                         </span>
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
                             selected
-                              ? "border-[#0F4D3D] bg-[#0F4D3D] text-white"
-                              : "border-[#C7BBA4] bg-white"
+                              ? "border-[#0F4C45] bg-[#0F4C45] text-white"
+                              : "border-[#D1D5DB] bg-white"
                           }`}
                         >
                           {selected && <Check className="h-3 w-3 stroke-[3]" />}
@@ -1749,7 +1749,7 @@ export function VendorRegistrationWizard() {
                       <button
                         type="button"
                         onClick={() => setShowCustomService(true)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D4C8B1] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F4D3D] hover:border-[#0F4D3D]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-1.5 text-xs font-semibold text-[#0F4C45] hover:border-[#0F4C45]"
                       >
                         <Plus className="h-3.5 w-3.5" />
                         <span>Add More</span>
@@ -1761,7 +1761,7 @@ export function VendorRegistrationWizard() {
                           value={customServiceInput}
                           onChange={(e) => setCustomServiceInput(e.target.value)}
                           placeholder="Add a custom service..."
-                          className="flex-1 rounded-xl border border-[#D9CEBA] bg-white px-3 py-2 text-xs focus:border-[#0F4D3D] focus:outline-none"
+                          className="flex-1 rounded-xl border border-[#D1D5DB] bg-white px-3 py-2 text-xs focus:border-[#0F4C45] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -1777,7 +1777,7 @@ export function VendorRegistrationWizard() {
                             setCustomServiceInput("");
                             setShowCustomService(false);
                           }}
-                          className="rounded-xl bg-[#0F4D3D] px-4 py-2 text-xs font-semibold text-white"
+                          className="rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-semibold text-white"
                         >
                           Add
                         </button>
@@ -1792,17 +1792,17 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Starting Price & Category Rate Guide */}
-              <div className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-4 sm:p-5 space-y-4">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 sm:p-5 space-y-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-start-price">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-start-price">
                       {categoryConfig.servicesAndPricing.startingPriceLabel}{" "}
                       {categoryConfig.servicesAndPricing.startingPriceRequired && (
                         <span className="text-rose-600">*</span>
                       )}
                     </label>
-                    <div className="flex items-center rounded-xl border border-[#D9CEBA] bg-white px-3.5 focus-within:border-[#0F4D3D]">
-                      <span className="mr-1.5 text-sm font-semibold text-[#7A6A4E]">₹</span>
+                    <div className="flex items-center rounded-xl border border-[#D1D5DB] bg-white px-3.5 focus-within:border-[#0F4C45]">
+                      <span className="mr-1.5 text-sm font-semibold text-[#4B5563]">₹</span>
                       <input
                         id="reg-start-price"
                         type="text"
@@ -1824,7 +1824,7 @@ export function VendorRegistrationWizard() {
                               )
                             : categoryConfig.servicesAndPricing.startingPricePlaceholder
                         }
-                        className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] focus:outline-none"
+                        className="w-full bg-transparent py-2.5 text-sm text-[#111827] focus:outline-none"
                       />
                     </div>
                     {errors.startingPrice && (
@@ -1833,7 +1833,7 @@ export function VendorRegistrationWizard() {
                   </div>
 
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-pricing-notes">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-pricing-notes">
                       {categoryConfig.servicesAndPricing.pricingNotesLabel}
                     </label>
                     <input
@@ -1844,14 +1844,14 @@ export function VendorRegistrationWizard() {
                         setDraft((prev) => ({ ...prev, pricingNotes: e.target.value }))
                       }
                       placeholder={categoryConfig.servicesAndPricing.pricingNotesPlaceholder}
-                      className="w-full rounded-xl border border-[#D9CEBA] bg-white px-3.5 py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:border-[#0F4D3D] focus:outline-none"
+                      className="w-full rounded-xl border border-[#D1D5DB] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#0F4C45] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 {categoryConfig.servicesAndPricing.rateGuideFields &&
                   categoryConfig.servicesAndPricing.rateGuideFields.length > 0 && (
-                    <div className="grid grid-cols-1 gap-3.5 border-t border-[#E6DAC2] pt-3.5 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-3.5 border-t border-[#E5E7EB] pt-3.5 sm:grid-cols-2 lg:grid-cols-3">
                       {categoryConfig.servicesAndPricing.rateGuideFields.map((field) =>
                         renderCategoryCustomField(field, "reg-rate")
                       )}
@@ -1864,10 +1864,10 @@ export function VendorRegistrationWizard() {
                 <div>
                   <div className="mb-2 flex items-end justify-between">
                     <div>
-                      <label className="block text-xs font-semibold text-[#2E2A23]">
+                      <label className="block text-xs font-semibold text-[#1F2937]">
                         {categoryConfig.servicesAndPricing.packagesLabel} <span className="text-rose-600">*</span>
                       </label>
-                      <p className="text-xs text-[#5E574C]">
+                      <p className="text-xs text-[#4B5563]">
                         {categoryConfig.servicesAndPricing.packagesHelpText}
                       </p>
                     </div>
@@ -1881,32 +1881,32 @@ export function VendorRegistrationWizard() {
                         key={pkg.id}
                         className={`relative flex flex-col justify-between rounded-2xl border p-4 transition-all ${
                           pkg.isPopular
-                            ? "border-[#0F4D3D] bg-[#F5F9F5] shadow-sm"
-                            : "border-[#E3D8BF] bg-white"
+                            ? "border-[#0F4C45] bg-[#F0F6F4] shadow-sm"
+                            : "border-[#E5E7EB] bg-white"
                         }`}
                       >
                         <div className="mb-2 flex flex-wrap items-center gap-1.5">
                           {pkg.isPopular && (
-                            <span className="inline-block w-fit rounded-full bg-[#0F4D3D] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                            <span className="inline-block w-fit rounded-full bg-[#0F4C45] px-2.5 py-0.5 text-[10px] font-semibold text-white">
                               Popular
                             </span>
                           )}
                           {pkg.details?.collectionSide && (
-                            <span className="inline-block w-fit rounded-full border border-[#D4B774] bg-[#FCF7EA] px-2.5 py-0.5 text-[10px] font-semibold text-[#6F541F]">
+                            <span className="inline-block w-fit rounded-full border border-[#C8A96A] bg-[#FFFFFF] px-2.5 py-0.5 text-[10px] font-semibold text-[#0F4C45]">
                               {String(pkg.details.collectionSide)}
                             </span>
                           )}
                         </div>
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0 flex-1">
-                            <h3 className="font-display text-lg font-bold text-[#1D1B17]">
+                            <h3 className="font-display text-lg font-bold text-[#111827]">
                               {pkg.name}
                             </h3>
-                            <p className="mt-0.5 font-sans text-xl font-bold text-[#0F4D3D]">
+                            <p className="mt-0.5 font-sans text-xl font-bold text-[#0F4C45]">
                               {formatInr(pkg.price)}
                             </p>
                             {pkg.description && (
-                              <p className="mt-1 line-clamp-2 text-xs text-[#5A5349]">
+                              <p className="mt-1 line-clamp-2 text-xs text-[#4B5563]">
                                 {pkg.description}
                               </p>
                             )}
@@ -1915,18 +1915,18 @@ export function VendorRegistrationWizard() {
                                 {structuredSpecs.slice(0, 5).map((specLine, idx) => (
                                   <li
                                     key={`spec-${idx}`}
-                                    className="flex items-start gap-1.5 text-xs font-medium text-[#1F4A3B]"
+                                    className="flex items-start gap-1.5 text-xs font-medium text-[#0F4C45]"
                                   >
-                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F4D3D]" />
+                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F4C45]" />
                                     <span>{specLine}</span>
                                   </li>
                                 ))}
                                 {pkg.inclusions.map((inc, idx) => (
                                   <li
                                     key={`inc-${idx}`}
-                                    className="flex items-start gap-1.5 text-xs text-[#302C25]"
+                                    className="flex items-start gap-1.5 text-xs text-[#1F2937]"
                                   >
-                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F4D3D]" />
+                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0F4C45]" />
                                     <span>{inc}</span>
                                   </li>
                                 ))}
@@ -1938,19 +1938,19 @@ export function VendorRegistrationWizard() {
                             <img
                               src={pkg.previewImage}
                               alt={pkg.name}
-                              className="h-20 w-24 shrink-0 rounded-xl object-cover border border-[#E6DBC4]"
+                              className="h-20 w-24 shrink-0 rounded-xl object-cover border border-[#E5E7EB]"
                             />
                           )}
                         </div>
 
-                        <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#EEE5D4] pt-2.5">
+                        <div className="mt-4 flex items-center justify-end gap-2 border-t border-[#F3F4F6] pt-2.5">
                           <button
                             type="button"
                             onClick={() => {
                               setEditingPackage(pkg);
                               setIsPackageModalOpen(true);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#D7CBB3] bg-white px-2.5 py-1 text-xs font-medium text-[#2A2620] hover:border-[#0F4D3D] hover:text-[#0F4D3D]"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1 text-xs font-medium text-[#1F2937] hover:border-[#0F4C45] hover:text-[#0F4C45]"
                           >
                             <Pencil className="h-3 w-3" />
                             <span>Edit</span>
@@ -1986,7 +1986,7 @@ export function VendorRegistrationWizard() {
                         setEditingPackage(null);
                         setIsPackageModalOpen(true);
                       }}
-                      className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D6C9AF] bg-[#FBF8F0] p-6 text-center text-[#0F4D3D] transition-colors hover:border-[#0F4D3D] hover:bg-[#F3EFE2]"
+                      className="flex min-h-[168px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#D1D5DB] bg-[#FFFFFF] p-6 text-center text-[#0F4C45] transition-colors hover:border-[#0F4C45] hover:bg-[#F9FAFB]"
                     >
                       <Plus className="h-6 w-6" />
                       <span className="text-sm font-semibold">
@@ -2002,11 +2002,11 @@ export function VendorRegistrationWizard() {
               )}
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(2)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D]"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -2016,7 +2016,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
                   >
                     <Save className="h-4 w-4" />
                     <span>Save as Draft</span>
@@ -2025,7 +2025,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleStep3Continue}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] hover:bg-[#0B3B2D] disabled:opacity-60"
                   >
                     <span>{saving ? "Saving..." : "Save & Continue"}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -2039,17 +2039,17 @@ export function VendorRegistrationWizard() {
           {draft.currentStep === 4 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
+                <h2 className="font-display text-[26px] font-bold text-[#0F4C45] sm:text-[30px]">
                   Upload Portfolio
                 </h2>
-                <p className="mt-1 text-sm text-[#4F493F]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   Showcase your work and give couples a glimpse of your style.
                 </p>
               </div>
 
               {/* Cover Photo */}
               <div>
-                <label className="mb-2 block text-xs font-semibold text-[#2E2A23]">
+                <label className="mb-2 block text-xs font-semibold text-[#1F2937]">
                   Cover Photo <span className="text-rose-600">*</span>
                 </label>
 
@@ -2084,28 +2084,28 @@ export function VendorRegistrationWizard() {
                     }}
                     className={`flex min-h-[140px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-colors ${
                       coverDragOver
-                        ? "border-[#0F4D3D] bg-[#EAF2EC]"
-                        : "border-[#D6C9AF] bg-[#FBF7EE] hover:border-[#0F4D3D]"
+                        ? "border-[#0F4C45] bg-[#F0F6F4]"
+                        : "border-[#D1D5DB] bg-[#FFFFFF] hover:border-[#0F4C45]"
                     }`}
                   >
                     {isUploading("cover") ? (
-                      <Loader2 className="h-7 w-7 animate-spin text-[#0F4D3D]" />
+                      <Loader2 className="h-7 w-7 animate-spin text-[#0F4C45]" />
                     ) : (
-                      <UploadCloud className="h-7 w-7 text-[#0F4D3D]" />
+                      <UploadCloud className="h-7 w-7 text-[#0F4C45]" />
                     )}
-                    <p className="mt-2 text-sm font-medium text-[#2A2620]">
+                    <p className="mt-2 text-sm font-medium text-[#1F2937]">
                       Drag and drop your cover photo here
                     </p>
-                    <p className="text-xs text-[#5E574C]">
-                      or <span className="font-semibold text-[#0F4D3D] underline">Browse Files</span>
+                    <p className="text-xs text-[#4B5563]">
+                      or <span className="font-semibold text-[#0F4C45] underline">Browse Files</span>
                     </p>
-                    <p className="mt-1.5 text-[11px] text-[#7A7164]">
+                    <p className="mt-1.5 text-[11px] text-[#6B7280]">
                       {categoryConfig.portfolio.coverRecommendation} | JPG, JPEG, PNG
                     </p>
                   </div>
 
                   {draft.coverPhoto?.url ? (
-                    <div className="relative overflow-hidden rounded-2xl border border-[#DFD4BC] bg-white">
+                    <div className="relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white">
                       <img
                         src={draft.coverPhoto.url}
                         alt="Cover preview"
@@ -2115,7 +2115,7 @@ export function VendorRegistrationWizard() {
                         <button
                           type="button"
                           onClick={() => coverInputRef.current?.click()}
-                          className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#0F4D3D] shadow-sm hover:bg-white"
+                          className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#0F4C45] shadow-sm hover:bg-white"
                         >
                           Replace
                         </button>
@@ -2130,7 +2130,7 @@ export function VendorRegistrationWizard() {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex min-h-[140px] items-center justify-center rounded-2xl border border-[#E8DEC8] bg-[#FAF6EC] text-xs text-[#7B7265]">
+                    <div className="flex min-h-[140px] items-center justify-center rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] text-xs text-[#6B7280]">
                       Cover photo preview will appear here
                     </div>
                   )}
@@ -2144,17 +2144,17 @@ export function VendorRegistrationWizard() {
               {/* Gallery Photos */}
               <div>
                 <div className="mb-2 flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="block text-xs font-semibold text-[#2E2A23]">
+                  <label className="block text-xs font-semibold text-[#1F2937]">
                     Gallery Photos <span className="text-rose-600">*</span>
                   </label>
                   {categoryConfig.portfolio.photoCategories.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-[11px] font-medium text-[#6B6256]">Tag uploads as:</span>
+                      <span className="text-[11px] font-medium text-[#6B7280]">Tag uploads as:</span>
                       <select
                         value={defaultPhotoTag}
                         onChange={(e) => setDefaultPhotoTag(e.target.value)}
                         aria-label="Default portfolio category tag"
-                        className="rounded-lg border border-[#D4C8B1] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F4D3D] focus:border-[#0F4D3D] focus:outline-none"
+                        className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#0F4C45] focus:border-[#0F4C45] focus:outline-none"
                       >
                         <option value="">General ({categoryConfig.displayName})</option>
                         {categoryConfig.portfolio.photoCategories.map((tag) => (
@@ -2178,8 +2178,8 @@ export function VendorRegistrationWizard() {
                           onClick={() => setDefaultPhotoTag(isPicked ? "" : tag)}
                           className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
                             isPicked
-                              ? "border-[#0F4D3D] bg-[#EAF2EC] text-[#0F4D3D]"
-                              : "border-[#E3D8BF] bg-[#FBF7EE] text-[#5B5449] hover:border-[#0F4D3D]"
+                              ? "border-[#0F4C45] bg-[#F0F6F4] text-[#0F4C45]"
+                              : "border-[#E5E7EB] bg-[#FFFFFF] text-[#4B5563] hover:border-[#0F4C45]"
                           }`}
                         >
                           {tag}
@@ -2221,22 +2221,22 @@ export function VendorRegistrationWizard() {
                     }}
                     className={`lg:col-span-5 flex min-h-[132px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-4 text-center transition-colors ${
                       galleryDragOver
-                        ? "border-[#0F4D3D] bg-[#EAF2EC]"
-                        : "border-[#D6C9AF] bg-[#FBF7EE] hover:border-[#0F4D3D]"
+                        ? "border-[#0F4C45] bg-[#F0F6F4]"
+                        : "border-[#D1D5DB] bg-[#FFFFFF] hover:border-[#0F4C45]"
                     }`}
                   >
                     {isUploading("gallery") ? (
-                      <Loader2 className="h-7 w-7 animate-spin text-[#0F4D3D]" />
+                      <Loader2 className="h-7 w-7 animate-spin text-[#0F4C45]" />
                     ) : (
-                      <UploadCloud className="h-7 w-7 text-[#0F4D3D]" />
+                      <UploadCloud className="h-7 w-7 text-[#0F4C45]" />
                     )}
-                    <p className="mt-1.5 text-sm font-medium text-[#2A2620]">
+                    <p className="mt-1.5 text-sm font-medium text-[#1F2937]">
                       Drag and drop photos here
                     </p>
-                    <p className="text-xs text-[#5E574C]">
-                      or <span className="font-semibold text-[#0F4D3D] underline">Browse Files</span>
+                    <p className="text-xs text-[#4B5563]">
+                      or <span className="font-semibold text-[#0F4C45] underline">Browse Files</span>
                     </p>
-                    <p className="mt-1 text-[11px] text-[#7A7164]">
+                    <p className="mt-1 text-[11px] text-[#6B7280]">
                       Supported formats: JPG, JPEG, PNG | Max size: 5 MB each
                     </p>
                   </div>
@@ -2245,7 +2245,7 @@ export function VendorRegistrationWizard() {
                     {draft.galleryPhotos.map((photo) => (
                       <div
                         key={photo.id}
-                        className="group relative aspect-square overflow-hidden rounded-xl border border-[#DFD4BC] bg-white"
+                        className="group relative aspect-square overflow-hidden rounded-xl border border-[#E5E7EB] bg-white"
                       >
                         <img
                           src={photo.url}
@@ -2266,7 +2266,7 @@ export function VendorRegistrationWizard() {
                                 }));
                               }}
                               aria-label="Photo category tag"
-                              className="w-full truncate rounded bg-white/90 px-1 py-0.5 text-[10px] font-semibold text-[#0F4D3D] focus:outline-none"
+                              className="w-full truncate rounded bg-white/90 px-1 py-0.5 text-[10px] font-semibold text-[#0F4C45] focus:outline-none"
                             >
                               <option value="">General</option>
                               {categoryConfig.portfolio.photoCategories.map((tag) => (
@@ -2286,7 +2286,7 @@ export function VendorRegistrationWizard() {
                             }))
                           }
                           aria-label={`Remove ${photo.name || "photo"}`}
-                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 text-[#2C2720] shadow-sm hover:text-rose-600"
+                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/95 text-[#1F2937] shadow-sm hover:text-rose-600"
                         >
                           <X className="h-3.5 w-3.5" />
                         </button>
@@ -2297,7 +2297,7 @@ export function VendorRegistrationWizard() {
                       <button
                         type="button"
                         onClick={() => galleryInputRef.current?.click()}
-                        className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-[#D8CCB4] bg-[#FAF6EC] text-xs font-semibold text-[#0F4D3D] transition-colors hover:border-[#0F4D3D] hover:bg-[#F2ECE0]"
+                        className="flex aspect-square flex-col items-center justify-center gap-1 rounded-xl border border-[#D1D5DB] bg-[#FFFFFF] text-xs font-semibold text-[#0F4C45] transition-colors hover:border-[#0F4C45] hover:bg-[#F3F4F6]"
                       >
                         <Plus className="h-5 w-5" />
                         <span>Add More</span>
@@ -2314,17 +2314,17 @@ export function VendorRegistrationWizard() {
               {/* Optional Video Link */}
               {categoryConfig.portfolio.supportsVideoLink && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-[#2E2A23]" htmlFor="reg-video-link">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#1F2937]" htmlFor="reg-video-link">
                     {categoryConfig.portfolio.videoLabel}
                   </label>
                   <div
                     className={`flex items-center gap-2.5 rounded-xl border bg-white px-3.5 ${
                       errors.videoLink
                         ? "border-rose-400"
-                        : "border-[#D9CEBA] focus-within:border-[#0F4D3D]"
+                        : "border-[#D1D5DB] focus-within:border-[#0F4C45]"
                     }`}
                   >
-                    <Play className="h-4 w-4 shrink-0 text-[#0F4D3D]" />
+                    <Play className="h-4 w-4 shrink-0 text-[#0F4C45]" />
                     <input
                       id="reg-video-link"
                       type="url"
@@ -2334,10 +2334,10 @@ export function VendorRegistrationWizard() {
                         setErrors((prev) => ({ ...prev, videoLink: "" }));
                       }}
                       placeholder={categoryConfig.portfolio.videoPlaceholder}
-                      className="w-full bg-transparent py-2.5 text-sm text-[#1F1C17] placeholder:text-[#A39887] focus:outline-none"
+                      className="w-full bg-transparent py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none"
                     />
                   </div>
-                  <p className="mt-1 text-[11px] text-[#6E6659]">
+                  <p className="mt-1 text-[11px] text-[#6B7280]">
                     Add a video of your work, if available.
                   </p>
                   {errors.videoLink && (
@@ -2347,11 +2347,11 @@ export function VendorRegistrationWizard() {
               )}
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(3)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D]"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -2361,7 +2361,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
                   >
                     <Save className="h-4 w-4" />
                     <span>Save as Draft</span>
@@ -2370,7 +2370,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving || hasActiveUploads}
                     onClick={handleStep4Continue}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] hover:bg-[#0B3B2D] disabled:opacity-60"
                   >
                     <span>{saving ? "Saving..." : "Continue"}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -2384,10 +2384,10 @@ export function VendorRegistrationWizard() {
           {draft.currentStep === 5 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
+                <h2 className="font-display text-[26px] font-bold text-[#0F4C45] sm:text-[30px]">
                   Identity Verification
                 </h2>
-                <p className="mt-1 text-sm text-[#4F493F]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   Help us verify your business identity.
                 </p>
               </div>
@@ -2409,36 +2409,36 @@ export function VendorRegistrationWizard() {
 
               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                 {/* Business Proof */}
-                <div className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-5">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5">
                   <div className="mb-3">
-                    <h3 className="text-sm font-bold text-[#1E1B16]">
+                    <h3 className="text-sm font-bold text-[#111827]">
                       Business Proof <span className="text-rose-600">*</span>
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#5E574C]">
+                    <p className="mt-0.5 text-xs text-[#4B5563]">
                       {categoryConfig.verification?.businessProofHint ||
                         "Upload Business Registration Certificate, GST Certificate, Trade License or applicable business proof."}
                     </p>
                   </div>
 
                   {draft.businessProof?.url ? (
-                    <div className="rounded-xl border border-[#C9DEC9] bg-white p-3.5">
+                    <div className="rounded-xl border border-[#C8DCD6] bg-white p-3.5">
                       <div className="flex items-center gap-3">
                         {draft.businessProof.mimeType?.startsWith("image/") ? (
                           <img
                             src={draft.businessProof.url}
                             alt={draft.businessProof.name}
-                            className="h-12 w-12 rounded-lg object-cover border border-[#E5DAC2]"
+                            className="h-12 w-12 rounded-lg object-cover border border-[#E5E7EB]"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#EAF2EC] text-[#0F4D3D]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#F0F6F4] text-[#0F4C45]">
                             <FileText className="h-6 w-6" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-[#1E1B16]">
+                          <p className="truncate text-xs font-semibold text-[#111827]">
                             {draft.businessProof.name}
                           </p>
-                          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#0F4D3D]">
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#0F4C45]">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Uploaded securely
                           </p>
                         </div>
@@ -2447,7 +2447,7 @@ export function VendorRegistrationWizard() {
                         <button
                           type="button"
                           onClick={() => businessDocInputRef.current?.click()}
-                          className="rounded-lg border border-[#D4C8B1] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0F4D3D] hover:bg-[#EFE7D6]"
+                          className="rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#0F4C45] hover:bg-[#F3F4F6]"
                         >
                           Replace
                         </button>
@@ -2464,17 +2464,17 @@ export function VendorRegistrationWizard() {
                     <button
                       type="button"
                       onClick={() => businessDocInputRef.current?.click()}
-                      className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D3C6AC] bg-white px-4 py-6 text-center transition-colors hover:border-[#0F4D3D]"
+                      className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D1D5DB] bg-white px-4 py-6 text-center transition-colors hover:border-[#0F4C45]"
                     >
                       {isUploading("businessProof") ? (
-                        <Loader2 className="h-6 w-6 animate-spin text-[#0F4D3D]" />
+                        <Loader2 className="h-6 w-6 animate-spin text-[#0F4C45]" />
                       ) : (
-                        <UploadCloud className="h-6 w-6 text-[#0F4D3D]" />
+                        <UploadCloud className="h-6 w-6 text-[#0F4C45]" />
                       )}
-                      <span className="text-xs font-semibold text-[#0F4D3D]">
+                      <span className="text-xs font-semibold text-[#0F4C45]">
                         Upload Business Proof
                       </span>
-                      <span className="text-[11px] text-[#6E6659]">
+                      <span className="text-[11px] text-[#6B7280]">
                         PDF, JPG, JPEG, PNG (Max 10 MB)
                       </span>
                     </button>
@@ -2486,35 +2486,35 @@ export function VendorRegistrationWizard() {
                 </div>
 
                 {/* Owner ID Proof */}
-                <div className="rounded-2xl border border-[#DFD4BC] bg-[#FBF7EE] p-5">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-5">
                   <div className="mb-3">
-                    <h3 className="text-sm font-bold text-[#1E1B16]">
+                    <h3 className="text-sm font-bold text-[#111827]">
                       Owner ID Proof <span className="text-rose-600">*</span>
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#5E574C]">
+                    <p className="mt-0.5 text-xs text-[#4B5563]">
                       Upload applicable owner identity document (Aadhaar Card, PAN Card, Passport or Driving Licence).
                     </p>
                   </div>
 
                   {draft.ownerIdProof?.url ? (
-                    <div className="rounded-xl border border-[#C9DEC9] bg-white p-3.5">
+                    <div className="rounded-xl border border-[#C8DCD6] bg-white p-3.5">
                       <div className="flex items-center gap-3">
                         {draft.ownerIdProof.mimeType?.startsWith("image/") ? (
                           <img
                             src={draft.ownerIdProof.url}
                             alt={draft.ownerIdProof.name}
-                            className="h-12 w-12 rounded-lg object-cover border border-[#E5DAC2]"
+                            className="h-12 w-12 rounded-lg object-cover border border-[#E5E7EB]"
                           />
                         ) : (
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#EAF2EC] text-[#0F4D3D]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#F0F6F4] text-[#0F4C45]">
                             <FileCheck2 className="h-6 w-6" />
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-semibold text-[#1E1B16]">
+                          <p className="truncate text-xs font-semibold text-[#111827]">
                             {draft.ownerIdProof.name}
                           </p>
-                          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#0F4D3D]">
+                          <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-[#0F4C45]">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Uploaded securely
                           </p>
                         </div>
@@ -2523,7 +2523,7 @@ export function VendorRegistrationWizard() {
                         <button
                           type="button"
                           onClick={() => ownerIdInputRef.current?.click()}
-                          className="rounded-lg border border-[#D4C8B1] bg-[#FAF6EC] px-3 py-1.5 text-xs font-semibold text-[#0F4D3D] hover:bg-[#EFE7D6]"
+                          className="rounded-lg border border-[#D1D5DB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#0F4C45] hover:bg-[#F3F4F6]"
                         >
                           Replace
                         </button>
@@ -2540,17 +2540,17 @@ export function VendorRegistrationWizard() {
                     <button
                       type="button"
                       onClick={() => ownerIdInputRef.current?.click()}
-                      className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D3C6AC] bg-white px-4 py-6 text-center transition-colors hover:border-[#0F4D3D]"
+                      className="flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#D1D5DB] bg-white px-4 py-6 text-center transition-colors hover:border-[#0F4C45]"
                     >
                       {isUploading("ownerIdProof") ? (
-                        <Loader2 className="h-6 w-6 animate-spin text-[#0F4D3D]" />
+                        <Loader2 className="h-6 w-6 animate-spin text-[#0F4C45]" />
                       ) : (
-                        <UploadCloud className="h-6 w-6 text-[#0F4D3D]" />
+                        <UploadCloud className="h-6 w-6 text-[#0F4C45]" />
                       )}
-                      <span className="text-xs font-semibold text-[#0F4D3D]">
+                      <span className="text-xs font-semibold text-[#0F4C45]">
                         Upload Owner ID Proof
                       </span>
-                      <span className="text-[11px] text-[#6E6659]">
+                      <span className="text-[11px] text-[#6B7280]">
                         PDF, JPG, JPEG, PNG (Max 10 MB)
                       </span>
                     </button>
@@ -2563,19 +2563,19 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Exact Privacy Assurance Notice */}
-              <div className="flex items-start gap-3 rounded-2xl border border-[#C6DBC8] bg-[#EEF5EF] px-4 py-3.5 text-xs leading-relaxed text-[#184839]">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0F4D3D]" />
+              <div className="flex items-start gap-3 rounded-2xl border border-[#C8DCD6] bg-[#F0F6F4] px-4 py-3.5 text-xs leading-relaxed text-[#0F4C45]">
+                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0F4C45]" />
                 <p>
                   Your documents are securely stored and used only for verification purposes. They will not be displayed publicly on your vendor profile.
                 </p>
               </div>
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(4)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D]"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -2585,7 +2585,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
                   >
                     <Save className="h-4 w-4" />
                     <span>Save as Draft</span>
@@ -2594,7 +2594,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving || hasActiveUploads}
                     onClick={handleStep5Continue}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-7 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] hover:bg-[#0B3B2D] disabled:opacity-60"
                   >
                     <span>{saving ? "Saving..." : "Submit Documents"}</span>
                     <ArrowRight className="h-4 w-4" />
@@ -2609,10 +2609,10 @@ export function VendorRegistrationWizard() {
             <div className="space-y-5">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-display text-[26px] font-bold text-[#0F4D3D] sm:text-[30px]">
+                  <h2 className="font-display text-[26px] font-bold text-[#0F4C45] sm:text-[30px]">
                     Profile Preview
                   </h2>
-                  <p className="mt-1 text-sm text-[#4F493F]">
+                  <p className="mt-1 text-sm text-[#4B5563]">
                     Here&apos;s how your profile will appear on Cloche. Please review and make sure everything looks perfect.
                   </p>
                 </div>
@@ -2620,7 +2620,7 @@ export function VendorRegistrationWizard() {
                   <button
                     type="button"
                     onClick={() => navigateToStep(2)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-4 py-2 text-xs font-semibold text-[#2A2620] hover:border-[#0F4D3D]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-semibold text-[#1F2937] hover:border-[#0F4C45]"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     <span>Edit Details</span>
@@ -2628,7 +2628,7 @@ export function VendorRegistrationWizard() {
                   <button
                     type="button"
                     onClick={() => navigateToStep(4)}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-4 py-2 text-xs font-semibold text-[#2A2620] hover:border-[#0F4D3D]"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-4 py-2 text-xs font-semibold text-[#1F2937] hover:border-[#0F4C45]"
                   >
                     <ImageIcon className="h-3.5 w-3.5" />
                     <span>Edit Photos</span>
@@ -2639,9 +2639,9 @@ export function VendorRegistrationWizard() {
               {/* Dynamic Preview Card (100% from saved vendor state) */}
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 {/* Main Storefront Card */}
-                <div className="lg:col-span-8 overflow-hidden rounded-2xl border border-[#E2D7BE] bg-white shadow-xs">
+                <div className="lg:col-span-8 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-xs">
                   {/* Cover Banner */}
-                  <div className="relative h-40 w-full bg-[#EFE8D6] sm:h-48">
+                  <div className="relative h-40 w-full bg-[#F3F4F6] sm:h-48">
                     {draft.coverPhoto?.url ? (
                       <img
                         src={draft.coverPhoto.url}
@@ -2649,7 +2649,7 @@ export function VendorRegistrationWizard() {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-xs text-[#7D7465]">
+                      <div className="flex h-full w-full items-center justify-center text-xs text-[#6B7280]">
                         No cover photo uploaded yet
                       </div>
                     )}
@@ -2657,37 +2657,37 @@ export function VendorRegistrationWizard() {
 
                   <div className="relative px-5 pb-5 pt-4">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-                      <div className="-mt-12 flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full border-4 border-white bg-[#FCF9F0] shadow-md">
+                      <div className="-mt-12 flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full border-4 border-white bg-[#FFFFFF] shadow-md">
                         <img src="/logo.png" alt="CLOCHE" className="h-7 w-auto" />
-                        <span className="mt-0.5 font-display text-[9px] font-bold tracking-wider text-[#0F4D3D]">
+                        <span className="mt-0.5 font-display text-[9px] font-bold tracking-wider text-[#0F4C45]">
                           CLOCHE
                         </span>
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-display text-2xl font-bold text-[#0F4D3D]">
+                        <h3 className="font-display text-2xl font-bold text-[#0F4C45]">
                           {draft.businessName || "Your Business Name"}
                         </h3>
                         <div className="mt-1 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCEBE1] px-2.5 py-0.5 text-xs font-semibold text-[#0F4D3D]">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5EEEB] px-2.5 py-0.5 text-xs font-semibold text-[#0F4C45]">
                             {selectedCategoryCard && renderCategoryIcon(selectedCategoryCard.iconKey, "h-3.5 w-3.5")}
                             <span>{selectedCategoryCard?.label || "Vendor"}</span>
                           </span>
                           {draft.profileTitle && (
-                            <span className="text-xs font-medium text-[#5A5349]">
+                            <span className="text-xs font-medium text-[#4B5563]">
                               {draft.profileTitle}
                             </span>
                           )}
                         </div>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#3C372E]">
+                        <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#374151]">
                           {draft.location && (
                             <span className="inline-flex items-center gap-1">
-                              <MapPin className="h-3.5 w-3.5 text-[#0F4D3D]" />
+                              <MapPin className="h-3.5 w-3.5 text-[#0F4C45]" />
                               {draft.location}
                             </span>
                           )}
                           {computedPreviewStartingPrice && (
-                            <span className="font-semibold text-[#0F4D3D]">
+                            <span className="font-semibold text-[#0F4C45]">
                               Starting from {computedPreviewStartingPrice}
                             </span>
                           )}
@@ -2697,10 +2697,10 @@ export function VendorRegistrationWizard() {
 
                     {draft.businessDescription && (
                       <div className="mt-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#6D6558] lg:hidden">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-[#6B7280] lg:hidden">
                           About Us
                         </h4>
-                        <p className="mt-1 text-xs leading-relaxed text-[#3D372E] sm:text-[13px]">
+                        <p className="mt-1 text-xs leading-relaxed text-[#374151] sm:text-[13px]">
                           {draft.businessDescription}
                         </p>
                       </div>
@@ -2709,24 +2709,24 @@ export function VendorRegistrationWizard() {
                     {(draft.specialties.length > 0 || draft.serviceArea || draft.yearsExperience || getCustomAttrStr("leadPersonName")) && (
                       <div className="mt-3 flex flex-wrap items-center gap-1.5">
                         {getCustomAttrStr("leadPersonName") && (
-                          <span className="rounded-full border border-[#DFD4BD] bg-[#FAF6EB] px-2.5 py-0.5 text-[11px] font-medium text-[#474035]">
+                          <span className="rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium text-[#4B5563]">
                             Lead: {getCustomAttrStr("leadPersonName")}
                           </span>
                         )}
                         {draft.yearsExperience && (
-                          <span className="rounded-full border border-[#DFD4BD] bg-[#FAF6EB] px-2.5 py-0.5 text-[11px] font-medium text-[#474035]">
+                          <span className="rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium text-[#4B5563]">
                             {draft.yearsExperience} experience
                           </span>
                         )}
                         {draft.serviceArea && (
-                          <span className="rounded-full border border-[#DFD4BD] bg-[#FAF6EB] px-2.5 py-0.5 text-[11px] font-medium text-[#474035]">
+                          <span className="rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-2.5 py-0.5 text-[11px] font-medium text-[#4B5563]">
                             Serves: {draft.serviceArea}
                           </span>
                         )}
                         {draft.specialties.map((spec) => (
                           <span
                             key={spec}
-                            className="rounded-full border border-[#CDE0D0] bg-[#EFF6F0] px-2.5 py-0.5 text-[11px] font-medium text-[#0F4D3D]"
+                            className="rounded-full border border-[#C8DCD6] bg-[#F0F6F4] px-2.5 py-0.5 text-[11px] font-medium text-[#0F4C45]"
                           >
                             {spec}
                           </span>
@@ -2741,15 +2741,15 @@ export function VendorRegistrationWizard() {
                       categoryConfig.businessDetails.capabilityGroups.some(
                         (g) => getCustomAttrList(g.id).length > 0
                       )) && (
-                      <div className="mt-4 rounded-xl border border-[#ECE1CA] bg-[#FBF7EE] p-3.5 space-y-2.5">
+                      <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] p-3.5 space-y-2.5">
                         <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2">
                           {categoryConfig.businessDetails.detailSections.flatMap((sec) =>
                             sec.fields
                               .filter((f) => Boolean(getCustomAttrStr(f.id)))
                               .map((f) => (
                                 <div key={f.id} className="text-xs">
-                                  <span className="font-semibold text-[#5A5349]">{f.label}: </span>
-                                  <span className="text-[#1F1C17]">{getCustomAttrStr(f.id)}</span>
+                                  <span className="font-semibold text-[#4B5563]">{f.label}: </span>
+                                  <span className="text-[#111827]">{getCustomAttrStr(f.id)}</span>
                                 </div>
                               ))
                           )}
@@ -2759,10 +2759,10 @@ export function VendorRegistrationWizard() {
                           if (items.length === 0) return null;
                           return (
                             <div key={g.id} className="pt-1">
-                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4D3D]">
+                              <span className="text-[11px] font-bold uppercase tracking-wider text-[#0F4C45]">
                                 {g.title}:{" "}
                               </span>
-                              <span className="text-xs text-[#3D372E]">{items.join(" • ")}</span>
+                              <span className="text-xs text-[#374151]">{items.join(" • ")}</span>
                             </div>
                           );
                         })}
@@ -2775,7 +2775,7 @@ export function VendorRegistrationWizard() {
                         {draft.galleryPhotos.slice(0, 4).map((photo) => (
                           <div
                             key={photo.id}
-                            className="relative aspect-square overflow-hidden rounded-xl border border-[#E5DAC2]"
+                            className="relative aspect-square overflow-hidden rounded-xl border border-[#E5E7EB]"
                           >
                             <img
                               src={photo.url}
@@ -2790,7 +2790,7 @@ export function VendorRegistrationWizard() {
                           </div>
                         ))}
                         {draft.galleryPhotos.length > 4 && (
-                          <div className="flex aspect-square items-center justify-center rounded-xl bg-[#4A4338] text-sm font-bold text-white">
+                          <div className="flex aspect-square items-center justify-center rounded-xl bg-[#4B5563] text-sm font-bold text-white">
                             +{draft.galleryPhotos.length - 4}
                           </div>
                         )}
@@ -2801,43 +2801,43 @@ export function VendorRegistrationWizard() {
 
                 {/* Right Column: Services Offered & Packages */}
                 <div className="lg:col-span-4 space-y-4">
-                  <div className="rounded-2xl border border-[#E2D7BE] bg-white p-4">
-                    <h4 className="font-display text-lg font-bold text-[#0F4D3D]">
+                  <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+                    <h4 className="font-display text-lg font-bold text-[#0F4C45]">
                       {categoryConfig.servicesAndPricing.servicesLabel}
                     </h4>
                     {draft.servicesOffered.length > 0 ? (
                       <ul className="mt-2.5 space-y-2">
                         {draft.servicesOffered.map((svc) => (
-                          <li key={svc} className="flex items-center gap-2 text-xs font-medium text-[#2A2620]">
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F4D3D]" />
+                          <li key={svc} className="flex items-center gap-2 text-xs font-medium text-[#1F2937]">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F4C45]" />
                             <span>{svc}</span>
                           </li>
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-xs text-[#6F685B]">No services selected.</p>
+                      <p className="mt-2 text-xs text-[#6B7280]">No services selected.</p>
                     )}
                   </div>
 
-                  <div className="rounded-2xl border border-[#E2D7BE] bg-white p-4">
-                    <h4 className="font-display text-lg font-bold text-[#0F4D3D]">
+                  <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
+                    <h4 className="font-display text-lg font-bold text-[#0F4C45]">
                       {categoryConfig.servicesAndPricing.packagesLabel}
                     </h4>
                     {draft.packages.length > 0 ? (
-                      <div className="mt-2.5 divide-y divide-[#EFE7D6]">
+                      <div className="mt-2.5 divide-y divide-[#F3F4F6]">
                         {draft.packages.map((pkg) => {
                           const specs = formatPackageDetailSummary(pkg, draft.categoryKey);
                           const summaryLines = [...specs, ...pkg.inclusions];
                           return (
                             <div key={pkg.id} className="py-2.5 first:pt-0 last:pb-0">
                               <div className="flex items-baseline justify-between gap-2">
-                                <span className="text-xs font-bold text-[#1E1B16]">{pkg.name}</span>
-                                <span className="text-xs font-bold text-[#0F4D3D]">
+                                <span className="text-xs font-bold text-[#111827]">{pkg.name}</span>
+                                <span className="text-xs font-bold text-[#0F4C45]">
                                   {formatInr(pkg.price)}
                                 </span>
                               </div>
                               {summaryLines.length > 0 && (
-                                <p className="mt-0.5 text-[11px] text-[#5E574C]">
+                                <p className="mt-0.5 text-[11px] text-[#4B5563]">
                                   {summaryLines.join(" • ")}
                                 </p>
                               )}
@@ -2846,14 +2846,14 @@ export function VendorRegistrationWizard() {
                         })}
                       </div>
                     ) : computedPreviewStartingPrice ? (
-                      <p className="mt-2 text-xs text-[#2D2922]">
+                      <p className="mt-2 text-xs text-[#1F2937]">
                         Starting from {computedPreviewStartingPrice}
                       </p>
                     ) : (
-                      <p className="mt-2 text-xs text-[#6F685B]">No packages added.</p>
+                      <p className="mt-2 text-xs text-[#6B7280]">No packages added.</p>
                     )}
                     {draft.pricingNotes && (
-                      <p className="mt-2.5 border-t border-[#EFE7D6] pt-2 text-[11px] text-[#5E574C]">
+                      <p className="mt-2.5 border-t border-[#F3F4F6] pt-2 text-[11px] text-[#4B5563]">
                         {draft.pricingNotes}
                       </p>
                     )}
@@ -2862,11 +2862,11 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#EAE1CE] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(5)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D]"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -2876,7 +2876,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
                   >
                     <Save className="h-4 w-4" />
                     <span>Save as Draft</span>
@@ -2885,7 +2885,7 @@ export function VendorRegistrationWizard() {
                     type="button"
                     disabled={saving}
                     onClick={handleStep6LooksGood}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,77,61,0.22)] hover:bg-[#0B3A2E] disabled:opacity-60"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] hover:bg-[#0B3B2D] disabled:opacity-60"
                   >
                     <span>{saving ? "Saving..." : "Looks Good"}</span>
                     <Check className="h-4 w-4" />
@@ -2899,10 +2899,10 @@ export function VendorRegistrationWizard() {
           {draft.currentStep === 7 && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-[28px] font-bold text-[#0F4D3D] sm:text-[34px]">
+                <h2 className="font-display text-[28px] font-bold text-[#0F4C45] sm:text-[34px]">
                   Ready to Submit?
                 </h2>
-                <p className="mt-1 text-sm text-[#4F493F]">
+                <p className="mt-1 text-sm text-[#4B5563]">
                   You&apos;re almost there! Please review your details one last time before submitting for approval.
                 </p>
               </div>
@@ -2914,25 +2914,25 @@ export function VendorRegistrationWizard() {
               )}
 
               {/* Completion Checklist Card */}
-              <div className="overflow-hidden rounded-2xl border border-[#DCE5DA] bg-[#F4F8F4]">
-                <div className="flex items-center justify-center gap-2 border-b border-[#DCE5DA] bg-[#ECF3EC] px-4 py-3">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F4D3D] text-white">
+              <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F0F6F4]">
+                <div className="flex items-center justify-center gap-2 border-b border-[#E5E7EB] bg-[#F0F6F4] px-4 py-3">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0F4C45] text-white">
                     <Check className="h-3.5 w-3.5 stroke-[3]" />
                   </span>
-                  <span className="font-display text-lg font-bold text-[#0F4D3D]">
+                  <span className="font-display text-lg font-bold text-[#0F4C45]">
                     Registration Checklist
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 divide-y divide-[#DCE5DA] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                <div className="grid grid-cols-1 divide-y divide-[#E5E7EB] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   {/* Business Details */}
                   <div className="flex flex-col items-center justify-center p-5 text-center">
-                    <FileText className="h-8 w-8 text-[#0F4D3D]" strokeWidth={1.6} />
-                    <p className="mt-2 text-sm font-semibold text-[#1E1B16]">
+                    <FileText className="h-8 w-8 text-[#0F4C45]" strokeWidth={1.6} />
+                    <p className="mt-2 text-sm font-semibold text-[#111827]">
                       Business Details
                     </p>
                     {checklistStatus.hasBusinessDetails && checklistStatus.hasServices ? (
-                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0F4D3D]">
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0F4C45]">
                         <CheckCircle2 className="h-4 w-4" />
                         <span>Business Details – Added</span>
                       </span>
@@ -2949,12 +2949,12 @@ export function VendorRegistrationWizard() {
 
                   {/* Portfolio */}
                   <div className="flex flex-col items-center justify-center p-5 text-center">
-                    <ImageIcon className="h-8 w-8 text-[#0F4D3D]" strokeWidth={1.6} />
-                    <p className="mt-2 text-sm font-semibold text-[#1E1B16]">
+                    <ImageIcon className="h-8 w-8 text-[#0F4C45]" strokeWidth={1.6} />
+                    <p className="mt-2 text-sm font-semibold text-[#111827]">
                       Portfolio
                     </p>
                     {checklistStatus.hasPortfolio ? (
-                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0F4D3D]">
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0F4C45]">
                         <CheckCircle2 className="h-4 w-4" />
                         <span>Portfolio – Added</span>
                       </span>
@@ -2971,12 +2971,12 @@ export function VendorRegistrationWizard() {
 
                   {/* Verification Documents */}
                   <div className="flex flex-col items-center justify-center p-5 text-center">
-                    <ShieldCheck className="h-8 w-8 text-[#0F4D3D]" strokeWidth={1.6} />
-                    <p className="mt-2 text-sm font-semibold text-[#1E1B16]">
+                    <ShieldCheck className="h-8 w-8 text-[#0F4C45]" strokeWidth={1.6} />
+                    <p className="mt-2 text-sm font-semibold text-[#111827]">
                       Verification Documents
                     </p>
                     {checklistStatus.hasDocs ? (
-                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0F4D3D]">
+                      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#0F4C45]">
                         <CheckCircle2 className="h-4 w-4" />
                         <span>Verification Documents – Added</span>
                       </span>
@@ -2994,21 +2994,21 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Terms Confirmation Checkbox */}
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#DFD4BC] bg-white px-4 py-3.5 text-sm text-[#24211C]">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 text-sm text-[#111827]">
                 <input
                   type="checkbox"
                   checked={draft.acceptedTerms}
                   onChange={(e) =>
                     setDraft((prev) => ({ ...prev, acceptedTerms: e.target.checked }))
                   }
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F4D3D]"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[#0F4C45]"
                 />
                 <span>
                   I confirm these details are accurate and accept the{" "}
                   <Link
                     href="/content/vendor-agreement"
                     target="_blank"
-                    className="font-semibold text-[#0F4D3D] underline"
+                    className="font-semibold text-[#0F4C45] underline"
                   >
                     vendor terms
                   </Link>
@@ -3021,7 +3021,7 @@ export function VendorRegistrationWizard() {
                 <button
                   type="button"
                   onClick={() => navigateToStep(6)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#CFC3AB] bg-white px-6 py-2.5 text-sm font-medium text-[#2A2620] hover:border-[#0F4D3D]"
+                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back to Review</span>
@@ -3030,7 +3030,7 @@ export function VendorRegistrationWizard() {
                   type="button"
                   disabled={!checklistStatus.allComplete || !draft.acceptedTerms || submitting}
                   onClick={handleFinalSubmit}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4D3D] px-8 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(15,77,61,0.25)] transition-all hover:bg-[#0B3A2E] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(15,76,69,0.25)] transition-all hover:bg-[#0B3B2D] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {submitting ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -3080,9 +3080,9 @@ export function VendorRegistrationWizard() {
       {toastMsg && (
         <div
           role="status"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#0F4D3D] px-4 py-2.5 text-xs font-semibold text-white shadow-xl"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white shadow-xl"
         >
-          <CheckCircle2 className="h-4 w-4 text-[#D9A72A]" />
+          <CheckCircle2 className="h-4 w-4 text-[#C8A96A]" />
           <span>{toastMsg}</span>
         </div>
       )}

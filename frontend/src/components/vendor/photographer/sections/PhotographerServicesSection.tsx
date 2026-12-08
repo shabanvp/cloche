@@ -156,17 +156,17 @@ export function PhotographerServicesSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#2B2523]">
+          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
             Services
           </h2>
-          <p className="text-xs text-[#7A6F67] mt-0.5">
+          <p className="text-xs text-[#6B7280] mt-0.5">
             Add standard {portalMeta.businessNoun} offerings or create custom specialty services
           </p>
         </div>
         <button
           type="button"
           onClick={() => openCreate()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
         >
           <Plus className="w-4 h-4" />
           Add Custom Service
@@ -175,8 +175,8 @@ export function PhotographerServicesSection({
 
       {/* Presets Strip */}
       {servicePresets.length > 0 && (
-        <div className="rounded-2xl border border-[#E6DDD0] bg-white p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#7A6F67] mb-3">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
             Quick-Add {portalMeta.categoryLabel} Presets
           </p>
           <div className="flex flex-wrap gap-2">
@@ -190,8 +190,8 @@ export function PhotographerServicesSection({
                   onClick={() => openCreate(preset)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
                     added
-                      ? "bg-[#FAF7F2] text-[#9B8E85] border-[#EDE6DA] cursor-default"
-                      : "bg-[#FAF7F2] text-[#2B2523] border-[#E6DDD0] hover:border-[#0F4C45] hover:bg-[#0F4C45]/5"
+                      ? "bg-[#FFFFFF] text-[#6B7280] border-[#F3F4F6] cursor-default"
+                      : "bg-[#FFFFFF] text-[#111827] border-[#E5E7EB] hover:border-[#0F4C45] hover:bg-[#0F4C45]/5"
                   }`}
                 >
                   {added ? `✓ ${preset.name}` : `+ ${preset.name}`}
@@ -209,7 +209,7 @@ export function PhotographerServicesSection({
           className="rounded-2xl border border-[#C8A96A]/50 bg-white p-6 space-y-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
+            <h3 className="font-serif text-lg font-semibold text-[#111827]">
               {editing ? `Edit Service: ${editing.name}` : `Add ${portalMeta.categoryLabel} Service`}
             </h3>
             <button
@@ -218,7 +218,7 @@ export function PhotographerServicesSection({
                 setCreating(false);
                 setEditing(null);
               }}
-              className="text-xs text-[#7A6F67] hover:text-[#2B2523]"
+              className="text-xs text-[#6B7280] hover:text-[#111827]"
             >
               Cancel
             </button>
@@ -226,17 +226,17 @@ export function PhotographerServicesSection({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">Service Name *</label>
+              <label className="block text-xs font-medium text-[#4B5563] mb-1">Service Name *</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#E6DDD0] px-3.5 py-2 text-sm text-[#2B2523]"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">
+              <label className="block text-xs font-medium text-[#4B5563] mb-1">
                 Starting Price (Optional, ₹)
               </label>
               <input
@@ -245,34 +245,34 @@ export function PhotographerServicesSection({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="Leave blank for custom quote"
-                className="w-full rounded-xl border border-[#E6DDD0] px-3.5 py-2 text-sm text-[#2B2523]"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5E544D] mb-1">Pricing Unit</label>
+              <label className="block text-xs font-medium text-[#4B5563] mb-1">Pricing Unit</label>
               <input
                 type="text"
                 value={priceUnit}
                 onChange={(e) => setPriceUnit(e.target.value)}
                 placeholder="per event / per day"
-                className="w-full rounded-xl border border-[#E6DDD0] px-3.5 py-2 text-sm text-[#2B2523]"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5E544D] mb-1">Description</label>
+            <label className="block text-xs font-medium text-[#4B5563] mb-1">Description</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-[#E6DDD0] px-3.5 py-2 text-sm text-[#2B2523]"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]"
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#2B2523]">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#111827]">
                 {uploadingImg ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
@@ -294,7 +294,7 @@ export function PhotographerServicesSection({
               )}
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#2B2523]">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111827]">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -309,7 +309,7 @@ export function PhotographerServicesSection({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {editing ? "Save Changes" : "Create Service"}
@@ -320,10 +320,10 @@ export function PhotographerServicesSection({
 
       {/* Services List */}
       {services.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
+        <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-10 text-center">
           <Sparkles className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-          <p className="text-sm font-medium text-[#2B2523]">No services added yet</p>
-          <p className="text-xs text-[#7A6F67] mt-1">
+          <p className="text-sm font-medium text-[#111827]">No services added yet</p>
+          <p className="text-xs text-[#6B7280] mt-1">
             Use the quick presets above or add a custom service.
           </p>
         </div>
@@ -333,7 +333,7 @@ export function PhotographerServicesSection({
             <div
               key={svc.id}
               className={`rounded-2xl border bg-white p-5 flex gap-4 justify-between transition-all ${
-                svc.is_active ? "border-[#E6DDD0]" : "border-[#E6DDD0] opacity-65"
+                svc.is_active ? "border-[#E5E7EB]" : "border-[#E5E7EB] opacity-65"
               }`}
             >
               <div className="flex gap-3.5 min-w-0">
@@ -341,12 +341,12 @@ export function PhotographerServicesSection({
                   <img
                     src={svc.imageUrl}
                     alt={svc.name}
-                    className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#EDE6DA]"
+                    className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#F3F4F6]"
                   />
                 )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-sm text-[#2B2523]">{svc.name}</h3>
+                    <h3 className="font-semibold text-sm text-[#111827]">{svc.name}</h3>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         svc.is_active
@@ -357,10 +357,10 @@ export function PhotographerServicesSection({
                       {svc.is_active ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <p className="text-xs text-[#6E635B] mt-1 line-clamp-2">
+                  <p className="text-xs text-[#4B5563] mt-1 line-clamp-2">
                     {svc.description || `Custom ${portalMeta.businessNoun} service`}
                   </p>
-                  <p className="text-xs font-semibold text-[#7C5C24] mt-2">
+                  <p className="text-xs font-semibold text-[#0F4C45] mt-2">
                     {svc.price != null ? `${formatInr(svc.price)} · ${svc.price_unit}` : "Custom Quote"}
                   </p>
                 </div>
@@ -378,7 +378,7 @@ export function PhotographerServicesSection({
                   <button
                     type="button"
                     onClick={() => openEdit(svc)}
-                    className="p-1.5 rounded-lg border border-[#E6DDD0] text-[#5E544D] hover:text-[#2B2523]"
+                    className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:text-[#111827]"
                     title="Edit service"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -386,7 +386,7 @@ export function PhotographerServicesSection({
                   <button
                     type="button"
                     onClick={() => handleDelete(svc.id)}
-                    className="p-1.5 rounded-lg border border-[#E6DDD0] text-red-600 hover:bg-red-50"
+                    className="p-1.5 rounded-lg border border-[#E5E7EB] text-red-600 hover:bg-red-50"
                     title="Delete service"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

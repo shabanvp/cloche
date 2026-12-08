@@ -153,8 +153,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
   };
 
   const inputCls =
-    "w-full rounded-xl border border-[#E6DDD0] bg-[#FAF7F2]/50 px-3.5 py-2.5 text-sm text-[#2B2523] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors";
-  const labelCls = "block text-xs font-medium text-[#5E544D] mb-1.5";
+    "w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors";
+  const labelCls = "block text-xs font-medium text-[#4B5563] mb-1.5";
 
   const isPublished = profile?.publicationStatus === "published";
   const portalMeta = getVendorPortalCategoryMeta(
@@ -170,8 +170,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#2B2523]">Business Profile</h2>
-          <p className="text-xs text-[#7A6F67] mt-0.5">
+          <h2 className="font-serif text-2xl font-semibold text-[#111827]">Business Profile</h2>
+          <p className="text-xs text-[#6B7280] mt-0.5">
             Information saved here powers your public Cloche {portalMeta.categoryLabel} storefront
           </p>
         </div>
@@ -182,7 +182,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
               href={previewHref}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DDD0] bg-white px-3.5 py-2 text-xs font-semibold text-[#2B2523] hover:border-[#C8A96A]"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] hover:border-[#C8A96A]"
             >
               Preview Public Profile
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -202,7 +202,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
             type="button"
             disabled={saving}
             onClick={() => handleSave(isPublished ? undefined : "published")}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0C3D38] disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3B2D] disabled:opacity-50"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
             {isPublished ? "Save & Keep Live" : "Save & Publish Live"}
@@ -211,13 +211,13 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Logo & Cover Upload */}
-      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-5">
-        <h3 className="font-serif text-lg font-semibold text-[#2B2523]">Brand Visuals</h3>
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-5">
+        <h3 className="font-serif text-lg font-semibold text-[#111827]">Brand Visuals</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <label className={labelCls}>Studio Logo / Avatar</label>
             <div className="flex items-center gap-4">
-              <div className="w-20 h-20 rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] overflow-hidden flex items-center justify-center shrink-0">
+              <div className="w-20 h-20 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] overflow-hidden flex items-center justify-center shrink-0">
                 {form.logoUrl ? (
                   <img src={form.logoUrl} alt="Logo" className="w-full h-full object-cover" />
                 ) : (
@@ -226,7 +226,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
                   </span>
                 )}
               </div>
-              <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3.5 py-2 text-xs font-medium text-[#2B2523] hover:border-[#C8A96A]">
+              <label className="cursor-pointer inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#111827] hover:border-[#C8A96A]">
                 {uploadingKind === "logo" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
@@ -248,13 +248,13 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
 
           <div className="md:col-span-2">
             <label className={labelCls}>Hero Cover Image</label>
-            <div className="relative h-36 rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] overflow-hidden flex items-center justify-center">
+            <div className="relative h-36 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] overflow-hidden flex items-center justify-center">
               {form.coverUrl ? (
                 <img src={form.coverUrl} alt="Cover" className="w-full h-full object-cover" />
               ) : (
-                <p className="text-xs text-[#7A6F67]">Recommended wide landscape shot (JPG/PNG/WebP)</p>
+                <p className="text-xs text-[#6B7280]">Recommended wide landscape shot (JPG/PNG/WebP)</p>
               )}
-              <label className="cursor-pointer absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[#2B2523] shadow-sm border border-[#E6DDD0] hover:border-[#C8A96A]">
+              <label className="cursor-pointer absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-xl bg-white/95 px-3 py-2 text-xs font-semibold text-[#111827] shadow-sm border border-[#E5E7EB] hover:border-[#C8A96A]">
                 {uploadingKind === "cover" ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
@@ -277,8 +277,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Identity & Bio */}
-      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
-        <h3 className="font-serif text-lg font-semibold text-[#2B2523]">Business Identity & Story</h3>
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+        <h3 className="font-serif text-lg font-semibold text-[#111827]">Business Identity & Story</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={labelCls}>Business Name *</label>
@@ -356,8 +356,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Location & Contact */}
-      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
-        <h3 className="font-serif text-lg font-semibold text-[#2B2523]">Location, Service Areas & Contact</h3>
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+        <h3 className="font-serif text-lg font-semibold text-[#111827]">Location, Service Areas & Contact</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className={labelCls}>City</label>
@@ -483,13 +483,13 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Category-Specific Business Attributes (Dynamic from Registration Schema) */}
-      <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-6">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
+            <h3 className="font-serif text-lg font-semibold text-[#111827]">
               {catConfig.displayName} Specific Details & Capabilities
             </h3>
-            <p className="text-xs text-[#7A6F67] mt-0.5">
+            <p className="text-xs text-[#6B7280] mt-0.5">
               Fields collected during registration — edits synchronize directly to your live storefront
             </p>
           </div>
@@ -535,11 +535,11 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
             return true;
           })
           .map((section) => (
-          <div key={section.id || section.title} className="space-y-3 pt-2 border-t border-[#F0EAE0]">
+          <div key={section.id || section.title} className="space-y-3 pt-2 border-t border-[#F3F4F6]">
             <div>
-              <h4 className="text-sm font-semibold text-[#2B2523]">{section.title}</h4>
+              <h4 className="text-sm font-semibold text-[#111827]">{section.title}</h4>
               {section.subtitle && (
-                <p className="text-xs text-[#7A6F67]">{section.subtitle}</p>
+                <p className="text-xs text-[#6B7280]">{section.subtitle}</p>
               )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -596,8 +596,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
         ))}
 
         {(catConfig.servicesAndPricing.rateGuideFields || []).length > 0 && (
-          <div className="space-y-3 pt-2 border-t border-[#F0EAE0]">
-            <h4 className="text-sm font-semibold text-[#2B2523]">
+          <div className="space-y-3 pt-2 border-t border-[#F3F4F6]">
+            <h4 className="text-sm font-semibold text-[#111827]">
               {catConfig.displayName} Rate Guide & Estimates
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -649,8 +649,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
                 : [];
 
           return (
-            <div key={group.id || group.title} className="space-y-2.5 pt-2 border-t border-[#F0EAE0]">
-              <h4 className="text-sm font-semibold text-[#2B2523]">{group.title}</h4>
+            <div key={group.id || group.title} className="space-y-2.5 pt-2 border-t border-[#F3F4F6]">
+              <h4 className="text-sm font-semibold text-[#111827]">{group.title}</h4>
               <div className="flex flex-wrap gap-2">
                 {group.options.map((opt) => {
                   const selected = activeList.includes(opt);
@@ -662,7 +662,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
                       className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
                         selected
                           ? "bg-[#0F4C45] text-white border-[#0F4C45]"
-                          : "bg-[#FAF7F2] text-[#4A3F3A] border-[#E6DDD0] hover:border-[#C8A96A]"
+                          : "bg-[#FFFFFF] text-[#374151] border-[#E5E7EB] hover:border-[#C8A96A]"
                       }`}
                     >
                       {selected ? `✓ ${opt}` : opt}
@@ -677,8 +677,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
 
       {/* Photography Capabilities (only shown for Photography / Videography categories) */}
       {portalMeta.isPhotographyCategory && (
-        <div className="rounded-2xl border border-[#E6DDD0] bg-white p-6 space-y-4">
-          <h3 className="font-serif text-lg font-semibold text-[#2B2523]">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4">
+          <h3 className="font-serif text-lg font-semibold text-[#111827]">
             Photography Specializations & Delivery
           </h3>
 
@@ -690,9 +690,9 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
             ].map((cap) => (
               <label
                 key={cap.key}
-                className="flex items-center justify-between rounded-xl border border-[#E6DDD0] bg-[#FAF7F2]/70 px-4 py-3 cursor-pointer"
+                className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]/70 px-4 py-3 cursor-pointer"
               >
-                <span className="text-sm font-medium text-[#2B2523]">{cap.label}</span>
+                <span className="text-sm font-medium text-[#111827]">{cap.label}</span>
                 <input
                   type="checkbox"
                   checked={Boolean((form as any)[cap.key])}
@@ -754,7 +754,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           type="button"
           disabled={saving}
           onClick={() => handleSave()}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0C3D38] disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-6 py-3 text-sm font-semibold text-white hover:bg-[#0B3B2D] disabled:opacity-50"
         >
           {saving && <Loader2 className="w-4 h-4 animate-spin" />}
           Save Business Profile

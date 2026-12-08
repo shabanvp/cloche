@@ -150,20 +150,20 @@ export function PhotographerFaqsSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#2B2523]">
+          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
             Frequently Asked Questions
           </h2>
-          <p className="text-xs text-[#7A6F67] mt-0.5">
+          <p className="text-xs text-[#6B7280] mt-0.5">
             Moderate incoming client questions and curate published FAQs on your profile
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[#E6DDD0] bg-white p-1">
+        <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-white p-1">
           <button
             type="button"
             onClick={() => setSubTab("customer_questions")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-              subTab === "customer_questions" ? "bg-[#2B2523] text-white" : "text-[#5E544D]"
+              subTab === "customer_questions" ? "bg-[#111827] text-white" : "text-[#4B5563]"
             }`}
           >
             Customer Questions
@@ -177,7 +177,7 @@ export function PhotographerFaqsSection({
             type="button"
             onClick={() => setSubTab("studio_faqs")}
             className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
-              subTab === "studio_faqs" ? "bg-[#2B2523] text-white" : "text-[#5E544D]"
+              subTab === "studio_faqs" ? "bg-[#111827] text-white" : "text-[#4B5563]"
             }`}
           >
             Studio FAQs ({photographerFaqs.length})
@@ -189,23 +189,23 @@ export function PhotographerFaqsSection({
       {subTab === "customer_questions" && (
         <div className="space-y-4">
           {customerQuestions.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-10 text-center">
               <HelpCircle className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-              <p className="text-sm font-medium text-[#2B2523]">No customer questions submitted yet</p>
-              <p className="text-xs text-[#7A6F67] mt-1">
+              <p className="text-sm font-medium text-[#111827]">No customer questions submitted yet</p>
+              <p className="text-xs text-[#6B7280] mt-1">
                 Couples can ask questions directly from your public {categoryLabel} profile FAQ section.
               </p>
             </div>
           ) : (
             customerQuestions.map((cq) => (
-              <div key={cq.id} className="rounded-2xl border border-[#E6DDD0] bg-white p-5 space-y-3">
+              <div key={cq.id} className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="font-semibold text-xs text-[#2B2523]">{cq.customerName}</span>
+                    <span className="font-semibold text-xs text-[#111827]">{cq.customerName}</span>
                     {cq.customerEmail && (
-                      <span className="text-xs text-[#7A6F67] ml-2">({cq.customerEmail})</span>
+                      <span className="text-xs text-[#6B7280] ml-2">({cq.customerEmail})</span>
                     )}
-                    <span className="text-[11px] text-[#7A6F67] ml-2">
+                    <span className="text-[11px] text-[#6B7280] ml-2">
                       · {formatShortDate(cq.createdAt)}
                     </span>
                   </div>
@@ -224,10 +224,10 @@ export function PhotographerFaqsSection({
                   </span>
                 </div>
 
-                <p className="font-medium text-sm text-[#2B2523]">Q: {cq.question}</p>
+                <p className="font-medium text-sm text-[#111827]">Q: {cq.question}</p>
 
                 {cq.answer && answeringId !== cq.id && (
-                  <p className="rounded-xl bg-[#FAF7F2] p-3 text-xs text-[#4A3F3A] border border-[#EDE6DA]">
+                  <p className="rounded-xl bg-[#FFFFFF] p-3 text-xs text-[#374151] border border-[#F3F4F6]">
                     A: {cq.answer}
                   </p>
                 )}
@@ -239,13 +239,13 @@ export function PhotographerFaqsSection({
                       value={answerText}
                       onChange={(e) => setAnswerText(e.target.value)}
                       placeholder="Write your clear answer..."
-                      className="w-full rounded-xl border border-[#E6DDD0] p-3 text-xs text-[#2B2523]"
+                      className="w-full rounded-xl border border-[#E5E7EB] p-3 text-xs text-[#111827]"
                     />
                     <div className="flex flex-wrap gap-2 justify-end">
                       <button
                         type="button"
                         onClick={() => setAnsweringId(null)}
-                        className="px-3 py-1.5 text-xs text-[#7A6F67]"
+                        className="px-3 py-1.5 text-xs text-[#6B7280]"
                       >
                         Cancel
                       </button>
@@ -253,7 +253,7 @@ export function PhotographerFaqsSection({
                         type="button"
                         disabled={busyId === cq.id}
                         onClick={() => handleCustomerAction(cq.id, "draft", answerText)}
-                        className="rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3.5 py-1.5 text-xs font-semibold text-[#2B2523]"
+                        className="rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-semibold text-[#111827]"
                       >
                         Save Draft
                       </button>
@@ -269,7 +269,7 @@ export function PhotographerFaqsSection({
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#F0EAE0] text-xs">
+                  <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#F3F4F6] text-xs">
                     <button
                       type="button"
                       onClick={() => {
@@ -309,9 +309,9 @@ export function PhotographerFaqsSection({
         <div className="space-y-5">
           <form
             onSubmit={handleSaveStudioFaq}
-            className="rounded-2xl border border-[#E6DDD0] bg-white p-5 space-y-3.5"
+            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3.5"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#2B2523] flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-[#111827] flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#0F4C45]" />
               {editingFaq ? "Edit Studio FAQ" : "Add Frequently Asked Question"}
             </h3>
@@ -321,7 +321,7 @@ export function PhotographerFaqsSection({
               value={faqQuestion}
               onChange={(e) => setFaqQuestion(e.target.value)}
               placeholder="Question (e.g., How many edited photos do you deliver for a wedding?)"
-              className="w-full rounded-xl border border-[#E6DDD0] px-3.5 py-2 text-sm text-[#2B2523]"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]"
             />
             <textarea
               rows={3}
@@ -329,10 +329,10 @@ export function PhotographerFaqsSection({
               value={faqAnswer}
               onChange={(e) => setFaqAnswer(e.target.value)}
               placeholder="Clear, helpful studio answer..."
-              className="w-full rounded-xl border border-[#E6DDD0] px-3.5 py-2 text-sm text-[#2B2523]"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]"
             />
             <div className="flex items-center justify-between">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#2B2523]">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111827]">
                 <input
                   type="checkbox"
                   checked={faqPublished}
@@ -350,7 +350,7 @@ export function PhotographerFaqsSection({
                       setFaqQuestion("");
                       setFaqAnswer("");
                     }}
-                    className="px-3 py-2 text-xs text-[#7A6F67]"
+                    className="px-3 py-2 text-xs text-[#6B7280]"
                   >
                     Cancel
                   </button>
@@ -368,7 +368,7 @@ export function PhotographerFaqsSection({
 
           <div className="space-y-3">
             {photographerFaqs.map((faq, idx) => (
-              <div key={faq.id} className="rounded-2xl border border-[#E6DDD0] bg-white p-5">
+              <div key={faq.id} className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
@@ -381,9 +381,9 @@ export function PhotographerFaqsSection({
                       >
                         {faq.isPublished ? "Published" : "Draft"}
                       </span>
-                      <h4 className="font-semibold text-sm text-[#2B2523]">{faq.question}</h4>
+                      <h4 className="font-semibold text-sm text-[#111827]">{faq.question}</h4>
                     </div>
-                    <p className="text-xs text-[#5E544D] leading-relaxed">{faq.answer}</p>
+                    <p className="text-xs text-[#4B5563] leading-relaxed">{faq.answer}</p>
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
@@ -391,7 +391,7 @@ export function PhotographerFaqsSection({
                       type="button"
                       disabled={idx === 0}
                       onClick={() => handleReorderFaq(idx, -1)}
-                      className="p-1.5 rounded-lg border border-[#E6DDD0] disabled:opacity-35"
+                      className="p-1.5 rounded-lg border border-[#E5E7EB] disabled:opacity-35"
                       title="Move up"
                     >
                       <ArrowUp className="w-3.5 h-3.5" />
@@ -400,7 +400,7 @@ export function PhotographerFaqsSection({
                       type="button"
                       disabled={idx === photographerFaqs.length - 1}
                       onClick={() => handleReorderFaq(idx, 1)}
-                      className="p-1.5 rounded-lg border border-[#E6DDD0] disabled:opacity-35"
+                      className="p-1.5 rounded-lg border border-[#E5E7EB] disabled:opacity-35"
                       title="Move down"
                     >
                       <ArrowDown className="w-3.5 h-3.5" />
@@ -408,7 +408,7 @@ export function PhotographerFaqsSection({
                     <button
                       type="button"
                       onClick={() => handleToggleFaqPublish(faq)}
-                      className="px-2.5 py-1.5 rounded-lg border border-[#E6DDD0] text-[11px] font-medium text-[#0F4C45]"
+                      className="px-2.5 py-1.5 rounded-lg border border-[#E5E7EB] text-[11px] font-medium text-[#0F4C45]"
                     >
                       {faq.isPublished ? "Draft" : "Publish"}
                     </button>
@@ -420,14 +420,14 @@ export function PhotographerFaqsSection({
                         setFaqAnswer(faq.answer);
                         setFaqPublished(faq.isPublished);
                       }}
-                      className="p-1.5 rounded-lg border border-[#E6DDD0] text-[#5E544D]"
+                      className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563]"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleDeleteFaq(faq.id)}
-                      className="p-1.5 rounded-lg border border-[#E6DDD0] text-red-600 hover:bg-red-50"
+                      className="p-1.5 rounded-lg border border-[#E5E7EB] text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

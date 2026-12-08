@@ -20,7 +20,7 @@ export default async function UserDashboardLayout({ children }: { children: Reac
   }
 
   return (
-    <div className="min-h-screen bg-ivory flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col">
       <main className="flex-1">{children}</main>
       <Footer />
     </div>

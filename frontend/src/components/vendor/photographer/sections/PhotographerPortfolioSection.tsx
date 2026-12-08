@@ -381,15 +381,15 @@ export function PhotographerPortfolioSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#26201D]">
+          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
             Portfolio &amp; Gallery
           </h2>
-          <p className="text-xs text-[#7A6B5F] mt-0.5">
+          <p className="text-xs text-[#6B7280] mt-0.5">
             Upload full-resolution imagery, organize story albums, add wedding films, and control public visibility
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-[#E5DAC8] bg-white p-1 self-start sm:self-auto">
+        <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-white p-1 self-start sm:self-auto">
           {[
             { id: "photos" as const, label: `Photos (${photos.length})` },
             { id: "albums" as const, label: `Albums (${albums.length})` },
@@ -401,8 +401,8 @@ export function PhotographerPortfolioSection({
               onClick={() => setSubTab(tab.id)}
               className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                 subTab === tab.id
-                  ? "bg-[#26201D] text-[#FAF7F2]"
-                  : "text-[#6C5E53] hover:text-[#26201D]"
+                  ? "bg-[#0F4C45] text-white"
+                  : "text-[#4B5563] hover:text-[#111827]"
               }`}
             >
               {tab.label}
@@ -415,17 +415,17 @@ export function PhotographerPortfolioSection({
       {subTab === "photos" && (
         <div className="space-y-5">
           {/* Upload Panel */}
-          <div className="rounded-2xl border border-[#E5DAC8] bg-white p-5 space-y-4">
-            <h3 className="font-serif text-lg font-semibold text-[#26201D]">Upload Photos</h3>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4">
+            <h3 className="font-serif text-lg font-semibold text-[#111827]">Upload Photos</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#6C5E53] mb-1">
+                <label className="block text-xs font-medium text-[#4B5563] mb-1">
                   Category Tag
                 </label>
                 <select
                   value={uploadCategory}
                   onChange={(e) => setUploadCategory(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5DAC8] bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#26201D]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#111827]"
                 >
                   {portfolioCategories.map((cat) => (
                     <option key={cat} value={cat}>
@@ -435,13 +435,13 @@ export function PhotographerPortfolioSection({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#6C5E53] mb-1">
+                <label className="block text-xs font-medium text-[#4B5563] mb-1">
                   Assign to Album (Optional)
                 </label>
                 <select
                   value={uploadAlbumId}
                   onChange={(e) => setUploadAlbumId(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5DAC8] bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#26201D]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#111827]"
                 >
                   <option value="">No specific album</option>
                   {albums.map((a) => (
@@ -452,7 +452,7 @@ export function PhotographerPortfolioSection({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#6C5E53] mb-1">
+                <label className="block text-xs font-medium text-[#4B5563] mb-1">
                   Caption (Optional)
                 </label>
                 <input
@@ -460,18 +460,18 @@ export function PhotographerPortfolioSection({
                   value={uploadCaption}
                   onChange={(e) => setUploadCaption(e.target.value)}
                   placeholder="Couple portrait in golden hour..."
-                  className="w-full rounded-xl border border-[#E5DAC8] bg-[#FAF7F2] px-3 py-2 text-xs text-[#26201D]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs text-[#111827]"
                 />
               </div>
             </div>
 
-            <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D7CBB9] bg-[#FAF7F2]/70 p-6 cursor-pointer hover:border-[#0F4C45] transition-colors">
+            <label className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D1D5DB] bg-[#FFFFFF]/70 p-6 cursor-pointer hover:border-[#0F4C45] transition-colors">
               {uploadingPhotos ? (
                 <Loader2 className="w-7 h-7 animate-spin text-[#0F4C45] mb-2" />
               ) : (
                 <Upload className="w-7 h-7 text-[#C8A96A] mb-2" />
               )}
-              <span className="text-sm font-semibold text-[#26201D] text-center">
+              <span className="text-sm font-semibold text-[#111827] text-center">
                 {uploadingPhotos
                   ? "Uploading high-res files to cloud storage..."
                   : "Select multiple wedding photos (JPG, PNG, WebP · Max 10MB each)"}
@@ -499,7 +499,7 @@ export function PhotographerPortfolioSection({
                 className={`rounded-xl px-3 py-1.5 text-xs font-medium border ${
                   selectedCategory === cat
                     ? "bg-[#0F4C45] text-white border-[#0F4C45]"
-                    : "bg-white text-[#6C5E53] border-[#E5DAC8]"
+                    : "bg-white text-[#4B5563] border-[#E5E7EB]"
                 }`}
               >
                 {cat}
@@ -508,9 +508,9 @@ export function PhotographerPortfolioSection({
           </div>
 
           {visiblePhotos.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-10 text-center">
               <ImageIcon className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-              <p className="text-sm font-medium text-[#26201D]">No photos in this category yet</p>
+              <p className="text-sm font-medium text-[#111827]">No photos in this category yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -520,11 +520,11 @@ export function PhotographerPortfolioSection({
                   <div
                     key={photo.id}
                     className={`group rounded-2xl border bg-white overflow-hidden flex flex-col shadow-2xs transition-all ${
-                      isVis ? "border-[#E5DAC8]" : "border-amber-300 opacity-85"
+                      isVis ? "border-[#E5E7EB]" : "border-amber-300 opacity-85"
                     }`}
                   >
                     <div
-                      className="relative aspect-[4/3] bg-[#FAF7F2] cursor-pointer overflow-hidden"
+                      className="relative aspect-[4/3] bg-[#FFFFFF] cursor-pointer overflow-hidden"
                       onClick={() => setLightboxUrl(photo.imageUrl)}
                     >
                       <img
@@ -551,24 +551,24 @@ export function PhotographerPortfolioSection({
 
                     <div className="p-4 flex flex-col justify-between gap-3 flex-1">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#26201D] truncate">
+                        <p className="text-sm font-semibold text-[#111827] truncate">
                           {photo.caption || "Untitled photograph"}
                         </p>
                         {photo.description && (
-                          <p className="text-xs text-[#6C5E53] mt-0.5 line-clamp-2">
+                          <p className="text-xs text-[#4B5563] mt-0.5 line-clamp-2">
                             {photo.description}
                           </p>
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-1 pt-2 border-t border-[#F0EAE0]">
+                      <div className="flex items-center justify-between gap-1 pt-2 border-t border-[#F3F4F6]">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => handleMovePhoto(idx, -1)}
                             disabled={idx === 0}
                             title="Move earlier"
-                            className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#5E544D] disabled:opacity-35"
+                            className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] disabled:opacity-35"
                           >
                             <ArrowLeft className="w-3.5 h-3.5" />
                           </button>
@@ -577,7 +577,7 @@ export function PhotographerPortfolioSection({
                             onClick={() => handleMovePhoto(idx, 1)}
                             disabled={idx === visiblePhotos.length - 1}
                             title="Move later"
-                            className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#5E544D] disabled:opacity-35"
+                            className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] disabled:opacity-35"
                           >
                             <ArrowRight className="w-3.5 h-3.5" />
                           </button>
@@ -593,7 +593,7 @@ export function PhotographerPortfolioSection({
                               )
                             }
                             title={isVis ? "Hide from public" : "Make public"}
-                            className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#5E544D] hover:bg-[#FAF7F2]"
+                            className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#FFFFFF]"
                           >
                             {isVis ? <Eye className="w-3.5 h-3.5 text-[#0F4C45]" /> : <EyeOff className="w-3.5 h-3.5 text-amber-700" />}
                           </button>
@@ -607,7 +607,7 @@ export function PhotographerPortfolioSection({
                                 )
                               }
                               title="Set as portfolio cover"
-                              className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#7C5C24] hover:bg-[#FAF7F2]"
+                              className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#0F4C45] hover:bg-[#FFFFFF]"
                             >
                               <Star className="w-3.5 h-3.5" />
                             </button>
@@ -616,7 +616,7 @@ export function PhotographerPortfolioSection({
                             type="button"
                             onClick={() => openPhotoEditor(photo)}
                             title="Edit caption, story & album"
-                            className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#26201D] hover:bg-[#FAF7F2]"
+                            className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#111827] hover:bg-[#FFFFFF]"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
@@ -624,7 +624,7 @@ export function PhotographerPortfolioSection({
                             type="button"
                             onClick={() => handleDelete(photo.id, "photo")}
                             title="Delete photo"
-                            className="p-1.5 rounded-lg border border-[#E5DAC8] text-red-600 hover:bg-red-50"
+                            className="p-1.5 rounded-lg border border-[#E5E7EB] text-red-600 hover:bg-red-50"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -644,9 +644,9 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleCreateAlbum}
-            className="rounded-2xl border border-[#E5DAC8] bg-white p-5 space-y-4"
+            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#26201D] flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-[#111827] flex items-center gap-2">
               <FolderPlus className="w-4 h-4 text-[#0F4C45]" />
               Create Curated Album
             </h3>
@@ -657,19 +657,19 @@ export function PhotographerPortfolioSection({
                 onChange={(e) => setAlbumTitle(e.target.value)}
                 required
                 placeholder="Album Title (e.g., Arjun & Meera — Lake Kumarakom)"
-                className="rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
+                className="rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827]"
               />
               <input
                 type="text"
                 value={albumLocation}
                 onChange={(e) => setAlbumLocation(e.target.value)}
                 placeholder="Wedding Location (e.g., Udaipur)"
-                className="rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
+                className="rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827]"
               />
               <select
                 value={albumCategory}
                 onChange={(e) => setAlbumCategory(e.target.value)}
-                className="rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
+                className="rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827]"
               >
                 {portfolioCategories.map((c) => (
                   <option key={c} value={c}>
@@ -684,9 +684,9 @@ export function PhotographerPortfolioSection({
                 value={albumDescription}
                 onChange={(e) => setAlbumDescription(e.target.value)}
                 placeholder="Story description for this album..."
-                className="flex-1 rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
+                className="flex-1 rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827]"
               />
-              <label className="inline-flex items-center gap-2 rounded-xl border border-[#E5DAC8] bg-[#FAF7F2] px-3.5 py-2 text-xs font-medium text-[#26201D] cursor-pointer shrink-0">
+              <label className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#111827] cursor-pointer shrink-0">
                 {uploadingAlbumCover ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
@@ -706,7 +706,7 @@ export function PhotographerPortfolioSection({
               <button
                 type="submit"
                 disabled={savingAlbum}
-                className="rounded-xl bg-[#0F4C45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B3A35] shrink-0"
+                className="rounded-xl bg-[#0F4C45] px-5 py-2 text-xs font-semibold text-white hover:bg-[#0B3B2D] shrink-0"
               >
                 {savingAlbum ? "Creating..." : "Create Album"}
               </button>
@@ -714,8 +714,8 @@ export function PhotographerPortfolioSection({
           </form>
 
           {albums.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
-              <p className="text-sm font-medium text-[#26201D]">No albums created yet</p>
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-10 text-center">
+              <p className="text-sm font-medium text-[#111827]">No albums created yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -725,10 +725,10 @@ export function PhotographerPortfolioSection({
                   <div
                     key={alb.id}
                     className={`rounded-2xl border bg-white overflow-hidden flex flex-col justify-between ${
-                      isVis ? "border-[#E5DAC8]" : "border-amber-300 opacity-85"
+                      isVis ? "border-[#E5E7EB]" : "border-amber-300 opacity-85"
                     }`}
                   >
-                    <div className="aspect-[16/10] bg-[#FAF7F2] relative">
+                    <div className="aspect-[16/10] bg-[#FFFFFF] relative">
                       {alb.coverUrl ? (
                         <img
                           src={alb.coverUrl}
@@ -736,7 +736,7 @@ export function PhotographerPortfolioSection({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-xs text-[#7A6B5F] px-4 text-center">
+                        <div className="w-full h-full flex items-center justify-center text-xs text-[#6B7280] px-4 text-center">
                           Assign photos or upload cover image
                         </div>
                       )}
@@ -751,14 +751,14 @@ export function PhotographerPortfolioSection({
                     </div>
                     <div className="p-4 flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-serif font-semibold text-sm text-[#26201D]">
+                        <h4 className="font-serif font-semibold text-sm text-[#111827]">
                           {alb.title}
                         </h4>
                         {alb.location && (
-                          <p className="text-xs text-[#7A6B5F] mt-0.5">{alb.location}</p>
+                          <p className="text-xs text-[#6B7280] mt-0.5">{alb.location}</p>
                         )}
                         {alb.description && (
-                          <p className="text-xs text-[#5E544D] mt-1 line-clamp-2">
+                          <p className="text-xs text-[#4B5563] mt-1 line-clamp-2">
                             {alb.description}
                           </p>
                         )}
@@ -773,7 +773,7 @@ export function PhotographerPortfolioSection({
                             )
                           }
                           title={isVis ? "Hide album" : "Publish album"}
-                          className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#5E544D] hover:bg-[#FAF7F2]"
+                          className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#FFFFFF]"
                         >
                           {isVis ? <Eye className="w-3.5 h-3.5 text-[#0F4C45]" /> : <EyeOff className="w-3.5 h-3.5 text-amber-700" />}
                         </button>
@@ -781,14 +781,14 @@ export function PhotographerPortfolioSection({
                           type="button"
                           onClick={() => openAlbumEditor(alb)}
                           title="Edit album"
-                          className="p-1.5 rounded-lg border border-[#E5DAC8] text-[#26201D] hover:bg-[#FAF7F2]"
+                          className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#111827] hover:bg-[#FFFFFF]"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(alb.id, "album")}
-                          className="p-1.5 rounded-lg border border-[#E5DAC8] text-red-600 hover:bg-red-50"
+                          className="p-1.5 rounded-lg border border-[#E5E7EB] text-red-600 hover:bg-red-50"
                           title="Delete album"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -808,9 +808,9 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleAddVideo}
-            className="rounded-2xl border border-[#E5DAC8] bg-white p-5 space-y-4"
+            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#26201D] flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-[#111827] flex items-center gap-2">
               <Film className="w-4 h-4 text-[#C8A96A]" />
               Add Wedding Film / Reel Link
             </h3>
@@ -821,7 +821,7 @@ export function PhotographerPortfolioSection({
                 onChange={(e) => setVideoTitle(e.target.value)}
                 required
                 placeholder="Film Title (e.g., Kerala Backwaters Wedding Teaser)"
-                className="rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
+                className="rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827]"
               />
               <input
                 type="url"
@@ -829,13 +829,13 @@ export function PhotographerPortfolioSection({
                 onChange={(e) => setVideoUrl(e.target.value)}
                 required
                 placeholder="YouTube, Vimeo, or Instagram Reel URL"
-                className="rounded-xl border border-[#E5DAC8] px-3.5 py-2 text-xs text-[#26201D]"
+                className="rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs text-[#111827]"
               />
               <div className="flex gap-2">
                 <select
                   value={videoCategory}
                   onChange={(e) => setVideoCategory(e.target.value)}
-                  className="flex-1 rounded-xl border border-[#E5DAC8] px-3 py-2 text-xs text-[#26201D]"
+                  className="flex-1 rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs text-[#111827]"
                 >
                   {portfolioCategories.map((c) => (
                     <option key={c} value={c}>
@@ -855,9 +855,9 @@ export function PhotographerPortfolioSection({
           </form>
 
           {videos.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#DED4C6] bg-white p-10 text-center">
+            <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-10 text-center">
               <Film className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-              <p className="text-sm font-medium text-[#26201D]">No wedding films added yet</p>
+              <p className="text-sm font-medium text-[#111827]">No wedding films added yet</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -867,14 +867,14 @@ export function PhotographerPortfolioSection({
                   <div
                     key={v.id}
                     className={`rounded-2xl border bg-white p-4 flex items-center justify-between gap-4 ${
-                      isVis ? "border-[#E5DAC8]" : "border-amber-300 opacity-85"
+                      isVis ? "border-[#E5E7EB]" : "border-amber-300 opacity-85"
                     }`}
                   >
                     <div className="min-w-0">
-                      <span className="inline-block rounded-full bg-[#FAF7F2] border border-[#E5DAC8] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#7C5C24]">
+                      <span className="inline-block rounded-full bg-[#FFFFFF] border border-[#E5E7EB] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#0F4C45]">
                         {v.platform} · {v.category} {!isVis ? "· Hidden" : ""}
                       </span>
-                      <h4 className="font-semibold text-sm text-[#26201D] mt-1">{v.title}</h4>
+                      <h4 className="font-semibold text-sm text-[#111827] mt-1">{v.title}</h4>
                       <a
                         href={v.videoUrl}
                         target="_blank"
@@ -893,7 +893,7 @@ export function PhotographerPortfolioSection({
                             isVis ? "Film hidden" : "Film visible publicly"
                           )
                         }
-                        className="p-2 rounded-lg border border-[#E5DAC8] text-[#5E544D]"
+                        className="p-2 rounded-lg border border-[#E5E7EB] text-[#4B5563]"
                         title={isVis ? "Hide" : "Publish"}
                       >
                         {isVis ? <Eye className="w-4 h-4 text-[#0F4C45]" /> : <EyeOff className="w-4 h-4 text-amber-700" />}
@@ -901,7 +901,7 @@ export function PhotographerPortfolioSection({
                       <button
                         type="button"
                         onClick={() => openVideoEditor(v)}
-                        className="p-2 rounded-lg border border-[#E5DAC8] text-[#26201D]"
+                        className="p-2 rounded-lg border border-[#E5E7EB] text-[#111827]"
                         title="Edit film"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -909,7 +909,7 @@ export function PhotographerPortfolioSection({
                       <button
                         type="button"
                         onClick={() => handleDelete(v.id, "video")}
-                        className="p-2 rounded-lg border border-[#E5DAC8] text-red-600 hover:bg-red-50"
+                        className="p-2 rounded-lg border border-[#E5E7EB] text-red-600 hover:bg-red-50"
                         title="Delete film"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -931,45 +931,45 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSavePhotoEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FDFBF7] border border-[#E5DAC8] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-[#26201D]">Edit Photo Details</h3>
+              <h3 className="font-serif text-lg font-semibold text-[#111827]">Edit Photo Details</h3>
               <button type="button" onClick={() => setEditingPhoto(null)}>
-                <X className="w-5 h-5 text-[#7A6B5F]" />
+                <X className="w-5 h-5 text-[#6B7280]" />
               </button>
             </div>
             <img
               src={editingPhoto.imageUrl}
               alt={editPhotoCaption}
-              className="w-full h-40 object-cover rounded-xl border border-[#E5DAC8]"
+              className="w-full h-40 object-cover rounded-xl border border-[#E5E7EB]"
             />
             <div>
-              <label className="block text-xs font-medium text-[#6C5E53] mb-1">Caption</label>
+              <label className="block text-xs font-medium text-[#4B5563] mb-1">Caption</label>
               <input
                 type="text"
                 value={editPhotoCaption}
                 onChange={(e) => setEditPhotoCaption(e.target.value)}
-                className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#6C5E53] mb-1">Description / Backstory</label>
+              <label className="block text-xs font-medium text-[#4B5563] mb-1">Description / Backstory</label>
               <textarea
                 rows={2}
                 value={editPhotoDesc}
                 onChange={(e) => setEditPhotoDesc(e.target.value)}
-                className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#6C5E53] mb-1">Category</label>
+                <label className="block text-xs font-medium text-[#4B5563] mb-1">Category</label>
                 <select
                   value={editPhotoCat}
                   onChange={(e) => setEditPhotoCat(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
                 >
                   {portfolioCategories.map((c) => (
                     <option key={c} value={c}>{c}</option>
@@ -977,11 +977,11 @@ export function PhotographerPortfolioSection({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#6C5E53] mb-1">Album</label>
+                <label className="block text-xs font-medium text-[#4B5563] mb-1">Album</label>
                 <select
                   value={editPhotoAlbumId}
                   onChange={(e) => setEditPhotoAlbumId(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
                 >
                   <option value="">None</option>
                   {albums.map((a) => (
@@ -990,7 +990,7 @@ export function PhotographerPortfolioSection({
                 </select>
               </div>
             </div>
-            <div className="flex flex-wrap gap-4 text-xs text-[#26201D]">
+            <div className="flex flex-wrap gap-4 text-xs text-[#111827]">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1009,7 +1009,7 @@ export function PhotographerPortfolioSection({
               </label>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditingPhoto(null)} className="px-4 py-2 text-xs text-[#7A6B5F]">
+              <button type="button" onClick={() => setEditingPhoto(null)} className="px-4 py-2 text-xs text-[#6B7280]">
                 Cancel
               </button>
               <button
@@ -1032,23 +1032,23 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSaveAlbumEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FDFBF7] border border-[#E5DAC8] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-[#26201D]">Edit Album</h3>
+              <h3 className="font-serif text-lg font-semibold text-[#111827]">Edit Album</h3>
               <button type="button" onClick={() => setEditingAlbum(null)}>
-                <X className="w-5 h-5 text-[#7A6B5F]" />
+                <X className="w-5 h-5 text-[#6B7280]" />
               </button>
             </div>
             {editAlbCoverUrl && (
               <img
                 src={editAlbCoverUrl}
                 alt={editAlbTitle}
-                className="w-full h-36 object-cover rounded-xl border border-[#E5DAC8]"
+                className="w-full h-36 object-cover rounded-xl border border-[#E5E7EB]"
               />
             )}
-            <label className="inline-flex items-center gap-2 rounded-xl border border-[#E5DAC8] bg-white px-3.5 py-2 text-xs font-medium text-[#26201D] cursor-pointer">
+            <label className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-medium text-[#111827] cursor-pointer">
               <Upload className="w-3.5 h-3.5 text-[#C8A96A]" />
               {uploadingAlbumCover ? "Uploading..." : "Change Album Cover Image"}
               <input
@@ -1067,7 +1067,7 @@ export function PhotographerPortfolioSection({
               value={editAlbTitle}
               onChange={(e) => setEditAlbTitle(e.target.value)}
               placeholder="Album Title"
-              className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
             />
             <div className="grid grid-cols-2 gap-3">
               <input
@@ -1075,12 +1075,12 @@ export function PhotographerPortfolioSection({
                 value={editAlbLocation}
                 onChange={(e) => setEditAlbLocation(e.target.value)}
                 placeholder="Location"
-                className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
               />
               <select
                 value={editAlbCategory}
                 onChange={(e) => setEditAlbCategory(e.target.value)}
-                className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
               >
                 {portfolioCategories.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -1092,9 +1092,9 @@ export function PhotographerPortfolioSection({
               value={editAlbDesc}
               onChange={(e) => setEditAlbDesc(e.target.value)}
               placeholder="Album story..."
-              className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
             />
-            <label className="flex items-center gap-2 text-xs text-[#26201D] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#111827] cursor-pointer">
               <input
                 type="checkbox"
                 checked={editAlbPublic}
@@ -1103,7 +1103,7 @@ export function PhotographerPortfolioSection({
               Visible on Public Profile
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditingAlbum(null)} className="px-4 py-2 text-xs text-[#7A6B5F]">
+              <button type="button" onClick={() => setEditingAlbum(null)} className="px-4 py-2 text-xs text-[#6B7280]">
                 Cancel
               </button>
               <button
@@ -1126,13 +1126,13 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSaveVideoEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FDFBF7] border border-[#E5DAC8] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-[#26201D]">Edit Wedding Film</h3>
+              <h3 className="font-serif text-lg font-semibold text-[#111827]">Edit Wedding Film</h3>
               <button type="button" onClick={() => setEditingVideo(null)}>
-                <X className="w-5 h-5 text-[#7A6B5F]" />
+                <X className="w-5 h-5 text-[#6B7280]" />
               </button>
             </div>
             <input
@@ -1140,25 +1140,25 @@ export function PhotographerPortfolioSection({
               required
               value={editVidTitle}
               onChange={(e) => setEditVidTitle(e.target.value)}
-              className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
             />
             <input
               type="url"
               required
               value={editVidUrl}
               onChange={(e) => setEditVidUrl(e.target.value)}
-              className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
             />
             <select
               value={editVidCat}
               onChange={(e) => setEditVidCat(e.target.value)}
-              className="w-full rounded-xl border border-[#E5DAC8] bg-white px-3 py-2 text-xs text-[#26201D]"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827]"
             >
               {portfolioCategories.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
-            <label className="flex items-center gap-2 text-xs text-[#26201D] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#111827] cursor-pointer">
               <input
                 type="checkbox"
                 checked={editVidPublic}
@@ -1167,7 +1167,7 @@ export function PhotographerPortfolioSection({
               Visible on Public Profile
             </label>
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setEditingVideo(null)} className="px-4 py-2 text-xs text-[#7A6B5F]">
+              <button type="button" onClick={() => setEditingVideo(null)} className="px-4 py-2 text-xs text-[#6B7280]">
                 Cancel
               </button>
               <button

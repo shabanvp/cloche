@@ -348,10 +348,10 @@ export function PhotographerVendorDashboard({
     profile?.ownerName || overview?.ownerName || portalMeta.defaultOwnerTitle;
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#FFFFFF] border-r border-[#E6DDD0]">
-      <div className="p-5 border-b border-[#F0EAE0]">
+    <div className="flex flex-col h-full bg-[#FFFFFF] border-r border-[#E5E7EB]">
+      <div className="p-5 border-b border-[#F3F4F6]">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#26201D] text-[#FAF7F2] overflow-hidden border border-[#E5DAC8] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#0F4C45] text-white overflow-hidden border border-[#C8A96A]/40 flex items-center justify-center shrink-0">
             {profile?.logoUrl || overview?.logoUrl ? (
               <img
                 src={profile?.logoUrl || overview?.logoUrl}
@@ -363,10 +363,10 @@ export function PhotographerVendorDashboard({
             )}
           </div>
           <div className="min-w-0">
-            <p className="font-serif font-semibold text-sm text-[#2B2523] truncate">
+            <p className="font-serif font-semibold text-sm text-[#111827] truncate">
               {businessTitle}
             </p>
-            <p className="text-[11px] text-[#7A6F67] truncate">
+            <p className="text-[11px] text-[#6B7280] truncate">
               {portalMeta.portalSubtitle}
             </p>
           </div>
@@ -390,18 +390,18 @@ export function PhotographerVendorDashboard({
               }}
               className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
                 active
-                  ? "bg-[#0F4C45] text-[#FAF7F2] shadow-sm"
-                  : "text-[#4A3F3A] hover:bg-[#FAF7F2]"
+                  ? "bg-[#0F4C45] text-[#FFFFFF] shadow-sm"
+                  : "text-[#374151] hover:bg-[#FFFFFF]"
               }`}
             >
               <span className="flex items-center gap-2.5">
-                <Icon className={`w-4 h-4 ${active ? "text-[#C8A96A]" : "text-[#7A6F67]"}`} />
+                <Icon className={`w-4 h-4 ${active ? "text-[#C8A96A]" : "text-[#6B7280]"}`} />
                 {item.label}
               </span>
               {item.badge !== undefined && (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    active ? "bg-[#C8A96A] text-white" : "bg-[#F0EAE0] text-[#2B2523]"
+                    active ? "bg-[#C8A96A] text-white" : "bg-[#F3F4F6] text-[#111827]"
                   }`}
                 >
                   {item.badge}
@@ -412,13 +412,13 @@ export function PhotographerVendorDashboard({
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#F0EAE0] space-y-2">
+      <div className="p-3 border-t border-[#F3F4F6] space-y-2">
         {storefrontHref && (
           <a
             href={storefrontHref}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded-xl border border-[#E6DDD0] bg-[#FAF7F2] px-3.5 py-2 text-xs font-medium text-[#2B2523] hover:border-[#C8A96A]"
+            className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#111827] hover:border-[#C8A96A]"
           >
             View Storefront
             <ArrowUpRight className="w-3.5 h-3.5 text-[#0F4C45]" />
@@ -442,8 +442,8 @@ export function PhotographerVendorDashboard({
     const canResumeWizard = String(authGate.onboardingStage || "").startsWith("wizard_step_");
 
     return (
-      <div className="min-h-screen bg-[#FAF7F2] text-[#2B2523] flex items-center justify-center p-4 sm:p-8">
-        <div className="max-w-lg w-full rounded-3xl border border-[#E6DDD0] bg-white p-7 sm:p-9 shadow-[0_12px_40px_rgba(15,76,69,0.08)] space-y-6">
+      <div className="min-h-screen bg-[#FFFFFF] text-[#111827] flex items-center justify-center p-4 sm:p-8">
+        <div className="max-w-lg w-full rounded-3xl border border-[#E5E7EB] bg-white p-7 sm:p-9 shadow-[0_12px_40px_rgba(15,76,69,0.08)] space-y-6">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#0F4C45]">
               CLOCHE · PARTNER PORTAL
@@ -467,21 +467,21 @@ export function PhotographerVendorDashboard({
                   ? "Partner Account Suspended"
                   : "Application Under Admin Review"}
             </h1>
-            <p className="text-sm text-[#5E544D] leading-relaxed">{authGate.message}</p>
+            <p className="text-sm text-[#4B5563] leading-relaxed">{authGate.message}</p>
           </div>
 
           {(authGate.businessName || authGate.categoryName) && (
-            <div className="rounded-2xl border border-[#E6DDD0] bg-[#FAF7F2] p-4 grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 grid grid-cols-2 gap-3 text-xs">
               {authGate.businessName && (
                 <div>
-                  <p className="text-[#7A6F67] uppercase tracking-wider text-[10px]">Business</p>
-                  <p className="font-semibold text-[#2B2523] mt-0.5">{authGate.businessName}</p>
+                  <p className="text-[#6B7280] uppercase tracking-wider text-[10px]">Business</p>
+                  <p className="font-semibold text-[#111827] mt-0.5">{authGate.businessName}</p>
                 </div>
               )}
               {authGate.categoryName && (
                 <div>
-                  <p className="text-[#7A6F67] uppercase tracking-wider text-[10px]">Category</p>
-                  <p className="font-semibold text-[#2B2523] mt-0.5">{authGate.categoryName}</p>
+                  <p className="text-[#6B7280] uppercase tracking-wider text-[10px]">Category</p>
+                  <p className="font-semibold text-[#111827] mt-0.5">{authGate.categoryName}</p>
                 </div>
               )}
             </div>
@@ -491,21 +491,21 @@ export function PhotographerVendorDashboard({
             {canResumeWizard && !isRejected && !isSuspended && (
               <a
                 href="/vendor/register"
-                className="inline-flex items-center justify-center rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
+                className="inline-flex items-center justify-center rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
               >
                 Continue Registration
               </a>
             )}
             <a
               href="/messages"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0C3D38]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
             >
               <MessageSquare className="w-3.5 h-3.5 text-[#C8A96A]" />
               View CLOCHE Messages
             </a>
             <a
               href="/"
-              className="inline-flex items-center justify-center rounded-xl border border-[#E6DDD0] bg-white px-4 py-2.5 text-xs font-semibold text-[#2B2523] hover:border-[#C8A96A]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#111827] hover:border-[#C8A96A]"
             >
               Back to Marketplace
             </a>
@@ -524,7 +524,7 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#2B2523] flex">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#111827] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         <SidebarContent />
@@ -538,7 +538,7 @@ export function PhotographerVendorDashboard({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#7A6F67]"
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#6B7280]"
             >
               <X className="w-5 h-5" />
             </button>
@@ -550,21 +550,21 @@ export function PhotographerVendorDashboard({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[#FAF7F2]/90 backdrop-blur border-b border-[#E6DDD0] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 bg-[#FFFFFF]/90 backdrop-blur border-b border-[#E5E7EB] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#E6DDD0] bg-white text-[#2B2523]"
+              className="lg:hidden p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#111827]"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-semibold text-[#7A6F67]">
+              <p className="text-[11px] uppercase tracking-wider font-semibold text-[#6B7280]">
                 {portalMeta.headerBadge}
               </p>
-              <h1 className="font-serif text-base sm:text-lg font-semibold text-[#2B2523]">
+              <h1 className="font-serif text-base sm:text-lg font-semibold text-[#111827]">
                 Welcome back, {ownerDisplayName}!
               </h1>
             </div>
