@@ -92,17 +92,17 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               Performance Insights
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">Analytics & Impressions</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">Analytics & Impressions</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             Track storefront engagement, customer reach & lead conversion for your {categoryConfig.name.toLowerCase()} business
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-gold/15 text-xs font-bold text-charcoal">
+        <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-gold/15 text-xs font-medium text-charcoal">
           <button className="bg-[#0F4C45] text-white px-3 py-1.5 rounded-lg shadow-xs">Live Analytics Overview</button>
         </div>
       </div>
@@ -110,7 +110,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
       {isLoading ? (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-3">
           <Loader2 className="w-8 h-8 text-[#0F4C45] animate-spin mx-auto" />
-          <p className="text-xs font-bold text-charcoal/60 uppercase tracking-wider">Calculating Real Storefront Analytics...</p>
+          <p className="text-xs font-medium text-charcoal/60 uppercase tracking-wider">Calculating Real Storefront Analytics...</p>
         </div>
       ) : (
         <>
@@ -120,8 +120,8 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
               <div key={item.label} className="bg-white p-5 rounded-2xl border border-gold/15 shadow-xs space-y-2">
                 <p className="text-xs text-charcoal/60 font-medium">{item.label}</p>
                 <div className="flex items-baseline justify-between">
-                  <h3 className="text-2xl font-bold text-charcoal font-serif">{item.value}</h3>
-                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
+                  <h3 className="text-2xl font-medium text-charcoal font-serif">{item.value}</h3>
+                  <span className="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-0.5">
                     <ArrowUpRight className="w-3.5 h-3.5" /> {item.change}
                   </span>
                 </div>
@@ -131,7 +131,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
 
           {/* Visual Chart Placeholder Card */}
           <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs space-y-4">
-            <h3 className="font-serif font-bold text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
+            <h3 className="font-serif font-medium text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
               <BarChart3 className="w-4 h-4 text-[#0F4C45]" /> Storefront Engagement & Lead Funnel
             </h3>
 
@@ -139,7 +139,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
               {[20, 35, 45, 60, 55, 70, 65, 80, 75, 90, 85, 100].map((height, idx) => (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
                   <div
-                    className="w-full bg-[#0F4C45] hover:bg-[#C8A96A] transition-all rounded-t-md"
+                    className="w-full bg-[#0F4C45] hover:bg-[#C49A45] transition-all rounded-t-md"
                     style={{ height: `${(height / 100) * 100}%` }}
                   />
                   <span className="text-[9px] text-charcoal/40 font-mono">M{idx + 1}</span>
@@ -151,10 +151,10 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
           {/* Jewellery Wishlist & Popularity Analytics Breakdown */}
           {(categoryConfig.id === "jewellery" || categoryConfig.slug?.includes("jewel") || categoryConfig.name?.toLowerCase().includes("jewel")) && (
             <div className="space-y-4">
-              <h3 className="font-serif font-bold text-lg text-charcoal">Wishlist & Popularity Analytics</h3>
+              <h3 className="font-serif font-medium text-lg text-charcoal">Wishlist & Popularity Analytics</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                 <div className="bg-white p-5 rounded-2xl border border-gold/15 shadow-xs space-y-3">
-                  <h4 className="font-serif font-bold text-sm text-[#0F4C45]">Most Viewed Pieces</h4>
+                  <h4 className="font-serif font-medium text-sm text-[#0F4C45]">Most Viewed Pieces</h4>
                   <ul className="space-y-2 text-charcoal/80 font-medium">
                     <li className="flex justify-between">
                       <span className="truncate">1. Kundan Bridal Choker Set</span>
@@ -172,7 +172,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-gold/15 shadow-xs space-y-3">
-                  <h4 className="font-serif font-bold text-sm text-amber-900">Most Wishlisted Items</h4>
+                  <h4 className="font-serif font-medium text-sm text-amber-900">Most Wishlisted Items</h4>
                   <ul className="space-y-2 text-charcoal/80 font-medium">
                     <li className="flex justify-between">
                       <span className="truncate">1. Polki Ruby Mathapatti</span>
@@ -190,7 +190,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
                 </div>
 
                 <div className="bg-white p-5 rounded-2xl border border-gold/15 shadow-xs space-y-3">
-                  <h4 className="font-serif font-bold text-sm text-emerald-900">Highest Booked Collections</h4>
+                  <h4 className="font-serif font-medium text-sm text-emerald-900">Highest Booked Collections</h4>
                   <ul className="space-y-2 text-charcoal/80 font-medium">
                     <li className="flex justify-between">
                       <span className="truncate">1. Royal Kundan Bridal Sets</span>

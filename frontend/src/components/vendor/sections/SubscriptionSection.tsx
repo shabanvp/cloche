@@ -81,11 +81,11 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-[#C8A96A] text-[11px] font-bold px-3 py-0.5 rounded-full flex items-center gap-1">
-              <Star className="w-3 h-3 fill-[#C8A96A]" /> Active Plan: {activePlanName}
+            <span className="bg-[#0F4C45] text-[#C49A45] text-[11px] font-medium px-3 py-0.5 rounded-full flex items-center gap-1">
+              <Star className="w-3 h-3 fill-[#C49A45]" /> Active Plan: {activePlanName}
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">Subscription & Membership</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">Subscription & Membership</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             Manage your listing plan, billing cycles & platform benefits for {categoryConfig.name}
           </p>
@@ -93,7 +93,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
 
         <button 
           onClick={() => showVendorToast("Subscription billing gateway is active. Choose a plan below to upgrade.", "info")}
-          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <CreditCard className="w-4 h-4 text-gold" /> Manage Billing
         </button>
@@ -111,15 +111,15 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
             }`}
           >
             {plan.popular && !plan.current && (
-              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#0F4C45] text-[#C8A96A] text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-xs">
+              <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#0F4C45] text-[#C49A45] text-[10px] font-medium uppercase tracking-widest px-3 py-1 rounded-full shadow-xs">
                 Recommended for {categoryConfig.name}
               </span>
             )}
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="font-serif font-bold text-lg text-charcoal">{plan.name}</h3>
-                <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                <h3 className="font-serif font-medium text-lg text-charcoal">{plan.name}</h3>
+                <span className={`text-[10px] font-medium px-2.5 py-0.5 rounded-full ${
                   plan.current ? "bg-[#0F4C45] text-white" : "bg-gray-100 text-charcoal/60"
                 }`}>
                   {plan.badge}
@@ -127,7 +127,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
               </div>
 
               <div className="flex items-baseline gap-1">
-                <span className="text-3xl font-bold font-serif text-[#0F4C45]">{plan.price}</span>
+                <span className="text-3xl font-medium font-serif text-[#0F4C45]">{plan.price}</span>
                 <span className="text-xs text-charcoal/50">{plan.billing}</span>
               </div>
 
@@ -137,7 +137,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
             </div>
 
             <div className="space-y-3 pt-3 border-t border-gold/15 flex-1">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-charcoal/70 block">
+              <span className="text-[11px] font-medium uppercase tracking-wider text-charcoal/70 block">
                 Included Benefits:
               </span>
               <ul className="space-y-2 text-xs text-charcoal/80">
@@ -153,7 +153,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
             <button
               disabled={plan.current}
               onClick={() => showVendorToast(`Selected ${plan.name}. Contact Cloche Partner Support to activate.`, "info")}
-              className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
+              className={`w-full py-2.5 rounded-xl font-medium text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 plan.current
                   ? "bg-gray-100 text-charcoal/50 cursor-not-allowed border border-gray-200"
                   : "bg-[#0F4C45] hover:bg-[#0B3B2D] text-white"

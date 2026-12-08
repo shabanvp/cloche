@@ -89,7 +89,7 @@ export default function VendorOnboardingWizard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center p-6">
+      <div className="min-h-screen bg-[#F8F5ED] flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-emerald border-t-transparent rounded-full animate-spin"></div>
           <p className="text-sm font-medium text-charcoal/70">Loading onboarding status...</p>
@@ -106,30 +106,30 @@ export default function VendorOnboardingWizard() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-charcoal py-10 px-6">
+    <div className="min-h-screen bg-[#F8F5ED] text-charcoal py-10 px-6">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Header */}
         <div className="bg-white rounded-3xl p-8 border border-gold/10 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold mb-1">
+            <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-gold mb-1">
               <Sparkles className="w-4 h-4" /> Vendor Onboarding Wizard
             </div>
             <h1 className="font-display text-2xl md:text-3xl text-charcoal">Complete Your Business Profile</h1>
             <p className="text-sm text-charcoal/60 mt-1">
-              Code: <span className="font-mono font-bold text-emerald">{vendorData?.vendorCode || "VND-2026-9841"}</span> | Category: <span className="font-semibold">{vendorData?.category || "Vendor"}</span>
+              Code: <span className="font-mono font-medium text-emerald">{vendorData?.vendorCode || "VND-2026-9841"}</span> | Category: <span className="font-medium">{vendorData?.category || "Vendor"}</span>
             </p>
           </div>
 
           <div className="w-full md:w-48 bg-white p-4 rounded-2xl border border-gold/10 text-center">
-            <span className="text-xs font-semibold text-charcoal/60 uppercase block mb-1">Completion</span>
+            <span className="text-xs font-medium text-charcoal/60 uppercase block mb-1">Completion</span>
             <div className="w-full bg-gold/20 h-2 rounded-full overflow-hidden mb-1">
               <div
                 className="bg-emerald h-full transition-all duration-500"
                 style={{ width: `${vendorData?.profileCompletionPercentage || (currentStep * 25)}%` }}
               ></div>
             </div>
-            <span className="text-lg font-bold text-emerald">{vendorData?.profileCompletionPercentage || (currentStep * 25)}%</span>
+            <span className="text-lg font-medium text-emerald">{vendorData?.profileCompletionPercentage || (currentStep * 25)}%</span>
           </div>
         </div>
 
@@ -155,7 +155,7 @@ export default function VendorOnboardingWizard() {
                   <Icon className={`w-5 h-5 ${isCurrent ? "text-white" : isDone ? "text-emerald" : "text-charcoal/40"}`} />
                   {isDone ? <CheckCircle2 className="w-4 h-4 text-emerald" /> : <Circle className="w-4 h-4 text-charcoal/20" />}
                 </div>
-                <span className="text-xs font-semibold block uppercase tracking-wider">Step 0{step.id}</span>
+                <span className="text-xs font-medium block uppercase tracking-wider">Step 0{step.id}</span>
                 <span className="text-sm font-medium block truncate">{step.name}</span>
               </div>
             );
@@ -169,7 +169,7 @@ export default function VendorOnboardingWizard() {
               <h2 className="font-display text-xl border-b border-gold/10 pb-3">Step 1: Primary Business Information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="text-xs font-semibold text-charcoal/70 uppercase block mb-1">Business Name</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase block mb-1">Business Name</label>
                   <input
                     type="text"
                     value={businessName}
@@ -180,7 +180,7 @@ export default function VendorOnboardingWizard() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-charcoal/70 uppercase block mb-1">Primary Operating City</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase block mb-1">Primary Operating City</label>
                   <input
                     type="text"
                     value={city}
@@ -191,7 +191,7 @@ export default function VendorOnboardingWizard() {
                 </div>
 
                 <div className="md:col-span-2">
-                  <label className="text-xs font-semibold text-charcoal/70 uppercase block mb-1">About / Business Description</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase block mb-1">About / Business Description</label>
                   <textarea
                     rows={4}
                     value={description}
@@ -209,7 +209,7 @@ export default function VendorOnboardingWizard() {
               <h2 className="font-display text-xl border-b border-gold/10 pb-3">Step 2: Services & Starting Pricing</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="text-xs font-semibold text-charcoal/70 uppercase block mb-1">Starting Price Package</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase block mb-1">Starting Price Package</label>
                   <input
                     type="text"
                     value={startingPrice}
@@ -220,7 +220,7 @@ export default function VendorOnboardingWizard() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-charcoal/70 uppercase block mb-1">Service Type</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase block mb-1">Service Type</label>
                   <select className="w-full bg-white border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald">
                     <option>On-Location & Studio</option>
                     <option>Studio Exclusive</option>
@@ -237,9 +237,9 @@ export default function VendorOnboardingWizard() {
               <p className="text-sm text-charcoal/70">
                 Upload your high-resolution portfolio images to show your best work to couples. You can add up to 20 gallery images in your profile settings anytime.
               </p>
-              <div className="border-2 border-dashed border-gold/30 bg-white p-8 rounded-2xl text-center space-y-3">
+              <div className="border border-dashed border-gold/30 bg-white p-8 rounded-2xl text-center space-y-3">
                 <Image className="w-10 h-10 text-emerald mx-auto" />
-                <p className="text-sm font-semibold">Drag & drop portfolio images or click to browse</p>
+                <p className="text-sm font-medium">Drag & drop portfolio images or click to browse</p>
                 <p className="text-xs text-charcoal/50">PNG, JPG or WEBP up to 10MB each</p>
               </div>
             </div>
@@ -261,7 +261,7 @@ export default function VendorOnboardingWizard() {
               <button
                 type="button"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-6 py-3 rounded-xl border border-gold/20 text-sm font-semibold hover:bg-white transition-colors"
+                className="px-6 py-3 rounded-xl border border-gold/20 text-sm font-medium hover:bg-white transition-colors"
               >
                 Back
               </button>
@@ -273,7 +273,7 @@ export default function VendorOnboardingWizard() {
               type="button"
               onClick={handleNextStep}
               disabled={saving}
-              className="bg-emerald text-white px-8 py-3 rounded-xl font-semibold text-sm hover:bg-emerald/90 transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="bg-emerald text-white px-8 py-3 rounded-xl font-medium text-sm hover:bg-emerald/90 transition-colors flex items-center gap-2 disabled:opacity-50"
             >
               {saving ? (
                 "Saving..."

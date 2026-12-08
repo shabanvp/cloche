@@ -167,11 +167,11 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               Category Pricing: {categoryConfig.name}
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">{categoryConfig.pricing.title}</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">{categoryConfig.pricing.title}</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             {categoryConfig.pricing.subtitle}
           </p>
@@ -179,7 +179,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Create {categoryConfig.pricing.itemTypeLabel}
         </button>
@@ -188,7 +188,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
       {/* Pricing Fields Badge Bar */}
       {categoryConfig.pricing.pricingFields && (
         <div className="bg-white rounded-2xl border border-gold/15 p-4 flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-serif font-bold text-[#0F4C45] mr-2">Configured Pricing Metrics:</span>
+          <span className="font-serif font-medium text-[#0F4C45] mr-2">Configured Pricing Metrics:</span>
           {categoryConfig.pricing.pricingFields.map(field => (
             <span key={field} className="bg-white border border-gold/20 text-charcoal/80 font-medium px-3 py-1 rounded-lg">
               ✓ {field}
@@ -201,7 +201,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
       {isLoading ? (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-3">
           <Loader2 className="w-8 h-8 text-[#0F4C45] animate-spin mx-auto" />
-          <p className="text-xs font-bold text-charcoal/60 uppercase tracking-wider">Loading Package Rates...</p>
+          <p className="text-xs font-medium text-charcoal/60 uppercase tracking-wider">Loading Package Rates...</p>
         </div>
       ) : pricingList.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -215,16 +215,16 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
               }`}
             >
               {pkg.badge && (
-                <span className="absolute top-4 right-4 bg-[#0F4C45] text-[#C8A96A] text-[10px] font-bold uppercase tracking-wider px-3 py-0.5 rounded-full shadow-xs">
+                <span className="absolute top-4 right-4 bg-[#0F4C45] text-[#C49A45] text-[10px] font-medium uppercase tracking-wider px-3 py-0.5 rounded-full shadow-xs">
                   {pkg.badge}
                 </span>
               )}
 
               <div className="space-y-3">
                 <div>
-                  <h3 className="font-serif font-bold text-lg text-charcoal pr-20">{pkg.name}</h3>
+                  <h3 className="font-serif font-medium text-lg text-charcoal pr-20">{pkg.name}</h3>
                   <div className="flex items-baseline gap-1 mt-1">
-                    <span className="text-2xl font-serif font-bold text-[#0F4C45]">{pkg.price}</span>
+                    <span className="text-2xl font-serif font-medium text-[#0F4C45]">{pkg.price}</span>
                     {pkg.unit && <span className="text-xs text-charcoal/50">{pkg.unit}</span>}
                   </div>
                 </div>
@@ -244,11 +244,11 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
               <div className="pt-3 border-t border-gold/15 flex items-center justify-between">
                 <button
                   onClick={() => handleDeletePackage(pkg.id)}
-                  className="text-xs font-bold text-red-600 hover:text-red-800 flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-medium text-red-600 hover:text-red-800 flex items-center gap-1 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
-                <button className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer">
+                <button className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-4 py-2 rounded-xl transition-all cursor-pointer">
                   Edit Package
                 </button>
               </div>
@@ -261,14 +261,14 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
             <PackageX className="w-8 h-8 text-[#0F4C45]" />
           </div>
           <div className="max-w-md mx-auto">
-            <h3 className="font-serif font-bold text-lg text-charcoal">No {categoryConfig.pricing.title} Configured</h3>
+            <h3 className="font-serif font-medium text-lg text-charcoal">No {categoryConfig.pricing.title} Configured</h3>
             <p className="text-xs text-charcoal/60 mt-1 leading-relaxed">
               {categoryConfig.pricing.emptyPrompt}
             </p>
           </div>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-gold" /> Create First {categoryConfig.pricing.itemTypeLabel}
           </button>
@@ -286,14 +286,14 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-charcoal/60 hover:bg-gray-100 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs font-medium text-charcoal/60 hover:bg-gray-100 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               form="create-pricing-package-form"
-              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               Create Package
             </button>
@@ -302,7 +302,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
       >
         <form id="create-pricing-package-form" onSubmit={handleCreatePackage} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">
               Package Name / Tier Title
             </label>
             <input
@@ -317,7 +317,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-charcoal/80 mb-1">
+              <label className="block text-xs font-medium text-charcoal/80 mb-1">
                 Price Amount (₹)
               </label>
               <input
@@ -331,7 +331,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-charcoal/80 mb-1">
+              <label className="block text-xs font-medium text-charcoal/80 mb-1">
                 Pricing Basis / Unit
               </label>
               <input
@@ -345,7 +345,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">
               Add Deliverables & Included Services
             </label>
             <div className="flex items-center gap-2">
@@ -359,7 +359,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
               <button
                 type="button"
                 onClick={handleAddFeature}
-                className="bg-[#0F4C45] text-white font-bold text-xs px-3.5 py-2 rounded-xl shrink-0 cursor-pointer"
+                className="bg-[#0F4C45] text-white font-medium text-xs px-3.5 py-2 rounded-xl shrink-0 cursor-pointer"
               >
                 Add
               </button>
@@ -372,7 +372,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
                   <button
                     type="button"
                     onClick={() => setNewPkgFeatures(newPkgFeatures.filter((_, i) => i !== idx))}
-                    className="text-red-500 font-bold hover:underline"
+                    className="text-red-500 font-medium hover:underline"
                   >
                     ✕
                   </button>

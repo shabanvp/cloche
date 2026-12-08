@@ -183,11 +183,11 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               Promotional Deals
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">Offers & Seasonal Coupons</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">Offers & Seasonal Coupons</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             Manage promotional discounts, promo codes & seasonal deals for couples
           </p>
@@ -195,7 +195,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Create New Offer
         </button>
@@ -205,7 +205,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
       {isLoading ? (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-3">
           <Loader2 className="w-8 h-8 text-[#0F4C45] animate-spin mx-auto" />
-          <p className="text-xs font-bold text-charcoal/60 uppercase tracking-wider">Loading Active Offers...</p>
+          <p className="text-xs font-medium text-charcoal/60 uppercase tracking-wider">Loading Active Offers...</p>
         </div>
       ) : offers.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -216,19 +216,19 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-xl bg-[#C8A96A]/15 text-[#0F4C45] flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-[#C49A45]/15 text-[#0F4C45] flex items-center justify-center font-medium">
                     <Tag className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-base text-charcoal">{offer.title}</h3>
-                    <span className="text-[10px] font-mono font-bold text-[#0F4C45] bg-[#0F4C45]/10 px-2 py-0.5 rounded">
+                    <h3 className="font-serif font-medium text-base text-charcoal">{offer.title}</h3>
+                    <span className="text-[10px] font-mono font-medium text-[#0F4C45] bg-[#0F4C45]/10 px-2 py-0.5 rounded">
                       Code: {offer.code}
                     </span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                  <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                     {offer.status}
                   </span>
                   <button
@@ -244,7 +244,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
               <p className="text-xs text-charcoal/70">{offer.description}</p>
 
               <div className="flex items-center justify-between pt-3 border-t border-gold/10 text-xs">
-                <span className="text-[#0F4C45] font-bold text-sm">{offer.discount}</span>
+                <span className="text-[#0F4C45] font-medium text-sm">{offer.discount}</span>
                 <span className="text-charcoal/50 text-[11px] flex items-center gap-1">
                   <Calendar className="w-3 h-3 text-gold" /> {offer.validity}
                 </span>
@@ -258,14 +258,14 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
             <TagIcon className="w-8 h-8 text-[#0F4C45]" />
           </div>
           <div className="max-w-md mx-auto">
-            <h3 className="font-serif font-bold text-lg text-charcoal">No Active Offers Yet</h3>
+            <h3 className="font-serif font-medium text-lg text-charcoal">No Active Offers Yet</h3>
             <p className="text-xs text-charcoal/60 mt-1 leading-relaxed">
               Create seasonal discounts, festive promo codes, or early bird offers to attract more couples to your business.
             </p>
           </div>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-gold" /> Create First Offer
           </button>
@@ -283,7 +283,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-charcoal/60 hover:bg-gray-100 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs font-medium text-charcoal/60 hover:bg-gray-100 cursor-pointer"
             >
               Cancel
             </button>
@@ -291,7 +291,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
               type="submit"
               form="create-offer-form"
               disabled={isSaving}
-              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
             >
               {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin text-gold" /> : "Save Offer"}
             </button>
@@ -300,7 +300,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
       >
         <form id="create-offer-form" onSubmit={handleCreateOffer} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">Offer Title</label>
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">Offer Title</label>
             <input
               type="text"
               placeholder="e.g. Early Bird Wedding Special"
@@ -312,7 +312,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-charcoal/80 mb-1">Promo Code</label>
+              <label className="block text-xs font-medium text-charcoal/80 mb-1">Promo Code</label>
               <input
                 type="text"
                 placeholder="WED2026"
@@ -322,7 +322,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-charcoal/80 mb-1">Discount Tag</label>
+              <label className="block text-xs font-medium text-charcoal/80 mb-1">Discount Tag</label>
               <input
                 type="text"
                 placeholder="15% OFF / Free Upgrade"
@@ -333,7 +333,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">Description</label>
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">Description</label>
             <textarea
               rows={3}
               placeholder="Details of the offer terms..."

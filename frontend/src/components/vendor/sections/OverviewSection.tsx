@@ -132,12 +132,12 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#C8A96A] text-[#0B3B2D] text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
+              <span className="bg-[#C49A45] text-[#0B3B2D] text-[10px] font-medium uppercase tracking-widest px-2.5 py-0.5 rounded-full">
                 {categoryConfig.name} Dashboard
               </span>
               <span className="text-xs text-white/70">• Active Storefront</span>
             </div>
-            <h2 className="text-2xl font-serif font-bold text-white">Welcome back, {vendorName || "Partner"}</h2>
+            <h2 className="text-2xl font-serif font-medium text-white">Welcome back, {vendorName || "Partner"}</h2>
             <p className="text-xs text-white/80 mt-1 max-w-xl">
               Track your enquiries, manage your storefront catalog, and review performance analytics below.
             </p>
@@ -145,7 +145,7 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
           <div className="flex items-center gap-3 shrink-0">
             <button 
               onClick={() => onNavigate("enquiries")}
-              className="bg-[#C8A96A] hover:bg-[#C8A96A] text-charcoal font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#C49A45] hover:bg-[#C49A45] text-charcoal font-medium text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
             >
               View Enquiries <ArrowUpRight className="w-4 h-4" />
             </button>
@@ -174,12 +174,12 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
                 <div className={`w-10 h-10 rounded-xl ${stat.bg} ${stat.color} flex items-center justify-center`}>
                   <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <span className="text-[11px] font-medium text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
                   {stat.change}
                 </span>
               </div>
               <p className="text-xs font-medium text-charcoal/60">{stat.title}</p>
-              <h3 className="text-2xl font-bold text-charcoal mt-1 group-hover:text-[#0F4C45] transition-colors">{stat.value}</h3>
+              <h3 className="text-2xl font-medium text-charcoal mt-1 group-hover:text-[#0F4C45] transition-colors">{stat.value}</h3>
             </div>
           );
         })}
@@ -189,14 +189,14 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs">
         <div className="flex items-center justify-between mb-5 border-b border-gold/10 pb-4">
           <div>
-            <h3 className="font-serif font-bold text-lg text-charcoal flex items-center gap-2">
+            <h3 className="font-serif font-medium text-lg text-charcoal flex items-center gap-2">
               <Inbox className="w-5 h-5 text-[#0F4C45]" /> Recent Customer Leads
             </h3>
             <p className="text-xs text-charcoal/60">Couples interested in your {categoryConfig.name.toLowerCase()} services</p>
           </div>
           <button 
             onClick={() => onNavigate("enquiries")}
-            className="text-xs font-bold text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer"
+            className="text-xs font-medium text-[#0F4C45] hover:underline flex items-center gap-1 cursor-pointer"
           >
             View All <ArrowUpRight className="w-3.5 h-3.5" />
           </button>
@@ -211,11 +211,11 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
                 className="p-4 rounded-xl bg-white/60 hover:bg-white border border-gold/10 hover:border-gold/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-full bg-[#0F4C45] text-white font-bold font-serif text-sm flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[#0F4C45] text-white font-medium font-serif text-sm flex items-center justify-center shrink-0">
                     {lead.name.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="text-sm font-bold text-charcoal">{lead.name}</h4>
+                    <h4 className="text-sm font-medium text-charcoal">{lead.name}</h4>
                     <p className="text-xs text-charcoal/70">{lead.details}</p>
                     <div className="flex items-center gap-3 mt-1.5 text-[11px] text-charcoal/50">
                       <span className="flex items-center gap-1"><Calendar className="w-3 h-3 text-[#0F4C45]" /> {lead.date}</span>
@@ -225,10 +225,10 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                  <span className="text-[11px] font-bold text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-full">
+                  <span className="text-[11px] font-medium text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-full">
                     {lead.status}
                   </span>
-                  <button className="text-xs font-bold text-white bg-[#0F4C45] hover:bg-[#0B3B2D] px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                  <button className="text-xs font-medium text-white bg-[#0F4C45] hover:bg-[#0B3B2D] px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                     Respond
                   </button>
                 </div>
@@ -237,7 +237,7 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
           ) : (
             <div className="p-8 text-center bg-white/40 border border-gold/10 rounded-xl space-y-2">
               <InboxIcon className="w-6 h-6 text-[#0F4C45]/60 mx-auto" />
-              <p className="text-xs font-bold text-charcoal">No Recent Customer Leads</p>
+              <p className="text-xs font-medium text-charcoal">No Recent Customer Leads</p>
               <p className="text-[11px] text-charcoal/60">New enquiries from wedding couples will appear here automatically.</p>
             </div>
           )}
@@ -249,13 +249,13 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
             <div className="w-12 h-12 rounded-2xl bg-[#0F4C45] text-white mx-auto mb-3 flex items-center justify-center shadow-md">
               <categoryConfig.icon className="w-6 h-6" />
             </div>
-            <h4 className="font-serif font-bold text-sm text-charcoal">Manage {categoryConfig.media.title}</h4>
+            <h4 className="font-serif font-medium text-sm text-charcoal">Manage {categoryConfig.media.title}</h4>
             <p className="text-xs text-charcoal/60 mt-1 mb-3">
               Keep your {categoryConfig.name.toLowerCase()} catalog updated to convert more incoming leads.
             </p>
             <button 
               onClick={() => onNavigate(categoryConfig.media.title.toLowerCase().replace(/[^a-z]/g, ""))}
-              className="w-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
+              className="w-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
             >
               Open {categoryConfig.media.title}
             </button>

@@ -16,7 +16,7 @@ import type { VendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
 
 export function VendorCategoryIcon({
   iconKey,
-  className = "w-5 h-5 text-[#C8A96A]",
+  className = "w-5 h-5 text-[#C49A45]",
 }: {
   iconKey: VendorPortalCategoryMeta["iconKey"];
   className?: string;
@@ -54,8 +54,8 @@ export function getPublicationToneClasses(
 ): { badge: string; dot: string } {
   if (tone === "published") {
     return {
-      badge: "bg-white text-[#0F4C45] border-[#C8A96A]",
-      dot: "bg-[#0F4C45]",
+      badge: "bg-white text-[#0F4C45] border-[#C49A45]/45",
+      dot: "bg-[#C49A45]",
     };
   }
   if (tone === "pending") {

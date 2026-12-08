@@ -36,7 +36,7 @@ export default function VendorSubscriptionPage() {
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
         </Link>
-        <h1 className="text-3xl font-serif font-bold text-charcoal">
+        <h1 className="text-3xl font-serif font-medium text-charcoal">
           Subscription & Membership
         </h1>
         <p className="text-sm text-charcoal/60">
@@ -50,12 +50,12 @@ export default function VendorSubscriptionPage() {
         <ShieldCheck className="absolute -right-6 -bottom-6 w-44 h-44 text-white/10 pointer-events-none" />
 
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-[#C8A96A] text-[11px] font-bold uppercase tracking-wider">
-            <Star className="w-3.5 h-3.5 fill-[#C8A96A]" />
+          <div className="inline-flex items-center gap-1.5 text-[#C49A45] text-[11px] font-medium uppercase tracking-wider">
+            <Star className="w-3.5 h-3.5 fill-[#C49A45]" />
             <span>ACTIVE MEMBERSHIP</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-white">
+          <h2 className="text-2xl sm:text-3xl font-serif font-medium text-white">
             Premium Partner Membership
           </h2>
 
@@ -64,7 +64,7 @@ export default function VendorSubscriptionPage() {
           </p>
 
           <div className="pt-2">
-            <button className="bg-[#C8A96A] hover:bg-[#C8A96A] text-[#0F4C45] font-bold text-xs px-6 py-3 rounded-full uppercase tracking-wider shadow-xs transition-transform active:scale-95 cursor-pointer">
+            <button className="bg-[#C49A45] hover:bg-[#C49A45] text-[#0F4C45] font-medium text-xs px-6 py-3 rounded-full uppercase tracking-wider shadow-xs transition-transform active:scale-95 cursor-pointer">
               UPGRADE MEMBERSHIP
             </button>
           </div>
@@ -74,11 +74,11 @@ export default function VendorSubscriptionPage() {
       {/* Section 2 – Standard Plan Card */}
       <div className="bg-white p-6 rounded-2xl border border-gold/15 shadow-xs space-y-4">
         <div>
-          <span className="bg-white text-charcoal/60 border border-gold/15 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full inline-block">
+          <span className="bg-white text-charcoal/60 border border-gold/15 text-[10px] font-medium uppercase tracking-wider px-3 py-1 rounded-full inline-block">
             STANDARD VENDOR
           </span>
-          <h3 className="text-xl font-serif font-bold text-charcoal mt-2">Standard Plan</h3>
-          <p className="text-3xl font-serif font-bold text-charcoal mt-1">Free</p>
+          <h3 className="text-xl font-serif font-medium text-charcoal mt-2">Standard Plan</h3>
+          <p className="text-3xl font-serif font-medium text-charcoal mt-1">Free</p>
         </div>
 
         <ul className="space-y-3 text-xs text-charcoal/80 pt-3 border-t border-gold/10">
@@ -98,14 +98,14 @@ export default function VendorSubscriptionPage() {
       </div>
 
       {/* Section 3 – Premium Partner Plan Card */}
-      <div className="bg-white p-6 rounded-2xl border-2 border-[#0F4C45] shadow-xs space-y-4 relative">
-        <span className="bg-[#0F4C45] text-white text-[10px] font-bold uppercase tracking-wider px-3.5 py-1 rounded-full absolute -top-3.5 right-6">
+      <div className="bg-white p-6 rounded-2xl border border-[#0F4C45] shadow-xs space-y-4 relative">
+        <span className="bg-[#0F4C45] text-white text-[10px] font-medium uppercase tracking-wider px-3.5 py-1 rounded-full absolute -top-3.5 right-6">
           CURRENT PLAN
         </span>
 
         <div>
-          <h3 className="text-xl font-serif font-bold text-charcoal">Premium Partner</h3>
-          <p className="text-3xl font-serif font-bold text-[#0F4C45] mt-1">
+          <h3 className="text-xl font-serif font-medium text-charcoal">Premium Partner</h3>
+          <p className="text-3xl font-serif font-medium text-[#0F4C45] mt-1">
             ₹12,499 <span className="text-xs font-sans font-normal text-charcoal/50">/ year</span>
           </p>
         </div>

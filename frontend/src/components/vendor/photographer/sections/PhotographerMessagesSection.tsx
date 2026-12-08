@@ -105,14 +105,14 @@ function ClientAvatar({
         src={src}
         alt={name}
         onError={() => setFailed(true)}
-        className={`${sizeClass} rounded-full object-cover border border-[#E5E7EB] shadow-xs shrink-0 bg-[#FFFFFF]`}
+        className={`${sizeClass} rounded-full object-cover border border-[#E6DFD1] shadow-xs shrink-0 bg-[#FFFFFF]`}
       />
     );
   }
 
   return (
     <div
-      className={`${sizeClass} rounded-full bg-[#0F4C45] text-[#FFFFFF] border border-[#C8A96A]/40 shadow-xs flex items-center justify-center font-bold tracking-wide shrink-0 ${textClass}`}
+      className={`${sizeClass} rounded-full bg-[#0F4C45] text-[#FFFFFF] border border-[#C49A45]/25 shadow-xs flex items-center justify-center font-medium tracking-wide shrink-0 ${textClass}`}
       aria-label={name}
     >
       {getInitials(name)}
@@ -389,7 +389,7 @@ export function PhotographerMessagesSection({
     return (
       <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {vendorShellLockStyles}
-        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border-2 border-[#C8A96A]/65 bg-white">
+        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border border-[#C49A45]/25 bg-white">
           <Loader2 className="w-6 h-6 animate-spin text-[#0F4C45]" />
         </div>
       </section>
@@ -401,52 +401,52 @@ export function PhotographerMessagesSection({
       {vendorShellLockStyles}
       <div className={`shrink-0 items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45] flex items-center gap-2">
+          <h2 className="font-serif text-2xl font-medium text-[#0F4C45] flex items-center gap-2">
             <span>Client Messages</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0F6F4] text-[#0F4C45]">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F8F5ED] text-[#0F4C45]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#0F4C45] animate-pulse" />
               Real-time
             </span>
           </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-[#7A807C] mt-0.5">
             Synchronized live with Cloche Message Center and customer inquiries
           </p>
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border-2 border-[#C8A96A]/65 bg-white overflow-hidden shadow-xs">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border border-[#C49A45]/25 bg-white overflow-hidden shadow-xs">
         {/* Left Thread List (WhatsApp Web / Mobile Conversation List) */}
         <div
-          className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E5E7EB] flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] ${
+          className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E6DFD1] flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] ${
             activeThread ? "hidden md:flex" : "flex flex-1 md:flex-none"
           }`}
         >
           {/* Search Header */}
           <div className="p-3 border-b border-[#F3F4F6] bg-[#FFFFFF]/60 shrink-0">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-[#7A807C] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search client conversations..."
-                className="w-full rounded-xl border border-[#E5E7EB] bg-white pl-8 pr-3 py-2 text-xs text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0F4C45]"
+                className="w-full rounded-xl border border-[#E6DFD1] bg-white pl-8 pr-3 py-2 text-xs text-[#1F2724] placeholder:text-[#7A807C] focus:outline-none focus:border-[#0F4C45]"
               />
             </div>
           </div>
 
           {/* Conversation Items */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#C8A96A]/25">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#C49A45]/25">
             {threads.length === 0 ? (
               <div className="p-10 text-center">
-                <MessageSquare className="w-7 h-7 mx-auto text-[#C8A96A] mb-2" />
-                <p className="text-sm font-medium text-[#111827]">No client conversations yet</p>
-                <p className="text-xs text-[#6B7280] mt-1">
+                <MessageSquare className="w-7 h-7 mx-auto text-[#C49A45] mb-2" />
+                <p className="text-sm font-medium text-[#1F2724]">No client conversations yet</p>
+                <p className="text-xs text-[#7A807C] mt-1">
                   When couples message you from your {categoryLabel} profile, conversations appear right here.
                 </p>
               </div>
             ) : filteredThreads.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#6B7280]">
+              <div className="p-8 text-center text-xs text-[#7A807C]">
                 No conversations match &ldquo;{searchQuery}&rdquo;.
               </div>
             ) : (
@@ -476,7 +476,7 @@ export function PhotographerMessagesSection({
                       />
                       {hasUnread && (
                         <span
-                          className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#C8A96A] border-2 border-white rounded-full shadow-xs"
+                          className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-[#C49A45] border border-white rounded-full shadow-xs"
                           aria-label="Unread"
                         />
                       )}
@@ -487,19 +487,19 @@ export function PhotographerMessagesSection({
                       <div className="flex items-center justify-between gap-1.5">
                         <span
                           className={`text-sm truncate flex items-center gap-1.5 ${
-                            hasUnread ? "font-bold text-[#111827]" : "font-semibold text-[#111827]"
+                            hasUnread ? "font-medium text-[#1F2724]" : "font-medium text-[#1F2724]"
                           }`}
                         >
                           <span className="truncate">{thread.customerName}</span>
                           {thread.isOfficial && (
-                            <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FFFFFF] shrink-0">
+                            <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-[#FFFFFF] shrink-0">
                               Official
                             </span>
                           )}
                         </span>
                         <span
                           className={`text-[10px] shrink-0 ${
-                            hasUnread ? "font-bold text-[#0F4C45]" : "text-[#6B7280]"
+                            hasUnread ? "font-medium text-[#0F4C45]" : "text-[#7A807C]"
                           }`}
                         >
                           {thread.lastMessageTime}
@@ -507,11 +507,11 @@ export function PhotographerMessagesSection({
                       </div>
 
                       <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <span className="inline-block px-1.5 py-0.5 rounded-sm bg-[#F0F6F4] text-[10px] font-semibold text-[#0F4C45] truncate">
+                        <span className="inline-block px-1.5 py-0.5 rounded-sm bg-[#F8F5ED] text-[10px] font-medium text-[#0F4C45] truncate">
                           {thread.eventType} {thread.eventDate ? `· ${thread.eventDate}` : ""}
                         </span>
                         {hasUnread && (
-                          <span className="rounded-full bg-[#C8A96A] px-1.5 py-0.2 text-[9px] font-bold text-white shrink-0">
+                          <span className="rounded-full bg-[#C49A45] px-1.5 py-0.2 text-[9px] font-medium text-white shrink-0">
                             {thread.unreadCount}
                           </span>
                         )}
@@ -519,7 +519,7 @@ export function PhotographerMessagesSection({
 
                       <p
                         className={`text-xs truncate mt-1 ${
-                          hasUnread ? "font-medium text-[#111827]" : "text-[#6B7280]"
+                          hasUnread ? "font-medium text-[#1F2724]" : "text-[#7A807C]"
                         }`}
                       >
                         {thread.lastMessageSnippet || "Start conversation"}
@@ -536,7 +536,7 @@ export function PhotographerMessagesSection({
         {activeThread ? (
           <div className="flex-1 flex flex-col min-h-0 min-w-0 overflow-hidden bg-[#FFFFFF]">
             {/* Header with Mobile Back Button & Customer Identity */}
-            <div className="px-4 sm:px-5 py-3.5 bg-[#FFFFFF] border-b border-[#E5E7EB] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 sm:px-5 py-3.5 bg-[#FFFFFF] border-b border-[#E6DFD1] flex items-center justify-between gap-3 shrink-0">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <button
                   type="button"
@@ -554,16 +554,16 @@ export function PhotographerMessagesSection({
                 />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="font-semibold text-sm text-[#111827] truncate">
+                    <h3 className="font-medium text-sm text-[#1F2724] truncate">
                       {activeThread.customerName}
                     </h3>
                     {activeThread.isOfficial && (
-                      <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFFFFF]">
+                      <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#FFFFFF]">
                         Official
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#6B7280] truncate">
+                  <p className="text-[11px] text-[#7A807C] truncate">
                     {activeThread.isOfficial
                       ? "Official CLOCHE Team Notification"
                       : `Verified Client • ${activeThread.eventType}${
@@ -574,7 +574,7 @@ export function PhotographerMessagesSection({
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <span className="hidden sm:inline-block rounded-full bg-white border border-[#E5E7EB] px-2.5 py-1 text-[11px] font-medium text-[#4B5563]">
+                <span className="hidden sm:inline-block rounded-full bg-white border border-[#E6DFD1] px-2.5 py-1 text-[11px] font-medium text-[#5A625E]">
                   {activeThread.eventType}
                 </span>
               </div>
@@ -588,21 +588,21 @@ export function PhotographerMessagesSection({
 
                   if (msg.isOfficial) {
                     return (
-                      <div key={msg.id} className="rounded-2xl border-2 border-[#C8A96A]/65 bg-gradient-to-br from-[#FFFFFF] to-white p-5 shadow-xs space-y-2.5">
+                      <div key={msg.id} className="rounded-2xl border border-[#C49A45]/25 bg-gradient-to-br from-[#FFFFFF] to-white p-5 shadow-xs space-y-2.5">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFFFFF]">
+                            <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-[#FFFFFF]">
                               CLOCHE · Official
                             </span>
                             {msg.officialTitle && (
-                              <span className="text-xs font-semibold text-[#0F4C45]">
+                              <span className="text-xs font-medium text-[#0F4C45]">
                                 {msg.officialTitle}
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] text-[#6B7280]">{msg.createdAt}</span>
+                          <span className="text-[11px] text-[#7A807C]">{msg.createdAt}</span>
                         </div>
-                        <p className="text-sm text-[#111827] whitespace-pre-wrap leading-relaxed">
+                        <p className="text-sm text-[#1F2724] whitespace-pre-wrap leading-relaxed">
                           {msg.text}
                         </p>
                       </div>
@@ -612,7 +612,7 @@ export function PhotographerMessagesSection({
                   if (isSystem) {
                     return (
                       <div key={msg.id} className="text-center my-2">
-                        <span className="inline-block rounded-full bg-[#F3F4F6] px-3.5 py-1 text-[11px] font-medium text-[#4B5563]">
+                        <span className="inline-block rounded-full bg-[#F8F5ED] px-3.5 py-1 text-[11px] font-medium text-[#5A625E]">
                           {msg.text}
                         </span>
                       </div>
@@ -638,11 +638,11 @@ export function PhotographerMessagesSection({
                           className={`rounded-2xl px-4 py-2.5 text-sm shadow-xs ${
                             isVendor
                               ? "bg-[#0F4C45] text-white rounded-br-xs"
-                              : "bg-white border border-[#E5E7EB] text-[#111827] rounded-bl-xs"
+                              : "bg-white border border-[#E6DFD1] text-[#1F2724] rounded-bl-xs"
                           }`}
                         >
                           {!isVendor && (
-                            <p className="text-[10px] font-bold text-[#0F4C45] mb-0.5">
+                            <p className="text-[10px] font-medium text-[#0F4C45] mb-0.5">
                               {activeThread.customerName}
                             </p>
                           )}
@@ -651,7 +651,7 @@ export function PhotographerMessagesSection({
                       </div>
 
                       <div
-                        className={`flex items-center gap-1 text-[10px] text-[#6B7280] mt-1 px-1 ${
+                        className={`flex items-center gap-1 text-[10px] text-[#7A807C] mt-1 px-1 ${
                           isVendor ? "justify-end" : "justify-start pl-8"
                         }`}
                       >
@@ -659,9 +659,9 @@ export function PhotographerMessagesSection({
                         {isVendor && (
                           <span title={msg.isRead ? "Read" : "Delivered"}>
                             {msg.isRead ? (
-                              <CheckCheck className="w-3 h-3 text-[#C8A96A]" />
+                              <CheckCheck className="w-3 h-3 text-[#C49A45]" />
                             ) : (
-                              <Check className="w-3 h-3 text-[#6B7280]" />
+                              <Check className="w-3 h-3 text-[#7A807C]" />
                             )}
                           </span>
                         )}
@@ -674,25 +674,25 @@ export function PhotographerMessagesSection({
 
               {/* Chat Input Bar */}
               {activeThread.isOfficial ? (
-                <div className="shrink-0 p-3.5 border-t border-[#E5E7EB] bg-[#FFFFFF] text-center text-xs text-[#4B5563]">
-                  Official notification channel from <span className="font-semibold text-[#0F4C45]">CLOCHE</span>. No reply is needed.
+                <div className="shrink-0 p-3.5 border-t border-[#E6DFD1] bg-[#FFFFFF] text-center text-xs text-[#5A625E]">
+                  Official notification channel from <span className="font-medium text-[#0F4C45]">CLOCHE</span>. No reply is needed.
                 </div>
               ) : (
                 <form
                   onSubmit={handleSendReply}
-                  className="shrink-0 p-3.5 border-t border-[#E5E7EB] bg-white flex items-center gap-2.5"
+                  className="shrink-0 p-3.5 border-t border-[#E6DFD1] bg-white flex items-center gap-2.5"
                 >
                   <input
                     type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder={`Reply to ${activeThread.customerName}...`}
-                    className="flex-1 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#111827] placeholder:text-[#6B7280] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors"
+                    className="flex-1 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#1F2724] placeholder:text-[#7A807C] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors"
                   />
                   <button
                     type="submit"
                     disabled={sending || !replyText.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D] disabled:opacity-50 transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] disabled:opacity-50 transition-colors shadow-xs"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>Send</span>

@@ -6,7 +6,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundaryFallback";
 
 export default function VendorLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-white font-sans">
+    <div className="min-h-screen bg-[#F8F5ED] font-sans">
       <ErrorBoundary
         title="Vendor Portal Issue"
         message="Something went wrong while loading this vendor section. Please refresh or try again."

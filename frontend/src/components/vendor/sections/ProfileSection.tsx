@@ -110,12 +110,12 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1 bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               <ShieldCheck className="w-3.5 h-3.5 text-gold" /> Verified Vendor Partner
             </span>
             <span className="text-xs text-charcoal/60">• Category: {categoryConfig.name}</span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">Business Profile & Details</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">Business Profile & Details</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             Manage your official business information, contact channels & operating hours
           </p>
@@ -124,7 +124,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="bg-[#0F4C45] hover:bg-[#0B3B2D] disabled:opacity-50 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] disabled:opacity-50 text-white font-medium text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           {isSaving ? (
             <>
@@ -143,7 +143,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
       </div>
 
       {isSaved && (
-        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-xs font-semibold flex items-center gap-2">
+        <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl text-xs font-medium flex items-center gap-2">
           <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" /> Profile details updated successfully!
         </div>
       )}
@@ -154,13 +154,13 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
         <div className="lg:col-span-2 space-y-6">
           {/* General Information */}
           <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs space-y-4">
-            <h3 className="font-serif font-bold text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
+            <h3 className="font-serif font-medium text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
               <Store className="w-4 h-4 text-[#0F4C45]" /> Basic Business Information
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Business Name</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Business Name</label>
                 <input
                   type="text"
                   value={formData.businessName}
@@ -170,17 +170,17 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Vendor Category</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Vendor Category</label>
                 <input
                   type="text"
                   disabled
                   value={formData.category}
-                  className="w-full bg-gray-100 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-charcoal/60 font-semibold"
+                  className="w-full bg-gray-100 border border-gray-200 rounded-xl px-3.5 py-2.5 text-xs text-charcoal/60 font-medium"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Tagline / Headline</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Tagline / Headline</label>
                 <input
                   type="text"
                   value={formData.tagline}
@@ -190,7 +190,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">About Business & Story</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">About Business & Story</label>
                 <textarea
                   rows={4}
                   value={formData.bio}
@@ -203,13 +203,13 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
 
           {/* Location & Contact Information */}
           <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs space-y-4">
-            <h3 className="font-serif font-bold text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
+            <h3 className="font-serif font-medium text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
               <MapPin className="w-4 h-4 text-[#0F4C45]" /> Contact Channels & Location
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Phone Number</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Phone Number</label>
                 <div className="relative">
                   <Phone className="w-4 h-4 text-charcoal/40 absolute left-3 top-3" />
                   <input
@@ -222,7 +222,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Official Email</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Official Email</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-charcoal/40 absolute left-3 top-3" />
                   <input
@@ -235,7 +235,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">City / Region</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">City / Region</label>
                 <input
                   type="text"
                   value={formData.city}
@@ -245,7 +245,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Years of Experience</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Years of Experience</label>
                 <input
                   type="text"
                   value={formData.experience}
@@ -255,7 +255,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Full Studio / Office Address</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Full Studio / Office Address</label>
                 <input
                   type="text"
                   value={formData.address}
@@ -271,13 +271,13 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
         <div className="space-y-6">
           {/* Operating Hours */}
           <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs space-y-4">
-            <h3 className="font-serif font-bold text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
-              <Clock className="w-4 h-4 text-[#C8A96A]" /> Working Hours
+            <h3 className="font-serif font-medium text-base text-charcoal flex items-center gap-2 border-b border-gold/10 pb-3">
+              <Clock className="w-4 h-4 text-[#C49A45]" /> Working Hours
             </h3>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Monday - Saturday</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Monday - Saturday</label>
                 <input
                   type="text"
                   value={formData.mondayToSaturday}
@@ -287,7 +287,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-charcoal/80 mb-1">Sunday & Holidays</label>
+                <label className="block text-xs font-medium text-charcoal/80 mb-1">Sunday & Holidays</label>
                 <input
                   type="text"
                   value={formData.sundayHours}
@@ -300,14 +300,14 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
 
           {/* Verification Badge & Trust Shield */}
           <div className="bg-white rounded-2xl border border-gold/25 p-5 text-center space-y-3">
-            <div className="w-12 h-12 rounded-full bg-[#0F4C45] text-[#C8A96A] mx-auto flex items-center justify-center shadow-md">
+            <div className="w-12 h-12 rounded-full bg-[#0F4C45] text-[#C49A45] mx-auto flex items-center justify-center shadow-md">
               <Award className="w-6 h-6" />
             </div>
-            <h4 className="font-serif font-bold text-base text-charcoal">Cloche Trust Badge Active</h4>
+            <h4 className="font-serif font-medium text-base text-charcoal">Cloche Trust Badge Active</h4>
             <p className="text-xs text-charcoal/60 leading-relaxed">
               Your profile features verified credentials, response time metrics, and authentic client reviews.
             </p>
-            <div className="pt-2 border-t border-gold/15 flex items-center justify-center gap-2 text-xs font-bold text-[#0F4C45]">
+            <div className="pt-2 border-t border-gold/15 flex items-center justify-center gap-2 text-xs font-medium text-[#0F4C45]">
               <CheckCircle className="w-4 h-4 text-emerald-600" /> Identity & GST Verified
             </div>
           </div>

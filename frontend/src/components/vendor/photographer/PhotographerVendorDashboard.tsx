@@ -348,10 +348,10 @@ export function PhotographerVendorDashboard({
     profile?.ownerName || overview?.ownerName || portalMeta.defaultOwnerTitle;
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#0F4C45] text-white border-r border-[#C8A96A]/35">
-      <div className="p-5 border-b border-[#C8A96A]/25">
+    <div className="flex flex-col h-full bg-[#0F4C45] text-white">
+      <div className="px-5 py-5 border-b border-white/10">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0B3B2D] text-[#C8A96A] overflow-hidden border border-[#C8A96A]/55 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#0B3B2D]/70 text-[#C49A45] overflow-hidden border border-[#C49A45]/35 flex items-center justify-center shrink-0">
             {profile?.logoUrl || overview?.logoUrl ? (
               <img
                 src={profile?.logoUrl || overview?.logoUrl}
@@ -359,21 +359,21 @@ export function PhotographerVendorDashboard({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-5 h-5 text-[#C8A96A]" />
+              <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-5 h-5 text-[#C49A45]" />
             )}
           </div>
           <div className="min-w-0">
-            <p className="font-serif font-semibold text-sm text-white truncate">
+            <p className="font-serif font-medium text-sm text-white truncate">
               {businessTitle}
             </p>
-            <p className="text-[11px] text-[#C8A96A] truncate">
+            <p className="text-[11px] font-normal text-[#C49A45]/95 truncate">
               {portalMeta.portalSubtitle}
             </p>
           </div>
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+      <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -388,20 +388,20 @@ export function PhotographerVendorDashboard({
                 setActiveTab(item.id);
                 setMobileMenuOpen(false);
               }}
-              className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
+              className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-150 ${
                 active
-                  ? "bg-[#C8A96A] text-[#0F4C45] font-semibold shadow-sm"
-                  : "text-white/90 hover:bg-white/10 hover:text-white"
+                  ? "bg-white/12 text-white font-medium shadow-[inset_3px_0_0_#C49A45]"
+                  : "text-white/80 font-normal hover:bg-white/8 hover:text-white"
               }`}
             >
-              <span className="flex items-center gap-2.5">
-                <Icon className={`w-4 h-4 ${active ? "text-[#0F4C45]" : "text-[#C8A96A]"}`} />
+              <span className="flex items-center gap-3">
+                <Icon className={`w-4 h-4 shrink-0 ${active ? "text-[#C49A45]" : "text-[#C49A45]/80"}`} strokeWidth={1.7} />
                 {item.label}
               </span>
               {item.badge !== undefined && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    active ? "bg-[#0F4C45] text-[#C8A96A]" : "bg-[#C8A96A]/20 text-[#C8A96A] border border-[#C8A96A]/45"
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                    active ? "bg-[#C49A45] text-[#0F4C45]" : "bg-[#C49A45]/20 text-[#F8F5ED] border border-[#C49A45]/35"
                   }`}
                 >
                   {item.badge}
@@ -412,24 +412,24 @@ export function PhotographerVendorDashboard({
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#C8A96A]/25 space-y-2">
+      <div className="p-3.5 border-t border-white/10 space-y-2">
         {storefrontHref && (
           <a
             href={storefrontHref}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded-xl border border-[#C8A96A]/45 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 transition-colors"
+            className="flex items-center justify-between rounded-xl bg-white/8 px-3.5 py-2.5 text-xs font-medium text-white/95 hover:bg-white/15 transition-colors"
           >
             View Storefront
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A96A]" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" />
           </a>
         )}
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-white/90 hover:bg-red-500/20 hover:text-white transition-colors"
+          className="w-full flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-normal text-white/80 hover:bg-white/8 hover:text-white transition-colors"
         >
-          <LogOut className="w-3.5 h-3.5 text-[#C8A96A]" />
+          <LogOut className="w-3.5 h-3.5 text-[#C49A45]" />
           Sign Out
         </button>
       </div>
@@ -442,17 +442,17 @@ export function PhotographerVendorDashboard({
     const canResumeWizard = String(authGate.onboardingStage || "").startsWith("wizard_step_");
 
     return (
-      <div className="min-h-screen bg-[#FFFFFF] text-[#111827] flex items-center justify-center p-4 sm:p-8">
-        <div className="max-w-lg w-full rounded-3xl border border-[#C8A96A]/50 border-t-2 border-t-[#C8A96A] bg-white p-7 sm:p-9 shadow-[0_12px_40px_rgba(15,76,69,0.08)] space-y-6">
+      <div className="min-h-screen bg-[#F8F5ED] text-[#1F2724] flex items-center justify-center p-4 sm:p-8">
+        <div className="max-w-lg w-full rounded-3xl border border-[#C49A45]/30 bg-white p-7 sm:p-9 shadow-[0_8px_32px_rgba(15,76,69,0.06)] space-y-6">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#0F4C45]">
+            <span className="text-[11px] uppercase tracking-[0.2em] font-medium text-[#0F4C45]">
               CLOCHE · PARTNER PORTAL
             </span>
             <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+              className={`rounded-full px-3 py-1 text-xs font-medium ${
                 isRejected || isSuspended
                   ? "bg-red-50 text-red-700 border border-red-200"
-                  : "bg-amber-50 text-amber-800 border border-amber-200"
+                  : "bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/40"
               }`}
             >
               {isRejected ? "Application Not Approved" : isSuspended ? "Account Suspended" : "Pending Approval"}
@@ -460,28 +460,28 @@ export function PhotographerVendorDashboard({
           </div>
 
           <div className="space-y-2">
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#0F4C45]">
+            <h1 className="font-serif text-2xl font-medium text-[#0F4C45]">
               {isRejected
                 ? "Application Not Approved"
                 : isSuspended
                   ? "Partner Account Suspended"
                   : "Application Under Admin Review"}
             </h1>
-            <p className="text-sm text-[#4B5563] leading-relaxed">{authGate.message}</p>
+            <p className="text-sm font-normal text-[#5A625E] leading-relaxed">{authGate.message}</p>
           </div>
 
           {(authGate.businessName || authGate.categoryName) && (
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-4 grid grid-cols-2 gap-3 text-xs">
+            <div className="rounded-2xl border border-[#C49A45]/25 bg-[#F8F5ED]/60 p-4 grid grid-cols-2 gap-3 text-xs">
               {authGate.businessName && (
                 <div>
-                  <p className="text-[#6B7280] uppercase tracking-wider text-[10px]">Business</p>
-                  <p className="font-semibold text-[#111827] mt-0.5">{authGate.businessName}</p>
+                  <p className="text-[#7A807C] uppercase tracking-wider text-[10px]">Business</p>
+                  <p className="font-medium text-[#1F2724] mt-0.5">{authGate.businessName}</p>
                 </div>
               )}
               {authGate.categoryName && (
                 <div>
-                  <p className="text-[#6B7280] uppercase tracking-wider text-[10px]">Category</p>
-                  <p className="font-semibold text-[#111827] mt-0.5">{authGate.categoryName}</p>
+                  <p className="text-[#7A807C] uppercase tracking-wider text-[10px]">Category</p>
+                  <p className="font-medium text-[#1F2724] mt-0.5">{authGate.categoryName}</p>
                 </div>
               )}
             </div>
@@ -491,28 +491,28 @@ export function PhotographerVendorDashboard({
             {canResumeWizard && !isRejected && !isSuspended && (
               <a
                 href="/vendor/register"
-                className="inline-flex items-center justify-center rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
+                className="inline-flex items-center justify-center rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] transition-colors"
               >
                 Continue Registration
               </a>
             )}
             <a
               href="/messages"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] transition-colors"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-[#C8A96A]" />
+              <MessageSquare className="w-3.5 h-3.5 text-[#C49A45]" />
               View CLOCHE Messages
             </a>
             <a
               href="/"
-              className="inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#111827] hover:border-[#C8A96A]"
+              className="inline-flex items-center justify-center rounded-xl border border-[#C49A45]/35 bg-white px-4 py-2.5 text-xs font-medium text-[#1F2724] hover:border-[#C49A45] transition-colors"
             >
               Back to Marketplace
             </a>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100 ml-auto"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-medium text-red-700 hover:bg-red-100 ml-auto"
             >
               <LogOut className="w-3.5 h-3.5" />
               Sign Out
@@ -524,7 +524,7 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#111827] flex">
+    <div className="min-h-screen bg-[#F8F5ED] text-[#1F2724] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">
         <SidebarContent />
@@ -534,11 +534,11 @@ export function PhotographerVendorDashboard({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileMenuOpen(false)} />
-          <div className="relative w-72 max-w-[85vw] h-full bg-white z-10">
+          <div className="relative w-72 max-w-[85vw] h-full bg-[#0F4C45] z-10">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#C8A96A] bg-[#0B3B2D]/70 hover:text-white z-20"
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#C49A45] bg-[#0B3B2D]/70 hover:text-white z-20"
             >
               <X className="w-5 h-5" />
             </button>
@@ -550,21 +550,21 @@ export function PhotographerVendorDashboard({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[#0F4C45] text-white border-b-2 border-[#C8A96A] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shadow-sm">
+        <header className="sticky top-0 z-30 bg-[#F8F5ED]/95 backdrop-blur-md border-b border-[#C49A45]/20 px-4 sm:px-8 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#C8A96A] bg-[#0B3B2D] text-[#C8A96A]"
+              className="lg:hidden p-2 rounded-xl border border-[#C49A45]/35 bg-white text-[#0F4C45] shadow-2xs"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-semibold text-[#C8A96A]">
+              <p className="text-[11px] uppercase tracking-[0.16em] font-medium text-[#C49A45]">
                 {portalMeta.headerBadge}
               </p>
-              <h1 className="font-serif text-base sm:text-lg font-semibold text-white">
+              <h1 className="font-serif text-lg sm:text-xl font-medium text-[#0F4C45]">
                 Welcome back, {ownerDisplayName}!
               </h1>
             </div>

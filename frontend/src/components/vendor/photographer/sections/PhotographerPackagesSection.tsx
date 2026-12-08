@@ -217,23 +217,23 @@ export function PhotographerPackagesSection({
     }
   };
 
-  const inputCls = "w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm text-[#111827]";
+  const inputCls = "w-full rounded-xl border border-[#E6DFD1] px-3.5 py-2 text-sm text-[#1F2724]";
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">
+          <h2 className="font-serif text-2xl font-medium text-[#0F4C45]">
             {catConfig.servicesAndPricing.packagesLabel}
           </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-[#7A807C] mt-0.5">
             {catConfig.servicesAndPricing.packagesHelpText || catConfig.servicesAndPricing.subtitle}
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D]"
         >
           <Plus className="w-4 h-4" />
           {catConfig.servicesAndPricing.isProductCatalog ? "Add Listing" : "Create Package"}
@@ -243,10 +243,10 @@ export function PhotographerPackagesSection({
       {(creating || editing) && (
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#C8A96A]/50 bg-white p-6 space-y-4 shadow-sm"
+          className="rounded-2xl border border-[#C49A45]/50 bg-white p-6 space-y-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
+            <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
               {editing
                 ? `Edit: ${editing.name}`
                 : `New ${catConfig.displayName} ${catConfig.servicesAndPricing.isProductCatalog ? "Item" : "Package"}`}
@@ -257,7 +257,7 @@ export function PhotographerPackagesSection({
                 setCreating(false);
                 setEditing(null);
               }}
-              className="text-xs text-[#6B7280]"
+              className="text-xs text-[#7A807C]"
             >
               Cancel
             </button>
@@ -265,7 +265,7 @@ export function PhotographerPackagesSection({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">
+              <label className="block text-xs font-medium text-[#5A625E] mb-1">
                 {catConfig.servicesAndPricing.isProductCatalog ? "Item / Suite Name *" : "Package Name *"}
               </label>
               <input
@@ -283,7 +283,7 @@ export function PhotographerPackagesSection({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">Price (₹)</label>
+              <label className="block text-xs font-medium text-[#5A625E] mb-1">Price (₹)</label>
               <input
                 type="number"
                 min={0}
@@ -296,7 +296,7 @@ export function PhotographerPackagesSection({
             </div>
 
             <div className="flex items-end pb-2">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111827] cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F2724] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={priceOnRequest}
@@ -316,7 +316,7 @@ export function PhotographerPackagesSection({
                   return (
                     <label
                       key={pf.id}
-                      className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]/60 px-3.5 py-2.5 text-xs font-medium text-[#111827] cursor-pointer"
+                      className="flex items-center justify-between rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/60 px-3.5 py-2.5 text-xs font-medium text-[#1F2724] cursor-pointer"
                     >
                       <span>{pf.label}</span>
                       <input
@@ -333,7 +333,7 @@ export function PhotographerPackagesSection({
                 if (pf.type === "select") {
                   return (
                     <div key={pf.id}>
-                      <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                      <label className="block text-xs font-medium text-[#5A625E] mb-1">
                         {pf.label}
                       </label>
                       <select
@@ -355,7 +355,7 @@ export function PhotographerPackagesSection({
                 }
                 return (
                   <div key={pf.id}>
-                    <label className="block text-xs font-medium text-[#4B5563] mb-1">
+                    <label className="block text-xs font-medium text-[#5A625E] mb-1">
                       {pf.label}
                     </label>
                     <input
@@ -375,7 +375,7 @@ export function PhotographerPackagesSection({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">Package Description</label>
+              <label className="block text-xs font-medium text-[#5A625E] mb-1">Package Description</label>
               <textarea
                 rows={4}
                 value={description}
@@ -384,7 +384,7 @@ export function PhotographerPackagesSection({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#4B5563] mb-1">
+              <label className="block text-xs font-medium text-[#5A625E] mb-1">
                 Services Included (one per line)
               </label>
               <textarea
@@ -398,7 +398,7 @@ export function PhotographerPackagesSection({
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#111827]">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#1F2724]">
                 {uploadingImg ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
@@ -421,16 +421,16 @@ export function PhotographerPackagesSection({
             </div>
 
             <div className="flex items-center gap-5">
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111827]">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F2724]">
                 <input
                   type="checkbox"
                   checked={isPopular}
                   onChange={(e) => setIsPopular(e.target.checked)}
-                  className="accent-[#C8A96A]"
+                  className="accent-[#C49A45]"
                 />
                 Featured Package
               </label>
-              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111827]">
+              <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F2724]">
                 <input
                   type="checkbox"
                   checked={isActive}
@@ -446,7 +446,7 @@ export function PhotographerPackagesSection({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D]"
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {editing ? "Update Package" : "Save Package"}
@@ -465,7 +465,7 @@ export function PhotographerPackagesSection({
               className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
                 collectionSideFilter === side
                   ? "bg-[#0F4C45] text-white border-[#0F4C45]"
-                  : "bg-white text-[#4B5563] border-[#E5E7EB] hover:border-[#C8A96A]"
+                  : "bg-white text-[#5A625E] border-[#E6DFD1] hover:border-[#C49A45]"
               }`}
             >
               {side}
@@ -475,9 +475,9 @@ export function PhotographerPackagesSection({
       )}
 
       {visiblePackages.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-10 text-center">
-          <Package className="w-8 h-8 mx-auto text-[#C8A96A] mb-2" />
-          <p className="text-sm font-medium text-[#111827]">
+        <div className="rounded-2xl border border-dashed border-[#E6DFD1] bg-white p-10 text-center">
+          <Package className="w-8 h-8 mx-auto text-[#C49A45] mb-2" />
+          <p className="text-sm font-medium text-[#1F2724]">
             No {catConfig.displayName.toLowerCase()}{" "}
             {catConfig.servicesAndPricing.isProductCatalog ? "listings" : "packages"} created yet
           </p>
@@ -488,31 +488,31 @@ export function PhotographerPackagesSection({
             <div
               key={pkg.id}
               className={`rounded-2xl border bg-white p-6 flex flex-col justify-between gap-4 ${
-                pkg.isPopular ? "border-[#C8A96A] shadow-[0_8px_24px_rgba(200,169,106,0.12)]" : "border-[#E5E7EB]"
+                pkg.isPopular ? "border-[#C49A45] shadow-[0_8px_24px_rgba(200,169,106,0.12)]" : "border-[#E6DFD1]"
               } ${!pkg.isActive ? "opacity-65" : ""}`}
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-serif text-xl font-semibold text-[#0F4C45]">{pkg.name}</h3>
+                      <h3 className="font-serif text-xl font-medium text-[#0F4C45]">{pkg.name}</h3>
                       {pkg.details?.collectionSide && (
-                        <span className="inline-flex items-center rounded-full bg-[#FFFFFF] border border-[#C8A96A]/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#0F4C45]">
+                        <span className="inline-flex items-center rounded-full bg-[#FFFFFF] border border-[#C49A45]/50 px-2.5 py-0.5 text-[10px] font-medium text-[#0F4C45]">
                           {String(pkg.details.collectionSide)}
                         </span>
                       )}
                       {pkg.isPopular && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C8A96A]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#0F4C45]">
-                          <Star className="w-2.5 h-2.5 fill-[#C8A96A]" /> Featured
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#C49A45]/20 px-2.5 py-0.5 text-[10px] font-medium text-[#0F4C45]">
+                          <Star className="w-2.5 h-2.5 fill-[#C49A45]" /> Featured
                         </span>
                       )}
                       {!pkg.isActive && (
-                        <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-600">
+                        <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-600">
                           Inactive
                         </span>
                       )}
                     </div>
-                    <p className="font-serif text-2xl font-semibold text-[#0F4C45] mt-1">
+                    <p className="font-serif text-2xl font-medium text-[#0F4C45] mt-1">
                       {pkg.priceOnRequest ? "Price on Request" : formatInr(pkg.price)}
                     </p>
                   </div>
@@ -520,14 +520,14 @@ export function PhotographerPackagesSection({
                     <img
                       src={pkg.imageUrl}
                       alt={pkg.name}
-                      className="w-16 h-16 rounded-xl object-cover border border-[#E5E7EB] shrink-0"
+                      className="w-16 h-16 rounded-xl object-cover border border-[#E6DFD1] shrink-0"
                     />
                   )}
                 </div>
 
-                {pkg.description && <p className="text-xs text-[#4B5563]">{pkg.description}</p>}
+                {pkg.description && <p className="text-xs text-[#5A625E]">{pkg.description}</p>}
 
-                <div className="flex flex-wrap gap-2 text-[11px] text-[#4B5563]">
+                <div className="flex flex-wrap gap-2 text-[11px] text-[#5A625E]">
                   {pkg.photographersCount != null && (
                     <span className="rounded-lg bg-[#FFFFFF] px-2.5 py-1 border border-[#F3F4F6]">
                       {pkg.photographersCount} Photographers
@@ -553,7 +553,7 @@ export function PhotographerPackagesSection({
                 {pkg.features.length > 0 && (
                   <ul className="space-y-1.5 pt-1">
                     {pkg.features.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2 text-xs text-[#111827]">
+                      <li key={i} className="flex items-start gap-2 text-xs text-[#1F2724]">
                         <Check className="w-3.5 h-3.5 text-[#0F4C45] shrink-0 mt-0.5" />
                         <span>{feat}</span>
                       </li>
@@ -583,14 +583,14 @@ export function PhotographerPackagesSection({
                   <button
                     type="button"
                     onClick={() => openEdit(pkg)}
-                    className="p-1.5 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:text-[#111827]"
+                    className="p-1.5 rounded-lg border border-[#E6DFD1] text-[#5A625E] hover:text-[#1F2724]"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDelete(pkg.id)}
-                    className="p-1.5 rounded-lg border border-[#E5E7EB] text-red-600 hover:bg-red-50"
+                    className="p-1.5 rounded-lg border border-[#E6DFD1] text-red-600 hover:bg-red-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>

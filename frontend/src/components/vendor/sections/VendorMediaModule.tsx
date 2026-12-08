@@ -152,11 +152,11 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               Category Module: {categoryConfig.name}
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">{categoryConfig.media.title}</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">{categoryConfig.media.title}</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             {categoryConfig.media.subtitle}
           </p>
@@ -164,7 +164,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Add New {categoryConfig.media.itemTypeLabel}
         </button>
@@ -177,7 +177,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
             <button
               key={tag}
               onClick={() => setSelectedTag(tag)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                 selectedTag === tag
                   ? "bg-[#0F4C45] text-white shadow-xs"
                   : "bg-white text-charcoal/70 border border-gold/15 hover:border-gold/30 hover:bg-white"
@@ -193,7 +193,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
       {isLoading ? (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-3">
           <Loader2 className="w-8 h-8 text-[#0F4C45] animate-spin mx-auto" />
-          <p className="text-xs font-bold text-charcoal/60 uppercase tracking-wider">Loading Portfolio Items...</p>
+          <p className="text-xs font-medium text-charcoal/60 uppercase tracking-wider">Loading Portfolio Items...</p>
         </div>
       ) : filteredMedia.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -209,7 +209,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
                   alt={item.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
                 />
-                <span className="absolute top-3 left-3 bg-[#0F4C45]/90 backdrop-blur-md text-white text-[10px] font-bold px-2.5 py-1 rounded-full shadow-xs">
+                <span className="absolute top-3 left-3 bg-[#0F4C45]/90 backdrop-blur-md text-white text-[10px] font-medium px-2.5 py-1 rounded-full shadow-xs">
                   {item.category}
                 </span>
 
@@ -225,12 +225,12 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
               {/* Card Body */}
               <div className="p-5 space-y-2.5 flex-1 flex flex-col justify-between">
                 <div>
-                  <h3 className="font-serif font-bold text-base text-charcoal group-hover:text-[#0F4C45] transition-colors">
+                  <h3 className="font-serif font-medium text-base text-charcoal group-hover:text-[#0F4C45] transition-colors">
                     {item.title}
                   </h3>
 
                   {item.capacity && (
-                    <p className="text-xs font-bold text-[#0F4C45] flex items-center gap-1 mt-1">
+                    <p className="text-xs font-medium text-[#0F4C45] flex items-center gap-1 mt-1">
                       <Users className="w-3.5 h-3.5 text-gold" /> Capacity: {item.capacity}
                     </p>
                   )}
@@ -241,10 +241,10 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
                 </div>
 
                 <div className="pt-3 border-t border-gold/10 flex items-center justify-between text-xs">
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+                  <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                     Visible on Store
                   </span>
-                  <button className="text-xs font-bold text-[#0F4C45] hover:underline cursor-pointer">
+                  <button className="text-xs font-medium text-[#0F4C45] hover:underline cursor-pointer">
                     Edit Details
                   </button>
                 </div>
@@ -259,14 +259,14 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
             <FolderPlus className="w-8 h-8 text-[#0F4C45]" />
           </div>
           <div className="max-w-md mx-auto">
-            <h3 className="font-serif font-bold text-lg text-charcoal">No {categoryConfig.media.title} Items Yet</h3>
+            <h3 className="font-serif font-medium text-lg text-charcoal">No {categoryConfig.media.title} Items Yet</h3>
             <p className="text-xs text-charcoal/60 mt-1 leading-relaxed">
               {categoryConfig.media.emptyPrompt}
             </p>
           </div>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-gold" /> Add First {categoryConfig.media.itemTypeLabel}
           </button>
@@ -284,14 +284,14 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="px-4 py-2.5 rounded-xl text-xs font-bold text-charcoal/60 hover:bg-gray-100 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs font-medium text-charcoal/60 hover:bg-gray-100 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               form="add-media-item-form"
-              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               Save Entry
             </button>
@@ -300,7 +300,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
       >
         <form id="add-media-item-form" onSubmit={handleAddItem} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">
               Title / Name
             </label>
             <input
@@ -314,7 +314,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">
               Category Tag
             </label>
             <select
@@ -338,7 +338,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
           />
 
           <div>
-            <label className="block text-xs font-bold text-charcoal/80 mb-1">
+            <label className="block text-xs font-medium text-charcoal/80 mb-1">
               Description & Key Specifications
             </label>
             <textarea

@@ -127,11 +127,11 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               Customer Leads & Inbox
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">Enquiries ({leads.length})</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">Enquiries ({leads.length})</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             View & respond to interested wedding couples looking for {categoryConfig.name.toLowerCase()}
           </p>
@@ -145,7 +145,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
           {isLoading ? (
             <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-3">
               <Loader2 className="w-8 h-8 text-[#0F4C45] animate-spin mx-auto" />
-              <p className="text-xs font-bold text-charcoal/60 uppercase tracking-wider">Loading Customer Enquiries...</p>
+              <p className="text-xs font-medium text-charcoal/60 uppercase tracking-wider">Loading Customer Enquiries...</p>
             </div>
           ) : leads.length > 0 ? (
             leads.map((lead) => (
@@ -160,18 +160,18 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
             >
               <div className="flex items-start justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-full bg-[#0F4C45] text-white font-serif font-bold text-sm flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-full bg-[#0F4C45] text-white font-serif font-medium text-sm flex items-center justify-center shrink-0">
                     {lead.coupleNames.charAt(0)}
                   </div>
                   <div>
-                    <h4 className="text-sm font-serif font-bold text-charcoal">{lead.coupleNames}</h4>
+                    <h4 className="text-sm font-serif font-medium text-charcoal">{lead.coupleNames}</h4>
                     <p className="text-[11px] text-charcoal/50 flex items-center gap-1">
                       <Clock className="w-3 h-3 text-gold" /> {lead.receivedTime}
                     </p>
                   </div>
                 </div>
 
-                <span className="text-[10px] font-bold text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-full shrink-0">
+                <span className="text-[10px] font-medium text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-full shrink-0">
                   {lead.status}
                 </span>
               </div>
@@ -181,13 +181,13 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
               </p>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-charcoal/60 pt-2 border-t border-gold/10">
-                <span className="flex items-center gap-1 font-semibold text-charcoal/80">
+                <span className="flex items-center gap-1 font-medium text-charcoal/80">
                   <Calendar className="w-3.5 h-3.5 text-[#0F4C45]" /> {lead.eventDate}
                 </span>
                 <span className="flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-[#0F4C45]" /> {lead.location}
                 </span>
-                <span className="font-bold text-[#0F4C45]">{lead.budget}</span>
+                <span className="font-medium text-[#0F4C45]">{lead.budget}</span>
               </div>
             </div>
           ))
@@ -197,7 +197,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
                 <InboxIcon className="w-8 h-8 text-[#0F4C45]" />
               </div>
               <div className="max-w-md mx-auto">
-                <h3 className="font-serif font-bold text-lg text-charcoal">No Enquiries Received Yet</h3>
+                <h3 className="font-serif font-medium text-lg text-charcoal">No Enquiries Received Yet</h3>
                 <p className="text-xs text-charcoal/60 mt-1 leading-relaxed">
                   When couples browse your profile and submit messages or quote requests on Cloche, they will appear here directly in your inbox.
                 </p>
@@ -211,15 +211,15 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
           <div className="lg:col-span-2 bg-white rounded-2xl border border-[#0F4C45]/30 p-6 shadow-md space-y-5 animate-in fade-in duration-200 sticky top-24">
             <div className="flex items-center justify-between border-b border-gold/15 pb-4">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#C8A96A] bg-[#0F4C45] px-2.5 py-0.5 rounded-full">
+                <span className="text-[10px] font-medium uppercase tracking-widest text-[#C49A45] bg-[#0F4C45] px-2.5 py-0.5 rounded-full">
                   Lead Details & Proposal
                 </span>
-                <h3 className="text-xl font-serif font-bold text-charcoal mt-1">{selectedLead.coupleNames}</h3>
+                <h3 className="text-xl font-serif font-medium text-charcoal mt-1">{selectedLead.coupleNames}</h3>
               </div>
 
               <button
                 onClick={() => setSelectedLead(null)}
-                className="text-xs font-bold text-charcoal/50 hover:text-charcoal cursor-pointer"
+                className="text-xs font-medium text-charcoal/50 hover:text-charcoal cursor-pointer"
               >
                 Close Drawer
               </button>
@@ -229,39 +229,39 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-white p-4 rounded-xl border border-gold/15 text-xs">
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Event Date</span>
-                <span className="font-bold text-charcoal flex items-center gap-1 mt-0.5">
+                <span className="font-medium text-charcoal flex items-center gap-1 mt-0.5">
                   <Calendar className="w-3.5 h-3.5 text-[#0F4C45]" /> {selectedLead.eventDate}
                 </span>
               </div>
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Event Type</span>
-                <span className="font-bold text-charcoal mt-0.5 block">{selectedLead.eventType}</span>
+                <span className="font-medium text-charcoal mt-0.5 block">{selectedLead.eventType}</span>
               </div>
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Expected Guests</span>
-                <span className="font-bold text-charcoal mt-0.5 block">{selectedLead.guestCount}</span>
+                <span className="font-medium text-charcoal mt-0.5 block">{selectedLead.guestCount}</span>
               </div>
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Destination</span>
-                <span className="font-bold text-charcoal flex items-center gap-1 mt-0.5">
+                <span className="font-medium text-charcoal flex items-center gap-1 mt-0.5">
                   <MapPin className="w-3.5 h-3.5 text-[#0F4C45]" /> {selectedLead.location}
                 </span>
               </div>
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Phone</span>
-                <span className="font-bold text-charcoal flex items-center gap-1 mt-0.5">
+                <span className="font-medium text-charcoal flex items-center gap-1 mt-0.5">
                   <Phone className="w-3.5 h-3.5 text-[#0F4C45]" /> {selectedLead.phone}
                 </span>
               </div>
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Estimated Budget</span>
-                <span className="font-bold text-[#0F4C45] mt-0.5 block">{selectedLead.budget}</span>
+                <span className="font-medium text-[#0F4C45] mt-0.5 block">{selectedLead.budget}</span>
               </div>
             </div>
 
             {/* Client Message */}
             <div className="space-y-1.5">
-              <h4 className="text-xs font-bold text-charcoal/80">Message from Couple:</h4>
+              <h4 className="text-xs font-medium text-charcoal/80">Message from Couple:</h4>
               <p className="text-xs text-charcoal bg-amber-50/50 p-4 rounded-xl border border-amber-100 leading-relaxed italic">
                 "{selectedLead.message}"
               </p>
@@ -269,13 +269,13 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
 
             {/* Respond & Send Quotation Form */}
             <form onSubmit={handleSendQuote} className="space-y-4 pt-3 border-t border-gold/15">
-              <h4 className="text-xs font-bold text-charcoal flex items-center gap-2">
+              <h4 className="text-xs font-medium text-charcoal flex items-center gap-2">
                 <Send className="w-4 h-4 text-[#0F4C45]" /> Send Official Response & Quote
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-charcoal/70 mb-1">Quotation Amount (₹)</label>
+                  <label className="block text-[11px] font-medium text-charcoal/70 mb-1">Quotation Amount (₹)</label>
                   <div className="relative">
                     <input
                       type="number"
@@ -289,7 +289,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-charcoal/70 mb-1">Attach Package</label>
+                  <label className="block text-[11px] font-medium text-charcoal/70 mb-1">Attach Package</label>
                   <select className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]">
                     <option>Standard {categoryConfig.name} Package</option>
                     <option>Premium Signature Package</option>
@@ -299,7 +299,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-charcoal/70 mb-1">Response Message / Terms</label>
+                <label className="block text-[11px] font-medium text-charcoal/70 mb-1">Response Message / Terms</label>
                 <textarea
                   rows={3}
                   placeholder="Write your response message, payment terms, or availability confirmation..."
@@ -311,7 +311,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
 
               <button
                 type="submit"
-                className="w-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs py-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs py-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4 text-gold" /> Send Quotation to Couple
               </button>

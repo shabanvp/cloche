@@ -206,13 +206,13 @@ function VendorOffersContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white p-4 sm:p-8 space-y-8 font-sans pb-28">
+    <div className="min-h-screen bg-[#F8F5ED] p-4 sm:p-8 space-y-8 font-sans pb-28">
       
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed top-6 right-6 z-[150] bg-[#0F4C45] text-white px-5 py-3 rounded-2xl shadow-2xl border border-gold/30 flex items-center gap-2 animate-in fade-in slide-in-from-top-4">
-          <CheckCircle2 className="w-5 h-5 text-[#C8A96A] shrink-0" />
-          <span className="text-xs font-bold">{toastMessage}</span>
+          <CheckCircle2 className="w-5 h-5 text-[#C49A45] shrink-0" />
+          <span className="text-xs font-medium">{toastMessage}</span>
         </div>
       )}
 
@@ -227,11 +227,11 @@ function VendorOffersContent() {
             <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
           </Link>
           <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-[#0F4C45]/10 text-[#0F4C45] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span className="px-3 py-1 rounded-full bg-[#0F4C45]/10 text-[#0F4C45] text-xs font-medium uppercase tracking-wider flex items-center gap-1.5">
               <Tag className="w-3.5 h-3.5 text-gold" /> Offers & Promotions Engine
             </span>
           </div>
-          <h1 className="text-3xl font-display text-charcoal font-bold">Offers & Promotions</h1>
+          <h1 className="text-3xl font-display text-charcoal font-medium">Offers & Promotions</h1>
           <p className="text-xs text-charcoal/60">
             Create promotional discounts, flash sales, and coupon codes to boost customer booking conversions.
           </p>
@@ -244,9 +244,9 @@ function VendorOffersContent() {
               resetWizardForm();
               setIsWizardOpen(true);
             }}
-            className="w-full md:w-auto bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-3 rounded-xl flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            className="w-full md:w-auto bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-6 py-3 rounded-xl flex items-center justify-center gap-2 shadow-md cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-[#C8A96A]" />
+            <Plus className="w-4 h-4 text-[#C49A45]" />
             <span>+ Create Offer</span>
           </button>
         </div>
@@ -255,28 +255,28 @@ function VendorOffersContent() {
       {/* DASHBOARD ANALYTICS CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
         <div className="bg-white p-4 rounded-2xl border border-gold/15 shadow-xs space-y-1">
-          <p className="text-[10px] font-bold text-charcoal/50 uppercase tracking-widest">Active Offers</p>
-          <p className="text-2xl font-display font-bold text-[#0F4C45]">{activeOffers.length}</p>
+          <p className="text-[10px] font-medium text-charcoal/50 uppercase tracking-widest">Active Offers</p>
+          <p className="text-2xl font-display font-medium text-[#0F4C45]">{activeOffers.length}</p>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gold/15 shadow-xs space-y-1">
-          <p className="text-[10px] font-bold text-charcoal/50 uppercase tracking-widest">Upcoming</p>
-          <p className="text-2xl font-display font-bold text-amber-600">{upcomingOffers.length}</p>
+          <p className="text-[10px] font-medium text-charcoal/50 uppercase tracking-widest">Upcoming</p>
+          <p className="text-2xl font-display font-medium text-amber-600">{upcomingOffers.length}</p>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gold/15 shadow-xs space-y-1">
-          <p className="text-[10px] font-bold text-charcoal/50 uppercase tracking-widest">Expired</p>
-          <p className="text-2xl font-display font-bold text-gray-500">{expiredOffers.length}</p>
+          <p className="text-[10px] font-medium text-charcoal/50 uppercase tracking-widest">Expired</p>
+          <p className="text-2xl font-display font-medium text-gray-500">{expiredOffers.length}</p>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gold/15 shadow-xs space-y-1">
-          <p className="text-[10px] font-bold text-charcoal/50 uppercase tracking-widest">Active Coupons</p>
-          <p className="text-2xl font-display font-bold text-purple-700">{coupons.length}</p>
+          <p className="text-[10px] font-medium text-charcoal/50 uppercase tracking-widest">Active Coupons</p>
+          <p className="text-2xl font-display font-medium text-purple-700">{coupons.length}</p>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gold/15 shadow-xs space-y-1">
-          <p className="text-[10px] font-bold text-charcoal/50 uppercase tracking-widest">Total Redemptions</p>
-          <p className="text-2xl font-display font-bold text-emerald-700">{totalRedemptions}</p>
+          <p className="text-[10px] font-medium text-charcoal/50 uppercase tracking-widest">Total Redemptions</p>
+          <p className="text-2xl font-display font-medium text-emerald-700">{totalRedemptions}</p>
         </div>
         <div className="bg-white p-4 rounded-2xl border border-gold/15 shadow-xs space-y-1">
-          <p className="text-[10px] font-bold text-charcoal/50 uppercase tracking-widest">Offer Views</p>
-          <p className="text-2xl font-display font-bold text-blue-600">{totalViews}</p>
+          <p className="text-[10px] font-medium text-charcoal/50 uppercase tracking-widest">Offer Views</p>
+          <p className="text-2xl font-display font-medium text-blue-600">{totalViews}</p>
         </div>
       </div>
 
@@ -297,7 +297,7 @@ function VendorOffersContent() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl text-xs font-medium flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
                   isActive ? "bg-[#0F4C45] text-white shadow-xs" : "bg-white text-charcoal/70 hover:text-[#0F4C45]"
                 }`}
               >
@@ -319,14 +319,14 @@ function VendorOffersContent() {
                 return (
                   <div className="md:col-span-2 bg-[#0F4C45] text-white p-6 rounded-2xl space-y-4 relative overflow-hidden shadow-md">
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-full bg-[#C8A96A] text-[#0F4C45] text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                      <span className="px-3 py-1 rounded-full bg-[#C49A45] text-[#0F4C45] text-[10px] font-medium uppercase tracking-wider flex items-center gap-1">
                         <Crown className="w-3 h-3 fill-current" /> Storefront Hero Ribbon
                       </span>
                     </div>
 
                     {featuredOfferItem ? (
                       <>
-                        <h3 className="font-display text-2xl font-bold">
+                        <h3 className="font-display text-2xl font-medium">
                           {featuredOfferItem.name} ({featuredOfferItem.discountType === "percentage" ? `${featuredOfferItem.discountValue}% OFF` : featuredOfferItem.discountValue})
                         </h3>
                         <p className="text-xs text-white/80 max-w-xl">
@@ -335,7 +335,7 @@ function VendorOffersContent() {
                       </>
                     ) : (
                       <>
-                        <h3 className="font-display text-xl font-bold">No Active Storefront Offers</h3>
+                        <h3 className="font-display text-xl font-medium">No Active Storefront Offers</h3>
                         <p className="text-xs text-white/80 max-w-xl">
                           You have no promotional offers created yet. Click <strong>"+ Create Offer"</strong> to publish your first discount offer.
                         </p>
@@ -348,7 +348,7 @@ function VendorOffersContent() {
               {/* Quick Actions Card */}
               <div className="bg-white p-6 rounded-2xl border border-gold/15 space-y-4 flex flex-col justify-between">
                 <div className="space-y-2">
-                  <h4 className="font-display text-lg font-bold text-charcoal">Quick Actions</h4>
+                  <h4 className="font-display text-lg font-medium text-charcoal">Quick Actions</h4>
                   <p className="text-xs text-charcoal/60">Launch new promotional campaigns or issue customer coupon codes.</p>
                 </div>
                 <div className="space-y-2">
@@ -358,18 +358,18 @@ function VendorOffersContent() {
                       resetWizardForm();
                       setIsWizardOpen(true);
                     }}
-                    className="w-full bg-[#0F4C45] text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between hover:bg-[#0B3B2D] transition-colors cursor-pointer"
+                    className="w-full bg-[#0F4C45] text-white py-2.5 px-4 rounded-xl text-xs font-medium flex items-center justify-between hover:bg-[#0B3B2D] transition-colors cursor-pointer"
                   >
                     <span>+ Launch Discount Offer</span>
-                    <ChevronRight className="w-4 h-4 text-[#C8A96A]" />
+                    <ChevronRight className="w-4 h-4 text-[#C49A45]" />
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsCouponModalOpen(true)}
-                    className="w-full bg-white text-charcoal border border-gold/30 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between hover:bg-white transition-colors cursor-pointer"
+                    className="w-full bg-white text-charcoal border border-gold/30 py-2.5 px-4 rounded-xl text-xs font-medium flex items-center justify-between hover:bg-white transition-colors cursor-pointer"
                   >
                     <span>+ Create Coupon Code</span>
-                    <ChevronRight className="w-4 h-4 text-[#C8A96A]" />
+                    <ChevronRight className="w-4 h-4 text-[#C49A45]" />
                   </button>
                 </div>
               </div>
@@ -383,13 +383,13 @@ function VendorOffersContent() {
                     <div className="space-y-2">
                       <div className="relative h-32 rounded-xl overflow-hidden bg-gray-100 border border-gold/15">
                         <img src={off.banner || "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=800&q=80"} alt={off.name} className="w-full h-full object-cover" />
-                        <span className="absolute top-2 left-2 bg-[#0F4C45] text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-xs">
+                        <span className="absolute top-2 left-2 bg-[#0F4C45] text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full shadow-xs">
                           {off.type.replace(/_/g, " ").toUpperCase()}
                         </span>
                       </div>
                       <div>
-                        <h5 className="font-bold text-sm text-charcoal line-clamp-1">{off.name}</h5>
-                        <p className="text-xs font-semibold text-[#0F4C45]">
+                        <h5 className="font-medium text-sm text-charcoal line-clamp-1">{off.name}</h5>
+                        <p className="text-xs font-medium text-[#0F4C45]">
                           {off.discountType === "percentage" ? `${off.discountValue}% OFF` : off.discountValue}
                         </p>
                       </div>
@@ -398,7 +398,7 @@ function VendorOffersContent() {
                     <div className="flex items-center justify-between pt-2 border-t border-gold/10 text-xs">
                       <button
                         onClick={() => handleEditOffer(off)}
-                        className="text-[#0F4C45] hover:underline font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                        className="text-[#0F4C45] hover:underline font-medium text-[11px] flex items-center gap-1 cursor-pointer"
                       >
                         <Edit3 className="w-3 h-3" /> Edit Offer
                       </button>
@@ -408,15 +408,15 @@ function VendorOffersContent() {
               </div>
             ) : (
               <div className="text-center py-12 bg-white/60 rounded-2xl border border-dashed border-gold/20 p-8">
-                <Sparkles className="w-10 h-10 text-[#C8A96A] mx-auto mb-3 opacity-60" />
-                <h3 className="text-lg font-display font-bold text-charcoal">No Promotional Offers Created Yet</h3>
+                <Sparkles className="w-10 h-10 text-[#C49A45] mx-auto mb-3 opacity-60" />
+                <h3 className="text-lg font-display font-medium text-charcoal">No Promotional Offers Created Yet</h3>
                 <p className="text-xs text-charcoal/60 max-w-sm mx-auto mt-1">Create discount offers or promo coupons to display on your public storefront and attract couples.</p>
                 <button
                   onClick={() => {
                     resetWizardForm();
                     setIsWizardOpen(true);
                   }}
-                  className="mt-4 bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md cursor-pointer"
+                  className="mt-4 bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl font-medium text-xs uppercase tracking-wider shadow-md cursor-pointer"
                 >
                   + Create Offer
                 </button>
@@ -444,7 +444,7 @@ function VendorOffersContent() {
             <div className="overflow-x-auto rounded-2xl border border-gold/15 bg-white">
               <table className="w-full text-left text-xs text-charcoal border-collapse">
                 <thead>
-                  <tr className="bg-white border-b border-gold/15 font-bold text-charcoal/70 uppercase tracking-wider text-[10px]">
+                  <tr className="bg-white border-b border-gold/15 font-medium text-charcoal/70 uppercase tracking-wider text-[10px]">
                     <th className="p-3.5">Offer Name</th>
                     <th className="p-3.5">Type</th>
                     <th className="p-3.5">Discount</th>
@@ -463,13 +463,13 @@ function VendorOffersContent() {
                   ) : (
                     filteredOffers.map((off) => (
                       <tr key={off.id} className="hover:bg-white/60 transition-colors">
-                        <td className="p-3.5 font-bold">{off.name}</td>
+                        <td className="p-3.5 font-medium">{off.name}</td>
                         <td className="p-3.5 capitalize">{off.type}</td>
-                        <td className="p-3.5 font-bold text-[#0F4C45]">
+                        <td className="p-3.5 font-medium text-[#0F4C45]">
                           {off.discountType === "percentage" ? `${off.discountValue}% OFF` : off.discountValue}
                         </td>
                         <td className="p-3.5">
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                          <span className="px-2.5 py-1 rounded-full text-[10px] font-medium uppercase tracking-wider bg-emerald-100 text-emerald-800">
                             {off.status}
                           </span>
                         </td>
@@ -477,7 +477,7 @@ function VendorOffersContent() {
                         <td className="p-3.5 text-right space-x-2">
                           <button
                             onClick={() => handleEditOffer(off)}
-                            className="text-[#0F4C45] hover:underline font-bold text-xs cursor-pointer"
+                            className="text-[#0F4C45] hover:underline font-medium text-xs cursor-pointer"
                           >
                             Edit
                           </button>
@@ -487,7 +487,7 @@ function VendorOffersContent() {
                               showToast("✓ Offer deleted.");
                               refreshData();
                             }}
-                            className="text-red-600 hover:underline font-bold text-xs cursor-pointer"
+                            className="text-red-600 hover:underline font-medium text-xs cursor-pointer"
                           >
                             Delete
                           </button>
@@ -506,15 +506,15 @@ function VendorOffersContent() {
           <div className="space-y-6">
             <div className="flex justify-between items-center border-b border-gold/10 pb-3">
               <div>
-                <h4 className="font-display text-lg font-bold text-charcoal">Coupon Code Management</h4>
+                <h4 className="font-display text-lg font-medium text-charcoal">Coupon Code Management</h4>
                 <p className="text-xs text-charcoal/60">Create promo codes that customers can apply during inquiry checkout.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsCouponModalOpen(true)}
-                className="bg-[#0F4C45] text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
+                className="bg-[#0F4C45] text-white text-xs font-medium px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-sm cursor-pointer"
               >
-                <Plus className="w-4 h-4 text-[#C8A96A]" />
+                <Plus className="w-4 h-4 text-[#C49A45]" />
                 <span>+ Create Coupon</span>
               </button>
             </div>
@@ -524,11 +524,11 @@ function VendorOffersContent() {
                 {coupons.map((c) => (
                   <div key={c.id} className="bg-white p-4 rounded-2xl border border-gold/20 space-y-3 shadow-xs">
                     <div className="flex justify-between items-start">
-                      <span className="font-mono text-sm font-bold text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-lg">
+                      <span className="font-mono text-sm font-medium text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-lg">
                         {c.code}
                       </span>
                     </div>
-                    <p className="text-lg font-display font-bold text-charcoal">{c.discountDisplay}</p>
+                    <p className="text-lg font-display font-medium text-charcoal">{c.discountDisplay}</p>
                     <div className="flex items-center justify-between pt-2 border-t border-gold/10 text-xs">
                       <button
                         onClick={() => {
@@ -536,7 +536,7 @@ function VendorOffersContent() {
                           showToast("✓ Coupon deleted.");
                           refreshData();
                         }}
-                        className="text-xs text-red-600 font-bold hover:underline cursor-pointer"
+                        className="text-xs text-red-600 font-medium hover:underline cursor-pointer"
                       >
                         Delete
                       </button>
@@ -546,12 +546,12 @@ function VendorOffersContent() {
               </div>
             ) : (
               <div className="text-center py-12 bg-white/60 rounded-2xl border border-dashed border-gold/20 p-8">
-                <Gift className="w-10 h-10 text-[#C8A96A] mx-auto mb-3 opacity-60" />
-                <h3 className="text-lg font-display font-bold text-charcoal">No Coupon Codes Created</h3>
+                <Gift className="w-10 h-10 text-[#C49A45] mx-auto mb-3 opacity-60" />
+                <h3 className="text-lg font-display font-medium text-charcoal">No Coupon Codes Created</h3>
                 <p className="text-xs text-charcoal/60 max-w-sm mx-auto mt-1">Issue promo discount codes for targeted customer campaigns.</p>
                 <button
                   onClick={() => setIsCouponModalOpen(true)}
-                  className="mt-4 bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md cursor-pointer"
+                  className="mt-4 bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl font-medium text-xs uppercase tracking-wider shadow-md cursor-pointer"
                 >
                   + Create Coupon
                 </button>
@@ -567,17 +567,17 @@ function VendorOffersContent() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in font-sans">
           <div className="bg-white rounded-3xl max-w-lg w-full p-6 lg:p-8 shadow-2xl border border-gold/20 relative">
             <div className="flex items-center justify-between mb-6 border-b border-gold/10 pb-4">
-              <h2 className="font-display text-2xl font-bold text-charcoal">
+              <h2 className="font-display text-2xl font-medium text-charcoal">
                 {editingOfferId ? "Edit Promotional Offer" : "Create Promotional Offer"}
               </h2>
-              <button onClick={() => setIsWizardOpen(false)} className="text-charcoal/40 hover:text-charcoal text-xl font-bold">
+              <button onClick={() => setIsWizardOpen(false)} className="text-charcoal/40 hover:text-charcoal text-xl font-medium">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleSaveOffer} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-charcoal/70 uppercase tracking-wider block mb-1">Offer Title</label>
+                <label className="text-xs font-medium text-charcoal/70 uppercase tracking-wider block mb-1">Offer Title</label>
                 <input
                   type="text"
                   required
@@ -590,7 +590,7 @@ function VendorOffersContent() {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-xs font-bold text-charcoal/70 uppercase tracking-wider block mb-1">Discount Value</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase tracking-wider block mb-1">Discount Value</label>
                   <input
                     type="text"
                     required
@@ -602,7 +602,7 @@ function VendorOffersContent() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold text-charcoal/70 uppercase tracking-wider block mb-1">Coupon Code (Optional)</label>
+                  <label className="text-xs font-medium text-charcoal/70 uppercase tracking-wider block mb-1">Coupon Code (Optional)</label>
                   <input
                     type="text"
                     value={formCouponCode}
@@ -617,13 +617,13 @@ function VendorOffersContent() {
                 <button
                   type="button"
                   onClick={() => setIsWizardOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-gold/20 text-xs font-bold text-charcoal/60 hover:text-charcoal cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl border border-gold/20 text-xs font-medium text-charcoal/60 hover:text-charcoal cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#0B3B2D] shadow-md cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-medium uppercase tracking-wider hover:bg-[#0B3B2D] shadow-md cursor-pointer"
                 >
                   Save Offer
                 </button>
@@ -638,15 +638,15 @@ function VendorOffersContent() {
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in font-sans">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-gold/20 relative">
             <div className="flex items-center justify-between mb-4 border-b border-gold/10 pb-3">
-              <h2 className="font-display text-xl font-bold text-charcoal">Create Coupon Code</h2>
-              <button onClick={() => setIsCouponModalOpen(false)} className="text-charcoal/40 hover:text-charcoal text-xl font-bold">
+              <h2 className="font-display text-xl font-medium text-charcoal">Create Coupon Code</h2>
+              <button onClick={() => setIsCouponModalOpen(false)} className="text-charcoal/40 hover:text-charcoal text-xl font-medium">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleSaveCoupon} className="space-y-4">
               <div>
-                <label className="text-xs font-bold text-charcoal/70 uppercase tracking-wider block mb-1">Coupon Code</label>
+                <label className="text-xs font-medium text-charcoal/70 uppercase tracking-wider block mb-1">Coupon Code</label>
                 <input
                   type="text"
                   required
@@ -658,7 +658,7 @@ function VendorOffersContent() {
               </div>
 
               <div>
-                <label className="text-xs font-bold text-charcoal/70 uppercase tracking-wider block mb-1">Discount Display</label>
+                <label className="text-xs font-medium text-charcoal/70 uppercase tracking-wider block mb-1">Discount Display</label>
                 <input
                   type="text"
                   required
@@ -673,13 +673,13 @@ function VendorOffersContent() {
                 <button
                   type="button"
                   onClick={() => setIsCouponModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-gold/20 text-xs font-bold text-charcoal/60 hover:text-charcoal cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl border border-gold/20 text-xs font-medium text-charcoal/60 hover:text-charcoal cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#0B3B2D] shadow-md cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-medium uppercase tracking-wider hover:bg-[#0B3B2D] shadow-md cursor-pointer"
                 >
                   Save Coupon
                 </button>

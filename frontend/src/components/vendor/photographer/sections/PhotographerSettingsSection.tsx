@@ -111,19 +111,19 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
     }
   };
 
-  const inputCls = "w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#111827]";
+  const inputCls = "w-full rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#1F2724]";
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">Business Settings</h2>
-        <p className="text-xs text-[#6B7280] mt-0.5">
+        <h2 className="font-serif text-2xl font-medium text-[#0F4C45]">Business Settings</h2>
+        <p className="text-xs text-[#7A807C] mt-0.5">
           Manage your studio account credentials, storefront visibility, and session security
         </p>
       </div>
 
       {/* Storefront Visibility */}
-      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {isPublished ? (
@@ -131,11 +131,11 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             ) : (
               <EyeOff className="w-4 h-4 text-amber-700" />
             )}
-            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
+            <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
               Public Listing Visibility
             </h3>
           </div>
-          <p className="text-xs text-[#4B5563]">
+          <p className="text-xs text-[#5A625E]">
             {isPublished
               ? `Your business is currently published and visible in the Cloche ${portalMeta.categoryLabel} directory.`
               : "Your business is in Draft mode and hidden from public search & profile links."}
@@ -146,7 +146,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           type="button"
           disabled={savingVisibility}
           onClick={() => handleToggleVisibility(isPublished ? "draft" : "published")}
-          className={`rounded-xl px-4 py-2.5 text-xs font-semibold border transition-colors shrink-0 ${
+          className={`rounded-xl px-4 py-2.5 text-xs font-medium border transition-colors shrink-0 ${
             isPublished
               ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
               : "border-[#0F4C45] bg-[#0F4C45] text-white hover:bg-[#0B3B2D]"
@@ -159,17 +159,17 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Account Info */}
       <form
         onSubmit={handleSaveAccount}
-        className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4"
+        className="rounded-2xl border border-[#C49A45]/25 bg-white p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#0F4C45]" />
-          <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
+          <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
             Account & Primary Contact
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Owner Name</label>
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">Owner Name</label>
             <input
               type="text"
               value={ownerName}
@@ -178,7 +178,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Contact Email</label>
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">Contact Email</label>
             <input
               type="email"
               value={email}
@@ -187,7 +187,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">Phone Number</label>
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">Phone Number</label>
             <input
               type="text"
               value={phone}
@@ -196,7 +196,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">WhatsApp Number</label>
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">WhatsApp Number</label>
             <input
               type="text"
               value={whatsapp}
@@ -209,7 +209,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           <button
             type="submit"
             disabled={savingInfo}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white"
           >
             {savingInfo && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save Contact Details
@@ -220,15 +220,15 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Password Change */}
       <form
         onSubmit={handlePasswordChange}
-        className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4"
+        className="rounded-2xl border border-[#C49A45]/25 bg-white p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-[#C8A96A]" />
-          <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Change Password</h3>
+          <KeyRound className="w-4 h-4 text-[#C49A45]" />
+          <h3 className="font-serif text-lg font-medium text-[#0F4C45]">Change Password</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">
               Current Password
             </label>
             <input
@@ -240,7 +240,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">New Password</label>
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">New Password</label>
             <input
               type="password"
               required
@@ -251,7 +251,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#4B5563] mb-1">
+            <label className="block text-xs font-medium text-[#5A625E] mb-1">
               Confirm New Password
             </label>
             <input
@@ -268,7 +268,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           <button
             type="submit"
             disabled={savingPw}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#111827] px-5 py-2.5 text-xs font-semibold text-white"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#111827] px-5 py-2.5 text-xs font-medium text-white"
           >
             {savingPw && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Update Password
@@ -279,15 +279,15 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Logout */}
       <div className="rounded-2xl border border-red-200/80 bg-red-50/40 p-6 flex items-center justify-between gap-4">
         <div>
-          <h3 className="font-semibold text-sm text-[#111827]">Sign Out of Studio Session</h3>
-          <p className="text-xs text-[#4B5563] mt-0.5">
+          <h3 className="font-medium text-sm text-[#1F2724]">Sign Out of Studio Session</h3>
+          <p className="text-xs text-[#5A625E] mt-0.5">
             Clears your authenticated vendor cookies cleanly on this device.
           </p>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex items-center gap-2 rounded-xl border border-red-300 bg-white px-4 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-red-300 bg-white px-4 py-2.5 text-xs font-medium text-red-700 hover:bg-red-50"
         >
           <LogOut className="w-3.5 h-3.5" />
           Log Out

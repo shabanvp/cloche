@@ -488,16 +488,16 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
             <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#0F4C45] bg-white px-2.5 py-0.5 rounded-full border border-gold/20">
               Vendor Storefront Onboarding Wizard
             </span>
-            <h2 className="text-xl font-serif font-bold text-charcoal">Customization &amp; Profile Setup</h2>
+            <h2 className="text-xl font-serif font-medium text-charcoal">Customization &amp; Profile Setup</h2>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">
+            <span className="text-xs font-medium text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 flex items-center gap-1.5">
               <CheckCircle className="w-3.5 h-3.5 text-emerald-600" /> {autoSaveStatus}
             </span>
             <button
               onClick={handleSave}
-              className="px-4 py-1.5 rounded-xl bg-white hover:bg-gold/15 border border-gold/20 text-xs font-bold text-charcoal transition-colors cursor-pointer"
+              className="px-4 py-1.5 rounded-xl bg-white hover:bg-gold/15 border border-gold/20 text-xs font-medium text-charcoal transition-colors cursor-pointer"
             >
               Continue Later
             </button>
@@ -506,12 +506,12 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
 
         {/* Profile Completion Tracker */}
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs font-bold text-charcoal">
+          <div className="flex justify-between text-xs font-medium text-charcoal">
             <span>Profile Completion Progress</span>
             <span className="text-[#0F4C45]">82% Completed</span>
           </div>
           <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden border border-gold/15">
-            <div className="h-full bg-gradient-to-r from-[#0F4C45] to-[#C8A96A] rounded-full w-[82%] transition-all duration-500" />
+            <div className="h-full bg-gradient-to-r from-[#0F4C45] to-[#C49A45] rounded-full w-[82%] transition-all duration-500" />
           </div>
           <p className="text-[11px] text-charcoal/60 font-medium">
             Remaining: • Add Gallery Photos • Add Packages • Add FAQs
@@ -532,7 +532,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
               key={s.step}
               type="button"
               onClick={() => setActiveStep(s.step)}
-              className={`py-2.5 px-2 rounded-xl text-xs font-bold transition-all text-center cursor-pointer border ${
+              className={`py-2.5 px-2 rounded-xl text-xs font-medium transition-all text-center cursor-pointer border ${
                 activeStep === s.step
                   ? "bg-[#0F4C45] text-white border-[#0F4C45] shadow-xs"
                   : "bg-white text-charcoal/70 hover:bg-gold/15 border-gold/15"
@@ -546,8 +546,8 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
 
       {/* 3-DEVICE LIVE PREVIEW MODE BAR (STEP 6 MODE TOGGLES) */}
       <div className="bg-[#0B3B2D] text-white p-4 rounded-3xl border border-gold/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
-        <div className="flex items-center gap-2 text-xs font-bold">
-          <Eye className="w-4 h-4 text-[#C8A96A]" />
+        <div className="flex items-center gap-2 text-xs font-medium">
+          <Eye className="w-4 h-4 text-[#C49A45]" />
           <span>3-Device Live Storefront Preview:</span>
         </div>
 
@@ -555,8 +555,8 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => setDevicePreviewMode("mobile")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-              devicePreviewMode === "mobile" ? "bg-[#C8A96A] text-[#0F4C45]" : "bg-white/10 hover:bg-white/20 text-white"
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1 cursor-pointer ${
+              devicePreviewMode === "mobile" ? "bg-[#C49A45] text-[#0F4C45]" : "bg-white/10 hover:bg-white/20 text-white"
             }`}
           >
             📱 Mobile
@@ -564,8 +564,8 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => setDevicePreviewMode("tablet")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-              devicePreviewMode === "tablet" ? "bg-[#C8A96A] text-[#0F4C45]" : "bg-white/10 hover:bg-white/20 text-white"
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1 cursor-pointer ${
+              devicePreviewMode === "tablet" ? "bg-[#C49A45] text-[#0F4C45]" : "bg-white/10 hover:bg-white/20 text-white"
             }`}
           >
             💻 Tablet
@@ -573,8 +573,8 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => setDevicePreviewMode("desktop")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-              devicePreviewMode === "desktop" ? "bg-[#C8A96A] text-[#0F4C45]" : "bg-white/10 hover:bg-white/20 text-white"
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all flex items-center gap-1 cursor-pointer ${
+              devicePreviewMode === "desktop" ? "bg-[#C49A45] text-[#0F4C45]" : "bg-white/10 hover:bg-white/20 text-white"
             }`}
           >
             🖥 Desktop
@@ -588,7 +588,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <Palette className="w-5 h-5 text-[#0F4C45]" />
-            <h2 className="text-xl font-serif font-bold text-charcoal">
+            <h2 className="text-xl font-serif font-medium text-charcoal">
               Customize Storefront &amp; Branding
             </h2>
           </div>
@@ -601,7 +601,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           type="button"
           disabled={isSaving}
           onClick={handleSave}
-          className="px-6 py-2.5 rounded-xl bg-[#0F4C45] hover:bg-[#0B3B2D] text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+          className="px-6 py-2.5 rounded-xl bg-[#0F4C45] hover:bg-[#0B3B2D] text-white text-xs font-medium shadow-sm transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
         >
           {isSaving ? (
             <>
@@ -672,7 +672,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => toggleAccordion("branding")}
-            className="w-full p-5 text-left font-serif font-bold text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
+            className="w-full p-5 text-left font-serif font-medium text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
           >
             <div className="flex items-center gap-3">
               <ImageIcon style={{ color: activeTheme.primary }} className="w-5 h-5" />
@@ -690,7 +690,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
             <div className="p-5 border-t border-gold/10 space-y-4 text-xs animate-in fade-in duration-200">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-4 bg-white rounded-xl border border-gold/15 space-y-2">
-                  <span className="font-bold text-charcoal block">Brand Logo</span>
+                  <span className="font-medium text-charcoal block">Brand Logo</span>
                   <div className="flex items-center gap-3">
                     <div className="w-14 h-14 rounded-full bg-white border border-gold/20 overflow-hidden shrink-0 flex items-center justify-center">
                       {logoUrl ? <img src={logoUrl} alt="Logo" className="w-full h-full object-cover" /> : initials}
@@ -698,7 +698,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
                     <button
                       type="button"
                       onClick={() => logoInputRef.current?.click()}
-                      className="px-3.5 py-2 bg-[#0F4C45] text-white font-bold rounded-xl text-xs hover:bg-[#072B27]"
+                      className="px-3.5 py-2 bg-[#0F4C45] text-white font-medium rounded-xl text-xs hover:bg-[#072B27]"
                     >
                       Upload Logo
                     </button>
@@ -706,7 +706,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
                 </div>
 
                 <div className="p-4 bg-white rounded-xl border border-gold/15 space-y-2">
-                  <span className="font-bold text-charcoal block">Store Cover Photo</span>
+                  <span className="font-medium text-charcoal block">Store Cover Photo</span>
                   <div className="flex items-center gap-3">
                     <div className="w-20 h-14 rounded-xl bg-white border border-gold/20 overflow-hidden shrink-0 flex items-center justify-center">
                       {coverUrl ? <img src={coverUrl} alt="Cover" className="w-full h-full object-cover" /> : <ImageIcon className="w-5 h-5 text-gray-400" />}
@@ -714,7 +714,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
                     <button
                       type="button"
                       onClick={() => coverInputRef.current?.click()}
-                      className="px-3.5 py-2 bg-[#0F4C45] text-white font-bold rounded-xl text-xs hover:bg-[#072B27]"
+                      className="px-3.5 py-2 bg-[#0F4C45] text-white font-medium rounded-xl text-xs hover:bg-[#072B27]"
                     >
                       Upload Cover
                     </button>
@@ -722,7 +722,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="block font-bold text-charcoal mb-1">Store Tagline</label>
+                  <label className="block font-medium text-charcoal mb-1">Store Tagline</label>
                   <input
                     type="text"
                     value={tagline}
@@ -741,7 +741,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => toggleAccordion("businessInfo")}
-            className="w-full p-5 text-left font-serif font-bold text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
+            className="w-full p-5 text-left font-serif font-medium text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
           >
             <div className="flex items-center gap-3">
               <Building style={{ color: activeTheme.primary }} className="w-5 h-5" />
@@ -760,7 +760,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
               {/* Service Flags Toggles */}
               <div className="pt-2 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <label className="p-3 bg-white rounded-xl border border-gold/15 flex items-center justify-between cursor-pointer">
-                  <span className="font-bold text-charcoal">Rental Available</span>
+                  <span className="font-medium text-charcoal">Rental Available</span>
                   <input
                     type="checkbox"
                     checked={rentalAvailable}
@@ -778,7 +778,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => toggleAccordion("workingHours")}
-            className="w-full p-5 text-left font-serif font-bold text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
+            className="w-full p-5 text-left font-serif font-medium text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
           >
             <div className="flex items-center gap-3">
               <Clock style={{ color: activeTheme.primary }} className="w-5 h-5" />
@@ -795,23 +795,23 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
             <div className="p-5 border-t border-gold/10 space-y-4 text-xs animate-in fade-in duration-200">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Opening Time</label>
+                  <label className="block font-medium text-charcoal mb-1">Opening Time</label>
                   <input type="time" value={openingTime} onChange={(e) => setOpeningTime(e.target.value)} className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Closing Time</label>
+                  <label className="block font-medium text-charcoal mb-1">Closing Time</label>
                   <input type="time" value={closingTime} onChange={(e) => setClosingTime(e.target.value)} className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Working Days</label>
+                  <label className="block font-medium text-charcoal mb-1">Working Days</label>
                   <input type="text" value={workingDays} onChange={(e) => setWorkingDays(e.target.value)} placeholder="e.g. Monday - Saturday" className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Weekly Off</label>
+                  <label className="block font-medium text-charcoal mb-1">Weekly Off</label>
                   <input type="text" value={weeklyOff} onChange={(e) => setWeeklyOff(e.target.value)} placeholder="e.g. Sunday" className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block font-bold text-charcoal mb-1">Holiday Notice</label>
+                  <label className="block font-medium text-charcoal mb-1">Holiday Notice</label>
                   <input type="text" value={holidayNotice} onChange={(e) => setHolidayNotice(e.target.value)} placeholder="e.g. Open on wedding season dates by prior appointment" className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
               </div>
@@ -824,7 +824,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => toggleAccordion("policies")}
-            className="w-full p-5 text-left font-serif font-bold text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
+            className="w-full p-5 text-left font-serif font-medium text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
           >
             <div className="flex items-center gap-3">
               <ShieldCheck style={{ color: activeTheme.primary }} className="w-5 h-5" />
@@ -841,19 +841,19 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
             <div className="p-5 border-t border-gold/10 space-y-4 text-xs animate-in fade-in duration-200">
               <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Rental Duration</label>
+                  <label className="block font-medium text-charcoal mb-1">Rental Duration</label>
                   <input type="text" value={rentalDuration} onChange={(e) => setRentalDuration(e.target.value)} placeholder="e.g. 3 Days" className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Security Deposit</label>
+                  <label className="block font-medium text-charcoal mb-1">Security Deposit</label>
                   <input type="text" value={securityDepositPolicy} onChange={(e) => setSecurityDepositPolicy(e.target.value)} placeholder="e.g. Refundable deposit required" className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Damage Policy</label>
+                  <label className="block font-medium text-charcoal mb-1">Damage Policy</label>
                   <textarea rows={2} value={damagePolicy} onChange={(e) => setDamagePolicy(e.target.value)} placeholder="e.g. Minor wear and tear allowed. Major damage deducted from deposit." className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
                 <div>
-                  <label className="block font-bold text-charcoal mb-1">Return Policy</label>
+                  <label className="block font-medium text-charcoal mb-1">Return Policy</label>
                   <textarea rows={2} value={returnPolicy} onChange={(e) => setReturnPolicy(e.target.value)} placeholder="e.g. Must be returned by noon on the 4th day" className="w-full p-2.5 bg-white border border-gold/15 rounded-xl outline-none" />
                 </div>
               </div>
@@ -866,7 +866,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => toggleAccordion("highlights")}
-            className="w-full p-5 text-left font-serif font-bold text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
+            className="w-full p-5 text-left font-serif font-medium text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
           >
             <div className="flex items-center gap-3">
               <Sparkles style={{ color: activeTheme.primary }} className="w-5 h-5" />
@@ -891,7 +891,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
                       onClick={() => toggleHighlight(badge)}
                       className={`px-3 py-1.5 rounded-full border transition-all flex items-center gap-1 ${
                         isActive
-                          ? "border-[#0F4C45] bg-[#0F4C45]/5 text-[#0F4C45] font-bold shadow-sm"
+                          ? "border-[#0F4C45] bg-[#0F4C45]/5 text-[#0F4C45] font-medium shadow-sm"
                           : "border-gold/20 bg-white text-charcoal/60 hover:border-gold/50"
                       }`}
                     >
@@ -910,7 +910,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           <button
             type="button"
             onClick={() => toggleAccordion("featuredCollections")}
-            className="w-full p-5 text-left font-serif font-bold text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
+            className="w-full p-5 text-left font-serif font-medium text-base text-charcoal flex items-center justify-between bg-white/60 hover:bg-white transition-colors"
           >
             <div className="flex items-center gap-3">
               <Tag style={{ color: activeTheme.primary }} className="w-5 h-5" />
@@ -926,7 +926,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
           {openAccordions.featuredCollections && (
             <div className="p-5 border-t border-gold/10 space-y-4 text-xs animate-in fade-in duration-200">
               <div className="space-y-2">
-                <span className="font-bold text-charcoal block">Select Collections</span>
+                <span className="font-medium text-charcoal block">Select Collections</span>
                 <div className="flex flex-wrap gap-2">
                   {ALL_COLLECTION_OPTIONS.map((col) => {
                     const isActive = featuredCollections.includes(col);
@@ -937,7 +937,7 @@ export function CustomizeStoreSection({ categoryConfig, vendorName, onBack }: Cu
                         onClick={() => toggleFeaturedCollection(col)}
                         className={`px-3 py-1.5 rounded-full border transition-all ${
                           isActive
-                            ? "border-[#0F4C45] bg-[#0F4C45] text-white font-bold shadow-sm"
+                            ? "border-[#0F4C45] bg-[#0F4C45] text-white font-medium shadow-sm"
                             : "border-gold/20 bg-white text-charcoal/60 hover:border-gold/50"
                         }`}
                       >

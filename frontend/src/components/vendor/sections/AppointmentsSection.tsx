@@ -148,11 +148,11 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
       <div className="bg-white rounded-2xl border border-gold/15 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="bg-[#0F4C45] text-white text-[11px] font-bold px-3 py-0.5 rounded-full">
+            <span className="bg-[#0F4C45] text-white text-[11px] font-medium px-3 py-0.5 rounded-full">
               {categoryConfig.name} Schedule
             </span>
           </div>
-          <h2 className="text-2xl font-serif font-bold text-charcoal">Appointments & Bookings</h2>
+          <h2 className="text-2xl font-serif font-medium text-charcoal">Appointments & Bookings</h2>
           <p className="text-xs text-charcoal/60 mt-0.5">
             Manage your confirmed wedding dates, client visits & event execution timeline
           </p>
@@ -160,7 +160,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Add Manual Booking
         </button>
@@ -172,7 +172,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
         <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-gold/15">
           <button
             onClick={() => setActiveTab("upcoming")}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === "upcoming"
                 ? "bg-[#0F4C45] text-white shadow-xs"
                 : "text-charcoal/70 hover:text-[#0F4C45]"
@@ -182,7 +182,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
           </button>
           <button
             onClick={() => setActiveTab("completed")}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === "completed"
                 ? "bg-[#0F4C45] text-white shadow-xs"
                 : "text-charcoal/70 hover:text-[#0F4C45]"
@@ -192,7 +192,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
           </button>
           <button
             onClick={() => setActiveTab("cancelled")}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+            className={`px-4 py-2 rounded-lg text-xs font-medium transition-all cursor-pointer ${
               activeTab === "cancelled"
                 ? "bg-[#0F4C45] text-white shadow-xs"
                 : "text-charcoal/70 hover:text-[#0F4C45]"
@@ -219,7 +219,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
       {isLoading ? (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-3">
           <Loader2 className="w-8 h-8 text-[#0F4C45] animate-spin mx-auto" />
-          <p className="text-xs font-bold text-charcoal/60 uppercase tracking-wider">Loading Appointments Calendar...</p>
+          <p className="text-xs font-medium text-charcoal/60 uppercase tracking-wider">Loading Appointments Calendar...</p>
         </div>
       ) : filteredBookings.length > 0 ? (
         <div className="space-y-4">
@@ -230,18 +230,18 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <span className="bg-white border border-gold/20 text-[#0F4C45] font-serif font-bold text-xs px-3 py-1 rounded-lg flex items-center gap-1.5">
+                  <span className="bg-white border border-gold/20 text-[#0F4C45] font-serif font-medium text-xs px-3 py-1 rounded-lg flex items-center gap-1.5">
                     <CalendarIcon className="w-3.5 h-3.5 text-gold" /> {booking.eventDate}
                   </span>
                   <span className="text-xs text-charcoal/60 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-gold" /> {booking.timeSlot}
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
                     {booking.status}
                   </span>
                 </div>
 
-                <h3 className="text-lg font-serif font-bold text-charcoal">{booking.clientName}</h3>
+                <h3 className="text-lg font-serif font-medium text-charcoal">{booking.clientName}</h3>
                 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-charcoal/70">
                   <span className="flex items-center gap-1"><User className="w-3.5 h-3.5 text-[#0F4C45]" /> {booking.eventType}</span>
@@ -254,15 +254,15 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
               <div className="flex flex-col sm:flex-row sm:items-center gap-4 border-t lg:border-t-0 border-gold/10 pt-3 lg:pt-0 shrink-0">
                 <div className="text-left lg:text-right">
                   <p className="text-xs text-charcoal/50">Total Deal Amount</p>
-                  <p className="text-base font-bold text-[#0F4C45]">{booking.amount}</p>
+                  <p className="text-base font-medium text-[#0F4C45]">{booking.amount}</p>
                   <p className="text-[11px] font-medium text-emerald-600">Advance: {booking.advancePaid}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button className="bg-white hover:bg-[#F3F4F6] text-[#0F4C45] font-bold text-xs px-3.5 py-2 rounded-xl border border-gold/20 transition-all cursor-pointer">
+                  <button className="bg-white hover:bg-[#F8F5ED] text-[#0F4C45] font-medium text-xs px-3.5 py-2 rounded-xl border border-gold/20 transition-all cursor-pointer">
                     Client Details
                   </button>
-                  <button className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer">
+                  <button className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-medium text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer">
                     Manage Date
                   </button>
                 </div>
@@ -277,7 +277,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
             <CalendarDays className="w-8 h-8" />
           </div>
           <div>
-            <h3 className="font-serif font-bold text-lg text-charcoal">No {activeTab} bookings found</h3>
+            <h3 className="font-serif font-medium text-lg text-charcoal">No {activeTab} bookings found</h3>
             <p className="text-xs text-charcoal/60 mt-1 max-w-md mx-auto">
               {activeTab === "upcoming"
                 ? "You have no upcoming confirmed dates scheduled. Convert your customer enquiries to fill up your booking calendar!"

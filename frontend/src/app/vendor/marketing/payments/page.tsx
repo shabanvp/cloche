@@ -23,7 +23,7 @@ export default function VendorMarketingPaymentsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end pb-4 gap-4 border-b border-gold/10">
         <div>
-          <h1 className="text-3xl font-display text-charcoal font-semibold">Payment History & Tax Invoices</h1>
+          <h1 className="text-3xl font-display text-charcoal font-medium">Payment History & Tax Invoices</h1>
           <p className="text-sm text-charcoal/70 mt-1">
             View past advertisement package purchases, payment status, and download tax invoices.
           </p>
@@ -32,19 +32,19 @@ export default function VendorMarketingPaymentsPage() {
 
       {/* Submenu Pills */}
       <div className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar">
-        <Link href="/vendor/marketing" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Overview
         </Link>
-        <Link href="/vendor/marketing/buy" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/buy" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Buy Advertisement
         </Link>
-        <Link href="/vendor/marketing/campaigns" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/campaigns" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           My Campaigns
         </Link>
-        <Link href="/vendor/marketing/analytics" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/analytics" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Analytics
         </Link>
-        <Link href="/vendor/marketing/payments" className="bg-charcoal text-white px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/payments" className="bg-charcoal text-white px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Payment History
         </Link>
       </div>
@@ -54,7 +54,7 @@ export default function VendorMarketingPaymentsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-semibold">
+              <tr className="bg-white border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-medium">
                 <th className="p-4 pl-6">Invoice # / Date</th>
                 <th className="p-4">Package</th>
                 <th className="p-4">Billing Cycle</th>
@@ -67,24 +67,24 @@ export default function VendorMarketingPaymentsPage() {
               {campaigns.map((c, i) => (
                 <tr key={c.id} className="hover:bg-white">
                   <td className="p-4 pl-6">
-                    <div className="font-bold text-charcoal">INV-2026-00{i + 1}</div>
+                    <div className="font-medium text-charcoal">INV-2026-00{i + 1}</div>
                     <div className="text-charcoal/50 text-[11px]">{c.createdAt}</div>
                   </td>
 
-                  <td className="p-4 font-semibold text-charcoal">
+                  <td className="p-4 font-medium text-charcoal">
                     {c.packageName}
                   </td>
 
-                  <td className="p-4 text-charcoal/70 uppercase font-semibold text-[11px]">
+                  <td className="p-4 text-charcoal/70 uppercase font-medium text-[11px]">
                     {c.billingCycle}
                   </td>
 
-                  <td className="p-4 font-bold text-emerald text-sm">
+                  <td className="p-4 font-medium text-emerald text-sm">
                     ₹{c.amount.toLocaleString()}
                   </td>
 
                   <td className="p-4">
-                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald/10 text-emerald">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium uppercase tracking-wider bg-emerald/10 text-emerald">
                       <CheckCircle2 className="w-3 h-3" /> Paid & Active
                     </span>
                   </td>
@@ -92,7 +92,7 @@ export default function VendorMarketingPaymentsPage() {
                   <td className="p-4 pr-6 text-right">
                     <button
                       onClick={() => handleDownloadInvoice(c)}
-                      className="inline-flex items-center gap-1.5 bg-gray-100 text-charcoal hover:bg-gold/10 px-3 py-1.5 rounded-lg font-semibold text-xs transition-colors"
+                      className="inline-flex items-center gap-1.5 bg-gray-100 text-charcoal hover:bg-gold/10 px-3 py-1.5 rounded-lg font-medium text-xs transition-colors"
                     >
                       <Download className="w-3.5 h-3.5" /> PDF Invoice
                     </button>

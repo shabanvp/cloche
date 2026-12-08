@@ -92,11 +92,11 @@ export default function BuyAdvertisementPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end pb-4 gap-4 border-b border-gold/10">
         <div>
           <div className="flex items-center gap-2">
-            <span className="bg-gold/20 text-charcoal px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider flex items-center gap-1">
+            <span className="bg-gold/20 text-charcoal px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-gold" /> Step 1: Select Package
             </span>
           </div>
-          <h1 className="text-3xl font-display text-charcoal font-semibold mt-2">Buy Advertisement Package</h1>
+          <h1 className="text-3xl font-display text-charcoal font-medium mt-2">Buy Advertisement Package</h1>
           <p className="text-sm text-charcoal/70 mt-1">
             Choose high-impact placements tailored to boost your bookings, calls, and WhatsApp enquiries.
           </p>
@@ -106,7 +106,7 @@ export default function BuyAdvertisementPage() {
         <div className="bg-white p-1 rounded-2xl border border-gold/20 flex items-center">
           <button
             onClick={() => setBillingCycle("weekly")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+            className={`px-4 py-2 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors ${
               billingCycle === "weekly" ? "bg-[#0F4C45] text-white" : "text-charcoal/70 hover:text-charcoal"
             }`}
           >
@@ -114,7 +114,7 @@ export default function BuyAdvertisementPage() {
           </button>
           <button
             onClick={() => setBillingCycle("monthly")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-colors ${
+            className={`px-4 py-2 rounded-xl text-xs font-medium uppercase tracking-wider transition-colors ${
               billingCycle === "monthly" ? "bg-[#0F4C45] text-white" : "text-charcoal/70 hover:text-charcoal"
             }`}
           >
@@ -135,47 +135,47 @@ export default function BuyAdvertisementPage() {
               } overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group p-6 space-y-6 relative`}
             >
               {pkg.isFestivalSpecial && (
-                <div className="absolute top-4 right-4 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-widest px-3 py-1 rounded-full shadow-sm">
+                <div className="absolute top-4 right-4 bg-amber-500 text-white text-[10px] font-medium uppercase tracking-widest px-3 py-1 rounded-full shadow-sm">
                   FESTIVAL SEASON SPECIAL
                 </div>
               )}
 
               <div className="space-y-4">
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-gold bg-gold/10 px-2.5 py-0.5 rounded-full">
+                  <span className="text-[10px] font-medium uppercase tracking-widest text-gold bg-gold/10 px-2.5 py-0.5 rounded-full">
                     Priority Level {pkg.priorityLevel}/10
                   </span>
-                  <h3 className="font-display font-semibold text-2xl text-charcoal mt-2">{pkg.name}</h3>
+                  <h3 className="font-display font-medium text-2xl text-charcoal mt-2">{pkg.name}</h3>
                   <p className="text-xs text-charcoal/70 mt-1 leading-relaxed">{pkg.description}</p>
                 </div>
 
                 <div className="pt-2 border-t border-gold/10">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-display font-bold text-[#0F4C45]">₹{price.toLocaleString()}</span>
+                    <span className="text-3xl font-display font-medium text-[#0F4C45]">₹{price.toLocaleString()}</span>
                     <span className="text-xs text-charcoal/60">/ {billingCycle === "weekly" ? "week" : "month"}</span>
                   </div>
-                  <p className="text-[11px] text-emerald font-semibold mt-1">Estimated Reach: {pkg.estimatedReach}</p>
+                  <p className="text-[11px] text-emerald font-medium mt-1">Estimated Reach: {pkg.estimatedReach}</p>
                 </div>
 
                 <div className="space-y-2 text-xs text-charcoal/80 bg-white p-3 rounded-2xl border border-gold/10">
                   <div className="flex justify-between">
                     <span className="text-charcoal/50">Placement:</span>
-                    <span className="font-semibold text-charcoal">{pkg.placement}</span>
+                    <span className="font-medium text-charcoal">{pkg.placement}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-charcoal/50">Desktop Specs:</span>
-                    <span className="font-semibold">{pkg.desktopBannerSize}</span>
+                    <span className="font-medium">{pkg.desktopBannerSize}</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-charcoal/50">Mobile Specs:</span>
-                    <span className="font-semibold">{pkg.mobileBannerSize}</span>
+                    <span className="font-medium">{pkg.mobileBannerSize}</span>
                   </div>
                 </div>
               </div>
 
               <Button
                 onClick={() => handleOpenPurchaseModal(pkg)}
-                className="w-full bg-[#0F4C45] text-white rounded-xl py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 group-hover:bg-[#0B3B2D]"
+                className="w-full bg-[#0F4C45] text-white rounded-xl py-3 text-xs font-medium uppercase tracking-wider flex items-center justify-center gap-2 group-hover:bg-[#0B3B2D]"
               >
                 Select & Configure <ArrowRight className="w-4 h-4" />
               </Button>
@@ -193,10 +193,10 @@ export default function BuyAdvertisementPage() {
           >
             <div className="flex justify-between items-center border-b border-gold/10 pb-3">
               <div>
-                <span className="text-[10px] uppercase font-bold text-gold bg-gold/10 px-2 py-0.5 rounded">
+                <span className="text-[10px] uppercase font-medium text-gold bg-gold/10 px-2 py-0.5 rounded">
                   {selectedPkg.placement}
                 </span>
-                <h3 className="font-display text-2xl text-charcoal font-semibold mt-1">{selectedPkg.name}</h3>
+                <h3 className="font-display text-2xl text-charcoal font-medium mt-1">{selectedPkg.name}</h3>
               </div>
               <button type="button" onClick={() => setIsModalOpen(false)}>
                 <X className="w-6 h-6 text-gray-400 hover:text-charcoal" />
@@ -208,7 +208,7 @@ export default function BuyAdvertisementPage() {
                 <div className="w-16 h-16 rounded-full bg-emerald/10 text-emerald flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h3 className="text-2xl font-display text-charcoal font-semibold">Campaign Submitted Successfully!</h3>
+                <h3 className="text-2xl font-display text-charcoal font-medium">Campaign Submitted Successfully!</h3>
                 <p className="text-sm text-charcoal/70">
                   Your advertisement payment was received. It has been sent to Cloche Marketing Admin for review & approval.
                 </p>
@@ -219,7 +219,7 @@ export default function BuyAdvertisementPage() {
                 {/* Basic Details */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">Campaign Internal Name</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">Campaign Internal Name</label>
                     <input
                       required
                       type="text"
@@ -229,7 +229,7 @@ export default function BuyAdvertisementPage() {
                     />
                   </div>
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">Advertisement Title (Public)</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">Advertisement Title (Public)</label>
                     <input
                       required
                       type="text"
@@ -241,7 +241,7 @@ export default function BuyAdvertisementPage() {
                 </div>
 
                 <div>
-                  <label className="font-semibold block text-charcoal/70 mb-1">Short Description / Subtitle</label>
+                  <label className="font-medium block text-charcoal/70 mb-1">Short Description / Subtitle</label>
                   <textarea
                     required
                     rows={2}
@@ -254,7 +254,7 @@ export default function BuyAdvertisementPage() {
                 {/* Target & Links */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">CTA Button Label</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">CTA Button Label</label>
                     <input
                       type="text"
                       value={ctaText}
@@ -263,7 +263,7 @@ export default function BuyAdvertisementPage() {
                     />
                   </div>
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">Target Category</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">Target Category</label>
                     <select
                       value={vendorCategory}
                       onChange={(e) => setVendorCategory(e.target.value)}
@@ -279,7 +279,7 @@ export default function BuyAdvertisementPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">Target District</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">Target District</label>
                     <select
                       value={targetDistrict}
                       onChange={(e) => setTargetDistrict(e.target.value)}
@@ -316,7 +316,7 @@ export default function BuyAdvertisementPage() {
                 {/* Dates & Payment */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">Campaign Start Date</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">Campaign Start Date</label>
                     <input
                       type="date"
                       value={startDate}
@@ -325,7 +325,7 @@ export default function BuyAdvertisementPage() {
                     />
                   </div>
                   <div>
-                    <label className="font-semibold block text-charcoal/70 mb-1">Campaign End Date</label>
+                    <label className="font-medium block text-charcoal/70 mb-1">Campaign End Date</label>
                     <input
                       type="date"
                       value={endDate}
@@ -337,7 +337,7 @@ export default function BuyAdvertisementPage() {
 
                 {/* Payment summary & Method */}
                 <div className="bg-white p-4 rounded-2xl border border-gold/20 space-y-3">
-                  <div className="flex justify-between items-center text-sm font-bold text-charcoal">
+                  <div className="flex justify-between items-center text-sm font-medium text-charcoal">
                     <span>Total Amount Payable ({billingCycle}):</span>
                     <span className="text-xl text-[#0F4C45]">
                       ₹{(billingCycle === "weekly" ? selectedPkg.weeklyPrice : selectedPkg.monthlyPrice).toLocaleString()}
@@ -345,14 +345,14 @@ export default function BuyAdvertisementPage() {
                   </div>
 
                   <div className="space-y-1">
-                    <label className="font-semibold block text-charcoal/70 text-[11px] uppercase">Select Payment Method</label>
+                    <label className="font-medium block text-charcoal/70 text-[11px] uppercase">Select Payment Method</label>
                     <div className="grid grid-cols-3 gap-2">
                       {["upi", "card", "netbanking"].map((method) => (
                         <button
                           key={method}
                           type="button"
                           onClick={() => setPaymentMethod(method)}
-                          className={`p-2 rounded-xl text-xs font-bold uppercase tracking-wider border transition-colors ${
+                          className={`p-2 rounded-xl text-xs font-medium uppercase tracking-wider border transition-colors ${
                             paymentMethod === method
                               ? "bg-[#0F4C45] text-white border-[#0F4C45]"
                               : "bg-white text-charcoal/70 border-gold/20"
@@ -372,7 +372,7 @@ export default function BuyAdvertisementPage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-[#0F4C45] text-white rounded-xl px-6 py-2.5 font-bold uppercase text-xs tracking-wider"
+                    className="bg-[#0F4C45] text-white rounded-xl px-6 py-2.5 font-medium uppercase text-xs tracking-wider"
                   >
                     {isSubmitting ? "Processing Payment..." : "Pay & Submit Campaign"}
                   </Button>

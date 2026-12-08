@@ -270,18 +270,18 @@ export function VendorCollectionsSection({
   if (!config.eligible) return null;
 
   const inputCls =
-    "w-full rounded-xl border border-[#E5E7EB] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#111827] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors";
-  const labelCls = "block text-xs font-medium text-[#4B5563] mb-1.5";
+    "w-full rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#1F2724] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors";
+  const labelCls = "block text-xs font-medium text-[#5A625E] mb-1.5";
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">
+          <h2 className="font-serif text-2xl font-medium text-[#0F4C45]">
             {config.sectionTitle}
           </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">{config.sectionSubtitle}</p>
+          <p className="text-xs text-[#7A807C] mt-0.5">{config.sectionSubtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {config.allowBoth ? (
@@ -289,7 +289,7 @@ export function VendorCollectionsSection({
               <button
                 type="button"
                 onClick={() => openCreate("Bridal")}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Add Bridal Outfit
@@ -297,7 +297,7 @@ export function VendorCollectionsSection({
               <button
                 type="button"
                 onClick={() => openCreate("Groom")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#0F4C45] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F4C45] hover:bg-[#0F4C45]/5 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#0F4C45] bg-white px-4 py-2.5 text-xs font-medium text-[#0F4C45] hover:bg-[#0F4C45]/5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Add Groom Outfit
@@ -308,7 +308,7 @@ export function VendorCollectionsSection({
                 type="button"
                 data-testid="add-collection-item-btn"
                 onClick={() => openCreate(config.defaultCategory)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D] cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 {isJewellery ? "Add Jewellery Collection" : `Add ${config.defaultCategory} Outfit`}
@@ -318,10 +318,10 @@ export function VendorCollectionsSection({
       </div>
 
       {/* Summary Bar & Filters */}
-      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {config.allowBoth && (
-            <div className="flex items-center gap-1.5 pr-3 border-r border-[#E5E7EB]">
+            <div className="flex items-center gap-1.5 pr-3 border-r border-[#E6DFD1]">
               {(
                 [
                   { id: "all", label: `All (${collections.length})` },
@@ -336,7 +336,7 @@ export function VendorCollectionsSection({
                   className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
                     categoryFilter === tab.id
                       ? "bg-[#0F4C45] text-white"
-                      : "bg-[#FFFFFF] text-[#4B5563] hover:text-[#111827]"
+                      : "bg-[#FFFFFF] text-[#5A625E] hover:text-[#1F2724]"
                   }`}
                 >
                   {tab.label}
@@ -360,7 +360,7 @@ export function VendorCollectionsSection({
                 className={`px-3 py-1.5 rounded-full font-medium transition-colors cursor-pointer ${
                   statusFilter === f.id
                     ? "bg-[#111827] text-white"
-                    : "bg-[#FFFFFF] text-[#4B5563] hover:text-[#111827]"
+                    : "bg-[#FFFFFF] text-[#5A625E] hover:text-[#1F2724]"
                 }`}
               >
                 {f.label}
@@ -369,7 +369,7 @@ export function VendorCollectionsSection({
           </div>
         </div>
 
-        <span className="text-[11px] font-medium text-[#6B7280]">
+        <span className="text-[11px] font-medium text-[#7A807C]">
           Rented-out outfits remain listed and can be switched back to Available anytime.
         </span>
       </div>
@@ -382,18 +382,18 @@ export function VendorCollectionsSection({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl border-2 border-[#C8A96A]/65 bg-white shadow-2xl overflow-hidden my-6"
+            className="w-full max-w-2xl rounded-2xl border border-[#C49A45]/25 bg-white shadow-2xl overflow-hidden my-6"
           >
-            <div className="bg-[#FFFFFF] border-b border-[#E5E7EB] px-6 py-4 flex items-center justify-between">
+            <div className="bg-[#FFFFFF] border-b border-[#E6DFD1] px-6 py-4 flex items-center justify-between">
               <div>
-                <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
+                <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
                   {editing
                     ? `Edit ${singularNoun}`
                     : isJewellery
                       ? "Add Jewellery Collection"
                       : "Add Outfit to Collection"}
                 </h3>
-                <p className="text-xs text-[#6B7280] mt-0.5">
+                <p className="text-xs text-[#7A807C] mt-0.5">
                   {config.allowBoth
                     ? "Choose Bridal or Groom collection, upload photographs, and set rental availability."
                     : isJewellery
@@ -404,7 +404,7 @@ export function VendorCollectionsSection({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-white cursor-pointer"
+                className="p-1.5 rounded-lg text-[#7A807C] hover:bg-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -449,7 +449,7 @@ export function VendorCollectionsSection({
                       ))}
                     </select>
                   ) : (
-                    <div className="rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#0F4C45]">
+                    <div className="rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-3.5 py-2.5 text-sm font-medium text-[#0F4C45]">
                       {config.defaultCategory} Collection
                     </div>
                   )}
@@ -475,10 +475,10 @@ export function VendorCollectionsSection({
                     <button
                       type="button"
                       onClick={() => setIsAvailable(true)}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`py-2.5 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         isAvailable
                           ? "bg-emerald-50 border-emerald-500 text-emerald-800"
-                          : "bg-white border-[#E5E7EB] text-[#4B5563]"
+                          : "bg-white border-[#E6DFD1] text-[#5A625E]"
                       }`}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
@@ -487,10 +487,10 @@ export function VendorCollectionsSection({
                     <button
                       type="button"
                       onClick={() => setIsAvailable(false)}
-                      className={`py-2.5 px-3 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                      className={`py-2.5 px-3 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
                         !isAvailable
                           ? "bg-amber-50 border-amber-500 text-amber-900"
-                          : "bg-white border-[#E5E7EB] text-[#4B5563]"
+                          : "bg-white border-[#E6DFD1] text-[#5A625E]"
                       }`}
                     >
                       <Clock className="w-3.5 h-3.5" />
@@ -518,12 +518,12 @@ export function VendorCollectionsSection({
               {/* Outfit Photographs */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-[#4B5563]">
+                  <label className="text-xs font-medium text-[#5A625E]">
                     {isJewellery
                       ? `Jewellery Photographs (${images.length})`
                       : `Outfit Photographs (${images.length})`}
                   </label>
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-1.5 text-xs font-semibold text-[#0F4C45] hover:border-[#0F4C45]">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#0F4C45] hover:border-[#0F4C45]">
                     {uploadingPhoto ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
@@ -548,7 +548,7 @@ export function VendorCollectionsSection({
                     {images.map((url, idx) => (
                       <div
                         key={`${url}-${idx}`}
-                        className="relative rounded-xl border border-[#E5E7EB] overflow-hidden bg-[#FFFFFF] group"
+                        className="relative rounded-xl border border-[#E6DFD1] overflow-hidden bg-[#FFFFFF] group"
                       >
                         <div className="aspect-[3/4] w-full overflow-hidden">
                           <img
@@ -558,7 +558,7 @@ export function VendorCollectionsSection({
                           />
                         </div>
                         {idx === 0 && (
-                          <span className="absolute top-1.5 left-1.5 rounded-full bg-[#0F4C45] text-white text-[10px] font-semibold px-2 py-0.5">
+                          <span className="absolute top-1.5 left-1.5 rounded-full bg-[#0F4C45] text-white text-[10px] font-medium px-2 py-0.5">
                             Cover
                           </span>
                         )}
@@ -570,19 +570,19 @@ export function VendorCollectionsSection({
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
-                        <div className="p-1.5 flex items-center justify-between gap-1 bg-white border-t border-[#E5E7EB] text-[10px]">
+                        <div className="p-1.5 flex items-center justify-between gap-1 bg-white border-t border-[#E6DFD1] text-[10px]">
                           {idx > 0 ? (
                             <button
                               type="button"
                               onClick={() => handleSetPrimary(idx)}
-                              className="text-[#0F4C45] font-semibold hover:underline cursor-pointer"
+                              className="text-[#0F4C45] font-medium hover:underline cursor-pointer"
                             >
                               Make Cover
                             </button>
                           ) : (
-                            <span className="text-[#6B7280] font-medium">Primary</span>
+                            <span className="text-[#7A807C] font-medium">Primary</span>
                           )}
-                          <label className="text-[#4B5563] hover:text-[#0F4C45] font-semibold cursor-pointer">
+                          <label className="text-[#5A625E] hover:text-[#0F4C45] font-medium cursor-pointer">
                             Replace
                             <input
                               type="file"
@@ -599,9 +599,9 @@ export function VendorCollectionsSection({
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-dashed border-[#D1D5DB] bg-[#FFFFFF]/60 p-6 text-center space-y-1">
-                    <ImageIcon className="w-6 h-6 text-[#C8A96A] mx-auto" />
-                    <p className="text-xs font-medium text-[#4B5563]">
+                  <div className="rounded-xl border border-dashed border-[#D8D0BE] bg-[#FFFFFF]/60 p-6 text-center space-y-1">
+                    <ImageIcon className="w-6 h-6 text-[#C49A45] mx-auto" />
+                    <p className="text-xs font-medium text-[#5A625E]">
                       Upload clear front, detail, or lookbook photographs of this outfit.
                     </p>
                   </div>
@@ -612,14 +612,14 @@ export function VendorCollectionsSection({
                 <button
                   type="button"
                   onClick={() => setFormOpen(false)}
-                  className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-xs font-semibold text-[#4B5563] hover:bg-[#FFFFFF] cursor-pointer"
+                  className="rounded-xl border border-[#E6DFD1] bg-white px-4 py-2.5 text-xs font-medium text-[#5A625E] hover:bg-[#FFFFFF] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving || uploadingPhoto}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D] disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] disabled:opacity-50 cursor-pointer"
                 >
                   {saving ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -636,15 +636,15 @@ export function VendorCollectionsSection({
 
       {/* Collection Grid */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-10 text-center space-y-3">
-          <ShoppingBag className="w-8 h-8 text-[#C8A96A] mx-auto" />
+        <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-10 text-center space-y-3">
+          <ShoppingBag className="w-8 h-8 text-[#C49A45] mx-auto" />
           <div className="space-y-1">
-            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
+            <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
                       {collections.length === 0
                         ? `No ${pluralNoun} added yet`
                         : `No ${pluralNoun} match the selected filter`}
                     </h3>
-                    <p className="text-xs text-[#6B7280] max-w-md mx-auto">
+                    <p className="text-xs text-[#7A807C] max-w-md mx-auto">
                       {collections.length === 0
                         ? isJewellery
                           ? "Showcase your signature bridal jewellery collections with photos, optional pricing, and live availability."
@@ -658,7 +658,7 @@ export function VendorCollectionsSection({
                     <button
                       type="button"
                       onClick={() => openCreate(config.defaultCategory)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3B2D] cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-medium text-white hover:bg-[#0B3B2D] cursor-pointer"
                     >
                       <Plus className="w-4 h-4" />
                       {isJewellery ? "Add First Jewellery Collection" : "Add First Outfit"}
@@ -673,7 +673,7 @@ export function VendorCollectionsSection({
               data-testid={`collection-card-${item.id}`}
               className={`rounded-2xl border bg-white overflow-hidden flex flex-col justify-between transition-all ${
                 item.isAvailable
-                  ? "border-[#E5E7EB] shadow-xs"
+                  ? "border-[#E6DFD1] shadow-xs"
                   : "border-amber-300/80 shadow-xs"
               }`}
             >
@@ -688,24 +688,24 @@ export function VendorCollectionsSection({
                       }`}
                     />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-[#C8A96A]">
+                    <div className="w-full h-full flex items-center justify-center text-[#C49A45]">
                       <Sparkles className="w-8 h-8 opacity-60" />
                     </div>
                   )}
 
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                    <span className="rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1">
+                    <span className="rounded-full bg-black/65 backdrop-blur-md text-white text-[10px] font-medium uppercase tracking-wider px-2.5 py-1">
                       {item.category}
                     </span>
                     {item.images.length > 1 && (
-                      <span className="rounded-full bg-white/90 text-[#111827] text-[10px] font-semibold px-2 py-0.5">
+                      <span className="rounded-full bg-white/90 text-[#1F2724] text-[10px] font-medium px-2 py-0.5">
                         {item.images.length} photos
                       </span>
                     )}
                   </div>
 
                   <span
-                    className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-xs ${
+                    className={`absolute top-3 right-3 rounded-full px-2.5 py-1 text-[11px] font-medium shadow-xs ${
                       item.isAvailable
                         ? "bg-emerald-600 text-white"
                         : "bg-amber-600 text-white"
@@ -717,21 +717,21 @@ export function VendorCollectionsSection({
 
                 <div className="p-4 space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-serif text-base font-semibold text-[#0F4C45] line-clamp-1">
+                    <h3 className="font-serif text-base font-medium text-[#0F4C45] line-clamp-1">
                       {item.name}
                     </h3>
                     {item.price != null && item.price > 0 && (
-                      <span className="text-xs font-bold text-[#0F4C45] whitespace-nowrap shrink-0">
+                      <span className="text-xs font-medium text-[#0F4C45] whitespace-nowrap shrink-0">
                         {formatInr(item.price)}
                       </span>
                     )}
                   </div>
                   {item.description ? (
-                    <p className="text-xs text-[#4B5563] line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#5A625E] line-clamp-2 leading-relaxed">
                       {item.description}
                     </p>
                   ) : (
-                    <p className="text-xs text-[#6B7280] italic">
+                    <p className="text-xs text-[#7A807C] italic">
                       No description added yet
                     </p>
                   )}
@@ -743,7 +743,7 @@ export function VendorCollectionsSection({
                   type="button"
                   disabled={togglingId === item.id}
                   onClick={() => handleToggleAvailability(item)}
-                  className={`w-full rounded-xl px-3 py-2 text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-50 ${
+                  className={`w-full rounded-xl px-3 py-2 text-xs font-medium flex items-center justify-center gap-1.5 border transition-colors cursor-pointer disabled:opacity-50 ${
                     item.isAvailable
                       ? "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
                       : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
@@ -765,7 +765,7 @@ export function VendorCollectionsSection({
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#111827] hover:border-[#0F4C45] cursor-pointer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#1F2724] hover:border-[#0F4C45] cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     Edit {isJewellery ? "Collection & Photos" : "Outfit & Photos"}
@@ -775,7 +775,7 @@ export function VendorCollectionsSection({
                     <button
                       type="button"
                       onClick={() => handleDelete(item.id)}
-                      className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-2 text-xs font-semibold text-white hover:bg-red-700 cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 cursor-pointer"
                     >
                       Confirm Delete
                     </button>

@@ -163,16 +163,14 @@ export function PhotographerOverviewSection({
       title: "Manage Portfolio",
       subtitle: `${m?.photosCount ?? 0} photos · ${m?.albumsCount ?? 0} albums`,
       icon: ImageIcon,
-      variant: "green" as const,
-      accent: "bg-[#0B3B2D] text-[#C8A96A] border border-[#C8A96A]",
+      accent: "bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/30",
       onClick: () => onNavigateTab("portfolio"),
     },
     {
       title: "Manage Packages",
       subtitle: `${m?.activePackagesCount ?? 0} active offering${(m?.activePackagesCount ?? 0) === 1 ? "" : "s"}`,
       icon: Package,
-      variant: "white" as const,
-      accent: "bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]",
+      accent: "bg-[#F8F5ED] text-[#C49A45] border border-[#C49A45]/30",
       onClick: () => onNavigateTab("packages"),
     },
     {
@@ -183,16 +181,14 @@ export function PhotographerOverviewSection({
           : "View client chats",
       badge: unreadMessages > 0 ? unreadMessages : undefined,
       icon: MessageSquare,
-      variant: "green" as const,
-      accent: "bg-[#0B3B2D] text-[#C8A96A] border border-[#C8A96A]",
+      accent: "bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/30",
       onClick: () => onNavigateTab("messages"),
     },
     {
       title: "Share Profile",
       subtitle: "Send link to couples",
       icon: Share2,
-      variant: "white" as const,
-      accent: "bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]",
+      accent: "bg-[#F8F5ED] text-[#C49A45] border border-[#C49A45]/30",
       onClick: handleOpenShare,
     },
   ];
@@ -201,13 +197,13 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* Row 1: Editorial Welcome + Compact Profile Completion */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+    <div className="space-y-5 sm:space-y-6">
+      {/* Row 1: Refined Royal Green Welcome + Warm Ivory/White Profile Completion */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Welcome Hero */}
-        <div className="lg:col-span-8 rounded-2xl border-2 border-[#C8A96A] bg-gradient-to-br from-[#0F4C45] via-[#0F4C45] to-[#0B3B2D] p-5 sm:p-6 shadow-[0_12px_30px_rgba(15,76,69,0.16)] text-white flex flex-col justify-between gap-4">
+        <div className="lg:col-span-8 rounded-2xl border border-[#C49A45]/35 bg-[#0F4C45] p-6 sm:p-7 shadow-[0_6px_24px_rgba(15,76,69,0.08)] text-white flex flex-col justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#C8A96A] bg-[#0B3B2D] shrink-0 shadow-sm flex items-center justify-center">
+            <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl overflow-hidden border border-[#C49A45]/45 bg-[#0B3B2D]/60 shrink-0 flex items-center justify-center">
               {thumbnailUrl ? (
                 <img
                   src={thumbnailUrl}
@@ -215,14 +211,14 @@ export function PhotographerOverviewSection({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-7 h-7 text-[#C8A96A]" />
+                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-7 h-7 text-[#C49A45]" />
               )}
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1">
+            <div className="min-w-0 flex-1 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-[#C8A96A]/65 px-2.5 py-0.5 text-[11px] font-semibold text-[#C8A96A]">
-                  <Sparkles className="w-3 h-3 text-[#C8A96A]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-[#C49A45]/35 px-2.5 py-0.5 text-[11px] font-medium text-[#F8F5ED]">
+                  <Sparkles className="w-3 h-3 text-[#C49A45]" />
                   {studioName}
                 </span>
                 <button
@@ -230,32 +226,31 @@ export function PhotographerOverviewSection({
                   disabled={togglingVisibility}
                   onClick={() => onTogglePublication(isPublished ? "draft" : "published")}
                   title="Click to toggle public listing visibility"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition-colors ${
                     statusMeta.tone === "published"
-                      ? "bg-[#C8A96A] text-[#0F4C45] border-white/40"
+                      ? "bg-[#F8F5ED] text-[#0F4C45] border-[#C49A45]/40"
                       : statusTone.badge
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      statusMeta.tone === "published" ? "bg-[#0F4C45]" : statusTone.dot
-                    }`}
+                    className={`w-1.5 h-1.5 rounded-full ${statusMeta.tone === "published" ? "bg-[#0F4C45]" : statusTone.dot
+                      }`}
                   />
                   {statusMeta.label}
                 </button>
               </div>
 
-              <h2 className="font-serif text-xl sm:text-2xl font-semibold text-white tracking-tight truncate">
+              <h2 className="font-serif text-xl sm:text-[26px] font-medium text-white tracking-tight truncate leading-snug">
                 Welcome back, {ownerDisplayName}!
               </h2>
-              <p className="text-xs sm:text-sm text-white/85">
+              <p className="text-xs sm:text-sm font-normal text-white/80">
                 Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#C8A96A]/35">
-            <span className="text-[11px] text-[#C8A96A]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-white/12">
+            <span className="text-xs font-normal text-[#F8F5ED]/80">
               {statusMeta.description}
             </span>
             {previewHref && (
@@ -263,42 +258,42 @@ export function PhotographerOverviewSection({
                 href={previewHref}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#C8A96A] px-3.5 py-1.5 text-xs font-semibold text-[#0F4C45] border border-white/30 hover:bg-white transition-colors shrink-0 shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F8F5ED] px-4 py-2 text-xs font-medium text-[#0F4C45] hover:bg-white transition-colors shrink-0"
               >
                 Preview Public Profile
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#0F4C45]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" />
               </a>
             )}
           </div>
         </div>
 
         {/* Compact Profile Completion Card */}
-        <div className="lg:col-span-4 rounded-2xl border-2 border-[#C8A96A] border-t-4 border-t-[#0F4C45] bg-[#FFFFFF] p-5 shadow-[0_6px_22px_rgba(15,76,69,0.06)] flex flex-col justify-between gap-3">
-          <div className="space-y-2.5">
+        <div className="lg:col-span-4 rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-6 shadow-[0_2px_14px_rgba(15,76,69,0.035)] flex flex-col justify-between gap-4">
+          <div className="space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4C45]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A807C]">
                 Profile Completion
               </span>
-              <span className="font-serif text-base font-bold rounded-lg bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A] px-2.5 py-0.5">
+              <span className="font-serif text-2xl font-medium text-[#0F4C45]">
                 {completion}%
               </span>
             </div>
 
-            <div className="h-2.5 w-full rounded-full bg-[#0F4C45]/12 border border-[#C8A96A]/45 overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#F8F5ED] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#C8A96A] transition-all duration-500"
+                className="h-full rounded-full bg-[#C49A45] transition-all duration-500"
                 style={{ width: `${completion}%` }}
               />
             </div>
 
-            <p className="text-xs text-[#4B5563] leading-relaxed">{completionSummary}</p>
+            <p className="text-xs font-normal text-[#5A625E] leading-relaxed">{completionSummary}</p>
           </div>
 
-          <div className="pt-2 border-t border-[#C8A96A]/35 flex items-center justify-between">
+          <div className="pt-3 border-t border-[#F8F5ED] flex items-center justify-between">
             <button
               type="button"
               onClick={() => onNavigateTab(completion < 100 ? nextMissingTab : "profile")}
-              className="text-xs font-semibold text-[#0F4C45] hover:text-[#0B3B2D] transition-colors inline-flex items-center gap-1"
+              className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1"
             >
               {completion < 100 ? "Complete missing details →" : "Edit business profile →"}
             </button>
@@ -306,110 +301,91 @@ export function PhotographerOverviewSection({
         </div>
       </div>
 
-      {/* Row 2: Two Primary Statistics Only (Contrasting Royal Green + White Balance) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Row 2: Two Clean, Balanced Statistics Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <button
           type="button"
           onClick={() => onNavigateTab("leads")}
-          className="group text-left rounded-2xl border-2 border-[#C8A96A] bg-[#0F4C45] text-white p-5 transition-all hover:bg-[#0B3B2D] hover:shadow-[0_10px_28px_rgba(15,76,69,0.18)] flex items-center justify-between gap-4"
+          className="group text-left rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(15,76,69,0.035)] transition-all duration-200 hover:border-[#C49A45]/60 hover:shadow-[0_8px_22px_rgba(15,76,69,0.06)] flex items-center justify-between gap-4"
         >
-          <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C8A96A]">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A807C]">
               Total Leads
             </p>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#C8A96A]">
+            <p className="font-serif text-[28px] sm:text-[32px] font-medium text-[#0F4C45] leading-none">
               {totalLeads}
             </p>
-            <p className="text-xs text-white/85">
+            <p className="text-xs font-normal text-[#5A625E]">
               Unique couples who contacted your business ·{" "}
-              <span className="font-semibold text-[#C8A96A] group-hover:underline whitespace-nowrap">
+              <span className="font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors whitespace-nowrap">
                 View Leads →
               </span>
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#0B3B2D] text-[#C8A96A] border border-[#C8A96A] flex items-center justify-center shrink-0 group-hover:bg-[#C8A96A] group-hover:text-[#0F4C45] transition-colors">
-            <Users className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-xl bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/30 flex items-center justify-center shrink-0 group-hover:bg-[#0F4C45] group-hover:text-[#C49A45] transition-colors">
+            <Users className="w-5 h-5" strokeWidth={1.65} />
           </div>
         </button>
 
         <button
           type="button"
           onClick={() => onNavigateTab("inquiries")}
-          className="group text-left rounded-2xl border-2 border-[#0F4C45] border-t-4 border-t-[#C8A96A] bg-[#FFFFFF] p-5 transition-all hover:shadow-[0_10px_26px_rgba(15,76,69,0.10)] flex items-center justify-between gap-4"
+          className="group text-left rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(15,76,69,0.035)] transition-all duration-200 hover:border-[#C49A45]/60 hover:shadow-[0_8px_22px_rgba(15,76,69,0.06)] flex items-center justify-between gap-4"
         >
-          <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F4C45]">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A807C]">
               Pending Inquiries
             </p>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F4C45]">
+            <p className="font-serif text-[28px] sm:text-[32px] font-medium text-[#0F4C45] leading-none">
               {pendingInquiries}
             </p>
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs font-normal text-[#5A625E]">
               Inquiries awaiting attention ·{" "}
-              <span className="font-semibold text-[#0F4C45] group-hover:underline whitespace-nowrap">
+              <span className="font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors whitespace-nowrap">
                 Review Inquiries →
               </span>
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A] flex items-center justify-center shrink-0 group-hover:bg-[#C8A96A] group-hover:text-[#0F4C45] transition-colors">
-            <Inbox className="w-5 h-5" />
+          <div className="w-11 h-11 rounded-xl bg-[#F8F5ED] text-[#C49A45] border border-[#C49A45]/30 flex items-center justify-center shrink-0 group-hover:bg-[#0F4C45] group-hover:text-[#C49A45] transition-colors">
+            <Inbox className="w-5 h-5" strokeWidth={1.65} />
           </div>
         </button>
       </div>
 
-      {/* Row 3: Four Compact Quick Actions (Alternating Royal Green & Gold-Bordered White) */}
-      <div className="space-y-2.5">
+      {/* Row 3: Four Unified, Airy Quick Actions */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F4C45]">
+          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A807C]">
             Quick Actions
           </h3>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {quickActions.map((act) => {
             const Icon = act.icon;
-            const isGreenCard = act.variant === "green";
             return (
               <button
                 key={act.title}
                 type="button"
                 onClick={act.onClick}
-                className={`group relative rounded-2xl p-4 text-left transition-all hover:shadow-md flex flex-col justify-between gap-3 ${
-                  isGreenCard
-                    ? "border-2 border-[#C8A96A] bg-[#0F4C45] text-white hover:bg-[#0B3B2D]"
-                    : "border-2 border-[#0F4C45] border-t-4 border-t-[#C8A96A] bg-[#FFFFFF] hover:bg-[#F9FAFB]"
-                }`}
+                className="group relative rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 text-left shadow-[0_2px_10px_rgba(15,76,69,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C49A45]/60 hover:shadow-[0_6px_18px_rgba(15,76,69,0.05)] flex flex-col justify-between gap-3.5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${act.accent}`}>
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-4 h-4" strokeWidth={1.65} />
                   </div>
                   {act.badge !== undefined ? (
-                    <span className="rounded-full bg-[#C8A96A] px-2 py-0.5 text-[10px] font-bold text-[#0F4C45]">
+                    <span className="rounded-full bg-[#0F4C45] border border-[#C49A45]/35 px-2 py-0.5 text-[10px] font-medium text-[#F8F5ED]">
                       {act.badge}
                     </span>
                   ) : (
-                    <ArrowUpRight
-                      className={`w-4 h-4 transition-colors ${
-                        isGreenCard
-                          ? "text-[#C8A96A] group-hover:text-white"
-                          : "text-[#C8A96A] group-hover:text-[#0F4C45]"
-                      }`}
-                    />
+                    <ArrowUpRight className="w-4 h-4 text-[#C49A45] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   )}
                 </div>
                 <div>
-                  <p
-                    className={`font-serif text-sm font-semibold ${
-                      isGreenCard ? "text-white" : "text-[#0F4C45]"
-                    }`}
-                  >
+                  <p className="font-serif text-[15px] font-medium text-[#1F2724] group-hover:text-[#0F4C45] transition-colors">
                     {act.title}
                   </p>
-                  <p
-                    className={`text-[11px] mt-0.5 truncate ${
-                      isGreenCard ? "text-[#C8A96A]" : "text-[#4B5563]"
-                    }`}
-                  >
+                  <p className="text-[11.5px] font-normal text-[#6B7270] mt-0.5 truncate">
                     {act.subtitle}
                   </p>
                 </div>
@@ -426,43 +402,43 @@ export function PhotographerOverviewSection({
           onClick={() => setShareOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-[#C8A96A]/45 bg-[#FFFFFF] p-6 shadow-2xl space-y-5"
+            className="w-full max-w-md rounded-2xl border border-[#C49A45]/30 bg-[#FFFFFF] p-6 shadow-2xl space-y-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F4C45]">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-[#C49A45]">
                   Share Public Profile
                 </p>
-                <h3 className="font-serif text-xl font-semibold text-[#0F4C45] mt-0.5">
+                <h3 className="font-serif text-xl font-medium text-[#0F4C45] mt-0.5">
                   {studioName}
                 </h3>
-                <p className="text-xs text-[#4B5563] mt-1 line-clamp-2">{studioDesc}</p>
+                <p className="text-xs font-normal text-[#5A625E] mt-1 line-clamp-2">{studioDesc}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                className="p-1.5 rounded-lg text-[#7A807C] hover:bg-[#F8F5ED]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Copy URL Bar */}
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-2 flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#6B7280] ml-1.5 shrink-0" />
+            <div className="rounded-xl border border-[#C49A45]/30 bg-[#F8F5ED]/60 p-2 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[#7A807C] ml-1.5 shrink-0" />
               <input
                 type="text"
                 readOnly
                 value={publicUrl}
-                className="flex-1 bg-transparent text-xs text-[#111827] outline-none truncate"
+                className="flex-1 bg-transparent text-xs font-normal text-[#1F2724] outline-none truncate"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C45] px-3 py-1.5 text-xs font-semibold text-[#FFFFFF] hover:bg-[#0B3B2D] shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C45] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3B2D] shrink-0"
               >
-                {copied ? <Check className="w-3.5 h-3.5 text-[#C8A96A]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? <Check className="w-3.5 h-3.5 text-[#C49A45]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? "Copied!" : "Copy Link"}
               </button>
             </div>
@@ -473,7 +449,7 @@ export function PhotographerOverviewSection({
                 href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${publicUrl}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-[#111827] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
               >
                 <MessageCircle className="w-4 h-4 text-[#0F4C45]" />
                 WhatsApp
@@ -483,7 +459,7 @@ export function PhotographerOverviewSection({
                 href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-[#111827] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
               >
                 <Send className="w-4 h-4 text-[#0F4C45]" />
                 Telegram
@@ -493,7 +469,7 @@ export function PhotographerOverviewSection({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-[#111827] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
               >
                 <Share2 className="w-4 h-4 text-[#0F4C45]" />
                 Facebook
@@ -501,7 +477,7 @@ export function PhotographerOverviewSection({
 
               <a
                 href={`mailto:?subject=${encodeURIComponent(studioName)}&body=${encodeURIComponent(`${studioDesc}\n\nView our portfolio & packages on Cloche:\n${publicUrl}`)}`}
-                className="flex items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2.5 text-[#111827] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
               >
                 <Mail className="w-4 h-4 text-[#0F4C45]" />
                 Email
