@@ -19,6 +19,9 @@ export function Header({ session }: HeaderProps = {}) {
   const [unreadCount, setUnreadCount] = useState(1);
   const pathname = usePathname();
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  const isUserDashboardPortal =
+    pathname === "/user/dashboard" || pathname?.startsWith("/user/dashboard/");
+  const isAuthenticated = Boolean(session?.token);
   const isVendorDashboardPortal =
     pathname === "/vendor" ||
     [
@@ -67,6 +70,11 @@ export function Header({ session }: HeaderProps = {}) {
   }, [isMobileMenuOpen]);
 
   useEffect(() => {
+    if (!isAuthenticated) {
+      setUnreadCount(0);
+      return;
+    }
+
     const updateUnread = () => {
       try {
         fetch("/api/v1/messages")
@@ -83,7 +91,7 @@ export function Header({ session }: HeaderProps = {}) {
     updateUnread();
     window.addEventListener("cloche_messages_updated", updateUnread);
     return () => window.removeEventListener("cloche_messages_updated", updateUnread);
-  }, []);
+  }, [isAuthenticated]);
 
   const [wishlistCount, setWishlistCount] = useState(0);
 
@@ -200,9 +208,9 @@ export function Header({ session }: HeaderProps = {}) {
     };
   }, [session]);
 
-  if (isAuthRoute || isVendorDashboardPortal || isVendorRegistration) return null;
+  if (isAuthRoute || isVendorDashboardPortal || isVendorRegistration || isUserDashboardPortal) return null;
 
-  let profileLink = "/dashboard";
+  let profileLink = "/user/dashboard";
   if (vendorState.isVendor || session?.role === "vendor" || session?.role === "partner") {
     profileLink = "/vendor";
   } else if (session?.role === "admin") {
@@ -325,42 +333,54 @@ export function Header({ session }: HeaderProps = {}) {
 
         {/* Actions */}
         <div className="flex items-center gap-3 lg:gap-5 shrink-0">
-          <Link
-            href="/messages"
-            className="relative w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
-            aria-label="Messages & Vendor Enquiries"
-            title="Messages & Vendor Enquiries"
-          >
-            <MessageSquare className="w-[17px] h-[17px] lg:w-5 lg:h-5 text-white" />
-            {unreadCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#C8A96A] shadow-[0_0_0_2px_#0F4C45]" />
-            )}
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                href="/messages"
+                data-testid="header-messages-link"
+                className="relative w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20 transition-colors"
+                aria-label="Messages & Vendor Enquiries"
+                title="Messages & Vendor Enquiries"
+              >
+                <MessageSquare className="w-[17px] h-[17px] lg:w-5 lg:h-5 text-white" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[#C8A96A] shadow-[0_0_0_2px_#0F4C45]" />
+                )}
+              </Link>
 
-          {session ? (
-            <Link href={profileLink} className="hidden md:flex bg-[#12584C] hover:bg-[#186f61] border border-[#1d796b] px-6 py-2 lg:px-8 lg:py-2.5 rounded-full font-semibold transition-colors text-sm lg:text-[15px]">
-              Profile
-            </Link>
+              <Link
+                href={profileLink}
+                data-testid="header-profile-link"
+                className="hidden md:flex bg-[#12584C] hover:bg-[#186f61] border border-[#1d796b] px-6 py-2 lg:px-8 lg:py-2.5 rounded-full font-semibold transition-colors text-sm lg:text-[15px]"
+              >
+                Profile
+              </Link>
+
+              <button
+                data-testid="header-hamburger-btn"
+                className="lg:hidden text-white hover:text-gold transition-colors"
+                aria-label="Open navigation menu"
+                onClick={() => {
+                  setIsMobileMenuOpen(true);
+                }}
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            </>
           ) : (
-            <Link href="/login" className="hidden md:flex bg-[#12584C] hover:bg-[#186f61] border border-[#1d796b] px-6 py-2 lg:px-8 lg:py-2.5 rounded-full font-semibold transition-colors text-sm lg:text-[15px]">
-              Log In
+            <Link
+              href="/signup"
+              data-testid="header-login-link"
+              className="text-[13px] md:text-[15px] font-medium tracking-wide text-[#F7F3EC] hover:text-gold transition-colors py-1 px-1 whitespace-nowrap"
+            >
+              Login
             </Link>
           )}
-
-          <button
-            className="lg:hidden text-white hover:text-gold transition-colors"
-            aria-label="Open navigation menu"
-            onClick={() => {
-              setIsMobileMenuOpen(true);
-            }}
-          >
-            <Menu className="w-5 h-5" />
-          </button>
         </div>
       </div>
 
-      {/* Mobile Sidebar Menu (Drawer) */}
-      {isMobileMenuOpen && (
+      {/* Mobile Sidebar Menu (Drawer - authenticated users only) */}
+      {isAuthenticated && isMobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[60] flex justify-end">
           {/* Overlay */}
           <div

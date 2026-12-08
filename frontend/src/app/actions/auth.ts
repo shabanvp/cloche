@@ -24,6 +24,8 @@ export async function login(formData: FormData) {
   const email = (formData.get("email") as string || "").trim().toLowerCase();
   const password = formData.get("password") as string;
   const requestedRole = ((formData.get("role") as string) || "customer").toLowerCase();
+  const rememberMeRaw = formData.get("rememberMe");
+  const rememberMe = rememberMeRaw === null ? true : String(rememberMeRaw) !== "false";
 
   console.log(`[AUTH_DEBUG:SUBMIT] Email: "${email}" | RequestedRole: "${requestedRole}"`);
 
@@ -325,12 +327,15 @@ export async function login(formData: FormData) {
       ? "vendor"
       : (requestedRole === "admin" || (isAdmin && requestedRole !== "customer") ? "admin" : "user");
 
-    const token = signJwtToken({
-      userId,
-      email: userEmail,
-      fullName: displayName,
-      roles: userRoles,
-    });
+    const token = signJwtToken(
+      {
+        userId,
+        email: userEmail,
+        fullName: displayName,
+        roles: userRoles,
+      },
+      rememberMe ? SESSION_EXPIRY_DAYS : 1
+    );
 
     const cookieStore = await cookies();
     const userObj = {
@@ -346,14 +351,16 @@ export async function login(formData: FormData) {
       role: activeRole,
     };
 
+    const cookieMaxAge = rememberMe ? { maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 } : {};
+
     // Clean up stale cookies & write fresh session cookies
-    cookieStore.set(AUTH_COOKIE_NAME, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
-    cookieStore.set("auth_token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
-    cookieStore.set("user_role", activeRole, { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
-    cookieStore.set("user_data", encodeURIComponent(JSON.stringify(userObj)), { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
+    cookieStore.set(AUTH_COOKIE_NAME, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", ...cookieMaxAge });
+    cookieStore.set("auth_token", token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", ...cookieMaxAge });
+    cookieStore.set("user_role", activeRole, { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", ...cookieMaxAge });
+    cookieStore.set("user_data", encodeURIComponent(JSON.stringify(userObj)), { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", ...cookieMaxAge });
     if (isAdmin) {
       const adminTokenVal = process.env.ADMIN_TOKEN || "admin-session-secure-token";
-      cookieStore.set("adminToken", adminTokenVal, { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: SESSION_EXPIRY_DAYS * 24 * 60 * 60 });
+      cookieStore.set("adminToken", adminTokenVal, { httpOnly: false, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", ...cookieMaxAge });
     }
 
     // Resolve saved vendor category dashboard universally without category-specific hardcoding
