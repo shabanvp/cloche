@@ -532,16 +532,16 @@ export function VendorRegisterClient() {
   };
 
   return (
-    <div className="flex-grow flex flex-col px-6 pt-1 pb-10 max-w-5xl mx-auto w-full min-h-[calc(100vh-140px)] bg-ivory">
+    <div className="flex-grow flex flex-col px-6 pt-1 pb-10 max-w-5xl mx-auto w-full min-h-[calc(100vh-140px)] bg-white">
       <div className="text-center mb-4 pt-0">
-        <h2 className="font-display text-[30px] sm:text-[32px] leading-tight text-charcoal mb-1">Partner with Cloche</h2>
-        <p className="font-sans text-[15px] text-charcoal/70 max-w-md mx-auto">
+        <h2 className="font-display text-[30px] sm:text-[32px] leading-tight text-[#0F4C45] mb-1">Partner with Cloche</h2>
+        <p className="font-sans text-[15px] text-[#4B5563] max-w-md mx-auto">
           Join the exclusive network of premium wedding vendors and grow your business.
         </p>
       </div>
 
       <form
-        className="bg-white rounded-3xl shadow-sm border border-gold/10 p-8 md:p-12"
+        className="bg-white rounded-3xl shadow-sm border border-[#C8A96A]/40 p-8 md:p-12"
         onSubmit={handleSubmit}
         onChange={handleFormChange}
         noValidate
@@ -788,7 +788,7 @@ export function VendorRegisterClient() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-charcoal text-[#F5F0E8] py-4 rounded-xl font-semibold tracking-wide uppercase hover:bg-charcoal/90 active:scale-[0.99] transition-all flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full bg-[#0F4C45] text-white py-4 rounded-xl font-semibold tracking-wide uppercase hover:bg-[#0B3B2D] active:scale-[0.99] transition-all flex items-center justify-center disabled:opacity-70 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <span className="material-symbols-outlined animate-spin">refresh</span>

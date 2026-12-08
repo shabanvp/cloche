@@ -88,14 +88,14 @@ export function PhotographerReviewsSection({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-serif text-2xl font-semibold text-[#111827]">Reviews & Ratings</h2>
+        <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">Reviews & Ratings</h2>
         <p className="text-xs text-[#6B7280] mt-0.5">
           Genuine client reviews from verified couples. Respond publicly to build trust.
         </p>
       </div>
 
       {/* Summary + Star Distribution */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 rounded-2xl border border-[#E5E7EB] bg-white p-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 rounded-2xl border border-[#C8A96A]/45 bg-white p-6">
         <div className="flex flex-col justify-center items-start md:border-r md:border-[#F3F4F6] md:pr-6">
           <p className="text-xs uppercase tracking-wider font-semibold text-[#6B7280]">
             Overall Rating
@@ -153,7 +153,7 @@ export function PhotographerReviewsSection({
       ) : (
         <div className="space-y-4">
           {reviews.map((rev) => (
-            <div key={rev.id} className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3">
+            <div key={rev.id} className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
                   <span className="font-semibold text-sm text-[#111827]">{rev.customerName}</span>
@@ -267,9 +267,9 @@ export function PhotographerReviewsSection({
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
           <form
             onSubmit={handleSubmitReport}
-            className="w-full max-w-md rounded-2xl bg-white border border-[#E5E7EB] p-6 space-y-4"
+            className="w-full max-w-md rounded-2xl bg-white border border-[#C8A96A]/45 p-6 space-y-4"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#111827]">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
               Report Review for Moderation
             </h3>
             <p className="text-xs text-[#4B5563]">

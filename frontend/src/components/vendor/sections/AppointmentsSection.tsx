@@ -160,7 +160,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Add Manual Booking
         </button>
@@ -169,7 +169,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
       {/* Filter Tabs & Search Bar */}
       <div className="bg-white rounded-2xl border border-gold/15 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Status Tabs */}
-        <div className="flex items-center gap-1.5 bg-[#FAF7F2] p-1 rounded-xl border border-gold/15">
+        <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-gold/15">
           <button
             onClick={() => setActiveTab("upcoming")}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -210,7 +210,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
             placeholder="Search by client or event..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl pl-9 pr-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+            className="w-full bg-white border border-gold/20 rounded-xl pl-9 pr-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
           />
         </div>
       </div>
@@ -230,7 +230,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
-                  <span className="bg-[#FAF7F2] border border-gold/20 text-[#0F4C45] font-serif font-bold text-xs px-3 py-1 rounded-lg flex items-center gap-1.5">
+                  <span className="bg-white border border-gold/20 text-[#0F4C45] font-serif font-bold text-xs px-3 py-1 rounded-lg flex items-center gap-1.5">
                     <CalendarIcon className="w-3.5 h-3.5 text-gold" /> {booking.eventDate}
                   </span>
                   <span className="text-xs text-charcoal/60 flex items-center gap-1">
@@ -259,10 +259,10 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <button className="bg-[#FAF7F2] hover:bg-[#F3EDE2] text-[#0F4C45] font-bold text-xs px-3.5 py-2 rounded-xl border border-gold/20 transition-all cursor-pointer">
+                  <button className="bg-white hover:bg-[#F3F4F6] text-[#0F4C45] font-bold text-xs px-3.5 py-2 rounded-xl border border-gold/20 transition-all cursor-pointer">
                     Client Details
                   </button>
-                  <button className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer">
+                  <button className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer">
                     Manage Date
                   </button>
                 </div>
@@ -273,7 +273,7 @@ export function AppointmentsSection({ categoryConfig }: AppointmentsSectionProps
       ) : (
         /* Empty State */
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 rounded-full bg-[#FAF7F2] text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
+          <div className="w-16 h-16 rounded-full bg-white text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
             <CalendarDays className="w-8 h-8" />
           </div>
           <div>

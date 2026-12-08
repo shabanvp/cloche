@@ -127,12 +127,12 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
   return (
     <div className="space-y-6 animate-in fade-in duration-300 font-sans">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-[#0F4C45] to-[#1A5E56] text-white p-6 rounded-2xl shadow-md relative overflow-hidden">
+      <div className="bg-gradient-to-r from-[#0F4C45] to-[#0F4C45] text-white p-6 rounded-2xl shadow-md relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-2xl -mr-16 -mt-16 pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="bg-[#C8A96A] text-[#072B27] text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
+              <span className="bg-[#C8A96A] text-[#0B3B2D] text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full">
                 {categoryConfig.name} Dashboard
               </span>
               <span className="text-xs text-white/70">• Active Storefront</span>
@@ -145,7 +145,7 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
           <div className="flex items-center gap-3 shrink-0">
             <button 
               onClick={() => onNavigate("enquiries")}
-              className="bg-[#C8A96A] hover:bg-[#b89859] text-charcoal font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#C8A96A] hover:bg-[#C8A96A] text-charcoal font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer"
             >
               View Enquiries <ArrowUpRight className="w-4 h-4" />
             </button>
@@ -208,7 +208,7 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
               <div 
                 key={lead.id} 
                 onClick={() => onNavigate("enquiries")}
-                className="p-4 rounded-xl bg-[#FAF7F2]/60 hover:bg-[#FAF7F2] border border-gold/10 hover:border-gold/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
+                className="p-4 rounded-xl bg-white/60 hover:bg-white border border-gold/10 hover:border-gold/30 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 rounded-full bg-[#0F4C45] text-white font-bold font-serif text-sm flex items-center justify-center shrink-0">
@@ -228,14 +228,14 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
                   <span className="text-[11px] font-bold text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-full">
                     {lead.status}
                   </span>
-                  <button className="text-xs font-bold text-white bg-[#0F4C45] hover:bg-[#072B27] px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
+                  <button className="text-xs font-bold text-white bg-[#0F4C45] hover:bg-[#0B3B2D] px-3 py-1.5 rounded-lg transition-colors cursor-pointer">
                     Respond
                   </button>
                 </div>
               </div>
             ))
           ) : (
-            <div className="p-8 text-center bg-[#FAF7F2]/40 border border-gold/10 rounded-xl space-y-2">
+            <div className="p-8 text-center bg-white/40 border border-gold/10 rounded-xl space-y-2">
               <InboxIcon className="w-6 h-6 text-[#0F4C45]/60 mx-auto" />
               <p className="text-xs font-bold text-charcoal">No Recent Customer Leads</p>
               <p className="text-[11px] text-charcoal/60">New enquiries from wedding couples will appear here automatically.</p>
@@ -245,7 +245,7 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
       </div>
 
           {/* Quick Category Action Prompt */}
-          <div className="bg-[#FAF7F2] rounded-2xl border border-gold/20 p-5 text-center">
+          <div className="bg-white rounded-2xl border border-gold/20 p-5 text-center">
             <div className="w-12 h-12 rounded-2xl bg-[#0F4C45] text-white mx-auto mb-3 flex items-center justify-center shadow-md">
               <categoryConfig.icon className="w-6 h-6" />
             </div>
@@ -255,7 +255,7 @@ export function OverviewSection({ categoryConfig, vendorName, onNavigate }: Over
             </p>
             <button 
               onClick={() => onNavigate(categoryConfig.media.title.toLowerCase().replace(/[^a-z]/g, ""))}
-              className="w-full bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
+              className="w-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs py-2.5 rounded-xl transition-all shadow-xs cursor-pointer"
             >
               Open {categoryConfig.media.title}
             </button>

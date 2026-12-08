@@ -179,7 +179,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Create {categoryConfig.pricing.itemTypeLabel}
         </button>
@@ -187,7 +187,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
 
       {/* Pricing Fields Badge Bar */}
       {categoryConfig.pricing.pricingFields && (
-        <div className="bg-[#FAF7F2] rounded-2xl border border-gold/15 p-4 flex flex-wrap items-center gap-2 text-xs">
+        <div className="bg-white rounded-2xl border border-gold/15 p-4 flex flex-wrap items-center gap-2 text-xs">
           <span className="font-serif font-bold text-[#0F4C45] mr-2">Configured Pricing Metrics:</span>
           {categoryConfig.pricing.pricingFields.map(field => (
             <span key={field} className="bg-white border border-gold/20 text-charcoal/80 font-medium px-3 py-1 rounded-lg">
@@ -210,7 +210,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
               key={pkg.id}
               className={`rounded-2xl border p-6 space-y-4 shadow-xs transition-all relative flex flex-col justify-between ${
                 pkg.popular
-                  ? "bg-[#FAF7F2] border-[#0F4C45] ring-2 ring-[#0F4C45]/15 shadow-sm"
+                  ? "bg-white border-[#0F4C45] ring-2 ring-[#0F4C45]/15 shadow-sm"
                   : "bg-white border-gold/15 hover:border-gold/30"
               }`}
             >
@@ -248,7 +248,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
                 >
                   <Trash2 className="w-3.5 h-3.5" /> Delete
                 </button>
-                <button className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer">
+                <button className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2 rounded-xl transition-all cursor-pointer">
                   Edit Package
                 </button>
               </div>
@@ -257,7 +257,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 rounded-full bg-[#FAF7F2] text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
+          <div className="w-16 h-16 rounded-full bg-white text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
             <PackageX className="w-8 h-8 text-[#0F4C45]" />
           </div>
           <div className="max-w-md mx-auto">
@@ -268,7 +268,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
           </div>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-gold" /> Create First {categoryConfig.pricing.itemTypeLabel}
           </button>
@@ -293,7 +293,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
             <button
               type="submit"
               form="create-pricing-package-form"
-              className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               Create Package
             </button>
@@ -311,7 +311,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
               value={newPkgName}
               onChange={(e) => setNewPkgName(e.target.value)}
               required
-              className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+              className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
             />
           </div>
 
@@ -326,7 +326,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
                 value={newPkgPrice}
                 onChange={(e) => setNewPkgPrice(e.target.value)}
                 required
-                className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
               />
             </div>
 
@@ -339,7 +339,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
                 placeholder="e.g. per day / per plate / 3-day rental"
                 value={newPkgUnit}
                 onChange={(e) => setNewPkgUnit(e.target.value)}
-                className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
               />
             </div>
           </div>
@@ -354,7 +354,7 @@ export function VendorPricingModule({ categoryConfig }: VendorPricingModuleProps
                 placeholder="e.g. Complimentary pre-bridal trial"
                 value={newPkgFeature}
                 onChange={(e) => setNewPkgFeature(e.target.value)}
-                className="flex-1 bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                className="flex-1 bg-white border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
               />
               <button
                 type="button"

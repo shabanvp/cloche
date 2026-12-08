@@ -124,7 +124,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
         <button
           onClick={handleSave}
           disabled={isSaving}
-          className="bg-[#0F4C45] hover:bg-[#072B27] disabled:opacity-50 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] disabled:opacity-50 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           {isSaving ? (
             <>
@@ -165,7 +165,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.businessName}
                   onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
 
@@ -185,7 +185,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.tagline}
                   onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
 
@@ -195,7 +195,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   rows={4}
                   value={formData.bio}
                   onChange={(e) => setFormData({ ...formData, bio: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45] resize-none"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45] resize-none"
                 />
               </div>
             </div>
@@ -216,7 +216,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                     type="text"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                    className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                    className="w-full bg-white border border-gold/20 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                   />
                 </div>
               </div>
@@ -229,7 +229,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                    className="w-full bg-white border border-gold/20 rounded-xl pl-9 pr-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                   />
                 </div>
               </div>
@@ -240,7 +240,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
 
@@ -250,7 +250,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.experience}
                   onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
 
@@ -260,7 +260,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
             </div>
@@ -282,7 +282,7 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.mondayToSaturday}
                   onChange={(e) => setFormData({ ...formData, mondayToSaturday: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
 
@@ -292,14 +292,14 @@ export function ProfileSection({ categoryConfig, vendorName }: ProfileSectionPro
                   type="text"
                   value={formData.sundayHours}
                   onChange={(e) => setFormData({ ...formData, sundayHours: e.target.value })}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                 />
               </div>
             </div>
           </div>
 
           {/* Verification Badge & Trust Shield */}
-          <div className="bg-[#FAF7F2] rounded-2xl border border-gold/25 p-5 text-center space-y-3">
+          <div className="bg-white rounded-2xl border border-gold/25 p-5 text-center space-y-3">
             <div className="w-12 h-12 rounded-full bg-[#0F4C45] text-[#C8A96A] mx-auto flex items-center justify-center shadow-md">
               <Award className="w-6 h-6" />
             </div>

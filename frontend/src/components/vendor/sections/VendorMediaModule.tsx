@@ -164,7 +164,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Add New {categoryConfig.media.itemTypeLabel}
         </button>
@@ -180,7 +180,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
               className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
                 selectedTag === tag
                   ? "bg-[#0F4C45] text-white shadow-xs"
-                  : "bg-white text-charcoal/70 border border-gold/15 hover:border-gold/30 hover:bg-[#FAF7F2]"
+                  : "bg-white text-charcoal/70 border border-gold/15 hover:border-gold/30 hover:bg-white"
               }`}
             >
               {tag}
@@ -255,7 +255,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
       ) : (
         /* Category-Aware Empty State */
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 rounded-full bg-[#FAF7F2] text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
+          <div className="w-16 h-16 rounded-full bg-white text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
             <FolderPlus className="w-8 h-8 text-[#0F4C45]" />
           </div>
           <div className="max-w-md mx-auto">
@@ -266,7 +266,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
           </div>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-gold" /> Add First {categoryConfig.media.itemTypeLabel}
           </button>
@@ -291,7 +291,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
             <button
               type="submit"
               form="add-media-item-form"
-              className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
             >
               Save Entry
             </button>
@@ -309,7 +309,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
               value={newItemTitle}
               onChange={(e) => setNewItemTitle(e.target.value)}
               required
-              className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+              className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
             />
           </div>
 
@@ -320,7 +320,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
             <select
               value={newItemCategory}
               onChange={(e) => setNewItemCategory(e.target.value)}
-              className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+              className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
             >
               {categoryConfig.media.tags.filter(t => t !== "All").map(tag => (
                 <option key={tag} value={tag}>{tag}</option>
@@ -346,7 +346,7 @@ export function VendorMediaModule({ categoryConfig }: VendorMediaModuleProps) {
               placeholder="Provide features, guest capacity, included deliverables..."
               value={newItemDetails}
               onChange={(e) => setNewItemDetails(e.target.value)}
-              className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl p-3 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45] resize-none"
+              className="w-full bg-white border border-gold/20 rounded-xl p-3 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45] resize-none"
             />
           </div>
         </form>

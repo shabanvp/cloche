@@ -157,7 +157,7 @@ export default function BuyAdvertisementPage() {
                   <p className="text-[11px] text-emerald font-semibold mt-1">Estimated Reach: {pkg.estimatedReach}</p>
                 </div>
 
-                <div className="space-y-2 text-xs text-charcoal/80 bg-[#FBF8F1] p-3 rounded-2xl border border-gold/10">
+                <div className="space-y-2 text-xs text-charcoal/80 bg-white p-3 rounded-2xl border border-gold/10">
                   <div className="flex justify-between">
                     <span className="text-charcoal/50">Placement:</span>
                     <span className="font-semibold text-charcoal">{pkg.placement}</span>
@@ -175,7 +175,7 @@ export default function BuyAdvertisementPage() {
 
               <Button
                 onClick={() => handleOpenPurchaseModal(pkg)}
-                className="w-full bg-[#0F4C45] text-white rounded-xl py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 group-hover:bg-[#12584E]"
+                className="w-full bg-[#0F4C45] text-white rounded-xl py-3 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 group-hover:bg-[#0B3B2D]"
               >
                 Select & Configure <ArrowRight className="w-4 h-4" />
               </Button>
@@ -225,7 +225,7 @@ export default function BuyAdvertisementPage() {
                       type="text"
                       value={campaignName}
                       onChange={(e) => setCampaignName(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none focus:border-emerald"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none focus:border-emerald"
                     />
                   </div>
                   <div>
@@ -235,7 +235,7 @@ export default function BuyAdvertisementPage() {
                       type="text"
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none focus:border-emerald"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none focus:border-emerald"
                     />
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export default function BuyAdvertisementPage() {
                     rows={2}
                     value={shortDescription}
                     onChange={(e) => setShortDescription(e.target.value)}
-                    className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none focus:border-emerald"
+                    className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none focus:border-emerald"
                   />
                 </div>
 
@@ -259,7 +259,7 @@ export default function BuyAdvertisementPage() {
                       type="text"
                       value={ctaText}
                       onChange={(e) => setCtaText(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
                     />
                   </div>
                   <div>
@@ -267,7 +267,7 @@ export default function BuyAdvertisementPage() {
                     <select
                       value={vendorCategory}
                       onChange={(e) => setVendorCategory(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
                     >
                       <option value="Bridal Wear">Bridal Wear</option>
                       <option value="Photographers">Photographers</option>
@@ -283,7 +283,7 @@ export default function BuyAdvertisementPage() {
                     <select
                       value={targetDistrict}
                       onChange={(e) => setTargetDistrict(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
                     >
                       <option value="Ernakulam">Ernakulam / Kochi</option>
                       <option value="Kozhikode">Kozhikode</option>
@@ -321,7 +321,7 @@ export default function BuyAdvertisementPage() {
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
                     />
                   </div>
                   <div>
@@ -330,13 +330,13 @@ export default function BuyAdvertisementPage() {
                       type="date"
                       value={endDate}
                       onChange={(e) => setEndDate(e.target.value)}
-                      className="w-full bg-[#FBF8F1] border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
+                      className="w-full bg-white border border-gold/20 rounded-xl p-2.5 text-charcoal outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Payment summary & Method */}
-                <div className="bg-[#FBF8F1] p-4 rounded-2xl border border-gold/20 space-y-3">
+                <div className="bg-white p-4 rounded-2xl border border-gold/20 space-y-3">
                   <div className="flex justify-between items-center text-sm font-bold text-charcoal">
                     <span>Total Amount Payable ({billingCycle}):</span>
                     <span className="text-xl text-[#0F4C45]">

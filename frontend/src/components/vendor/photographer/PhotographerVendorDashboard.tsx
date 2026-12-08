@@ -348,10 +348,10 @@ export function PhotographerVendorDashboard({
     profile?.ownerName || overview?.ownerName || portalMeta.defaultOwnerTitle;
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full bg-[#FFFFFF] border-r border-[#E5E7EB]">
-      <div className="p-5 border-b border-[#F3F4F6]">
+    <div className="flex flex-col h-full bg-[#0F4C45] text-white border-r border-[#C8A96A]/35">
+      <div className="p-5 border-b border-[#C8A96A]/25">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0F4C45] text-white overflow-hidden border border-[#C8A96A]/40 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#0B3B2D] text-[#C8A96A] overflow-hidden border border-[#C8A96A]/55 flex items-center justify-center shrink-0">
             {profile?.logoUrl || overview?.logoUrl ? (
               <img
                 src={profile?.logoUrl || overview?.logoUrl}
@@ -363,10 +363,10 @@ export function PhotographerVendorDashboard({
             )}
           </div>
           <div className="min-w-0">
-            <p className="font-serif font-semibold text-sm text-[#111827] truncate">
+            <p className="font-serif font-semibold text-sm text-white truncate">
               {businessTitle}
             </p>
-            <p className="text-[11px] text-[#6B7280] truncate">
+            <p className="text-[11px] text-[#C8A96A] truncate">
               {portalMeta.portalSubtitle}
             </p>
           </div>
@@ -390,18 +390,18 @@ export function PhotographerVendorDashboard({
               }}
               className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
                 active
-                  ? "bg-[#0F4C45] text-[#FFFFFF] shadow-sm"
-                  : "text-[#374151] hover:bg-[#FFFFFF]"
+                  ? "bg-white text-[#0F4C45] font-semibold shadow-sm border-l-4 border-[#C8A96A]"
+                  : "text-white/90 hover:bg-white/10 hover:text-white"
               }`}
             >
               <span className="flex items-center gap-2.5">
-                <Icon className={`w-4 h-4 ${active ? "text-[#C8A96A]" : "text-[#6B7280]"}`} />
+                <Icon className={`w-4 h-4 ${active ? "text-[#0F4C45]" : "text-[#C8A96A]"}`} />
                 {item.label}
               </span>
               {item.badge !== undefined && (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    active ? "bg-[#C8A96A] text-white" : "bg-[#F3F4F6] text-[#111827]"
+                    active ? "bg-[#C8A96A] text-[#0F4C45]" : "bg-white/15 text-white border border-[#C8A96A]/40"
                   }`}
                 >
                   {item.badge}
@@ -412,24 +412,24 @@ export function PhotographerVendorDashboard({
         })}
       </nav>
 
-      <div className="p-3 border-t border-[#F3F4F6] space-y-2">
+      <div className="p-3 border-t border-[#C8A96A]/25 space-y-2">
         {storefrontHref && (
           <a
             href={storefrontHref}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#111827] hover:border-[#C8A96A]"
+            className="flex items-center justify-between rounded-xl border border-[#C8A96A]/45 bg-white/10 px-3.5 py-2 text-xs font-medium text-white hover:bg-white/15 transition-colors"
           >
             View Storefront
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#0F4C45]" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A96A]" />
           </a>
         )}
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium text-red-700 hover:bg-red-50"
+          className="w-full flex items-center gap-2 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-white/90 hover:bg-red-500/20 hover:text-white transition-colors"
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="w-3.5 h-3.5 text-[#C8A96A]" />
           Sign Out
         </button>
       </div>
@@ -443,7 +443,7 @@ export function PhotographerVendorDashboard({
 
     return (
       <div className="min-h-screen bg-[#FFFFFF] text-[#111827] flex items-center justify-center p-4 sm:p-8">
-        <div className="max-w-lg w-full rounded-3xl border border-[#E5E7EB] bg-white p-7 sm:p-9 shadow-[0_12px_40px_rgba(15,76,69,0.08)] space-y-6">
+        <div className="max-w-lg w-full rounded-3xl border border-[#C8A96A]/50 border-t-2 border-t-[#C8A96A] bg-white p-7 sm:p-9 shadow-[0_12px_40px_rgba(15,76,69,0.08)] space-y-6">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11px] uppercase tracking-[0.2em] font-semibold text-[#0F4C45]">
               CLOCHE · PARTNER PORTAL
@@ -538,7 +538,7 @@ export function PhotographerVendorDashboard({
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#6B7280]"
+              className="absolute top-4 right-4 p-1.5 rounded-lg text-[#C8A96A] bg-[#0B3B2D]/70 hover:text-white z-20"
             >
               <X className="w-5 h-5" />
             </button>
@@ -550,21 +550,21 @@ export function PhotographerVendorDashboard({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[#FFFFFF]/90 backdrop-blur border-b border-[#E5E7EB] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#C8A96A]/45 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#111827]"
+              className="lg:hidden p-2 rounded-xl border border-[#C8A96A]/50 bg-[#0F4C45] text-[#C8A96A]"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div>
-              <p className="text-[11px] uppercase tracking-wider font-semibold text-[#6B7280]">
+              <p className="text-[11px] uppercase tracking-wider font-semibold text-[#C8A96A]">
                 {portalMeta.headerBadge}
               </p>
-              <h1 className="font-serif text-base sm:text-lg font-semibold text-[#111827]">
+              <h1 className="font-serif text-base sm:text-lg font-semibold text-[#0F4C45]">
                 Welcome back, {ownerDisplayName}!
               </h1>
             </div>

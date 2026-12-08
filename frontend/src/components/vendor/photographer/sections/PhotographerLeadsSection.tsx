@@ -120,7 +120,7 @@ export function PhotographerLeadsSection({
     <div className="space-y-4">
       {/* Compact Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#111827]">Leads</h2>
+        <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#0F4C45]">Leads</h2>
         <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-medium text-[#4B5563] shadow-xs">
           <span>Total Leads:</span>
           <span className="font-semibold text-[#111827]">{uniqueLeads.length}</span>
@@ -157,7 +157,7 @@ export function PhotographerLeadsSection({
 
       {/* Empty State or Clean 6-Column Leads Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white py-8 px-4 text-center shadow-xs">
+        <div className="rounded-2xl border border-[#C8A96A]/45 bg-white py-8 px-4 text-center shadow-xs">
           <p className="text-sm font-medium text-[#4B5563]">
             {uniqueLeads.length === 0 ? "No leads yet" : "No matching leads"}
           </p>
@@ -165,7 +165,7 @@ export function PhotographerLeadsSection({
       ) : (
         <>
           {/* Desktop / Tablet Clean Table */}
-          <div className="hidden sm:block rounded-2xl border border-[#E5E7EB] bg-white shadow-xs overflow-hidden">
+          <div className="hidden sm:block rounded-2xl border border-[#C8A96A]/45 bg-white shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="bg-[#FFFFFF] border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
@@ -178,7 +178,7 @@ export function PhotographerLeadsSection({
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F3F4F6] text-sm">
+                <tbody className="divide-y divide-[#C8A96A]/25 text-sm">
                   {filtered.map((lead) => (
                     <tr key={lead.id} className="hover:bg-[#FFFFFF]/60 transition-colors">
                       <td className="py-3 px-4 font-semibold text-[#111827] whitespace-nowrap">
@@ -263,10 +263,10 @@ export function PhotographerLeadsSection({
       {/* Lead Details Panel */}
       {selectedLead && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5E7EB] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#C8A96A]/45 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 bg-[#FFFFFF] border-b border-[#E5E7EB]">
               <div className="min-w-0">
-                <h3 className="font-serif text-lg font-semibold text-[#111827] truncate">
+                <h3 className="font-serif text-lg font-semibold text-[#0F4C45] truncate">
                   {selectedLead.customerName}
                 </h3>
                 <p className="text-xs text-[#6B7280]">

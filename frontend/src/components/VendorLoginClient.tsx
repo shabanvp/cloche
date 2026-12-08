@@ -99,11 +99,11 @@ export function VendorLoginClient() {
       >
         <defs>
           <linearGradient id="clocheVendorLoginGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#C8A96A" stopOpacity="0.34" />
-            <stop offset="100%" stopColor="#C8A96A" stopOpacity="0.08" />
+            <stop offset="0%" stopColor="#C8A96A" stopOpacity="0.52" />
+            <stop offset="100%" stopColor="#C8A96A" stopOpacity="0.18" />
           </linearGradient>
-          <linearGradient id="clocheVendorLoginIvory" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F3F4F6" stopOpacity="0.52" />
+          <linearGradient id="clocheVendorLoginArch" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#0F4C45" stopOpacity="0.04" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -111,19 +111,19 @@ export function VendorLoginClient() {
           d="M90 860V320C90 190 195 95 320 95C445 95 550 190 550 320V860"
           fill="none"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1.2"
+          strokeWidth="1.4"
         />
         <path
           d="M135 860V345C135 235 218 148 320 148C422 148 505 235 505 345V860"
-          fill="url(#clocheVendorLoginIvory)"
+          fill="url(#clocheVendorLoginArch)"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="0.9"
+          strokeWidth="1.1"
         />
         <path
           d="M-40 690C240 610 560 720 980 655C1210 620 1350 560 1480 510"
           fill="none"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1.2"
+          strokeWidth="1.35"
         />
         <circle
           cx="1220"
@@ -131,15 +131,15 @@ export function VendorLoginClient() {
           r="240"
           fill="none"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1"
+          strokeWidth="1.15"
         />
-        <path d="M1175 860C1255 775 1350 740 1440 725V860Z" fill="#0F4C45" opacity="0.92" />
+        <path d="M1175 860C1255 775 1350 740 1440 725V860Z" fill="#0F4C45" opacity="0.95" />
         <path
           d="M1140 860C1235 760 1335 720 1440 702"
           fill="none"
           stroke="#C8A96A"
-          strokeWidth="1.3"
-          opacity="0.55"
+          strokeWidth="1.6"
+          opacity="0.72"
         />
       </svg>
 
@@ -186,7 +186,7 @@ export function VendorLoginClient() {
 
         {/* Clean Elevated Login Card */}
         <form
-          className="w-full max-w-[440px] lg:max-w-[456px] mx-auto bg-white rounded-[20px] lg:rounded-[24px] border border-[#E5E7EB] p-4 sm:p-7 lg:p-8 shadow-[0_14px_38px_rgba(15,76,69,0.08)]"
+          className="w-full max-w-[440px] lg:max-w-[456px] mx-auto bg-white rounded-[20px] lg:rounded-[24px] border border-[#C8A96A]/45 p-4 sm:p-7 lg:p-8 shadow-[0_14px_38px_rgba(15,76,69,0.08)]"
           onSubmit={handleSubmit}
         >
           {successMsg && (

@@ -156,7 +156,7 @@ export function PhotographerServicesSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
+          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">
             Services
           </h2>
           <p className="text-xs text-[#6B7280] mt-0.5">
@@ -175,7 +175,7 @@ export function PhotographerServicesSection({
 
       {/* Presets Strip */}
       {servicePresets.length > 0 && (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5">
+        <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
             Quick-Add {portalMeta.categoryLabel} Presets
           </p>
@@ -209,7 +209,7 @@ export function PhotographerServicesSection({
           className="rounded-2xl border border-[#C8A96A]/50 bg-white p-6 space-y-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-lg font-semibold text-[#111827]">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
               {editing ? `Edit Service: ${editing.name}` : `Add ${portalMeta.categoryLabel} Service`}
             </h3>
             <button

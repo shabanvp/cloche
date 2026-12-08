@@ -89,7 +89,7 @@ export default function VendorOnboardingWizard() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-ivory flex items-center justify-center p-6">
+      <div className="min-h-screen bg-white flex items-center justify-center p-6">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-4 border-emerald border-t-transparent rounded-full animate-spin"></div>
           <p className="text-sm font-medium text-charcoal/70">Loading onboarding status...</p>
@@ -106,7 +106,7 @@ export default function VendorOnboardingWizard() {
   ];
 
   return (
-    <div className="min-h-screen bg-ivory text-charcoal py-10 px-6">
+    <div className="min-h-screen bg-white text-charcoal py-10 px-6">
       <div className="max-w-4xl mx-auto space-y-8">
         
         {/* Header */}
@@ -121,7 +121,7 @@ export default function VendorOnboardingWizard() {
             </p>
           </div>
 
-          <div className="w-full md:w-48 bg-ivory p-4 rounded-2xl border border-gold/10 text-center">
+          <div className="w-full md:w-48 bg-white p-4 rounded-2xl border border-gold/10 text-center">
             <span className="text-xs font-semibold text-charcoal/60 uppercase block mb-1">Completion</span>
             <div className="w-full bg-gold/20 h-2 rounded-full overflow-hidden mb-1">
               <div
@@ -174,7 +174,7 @@ export default function VendorOnboardingWizard() {
                     type="text"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    className="w-full bg-ivory border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald"
+                    className="w-full bg-white border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald"
                     placeholder="E.g. Royal Crown Photography"
                   />
                 </div>
@@ -185,7 +185,7 @@ export default function VendorOnboardingWizard() {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full bg-ivory border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald"
+                    className="w-full bg-white border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald"
                     placeholder="E.g. Kochi, Ernakulam"
                   />
                 </div>
@@ -196,7 +196,7 @@ export default function VendorOnboardingWizard() {
                     rows={4}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full bg-ivory border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald resize-none"
+                    className="w-full bg-white border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald resize-none"
                     placeholder="Describe your services, style, experience, and what makes your boutique special..."
                   ></textarea>
                 </div>
@@ -214,14 +214,14 @@ export default function VendorOnboardingWizard() {
                     type="text"
                     value={startingPrice}
                     onChange={(e) => setStartingPrice(e.target.value)}
-                    className="w-full bg-ivory border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald"
+                    className="w-full bg-white border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald"
                     placeholder="E.g. ₹50,000"
                   />
                 </div>
 
                 <div>
                   <label className="text-xs font-semibold text-charcoal/70 uppercase block mb-1">Service Type</label>
-                  <select className="w-full bg-ivory border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald">
+                  <select className="w-full bg-white border border-gold/20 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-emerald">
                     <option>On-Location & Studio</option>
                     <option>Studio Exclusive</option>
                     <option>Destination Wedding Service</option>
@@ -237,7 +237,7 @@ export default function VendorOnboardingWizard() {
               <p className="text-sm text-charcoal/70">
                 Upload your high-resolution portfolio images to show your best work to couples. You can add up to 20 gallery images in your profile settings anytime.
               </p>
-              <div className="border-2 border-dashed border-gold/30 bg-ivory p-8 rounded-2xl text-center space-y-3">
+              <div className="border-2 border-dashed border-gold/30 bg-white p-8 rounded-2xl text-center space-y-3">
                 <Image className="w-10 h-10 text-emerald mx-auto" />
                 <p className="text-sm font-semibold">Drag & drop portfolio images or click to browse</p>
                 <p className="text-xs text-charcoal/50">PNG, JPG or WEBP up to 10MB each</p>
@@ -261,7 +261,7 @@ export default function VendorOnboardingWizard() {
               <button
                 type="button"
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-6 py-3 rounded-xl border border-gold/20 text-sm font-semibold hover:bg-ivory transition-colors"
+                className="px-6 py-3 rounded-xl border border-gold/20 text-sm font-semibold hover:bg-white transition-colors"
               >
                 Back
               </button>

@@ -48,7 +48,7 @@ export default function VendorMarketingOverviewPage() {
 
         <Link
           href="/vendor/marketing/buy"
-          className="bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#135951] transition-all flex items-center gap-2 cursor-pointer"
+          className="bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#0B3B2D] transition-all flex items-center gap-2 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-[#C8A96A]" /> Buy Advertisement
         </Link>
@@ -59,16 +59,16 @@ export default function VendorMarketingOverviewPage() {
         <Link href="/vendor/marketing" className="bg-[#0F4C45] text-white px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap shadow-xs">
           Overview
         </Link>
-        <Link href="/vendor/marketing/buy" className="bg-[#FAF7F2] text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/buy" className="bg-white text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
           Buy Advertisement
         </Link>
-        <Link href="/vendor/marketing/campaigns" className="bg-[#FAF7F2] text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/campaigns" className="bg-white text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
           My Campaigns ({campaigns.length})
         </Link>
-        <Link href="/vendor/marketing/analytics" className="bg-[#FAF7F2] text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/analytics" className="bg-white text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
           Analytics
         </Link>
-        <Link href="/vendor/marketing/payments" className="bg-[#FAF7F2] text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/payments" className="bg-white text-charcoal/70 hover:text-[#0F4C45] border border-gold/15 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider whitespace-nowrap">
           Payment History
         </Link>
       </div>
@@ -124,7 +124,7 @@ export default function VendorMarketingOverviewPage() {
         {campaigns.length > 0 ? (
           <div className="space-y-3">
             {campaigns.map((camp) => (
-              <div key={camp.id} className="p-4 rounded-xl border border-gold/10 bg-[#FAF7F2] flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div key={camp.id} className="p-4 rounded-xl border border-gold/10 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-start gap-4">
                   <div className="w-20 h-14 rounded-lg overflow-hidden shrink-0 border border-gold/20 bg-gray-100">
                     <img src={camp.desktopBanner} alt={camp.title} className="w-full h-full object-cover" />
@@ -174,7 +174,7 @@ export default function VendorMarketingOverviewPage() {
             ))}
           </div>
         ) : (
-          <div className="text-center py-12 bg-[#FAF7F2]/60 rounded-2xl border border-dashed border-gold/20 p-8 space-y-3">
+          <div className="text-center py-12 bg-white/60 rounded-2xl border border-dashed border-gold/20 p-8 space-y-3">
             <Megaphone className="w-10 h-10 text-[#C8A96A] mx-auto opacity-60" />
             <h4 className="text-lg font-display font-bold text-charcoal">No Active Ad Campaigns</h4>
             <p className="text-xs text-charcoal/60 max-w-sm mx-auto">
@@ -182,7 +182,7 @@ export default function VendorMarketingOverviewPage() {
             </p>
             <Link
               href="/vendor/marketing/buy"
-              className="inline-block mt-3 bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md hover:bg-[#135951]"
+              className="inline-block mt-3 bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider shadow-md hover:bg-[#0B3B2D]"
             >
               + Buy Advertisement
             </Link>

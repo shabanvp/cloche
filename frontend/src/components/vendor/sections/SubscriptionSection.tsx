@@ -93,7 +93,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
 
         <button 
           onClick={() => showVendorToast("Subscription billing gateway is active. Choose a plan below to upgrade.", "info")}
-          className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <CreditCard className="w-4 h-4 text-gold" /> Manage Billing
         </button>
@@ -106,7 +106,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
             key={plan.name}
             className={`rounded-2xl border p-6 space-y-5 transition-all relative flex flex-col justify-between ${
               plan.current
-                ? "bg-[#FAF7F2] border-[#0F4C45] shadow-md ring-2 ring-[#0F4C45]/20"
+                ? "bg-white border-[#0F4C45] shadow-md ring-2 ring-[#0F4C45]/20"
                 : "bg-white border-gold/15 shadow-xs hover:border-gold/30"
             }`}
           >
@@ -156,7 +156,7 @@ export function SubscriptionSection({ categoryConfig }: SubscriptionSectionProps
               className={`w-full py-2.5 rounded-xl font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer ${
                 plan.current
                   ? "bg-gray-100 text-charcoal/50 cursor-not-allowed border border-gray-200"
-                  : "bg-[#0F4C45] hover:bg-[#072B27] text-white"
+                  : "bg-[#0F4C45] hover:bg-[#0B3B2D] text-white"
               }`}
             >
               {plan.current ? (

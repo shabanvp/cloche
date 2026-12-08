@@ -381,7 +381,7 @@ export function PhotographerPortfolioSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
+          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">
             Portfolio &amp; Gallery
           </h2>
           <p className="text-xs text-[#6B7280] mt-0.5">
@@ -415,8 +415,8 @@ export function PhotographerPortfolioSection({
       {subTab === "photos" && (
         <div className="space-y-5">
           {/* Upload Panel */}
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4">
-            <h3 className="font-serif text-lg font-semibold text-[#111827]">Upload Photos</h3>
+          <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-4">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Upload Photos</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs font-medium text-[#4B5563] mb-1">
@@ -644,9 +644,9 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleCreateAlbum}
-            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4"
+            className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-4"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#111827] flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
               <FolderPlus className="w-4 h-4 text-[#0F4C45]" />
               Create Curated Album
             </h3>
@@ -751,7 +751,7 @@ export function PhotographerPortfolioSection({
                     </div>
                     <div className="p-4 flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h4 className="font-serif font-semibold text-sm text-[#111827]">
+                        <h4 className="font-serif font-semibold text-sm text-[#0F4C45]">
                           {alb.title}
                         </h4>
                         {alb.location && (
@@ -808,9 +808,9 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleAddVideo}
-            className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-4"
+            className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-4"
           >
-            <h3 className="font-serif text-lg font-semibold text-[#111827] flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
               <Film className="w-4 h-4 text-[#C8A96A]" />
               Add Wedding Film / Reel Link
             </h3>
@@ -931,11 +931,11 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSavePhotoEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#C8A96A]/45 p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-[#111827]">Edit Photo Details</h3>
+              <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Edit Photo Details</h3>
               <button type="button" onClick={() => setEditingPhoto(null)}>
                 <X className="w-5 h-5 text-[#6B7280]" />
               </button>
@@ -1032,11 +1032,11 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSaveAlbumEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#C8A96A]/45 p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-[#111827]">Edit Album</h3>
+              <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Edit Album</h3>
               <button type="button" onClick={() => setEditingAlbum(null)}>
                 <X className="w-5 h-5 text-[#6B7280]" />
               </button>
@@ -1126,11 +1126,11 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSaveVideoEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#E5E7EB] p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#C8A96A]/45 p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-lg font-semibold text-[#111827]">Edit Wedding Film</h3>
+              <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Edit Wedding Film</h3>
               <button type="button" onClick={() => setEditingVideo(null)}>
                 <X className="w-5 h-5 text-[#6B7280]" />
               </button>

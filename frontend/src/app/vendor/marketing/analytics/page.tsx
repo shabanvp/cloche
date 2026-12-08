@@ -95,7 +95,7 @@ export default function VendorMarketingAnalyticsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F8F6F0] border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-semibold">
+              <tr className="bg-white border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-semibold">
                 <th className="p-3.5 pl-4">Campaign Title</th>
                 <th className="p-3.5">Placement</th>
                 <th className="p-3.5">Impressions</th>
@@ -107,7 +107,7 @@ export default function VendorMarketingAnalyticsPage() {
             </thead>
             <tbody className="divide-y divide-gold/10">
               {campaigns.map((c) => (
-                <tr key={c.id} className="hover:bg-[#FBF8F1]">
+                <tr key={c.id} className="hover:bg-white">
                   <td className="p-3.5 pl-4 font-bold text-charcoal">{c.title}</td>
                   <td className="p-3.5 text-charcoal/70">{c.placement}</td>
                   <td className="p-3.5 text-charcoal font-medium">{c.impressions.toLocaleString()}</td>

@@ -195,7 +195,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
+          className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-2 shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4 text-gold" /> Create New Offer
         </button>
@@ -254,7 +254,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
         </div>
       ) : (
         <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-4 shadow-xs">
-          <div className="w-16 h-16 rounded-full bg-[#FAF7F2] text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
+          <div className="w-16 h-16 rounded-full bg-white text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
             <TagIcon className="w-8 h-8 text-[#0F4C45]" />
           </div>
           <div className="max-w-md mx-auto">
@@ -265,7 +265,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
           </div>
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
+            className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer inline-flex items-center gap-2"
           >
             <Plus className="w-4 h-4 text-gold" /> Create First Offer
           </button>
@@ -291,7 +291,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
               type="submit"
               form="create-offer-form"
               disabled={isSaving}
-              className="bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
+              className="bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer flex items-center gap-1.5"
             >
               {isSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin text-gold" /> : "Save Offer"}
             </button>
@@ -307,7 +307,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+              className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -318,7 +318,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
                 placeholder="WED2026"
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs font-mono uppercase text-charcoal focus:outline-none focus:border-[#0F4C45]"
               />
             </div>
             <div>
@@ -328,7 +328,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
                 placeholder="15% OFF / Free Upgrade"
                 value={discount}
                 onChange={(e) => setDiscount(e.target.value)}
-                className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
               />
             </div>
           </div>
@@ -339,7 +339,7 @@ export function OffersSection({ categoryConfig }: OffersSectionProps) {
               placeholder="Details of the offer terms..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl p-3 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45] resize-none"
+              className="w-full bg-white border border-gold/20 rounded-xl p-3 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45] resize-none"
             />
           </div>
         </form>

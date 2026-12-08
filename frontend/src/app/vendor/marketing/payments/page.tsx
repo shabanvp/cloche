@@ -54,7 +54,7 @@ export default function VendorMarketingPaymentsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-[#F8F6F0] border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-semibold">
+              <tr className="bg-white border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-semibold">
                 <th className="p-4 pl-6">Invoice # / Date</th>
                 <th className="p-4">Package</th>
                 <th className="p-4">Billing Cycle</th>
@@ -65,7 +65,7 @@ export default function VendorMarketingPaymentsPage() {
             </thead>
             <tbody className="divide-y divide-gold/10">
               {campaigns.map((c, i) => (
-                <tr key={c.id} className="hover:bg-[#FBF8F1]">
+                <tr key={c.id} className="hover:bg-white">
                   <td className="p-4 pl-6">
                     <div className="font-bold text-charcoal">INV-2026-00{i + 1}</div>
                     <div className="text-charcoal/50 text-[11px]">{c.createdAt}</div>

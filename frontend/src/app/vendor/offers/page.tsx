@@ -206,7 +206,7 @@ function VendorOffersContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] p-4 sm:p-8 space-y-8 font-sans pb-28">
+    <div className="min-h-screen bg-white p-4 sm:p-8 space-y-8 font-sans pb-28">
       
       {/* Toast Notification */}
       {toastMessage && (
@@ -222,7 +222,7 @@ function VendorOffersContent() {
           <Link
             href="/vendor"
             aria-label="Back to Dashboard"
-            className="bg-[#FAF7F2] hover:bg-gold/20 text-[#0F4C45] p-2.5 rounded-xl border border-gold/20 transition-all inline-flex items-center justify-center cursor-pointer group mb-2"
+            className="bg-white hover:bg-gold/20 text-[#0F4C45] p-2.5 rounded-xl border border-gold/20 transition-all inline-flex items-center justify-center cursor-pointer group mb-2"
           >
             <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
           </Link>
@@ -244,7 +244,7 @@ function VendorOffersContent() {
               resetWizardForm();
               setIsWizardOpen(true);
             }}
-            className="w-full md:w-auto bg-[#0F4C45] hover:bg-[#135951] text-white font-bold text-xs px-6 py-3 rounded-xl flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            className="w-full md:w-auto bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs px-6 py-3 rounded-xl flex items-center justify-center gap-2 shadow-md cursor-pointer"
           >
             <Plus className="w-4 h-4 text-[#C8A96A]" />
             <span>+ Create Offer</span>
@@ -298,7 +298,7 @@ function VendorOffersContent() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
-                  isActive ? "bg-[#0F4C45] text-white shadow-xs" : "bg-[#FAF7F2] text-charcoal/70 hover:text-[#0F4C45]"
+                  isActive ? "bg-[#0F4C45] text-white shadow-xs" : "bg-white text-charcoal/70 hover:text-[#0F4C45]"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -346,7 +346,7 @@ function VendorOffersContent() {
               })()}
 
               {/* Quick Actions Card */}
-              <div className="bg-[#FAF7F2] p-6 rounded-2xl border border-gold/15 space-y-4 flex flex-col justify-between">
+              <div className="bg-white p-6 rounded-2xl border border-gold/15 space-y-4 flex flex-col justify-between">
                 <div className="space-y-2">
                   <h4 className="font-display text-lg font-bold text-charcoal">Quick Actions</h4>
                   <p className="text-xs text-charcoal/60">Launch new promotional campaigns or issue customer coupon codes.</p>
@@ -358,7 +358,7 @@ function VendorOffersContent() {
                       resetWizardForm();
                       setIsWizardOpen(true);
                     }}
-                    className="w-full bg-[#0F4C45] text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between hover:bg-[#135951] transition-colors cursor-pointer"
+                    className="w-full bg-[#0F4C45] text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between hover:bg-[#0B3B2D] transition-colors cursor-pointer"
                   >
                     <span>+ Launch Discount Offer</span>
                     <ChevronRight className="w-4 h-4 text-[#C8A96A]" />
@@ -366,7 +366,7 @@ function VendorOffersContent() {
                   <button
                     type="button"
                     onClick={() => setIsCouponModalOpen(true)}
-                    className="w-full bg-white text-charcoal border border-gold/30 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between hover:bg-[#FAF7F2] transition-colors cursor-pointer"
+                    className="w-full bg-white text-charcoal border border-gold/30 py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-between hover:bg-white transition-colors cursor-pointer"
                   >
                     <span>+ Create Coupon Code</span>
                     <ChevronRight className="w-4 h-4 text-[#C8A96A]" />
@@ -407,7 +407,7 @@ function VendorOffersContent() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 bg-[#FAF7F2]/60 rounded-2xl border border-dashed border-gold/20 p-8">
+              <div className="text-center py-12 bg-white/60 rounded-2xl border border-dashed border-gold/20 p-8">
                 <Sparkles className="w-10 h-10 text-[#C8A96A] mx-auto mb-3 opacity-60" />
                 <h3 className="text-lg font-display font-bold text-charcoal">No Promotional Offers Created Yet</h3>
                 <p className="text-xs text-charcoal/60 max-w-sm mx-auto mt-1">Create discount offers or promo coupons to display on your public storefront and attract couples.</p>
@@ -428,7 +428,7 @@ function VendorOffersContent() {
         {/* TAB 2: OFFERS MASTER TABLE */}
         {activeTab === "offers" && (
           <div className="space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-[#FAF7F2] p-3 rounded-xl border border-gold/15">
+            <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 bg-white p-3 rounded-xl border border-gold/15">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-gold absolute left-3 top-3" />
                 <input
@@ -444,7 +444,7 @@ function VendorOffersContent() {
             <div className="overflow-x-auto rounded-2xl border border-gold/15 bg-white">
               <table className="w-full text-left text-xs text-charcoal border-collapse">
                 <thead>
-                  <tr className="bg-[#FAF7F2] border-b border-gold/15 font-bold text-charcoal/70 uppercase tracking-wider text-[10px]">
+                  <tr className="bg-white border-b border-gold/15 font-bold text-charcoal/70 uppercase tracking-wider text-[10px]">
                     <th className="p-3.5">Offer Name</th>
                     <th className="p-3.5">Type</th>
                     <th className="p-3.5">Discount</th>
@@ -462,7 +462,7 @@ function VendorOffersContent() {
                     </tr>
                   ) : (
                     filteredOffers.map((off) => (
-                      <tr key={off.id} className="hover:bg-[#FAF7F2]/60 transition-colors">
+                      <tr key={off.id} className="hover:bg-white/60 transition-colors">
                         <td className="p-3.5 font-bold">{off.name}</td>
                         <td className="p-3.5 capitalize">{off.type}</td>
                         <td className="p-3.5 font-bold text-[#0F4C45]">
@@ -522,7 +522,7 @@ function VendorOffersContent() {
             {coupons.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {coupons.map((c) => (
-                  <div key={c.id} className="bg-[#FAF7F2] p-4 rounded-2xl border border-gold/20 space-y-3 shadow-xs">
+                  <div key={c.id} className="bg-white p-4 rounded-2xl border border-gold/20 space-y-3 shadow-xs">
                     <div className="flex justify-between items-start">
                       <span className="font-mono text-sm font-bold text-[#0F4C45] bg-[#0F4C45]/10 px-2.5 py-1 rounded-lg">
                         {c.code}
@@ -545,7 +545,7 @@ function VendorOffersContent() {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 bg-[#FAF7F2]/60 rounded-2xl border border-dashed border-gold/20 p-8">
+              <div className="text-center py-12 bg-white/60 rounded-2xl border border-dashed border-gold/20 p-8">
                 <Gift className="w-10 h-10 text-[#C8A96A] mx-auto mb-3 opacity-60" />
                 <h3 className="text-lg font-display font-bold text-charcoal">No Coupon Codes Created</h3>
                 <p className="text-xs text-charcoal/60 max-w-sm mx-auto mt-1">Issue promo discount codes for targeted customer campaigns.</p>
@@ -583,7 +583,7 @@ function VendorOffersContent() {
                   required
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
                   placeholder="e.g. Festive Monsoon Wedding Offer"
                 />
               </div>
@@ -596,7 +596,7 @@ function VendorOffersContent() {
                     required
                     value={formDiscountVal}
                     onChange={(e) => setFormDiscountVal(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                    className="w-full bg-white border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
                     placeholder="20 (for 20% OFF)"
                   />
                 </div>
@@ -607,7 +607,7 @@ function VendorOffersContent() {
                     type="text"
                     value={formCouponCode}
                     onChange={(e) => setFormCouponCode(e.target.value)}
-                    className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                    className="w-full bg-white border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
                     placeholder="MONSOON20"
                   />
                 </div>
@@ -623,7 +623,7 @@ function VendorOffersContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#135951] shadow-md cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#0B3B2D] shadow-md cursor-pointer"
                 >
                   Save Offer
                 </button>
@@ -652,7 +652,7 @@ function VendorOffersContent() {
                   required
                   value={coupCode}
                   onChange={(e) => setCoupCode(e.target.value)}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
                   placeholder="WELCOME10"
                 />
               </div>
@@ -664,7 +664,7 @@ function VendorOffersContent() {
                   required
                   value={coupDiscount}
                   onChange={(e) => setCoupDiscount(e.target.value)}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
+                  className="w-full bg-white border border-gold/20 rounded-xl px-4 py-2.5 text-xs text-charcoal focus:outline-none focus:border-[#0F4C45]"
                   placeholder="10% OFF or ₹25,000 OFF"
                 />
               </div>
@@ -679,7 +679,7 @@ function VendorOffersContent() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#135951] shadow-md cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#0F4C45] text-white text-xs font-bold uppercase tracking-wider hover:bg-[#0B3B2D] shadow-md cursor-pointer"
                 >
                   Save Coupon
                 </button>

@@ -223,7 +223,7 @@ export function PhotographerPackagesSection({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
+          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">
             {catConfig.servicesAndPricing.packagesLabel}
           </h2>
           <p className="text-xs text-[#6B7280] mt-0.5">
@@ -246,7 +246,7 @@ export function PhotographerPackagesSection({
           className="rounded-2xl border border-[#C8A96A]/50 bg-white p-6 space-y-4 shadow-sm"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-lg font-semibold text-[#111827]">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
               {editing
                 ? `Edit: ${editing.name}`
                 : `New ${catConfig.displayName} ${catConfig.servicesAndPricing.isProductCatalog ? "Item" : "Package"}`}
@@ -495,7 +495,7 @@ export function PhotographerPackagesSection({
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-serif text-xl font-semibold text-[#111827]">{pkg.name}</h3>
+                      <h3 className="font-serif text-xl font-semibold text-[#0F4C45]">{pkg.name}</h3>
                       {pkg.details?.collectionSide && (
                         <span className="inline-flex items-center rounded-full bg-[#FFFFFF] border border-[#C8A96A]/50 px-2.5 py-0.5 text-[10px] font-semibold text-[#0F4C45]">
                           {String(pkg.details.collectionSide)}

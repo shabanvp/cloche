@@ -102,7 +102,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 bg-[#FAF7F2] p-1.5 rounded-xl border border-gold/15 text-xs font-bold text-charcoal">
+        <div className="flex items-center gap-2 bg-white p-1.5 rounded-xl border border-gold/15 text-xs font-bold text-charcoal">
           <button className="bg-[#0F4C45] text-white px-3 py-1.5 rounded-lg shadow-xs">Live Analytics Overview</button>
         </div>
       </div>
@@ -135,7 +135,7 @@ export function AnalyticsSection({ categoryConfig }: AnalyticsSectionProps) {
               <BarChart3 className="w-4 h-4 text-[#0F4C45]" /> Storefront Engagement & Lead Funnel
             </h3>
 
-            <div className="h-48 bg-[#FAF7F2] rounded-xl border border-gold/15 p-4 flex items-end justify-between gap-2">
+            <div className="h-48 bg-white rounded-xl border border-gold/15 p-4 flex items-end justify-between gap-2">
               {[20, 35, 45, 60, 55, 70, 65, 80, 75, 90, 85, 100].map((height, idx) => (
                 <div key={idx} className="flex-1 flex flex-col items-center gap-2 h-full justify-end">
                   <div

@@ -154,7 +154,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
               onClick={() => setSelectedLead(lead)}
               className={`p-5 rounded-2xl border transition-all cursor-pointer ${
                 selectedLead?.id === lead.id
-                  ? "bg-[#FAF7F2] border-[#0F4C45] shadow-sm"
+                  ? "bg-white border-[#0F4C45] shadow-sm"
                   : "bg-white border-gold/15 hover:border-gold/30 shadow-xs"
               }`}
             >
@@ -193,7 +193,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
           ))
         ) : (
             <div className="bg-white rounded-2xl border border-gold/15 p-12 text-center space-y-4 shadow-xs">
-              <div className="w-16 h-16 rounded-full bg-[#FAF7F2] text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
+              <div className="w-16 h-16 rounded-full bg-white text-[#0F4C45] mx-auto flex items-center justify-center border border-gold/20 shadow-inner">
                 <InboxIcon className="w-8 h-8 text-[#0F4C45]" />
               </div>
               <div className="max-w-md mx-auto">
@@ -226,7 +226,7 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
             </div>
 
             {/* Lead Specifications Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-[#FAF7F2] p-4 rounded-xl border border-gold/15 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-white p-4 rounded-xl border border-gold/15 text-xs">
               <div>
                 <span className="text-[11px] text-charcoal/50 block">Event Date</span>
                 <span className="font-bold text-charcoal flex items-center gap-1 mt-0.5">
@@ -283,14 +283,14 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
                       value={quoteAmount}
                       onChange={(e) => setQuoteAmount(e.target.value)}
                       required
-                      className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
+                      className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]"
                     />
                   </div>
                 </div>
 
                 <div>
                   <label className="block text-[11px] font-bold text-charcoal/70 mb-1">Attach Package</label>
-                  <select className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]">
+                  <select className="w-full bg-white border border-gold/20 rounded-xl px-3.5 py-2 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45]">
                     <option>Standard {categoryConfig.name} Package</option>
                     <option>Premium Signature Package</option>
                     <option>Custom Quote</option>
@@ -305,13 +305,13 @@ export function EnquiriesSection({ categoryConfig }: EnquiriesSectionProps) {
                   placeholder="Write your response message, payment terms, or availability confirmation..."
                   value={replyText}
                   onChange={(e) => setReplyText(e.target.value)}
-                  className="w-full bg-[#FAF7F2] border border-gold/20 rounded-xl p-3 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45] resize-none"
+                  className="w-full bg-white border border-gold/20 rounded-xl p-3 text-xs text-charcoal font-medium focus:outline-none focus:border-[#0F4C45] resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-[#0F4C45] hover:bg-[#072B27] text-white font-bold text-xs py-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-[#0F4C45] hover:bg-[#0B3B2D] text-white font-bold text-xs py-3 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Send className="w-4 h-4 text-gold" /> Send Quotation to Couple
               </button>

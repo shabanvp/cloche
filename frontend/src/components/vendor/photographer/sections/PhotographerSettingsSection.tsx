@@ -116,14 +116,14 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="font-serif text-2xl font-semibold text-[#111827]">Business Settings</h2>
+        <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">Business Settings</h2>
         <p className="text-xs text-[#6B7280] mt-0.5">
           Manage your studio account credentials, storefront visibility, and session security
         </p>
       </div>
 
       {/* Storefront Visibility */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {isPublished ? (
@@ -131,7 +131,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             ) : (
               <EyeOff className="w-4 h-4 text-amber-700" />
             )}
-            <h3 className="font-serif text-lg font-semibold text-[#111827]">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
               Public Listing Visibility
             </h3>
           </div>
@@ -159,11 +159,11 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Account Info */}
       <form
         onSubmit={handleSaveAccount}
-        className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4"
+        className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#0F4C45]" />
-          <h3 className="font-serif text-lg font-semibold text-[#111827]">
+          <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
             Account & Primary Contact
           </h3>
         </div>
@@ -220,11 +220,11 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Password Change */}
       <form
         onSubmit={handlePasswordChange}
-        className="rounded-2xl border border-[#E5E7EB] bg-white p-6 space-y-4"
+        className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-[#C8A96A]" />
-          <h3 className="font-serif text-lg font-semibold text-[#111827]">Change Password</h3>
+          <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Change Password</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>

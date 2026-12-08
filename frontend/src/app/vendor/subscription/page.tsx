@@ -32,7 +32,7 @@ export default function VendorSubscriptionPage() {
         <Link
           href="/vendor"
           aria-label="Back to Dashboard"
-          className="bg-[#FAF7F2] hover:bg-gold/20 text-[#0F4C45] p-2.5 rounded-xl border border-gold/20 transition-all inline-flex items-center justify-center cursor-pointer group mb-2"
+          className="bg-white hover:bg-gold/20 text-[#0F4C45] p-2.5 rounded-xl border border-gold/20 transition-all inline-flex items-center justify-center cursor-pointer group mb-2"
         >
           <ArrowLeft className="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" />
         </Link>
@@ -50,8 +50,8 @@ export default function VendorSubscriptionPage() {
         <ShieldCheck className="absolute -right-6 -bottom-6 w-44 h-44 text-white/10 pointer-events-none" />
 
         <div className="relative z-10 space-y-3">
-          <div className="inline-flex items-center gap-1.5 text-[#C5A262] text-[11px] font-bold uppercase tracking-wider">
-            <Star className="w-3.5 h-3.5 fill-[#C5A262]" />
+          <div className="inline-flex items-center gap-1.5 text-[#C8A96A] text-[11px] font-bold uppercase tracking-wider">
+            <Star className="w-3.5 h-3.5 fill-[#C8A96A]" />
             <span>ACTIVE MEMBERSHIP</span>
           </div>
 
@@ -64,7 +64,7 @@ export default function VendorSubscriptionPage() {
           </p>
 
           <div className="pt-2">
-            <button className="bg-[#C5A262] hover:bg-[#B59252] text-[#0F4C45] font-bold text-xs px-6 py-3 rounded-full uppercase tracking-wider shadow-xs transition-transform active:scale-95 cursor-pointer">
+            <button className="bg-[#C8A96A] hover:bg-[#C8A96A] text-[#0F4C45] font-bold text-xs px-6 py-3 rounded-full uppercase tracking-wider shadow-xs transition-transform active:scale-95 cursor-pointer">
               UPGRADE MEMBERSHIP
             </button>
           </div>
@@ -74,7 +74,7 @@ export default function VendorSubscriptionPage() {
       {/* Section 2 – Standard Plan Card */}
       <div className="bg-white p-6 rounded-2xl border border-gold/15 shadow-xs space-y-4">
         <div>
-          <span className="bg-[#FAF7F2] text-charcoal/60 border border-gold/15 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full inline-block">
+          <span className="bg-white text-charcoal/60 border border-gold/15 text-[10px] font-bold uppercase tracking-wider px-3 py-1 rounded-full inline-block">
             STANDARD VENDOR
           </span>
           <h3 className="text-xl font-serif font-bold text-charcoal mt-2">Standard Plan</h3>

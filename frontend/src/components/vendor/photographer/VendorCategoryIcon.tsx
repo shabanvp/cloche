@@ -54,8 +54,8 @@ export function getPublicationToneClasses(
 ): { badge: string; dot: string } {
   if (tone === "published") {
     return {
-      badge: "bg-[#0F4C45]/10 text-[#0F4C45] border-[#0F4C45]/25",
-      dot: "bg-[#0F4C45]",
+      badge: "bg-[#0F4C45] text-white border-[#C8A96A]/65",
+      dot: "bg-[#C8A96A]",
     };
   }
   if (tone === "pending") {

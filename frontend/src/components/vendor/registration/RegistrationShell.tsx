@@ -44,19 +44,22 @@ export function RegistrationShell({
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-white text-[#111827] font-sans">
-      {/* Original CLOCHE Wedding Background Collage + Clean White Overlay */}
+      {/* Original CLOCHE Wedding Collage + Crisp White Center Neutralization (No Beige) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/images/vendor-registration-bg.jpg')" }}
+        style={{
+          backgroundImage: "url('/images/vendor-registration-bg.jpg')",
+          filter: "brightness(1.06) saturate(0.68)",
+        }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.66)_0%,rgba(255,255,255,0.45)_38%,rgba(255,255,255,0.68)_100%)]"
+        className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_68%_70%_at_50%_52%,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.44)_58%,rgba(255,255,255,0.08)_100%)]"
       />
 
       {/* Top Header */}
-      <header className="relative z-30 w-full border-b border-[#E5E7EB] bg-white/90 backdrop-blur-md">
+      <header className="relative z-30 w-full border-b border-[#C8A96A]/40 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1260px] items-center justify-between px-4 py-2.5 sm:px-6 lg:px-10 lg:py-3.5">
           {/* Exact Original CLOCHE Logo & Brand Mark */}
           <Link href="/" className="flex flex-col items-center text-center group shrink-0">
@@ -316,7 +319,7 @@ export function RegistrationShell({
             {/* Desktop Left Vertical 7-Step Progress Sidebar (Always shows 1–7 simultaneously) */}
             <aside
               aria-label="Registration Steps"
-              className="hidden lg:block w-[255px] shrink-0 rounded-3xl border border-[#E5E7EB] bg-white/95 p-4 backdrop-blur-md shadow-[0_8px_28px_rgba(15,76,69,0.06)]"
+              className="hidden lg:block w-[255px] shrink-0 rounded-3xl border border-[#C8A96A]/45 bg-white/95 p-4 backdrop-blur-md shadow-[0_8px_28px_rgba(15,76,69,0.07)]"
             >
               <nav aria-label="Vendor Registration Progress">
                 <ol className="relative space-y-2.5">
@@ -386,7 +389,7 @@ export function RegistrationShell({
             </aside>
 
             {/* Right Main Form Card */}
-            <section className="flex-1 min-w-0 rounded-[26px] border border-[#E5E7EB] bg-white p-5 shadow-[0_18px_48px_rgba(15,76,69,0.08)] backdrop-blur-md sm:p-7 lg:p-9">
+            <section className="flex-1 min-w-0 rounded-[26px] border border-[#C8A96A]/45 bg-white p-5 shadow-[0_18px_48px_rgba(15,76,69,0.08)] backdrop-blur-md sm:p-7 lg:p-9">
               {children}
             </section>
           </div>

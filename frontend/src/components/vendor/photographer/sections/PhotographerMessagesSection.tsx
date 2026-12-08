@@ -389,7 +389,7 @@ export function PhotographerMessagesSection({
     return (
       <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {vendorShellLockStyles}
-        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border border-[#E5E7EB] bg-white">
+        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border border-[#C8A96A]/45 bg-white">
           <Loader2 className="w-6 h-6 animate-spin text-[#0F4C45]" />
         </div>
       </section>
@@ -401,7 +401,7 @@ export function PhotographerMessagesSection({
       {vendorShellLockStyles}
       <div className={`shrink-0 items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#111827] flex items-center gap-2">
+          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45] flex items-center gap-2">
             <span>Client Messages</span>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F0F6F4] text-[#0F4C45]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#0F4C45] animate-pulse" />
@@ -414,7 +414,7 @@ export function PhotographerMessagesSection({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border border-[#E5E7EB] bg-white overflow-hidden shadow-xs">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border border-[#C8A96A]/45 bg-white overflow-hidden shadow-xs">
         {/* Left Thread List (WhatsApp Web / Mobile Conversation List) */}
         <div
           className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E5E7EB] flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] ${
@@ -436,7 +436,7 @@ export function PhotographerMessagesSection({
           </div>
 
           {/* Conversation Items */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#F3F4F6]">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#C8A96A]/25">
             {threads.length === 0 ? (
               <div className="p-10 text-center">
                 <MessageSquare className="w-7 h-7 mx-auto text-[#C8A96A] mb-2" />

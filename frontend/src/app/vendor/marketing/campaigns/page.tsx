@@ -33,7 +33,7 @@ export default function VendorCampaignsPage() {
 
         <Link
           href="/vendor/marketing/buy"
-          className="bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#12584E] transition-all flex items-center gap-2"
+          className="bg-[#0F4C45] text-white px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider shadow-md hover:bg-[#0B3B2D] transition-all flex items-center gap-2"
         >
           <Plus className="w-4 h-4" /> Create New Campaign
         </Link>
@@ -63,7 +63,7 @@ export default function VendorCampaignsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-[#F8F6F0] border-b border-gold/10 text-xs uppercase tracking-wider text-charcoal/60 font-semibold">
+              <tr className="bg-white border-b border-gold/10 text-xs uppercase tracking-wider text-charcoal/60 font-semibold">
                 <th className="p-4 pl-6">Campaign & Placement</th>
                 <th className="p-4">Package</th>
                 <th className="p-4">Duration</th>
@@ -74,7 +74,7 @@ export default function VendorCampaignsPage() {
             </thead>
             <tbody className="divide-y divide-gold/10 text-xs">
               {campaigns.map((camp) => (
-                <tr key={camp.id} className="hover:bg-[#FBF8F1] transition-colors">
+                <tr key={camp.id} className="hover:bg-white transition-colors">
                   <td className="p-4 pl-6">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-9 rounded-lg overflow-hidden shrink-0 border border-gold/20">

@@ -421,7 +421,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
     <form onSubmit={handleSave} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-semibold text-[#111827]">
+          <h2 className="font-serif text-2xl font-semibold text-[#0F4C45]">
             Location &amp; Google Maps
           </h2>
           <p className="text-xs text-[#6B7280] mt-0.5">
@@ -455,10 +455,10 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       )}
 
       {/* Map Search + Interactive Pin Picker */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-serif text-lg font-semibold text-[#111827] flex items-center gap-2">
+            <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
               <Compass className="w-4.5 h-4.5 text-[#0F4C45]" />
               Search Location &amp; Adjust Map Pin
             </h3>
@@ -543,7 +543,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Search Results Dropdown */}
         {suggestions.length > 0 && (
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] divide-y divide-[#E5E7EB] overflow-hidden">
+          <div className="rounded-xl border border-[#E5E7EB] bg-[#FFFFFF] divide-y divide-[#C8A96A]/25 overflow-hidden">
             {suggestions.map((item, idx) => (
               <button
                 key={`${item.lat}-${item.lng}-${idx}`}
@@ -565,7 +565,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Map Canvas or Google Maps Embed */}
         {mapMode === "picker" ? (
-          <div className="relative rounded-2xl border border-[#E5E7EB] overflow-hidden bg-[#F3F4F6]">
+          <div className="relative rounded-2xl border border-[#C8A96A]/45 overflow-hidden bg-[#F3F4F6]">
             <div
               ref={mapBoxRef}
               data-testid="interactive-map-picker"
@@ -650,7 +650,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#E5E7EB] overflow-hidden bg-[#FFFFFF]">
+          <div className="rounded-2xl border border-[#C8A96A]/45 overflow-hidden bg-[#FFFFFF]">
             {embedUrl ? (
               <iframe
                 title="Google Maps Location Preview"
@@ -717,9 +717,9 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       </div>
 
       {/* Full Address Details */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 sm:p-6 space-y-4">
         <div>
-          <h3 className="font-serif text-lg font-semibold text-[#111827]">
+          <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
             Shop / Studio Full Address Details
           </h3>
           <p className="text-xs text-[#6B7280] mt-0.5">
