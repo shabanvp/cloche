@@ -8,6 +8,7 @@ import {
   getRegistrationConfigForCategory,
   resolveStep1CategoryKey,
 } from "@/lib/vendorRegistrationConfig";
+import { ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerServiceItem } from "../types";
 import { formatInr, uploadPhotographerAsset } from "../types";
 
@@ -150,23 +151,23 @@ export function PhotographerServicesSection({
     }
   };
 
-  const existingNames = new Set(services.map((s) => s.name.toLowerCase()));
+  const existingNames = new Set(services.map((s) => String(s.name || "").toLowerCase()));
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
             Services
           </h2>
-          <p className="text-xs text-[#7A807C] mt-0.5">
+          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
             Add standard {portalMeta.businessNoun} offerings or create custom specialty services
           </p>
         </div>
         <button
           type="button"
           onClick={() => openCreate()}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D]"
+          className={ED_BTN_PRIMARY}
         >
           <Plus className="w-4 h-4" />
           Add Custom Service
@@ -175,8 +176,8 @@ export function PhotographerServicesSection({
 
       {/* Presets Strip */}
       {servicePresets.length > 0 && (
-        <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-5">
-          <p className="text-xs font-medium uppercase tracking-wider text-[#7A807C] mb-3">
+        <div className={`${ED_CARD} p-5`}>
+          <p className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#0F4C45]/55 mb-3">
             Quick-Add {portalMeta.categoryLabel} Presets
           </p>
           <div className="flex flex-wrap gap-2">
@@ -190,8 +191,8 @@ export function PhotographerServicesSection({
                   onClick={() => openCreate(preset)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-medium border transition-colors ${
                     added
-                      ? "bg-[#FFFFFF] text-[#7A807C] border-[#F3F4F6] cursor-default"
-                      : "bg-[#FFFFFF] text-[#1F2724] border-[#E6DFD1] hover:border-[#0F4C45] hover:bg-[#0F4C45]/5"
+                      ? "bg-[#FFFFFF] text-[#0F4C45]/45 border-[#0F4C45]/10 cursor-default"
+                      : "bg-[#FFFFFF] text-[#0F4C45] border-[#0F4C45]/15 hover:border-[#C49A45] hover:bg-[#C49A45]/[0.06] cursor-pointer"
                   }`}
                 >
                   {added ? `✓ ${preset.name}` : `+ ${preset.name}`}
@@ -206,7 +207,7 @@ export function PhotographerServicesSection({
       {(creating || editing) && (
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#C49A45]/50 bg-white p-6 space-y-4 shadow-sm"
+          className="rounded-2xl border border-[#C49A45]/45 bg-[#FFFFFF] p-6 space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
@@ -218,7 +219,7 @@ export function PhotographerServicesSection({
                 setCreating(false);
                 setEditing(null);
               }}
-              className="text-xs text-[#7A807C] hover:text-[#1F2724]"
+              className="text-xs text-[#0F4C45]/60 hover:text-[#0F4C45] cursor-pointer"
             >
               Cancel
             </button>
@@ -226,17 +227,17 @@ export function PhotographerServicesSection({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#5A625E] mb-1">Service Name *</label>
+              <label className={ED_LABEL}>Service Name *</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#E6DFD1] px-3.5 py-2 text-sm text-[#1F2724]"
+                className={ED_INPUT}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5A625E] mb-1">
+              <label className={ED_LABEL}>
                 Starting Price (Optional, ₹)
               </label>
               <input
@@ -245,38 +246,38 @@ export function PhotographerServicesSection({
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="Leave blank for custom quote"
-                className="w-full rounded-xl border border-[#E6DFD1] px-3.5 py-2 text-sm text-[#1F2724]"
+                className={ED_INPUT}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5A625E] mb-1">Pricing Unit</label>
+              <label className={ED_LABEL}>Pricing Unit</label>
               <input
                 type="text"
                 value={priceUnit}
                 onChange={(e) => setPriceUnit(e.target.value)}
                 placeholder="per event / per day"
-                className="w-full rounded-xl border border-[#E6DFD1] px-3.5 py-2 text-sm text-[#1F2724]"
+                className={ED_INPUT}
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">Description</label>
+            <label className={ED_LABEL}>Description</label>
             <textarea
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-[#E6DFD1] px-3.5 py-2 text-sm text-[#1F2724]"
+              className={ED_INPUT}
             />
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#1F2724]">
+              <label className="cursor-pointer inline-flex items-center gap-1.5 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#0F4C45] hover:border-[#C49A45] transition-colors">
                 {uploadingImg ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C49A45]" />
                 ) : (
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload className="w-3.5 h-3.5 text-[#C49A45]" />
                 )}
                 Optional Service Image
                 <input
@@ -290,11 +291,11 @@ export function PhotographerServicesSection({
                 />
               </label>
               {imageUrl && (
-                <img src={imageUrl} alt="Service" className="h-10 w-10 rounded-lg object-cover border" />
+                <img src={imageUrl} alt="Service" className="h-10 w-10 rounded-lg object-cover border border-[#C49A45]/35" />
               )}
             </div>
 
-            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1F2724]">
+            <label className="inline-flex items-center gap-2 text-xs font-medium text-[#0F4C45]">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -309,7 +310,7 @@ export function PhotographerServicesSection({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D]"
+              className={ED_BTN_PRIMARY}
             >
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               {editing ? "Save Changes" : "Create Service"}
@@ -320,10 +321,10 @@ export function PhotographerServicesSection({
 
       {/* Services List */}
       {services.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-[#E6DFD1] bg-white p-10 text-center">
-          <Sparkles className="w-8 h-8 mx-auto text-[#C49A45] mb-2" />
-          <p className="text-sm font-medium text-[#1F2724]">No services added yet</p>
-          <p className="text-xs text-[#7A807C] mt-1">
+        <div className="rounded-2xl border border-dashed border-[#C49A45]/40 bg-[#FFFFFF] p-10 text-center">
+          <Sparkles className="w-7 h-7 mx-auto text-[#C49A45] mb-2" strokeWidth={1.5} />
+          <p className="text-sm font-medium text-[#0F4C45]">No services added yet</p>
+          <p className="text-xs font-normal text-[#0F4C45]/60 mt-1">
             Use the quick presets above or add a custom service.
           </p>
         </div>
@@ -332,8 +333,8 @@ export function PhotographerServicesSection({
           {services.map((svc) => (
             <div
               key={svc.id}
-              className={`rounded-2xl border bg-white p-5 flex gap-4 justify-between transition-all ${
-                svc.is_active ? "border-[#E6DFD1]" : "border-[#E6DFD1] opacity-65"
+              className={`${ED_CARD} p-5 flex gap-4 justify-between ${
+                svc.is_active ? "hover:border-[#C49A45]/50" : "opacity-65"
               }`}
             >
               <div className="flex gap-3.5 min-w-0">
@@ -341,23 +342,23 @@ export function PhotographerServicesSection({
                   <img
                     src={svc.imageUrl}
                     alt={svc.name}
-                    className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#F3F4F6]"
+                    className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#C49A45]/25"
                   />
                 )}
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-medium text-sm text-[#1F2724]">{svc.name}</h3>
+                    <h3 className="font-serif text-base font-medium text-[#0F4C45]">{svc.name}</h3>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium border ${
                         svc.is_active
-                          ? "bg-[#0F4C45]/10 text-[#0F4C45]"
-                          : "bg-stone-100 text-stone-600"
+                          ? "bg-[#0F4C45]/[0.06] text-[#0F4C45] border-[#0F4C45]/15"
+                          : "bg-[#FFFFFF] text-[#0F4C45]/55 border-[#0F4C45]/15"
                       }`}
                     >
                       {svc.is_active ? "Active" : "Inactive"}
                     </span>
                   </div>
-                  <p className="text-xs text-[#5A625E] mt-1 line-clamp-2">
+                  <p className="text-xs font-normal text-[#0F4C45]/65 mt-1 line-clamp-2">
                     {svc.description || `Custom ${portalMeta.businessNoun} service`}
                   </p>
                   <p className="text-xs font-medium text-[#0F4C45] mt-2">
@@ -370,7 +371,7 @@ export function PhotographerServicesSection({
                 <button
                   type="button"
                   onClick={() => handleToggleActive(svc)}
-                  className="text-[11px] font-medium text-[#0F4C45] hover:underline"
+                  className="text-[11px] font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors cursor-pointer"
                 >
                   {svc.is_active ? "Disable" : "Enable"}
                 </button>
@@ -378,7 +379,7 @@ export function PhotographerServicesSection({
                   <button
                     type="button"
                     onClick={() => openEdit(svc)}
-                    className="p-1.5 rounded-lg border border-[#E6DFD1] text-[#5A625E] hover:text-[#1F2724]"
+                    className="p-1.5 rounded-lg border border-[#0F4C45]/15 text-[#0F4C45]/70 hover:border-[#C49A45] hover:text-[#0F4C45] cursor-pointer"
                     title="Edit service"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
@@ -386,7 +387,7 @@ export function PhotographerServicesSection({
                   <button
                     type="button"
                     onClick={() => handleDelete(svc.id)}
-                    className="p-1.5 rounded-lg border border-[#E6DFD1] text-red-600 hover:bg-red-50"
+                    className="p-1.5 rounded-lg border border-[#0F4C45]/15 text-[#0F4C45]/60 hover:border-[#C49A45] hover:text-[#0F4C45] cursor-pointer"
                     title="Delete service"
                   >
                     <Trash2 className="w-3.5 h-3.5" />

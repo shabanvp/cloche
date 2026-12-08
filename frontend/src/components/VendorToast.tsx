@@ -25,20 +25,20 @@ export function VendorToast() {
 
   return (
     <div className="fixed bottom-8 right-8 z-50 animate-in slide-in-from-bottom-5 duration-300 font-sans">
-      <div className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl border backdrop-blur-md ${
+      <div className={`flex items-center gap-3 px-5 py-3.5 rounded-2xl border backdrop-blur-md shadow-[0_10px_30px_rgba(15,76,69,0.14)] ${
         toast.type === "success" 
-          ? "bg-[#0F4C45] text-white border-gold/30 shadow-[#0F4C45]/20" 
-          : "bg-red-600 text-white border-red-700 shadow-red-600/20"
+          ? "bg-[#0F4C45] text-[#FFFFFF] border-[#C49A45]/45" 
+          : "bg-[#FFFFFF] text-[#0F4C45] border-[#C49A45]"
       }`}>
         {toast.type === "success" ? (
-          <CheckCircle2 className="w-5 h-5 text-[#C8A96A] shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#C49A45] shrink-0" strokeWidth={1.75} />
         ) : (
-          <AlertCircle className="w-5 h-5 text-white shrink-0" />
+          <AlertCircle className="w-4 h-4 text-[#C49A45] shrink-0" strokeWidth={1.75} />
         )}
-        <span className="text-xs font-bold tracking-wide">{toast.message}</span>
+        <span className="text-xs font-medium tracking-wide">{toast.message}</span>
         <button 
           onClick={() => setToast(null)}
-          className="ml-2 text-white/60 hover:text-white transition-colors"
+          className={`ml-2 transition-colors ${toast.type === "success" ? "text-[#FFFFFF]/65 hover:text-[#FFFFFF]" : "text-[#0F4C45]/55 hover:text-[#0F4C45]"}`}
         >
           <X className="w-4 h-4" />
         </button>

@@ -22,10 +22,10 @@ export default function VendorMarketingAnalyticsPage() {
     <div className="space-y-8 animate-in fade-in duration-500">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end pb-4 gap-4 border-b border-gold/10">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end pb-4 gap-4 border-b border-[#0F4C45]/10">
         <div>
-          <h1 className="text-3xl font-display text-charcoal font-medium">Advertisement Analytics & Lead Reports</h1>
-          <p className="text-sm text-charcoal/70 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-serif text-[#0F4C45] font-medium">Advertisement Analytics &amp; Lead Reports</h1>
+          <p className="text-sm text-[#0F4C45]/65 mt-1">
             Real-time tracking of ad views, website clicks, WhatsApp enquiries, and direct phone calls.
           </p>
         </div>
@@ -33,69 +33,69 @@ export default function VendorMarketingAnalyticsPage() {
 
       {/* Submenu Pills */}
       <div className="flex gap-2 overflow-x-auto pb-2 hide-scrollbar">
-        <Link href="/vendor/marketing" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing" className="bg-[#FFFFFF] text-[#0F4C45]/75 hover:border-[#C49A45] border border-[#0F4C45]/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Overview
         </Link>
-        <Link href="/vendor/marketing/buy" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/buy" className="bg-[#FFFFFF] text-[#0F4C45]/75 hover:border-[#C49A45] border border-[#0F4C45]/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Buy Advertisement
         </Link>
-        <Link href="/vendor/marketing/campaigns" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/campaigns" className="bg-[#FFFFFF] text-[#0F4C45]/75 hover:border-[#C49A45] border border-[#0F4C45]/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           My Campaigns
         </Link>
-        <Link href="/vendor/marketing/analytics" className="bg-charcoal text-white px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/analytics" className="bg-[#0F4C45] text-[#FFFFFF] px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Analytics
         </Link>
-        <Link href="/vendor/marketing/payments" className="bg-white text-charcoal/70 hover:bg-gold/10 border border-gold/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
+        <Link href="/vendor/marketing/payments" className="bg-[#FFFFFF] text-[#0F4C45]/75 hover:border-[#C49A45] border border-[#0F4C45]/15 px-4 py-2 rounded-full text-xs font-medium uppercase tracking-wider whitespace-nowrap">
           Payment History
         </Link>
       </div>
 
       {/* Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="bg-white p-6 rounded-2xl border border-gold/15 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-charcoal/60">
+        <div className="bg-[#FFFFFF] p-6 rounded-2xl border border-[#0F4C45]/10 space-y-2">
+          <div className="flex items-center justify-between text-[#0F4C45]/60">
             <span className="text-xs font-medium uppercase tracking-wider">Ad Impressions</span>
-            <Eye className="w-5 h-5 text-gold" />
+            <Eye className="w-4 h-4 text-[#C49A45]" />
           </div>
-          <p className="text-3xl font-display font-medium text-charcoal">{totalImpressions.toLocaleString()}</p>
-          <p className="text-xs text-emerald font-medium">Total banner views</p>
+          <p className="text-2xl font-serif font-normal text-[#0F4C45]">{totalImpressions.toLocaleString()}</p>
+          <p className="text-xs text-[#0F4C45]/70 font-normal">Total banner views</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gold/15 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-charcoal/60">
+        <div className="bg-[#FFFFFF] p-6 rounded-2xl border border-[#0F4C45]/10 space-y-2">
+          <div className="flex items-center justify-between text-[#0F4C45]/60">
             <span className="text-xs font-medium uppercase tracking-wider">Ad Clicks</span>
-            <MousePointerClick className="w-5 h-5 text-[#0F4C45]" />
+            <MousePointerClick className="w-4 h-4 text-[#C49A45]" />
           </div>
-          <p className="text-3xl font-display font-medium text-charcoal">{totalClicks.toLocaleString()}</p>
-          <p className="text-xs text-emerald font-medium">Direct user engagement</p>
+          <p className="text-2xl font-serif font-normal text-[#0F4C45]">{totalClicks.toLocaleString()}</p>
+          <p className="text-xs text-[#0F4C45]/70 font-normal">Direct user engagement</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gold/15 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-charcoal/60">
+        <div className="bg-[#FFFFFF] p-6 rounded-2xl border border-[#0F4C45]/10 space-y-2">
+          <div className="flex items-center justify-between text-[#0F4C45]/60">
             <span className="text-xs font-medium uppercase tracking-wider">WhatsApp Enquiries</span>
-            <MessageSquare className="w-5 h-5 text-emerald" />
+            <MessageSquare className="w-4 h-4 text-[#C49A45]" />
           </div>
-          <p className="text-3xl font-display font-medium text-charcoal">{totalWhatsapp}</p>
-          <p className="text-xs text-emerald font-medium">Instant chats triggered</p>
+          <p className="text-2xl font-serif font-normal text-[#0F4C45]">{totalWhatsapp}</p>
+          <p className="text-xs text-[#0F4C45]/70 font-normal">Instant chats triggered</p>
         </div>
 
-        <div className="bg-white p-6 rounded-2xl border border-gold/15 shadow-sm space-y-2">
-          <div className="flex items-center justify-between text-charcoal/60">
+        <div className="bg-[#FFFFFF] p-6 rounded-2xl border border-[#0F4C45]/10 space-y-2">
+          <div className="flex items-center justify-between text-[#0F4C45]/60">
             <span className="text-xs font-medium uppercase tracking-wider">Phone Call Clicks</span>
-            <Phone className="w-5 h-5 text-amber-600" />
+            <Phone className="w-4 h-4 text-[#C49A45]" />
           </div>
-          <p className="text-3xl font-display font-medium text-charcoal">{totalCalls}</p>
-          <p className="text-xs text-emerald font-medium">Direct customer calls</p>
+          <p className="text-2xl font-serif font-normal text-[#0F4C45]">{totalCalls}</p>
+          <p className="text-xs text-[#0F4C45]/70 font-normal">Direct customer calls</p>
         </div>
       </div>
 
       {/* Campaign Performance Table */}
-      <div className="bg-white rounded-2xl border border-gold/15 shadow-sm p-6 space-y-4">
-        <h3 className="font-display text-xl font-medium text-charcoal">Campaign Breakdown</h3>
+      <div className="bg-[#FFFFFF] rounded-2xl border border-[#0F4C45]/10 p-6 space-y-4">
+        <h3 className="font-serif text-xl font-medium text-[#0F4C45]">Campaign Breakdown</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="bg-white border-b border-gold/10 uppercase tracking-wider text-charcoal/60 font-medium">
+              <tr className="bg-[#0F4C45]/[0.025] border-b border-[#C49A45]/30 uppercase tracking-wider text-[#0F4C45]/65 font-medium">
                 <th className="p-3.5 pl-4">Campaign Title</th>
                 <th className="p-3.5">Placement</th>
                 <th className="p-3.5">Impressions</th>
@@ -105,16 +105,16 @@ export default function VendorMarketingAnalyticsPage() {
                 <th className="p-3.5 text-right pr-4">Phone Calls</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gold/10">
+            <tbody className="divide-y divide-[#0F4C45]/10">
               {campaigns.map((c) => (
-                <tr key={c.id} className="hover:bg-white">
-                  <td className="p-3.5 pl-4 font-medium text-charcoal">{c.title}</td>
-                  <td className="p-3.5 text-charcoal/70">{c.placement}</td>
-                  <td className="p-3.5 text-charcoal font-medium">{c.impressions.toLocaleString()}</td>
-                  <td className="p-3.5 font-medium text-emerald">{c.clicks}</td>
-                  <td className="p-3.5 font-medium text-charcoal">{c.ctr}%</td>
-                  <td className="p-3.5 text-emerald font-medium">{c.whatsappClicks} chats</td>
-                  <td className="p-3.5 pr-4 text-right font-medium text-charcoal">{c.callClicks} calls</td>
+                <tr key={c.id} className="hover:bg-[#C49A45]/[0.04]">
+                  <td className="p-3.5 pl-4 font-medium text-[#0F4C45]">{c.title}</td>
+                  <td className="p-3.5 text-[#0F4C45]/70">{c.placement}</td>
+                  <td className="p-3.5 text-[#0F4C45] font-medium">{c.impressions.toLocaleString()}</td>
+                  <td className="p-3.5 font-medium text-[#0F4C45]">{c.clicks}</td>
+                  <td className="p-3.5 font-medium text-[#0F4C45]">{c.ctr}%</td>
+                  <td className="p-3.5 text-[#0F4C45] font-medium">{c.whatsappClicks} chats</td>
+                  <td className="p-3.5 pr-4 text-right font-medium text-[#0F4C45]">{c.callClicks} calls</td>
                 </tr>
               ))}
             </tbody>

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, KeyRound, Loader2, LogOut, ShieldCheck } from "lucide-react";
 import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
+import { ED_BTN_GOLD_OUTLINE, ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerProfileData } from "../types";
 
 interface Props {
@@ -111,31 +112,31 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
     }
   };
 
-  const inputCls = "w-full rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#1F2724]";
+  const inputCls = ED_INPUT;
 
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="font-serif text-2xl font-medium text-[#0F4C45]">Business Settings</h2>
-        <p className="text-xs text-[#7A807C] mt-0.5">
+        <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">Business Settings</h2>
+        <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
           Manage your studio account credentials, storefront visibility, and session security
         </p>
       </div>
 
       {/* Storefront Visibility */}
-      <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className={`${ED_CARD} p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {isPublished ? (
               <Eye className="w-4 h-4 text-[#0F4C45]" />
             ) : (
-              <EyeOff className="w-4 h-4 text-amber-700" />
+              <EyeOff className="w-4 h-4 text-[#C49A45]" />
             )}
             <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
               Public Listing Visibility
             </h3>
           </div>
-          <p className="text-xs text-[#5A625E]">
+          <p className="text-xs font-normal text-[#0F4C45]/65">
             {isPublished
               ? `Your business is currently published and visible in the Cloche ${portalMeta.categoryLabel} directory.`
               : "Your business is in Draft mode and hidden from public search & profile links."}
@@ -146,11 +147,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           type="button"
           disabled={savingVisibility}
           onClick={() => handleToggleVisibility(isPublished ? "draft" : "published")}
-          className={`rounded-xl px-4 py-2.5 text-xs font-medium border transition-colors shrink-0 ${
-            isPublished
-              ? "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100"
-              : "border-[#0F4C45] bg-[#0F4C45] text-white hover:bg-[#0B3B2D]"
-          }`}
+          className={isPublished ? `${ED_BTN_GOLD_OUTLINE} shrink-0` : `${ED_BTN_PRIMARY} shrink-0`}
         >
           {isPublished ? "Unpublish to Draft" : "Publish Profile Live"}
         </button>
@@ -159,17 +156,17 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Account Info */}
       <form
         onSubmit={handleSaveAccount}
-        className="rounded-2xl border border-[#C49A45]/25 bg-white p-6 space-y-4"
+        className={`${ED_CARD} p-6 space-y-4`}
       >
         <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-[#0F4C45]" />
+          <ShieldCheck className="w-4 h-4 text-[#C49A45]" />
           <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
-            Account & Primary Contact
+            Account &amp; Primary Contact
           </h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">Owner Name</label>
+            <label className={ED_LABEL}>Owner Name</label>
             <input
               type="text"
               value={ownerName}
@@ -178,7 +175,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">Contact Email</label>
+            <label className={ED_LABEL}>Contact Email</label>
             <input
               type="email"
               value={email}
@@ -187,7 +184,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">Phone Number</label>
+            <label className={ED_LABEL}>Phone Number</label>
             <input
               type="text"
               value={phone}
@@ -196,7 +193,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">WhatsApp Number</label>
+            <label className={ED_LABEL}>WhatsApp Number</label>
             <input
               type="text"
               value={whatsapp}
@@ -209,7 +206,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           <button
             type="submit"
             disabled={savingInfo}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white"
+            className={ED_BTN_PRIMARY}
           >
             {savingInfo && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save Contact Details
@@ -220,7 +217,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Password Change */}
       <form
         onSubmit={handlePasswordChange}
-        className="rounded-2xl border border-[#C49A45]/25 bg-white p-6 space-y-4"
+        className={`${ED_CARD} p-6 space-y-4`}
       >
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-[#C49A45]" />
@@ -228,7 +225,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">
+            <label className={ED_LABEL}>
               Current Password
             </label>
             <input
@@ -240,7 +237,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">New Password</label>
+            <label className={ED_LABEL}>New Password</label>
             <input
               type="password"
               required
@@ -251,7 +248,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#5A625E] mb-1">
+            <label className={ED_LABEL}>
               Confirm New Password
             </label>
             <input
@@ -268,7 +265,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           <button
             type="submit"
             disabled={savingPw}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#111827] px-5 py-2.5 text-xs font-medium text-white"
+            className={ED_BTN_PRIMARY}
           >
             {savingPw && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Update Password
@@ -277,19 +274,19 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       </form>
 
       {/* Logout */}
-      <div className="rounded-2xl border border-red-200/80 bg-red-50/40 p-6 flex items-center justify-between gap-4">
+      <div className={`${ED_CARD} border-[#C49A45]/30 p-6 flex items-center justify-between gap-4`}>
         <div>
-          <h3 className="font-medium text-sm text-[#1F2724]">Sign Out of Studio Session</h3>
-          <p className="text-xs text-[#5A625E] mt-0.5">
+          <h3 className="font-serif text-base font-medium text-[#0F4C45]">Sign Out of Studio Session</h3>
+          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
             Clears your authenticated vendor cookies cleanly on this device.
           </p>
         </div>
         <button
           type="button"
           onClick={onLogout}
-          className="inline-flex items-center gap-2 rounded-xl border border-red-300 bg-white px-4 py-2.5 text-xs font-medium text-red-700 hover:bg-red-50"
+          className={ED_BTN_GOLD_OUTLINE}
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="w-3.5 h-3.5 text-[#C49A45]" />
           Log Out
         </button>
       </div>

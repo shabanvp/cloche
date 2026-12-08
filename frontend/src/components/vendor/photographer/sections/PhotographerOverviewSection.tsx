@@ -3,7 +3,9 @@
 import { useState } from "react";
 import {
   ArrowUpRight,
+  Calendar,
   Check,
+  Clock,
   Copy,
   Globe,
   Image as ImageIcon,
@@ -15,6 +17,7 @@ import {
   Send,
   Share2,
   Sparkles,
+  Star,
   Users,
   X,
 } from "lucide-react";
@@ -24,10 +27,30 @@ import {
   getVendorStorefrontPreviewHref,
 } from "@/lib/vendorPortalMeta";
 import { VendorCategoryIcon, getPublicationToneClasses } from "../VendorCategoryIcon";
-import type { PhotographerOverviewBundle, PhotographerTab } from "../types";
+import {
+  ED_BTN_PRIMARY,
+  ED_BTN_SUBTLE,
+  ED_CARD,
+  ED_CARD_INTERACTIVE,
+  ED_EYEBROW,
+  ED_GOLD_CARD,
+  ED_GOLD_EYEBROW,
+  ED_LEAD_STAGE_BADGE,
+  ED_MODAL_BACKDROP,
+  ED_MODAL_PANEL,
+} from "../editorialTheme";
+import {
+  formatShortDate,
+  type PhotographerLeadItem,
+  type PhotographerOverviewBundle,
+  type PhotographerReviewsBundle,
+  type PhotographerTab,
+} from "../types";
 
 interface Props {
   overview: PhotographerOverviewBundle | null;
+  leads?: PhotographerLeadItem[];
+  reviewsData?: PhotographerReviewsBundle | null;
   loading: boolean;
   onNavigateTab: (tab: PhotographerTab) => void;
   onTogglePublication: (status: "published" | "draft") => Promise<void>;
@@ -37,6 +60,8 @@ interface Props {
 
 export function PhotographerOverviewSection({
   overview,
+  leads = [],
+  reviewsData = null,
   loading,
   onNavigateTab,
   onTogglePublication,
@@ -48,20 +73,8 @@ export function PhotographerOverviewSection({
 
   if (loading && !overview) {
     return (
-      <div className="space-y-4 animate-pulse">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-8 h-36 rounded-2xl bg-[#F3F4F6]/70" />
-          <div className="lg:col-span-4 h-36 rounded-2xl bg-[#F3F4F6]/70" />
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="h-28 rounded-2xl bg-[#F3F4F6]/60" />
-          <div className="h-28 rounded-2xl bg-[#F3F4F6]/60" />
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-[#F3F4F6]/50" />
-          ))}
-        </div>
+      <div className="min-h-[360px] flex items-center justify-center rounded-2xl border border-[#0F4C45]/10 bg-[#FFFFFF]">
+        <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#C49A45]/30 border-t-[#0F4C45]" />
       </div>
     );
   }
@@ -82,7 +95,7 @@ export function PhotographerOverviewSection({
   const studioDesc =
     overview?.intro ||
     overview?.tagline ||
-    `Explore ${portalMeta.businessNoun} services, portfolio, and packages from ${studioName} on Cloche.`;
+    `Curate ${portalMeta.businessNoun} offerings, portfolio stories, and couple enquiries through Cloche.`;
 
   const previewHref = getVendorStorefrontPreviewHref(portalMeta.categorySlug, slugOrId);
   const publicPath = previewHref.replace(/\?preview=1$/, "");
@@ -96,19 +109,62 @@ export function PhotographerOverviewSection({
   const totalLeads = m?.uniqueLeadsCount ?? 0;
   const pendingInquiries = m?.pendingInquiriesCount ?? m?.unreadMessagesCount ?? 0;
   const unreadMessages = m?.unreadMessagesCount ?? 0;
+  const activePackagesCount = m?.activePackagesCount ?? 0;
+  const avgRating = reviewsData?.averageRating ?? m?.averageRating ?? 0;
+  const totalReviews = reviewsData?.totalReviews ?? m?.totalReviews ?? 0;
 
   const firstHint = overview?.completionHints?.[0];
   const nextMissingTab = (firstHint?.tab as PhotographerTab) || "profile";
   const completionSummary =
     completion >= 100
-      ? "All key business details & portfolio assets are complete."
+      ? "All essential business details and portfolio visuals are complete."
       : firstHint?.label
         ? `Next step: ${firstHint.label}`
         : "Complete your business details and portfolio to boost couple trust.";
 
+  const featuredEnquiries = leads.slice(0, 4);
+  const latestReview = reviewsData?.reviews?.[0];
+
+  const activityItems: Array<{
+    id: string;
+    title: string;
+    detail: string;
+    tab: PhotographerTab;
+  }> = [];
+
+  if (featuredEnquiries[0]) {
+    activityItems.push({
+      id: `lead-${featuredEnquiries[0].id}`,
+      title: `Enquiry from ${featuredEnquiries[0].customerName}`,
+      detail: `${featuredEnquiries[0].eventType} · ${formatShortDate(featuredEnquiries[0].createdAt)}`,
+      tab: "inquiries",
+    });
+  }
+  if (latestReview) {
+    activityItems.push({
+      id: `rev-${latestReview.id}`,
+      title: `${latestReview.rating}★ review by ${latestReview.customerName}`,
+      detail: formatShortDate(latestReview.createdAt),
+      tab: "reviews",
+    });
+  }
+  activityItems.push({
+    id: "portfolio-status",
+    title: "Portfolio curation",
+    detail: `${m?.photosCount ?? 0} photos across ${m?.albumsCount ?? 0} story album${(m?.albumsCount ?? 0) === 1 ? "" : "s"}`,
+    tab: "portfolio",
+  });
+  activityItems.push({
+    id: "listing-status",
+    title: isPublished ? "Storefront live on Cloche" : "Storefront in Draft mode",
+    detail: isPublished
+      ? `Visible to couples browsing ${portalMeta.categoryLabel}`
+      : "Publish when ready to appear in public searches",
+    tab: "settings",
+  });
+
   const handleOpenShare = async () => {
     setCopied(false);
-    // On mobile/touch devices with native Web Share API, offer native share first; fallback to full Share drawer
     const isTouchOrMobile =
       typeof window !== "undefined" &&
       (window.innerWidth < 768 || "ontouchstart" in window);
@@ -141,7 +197,7 @@ export function PhotographerOverviewSection({
         });
       } catch (err: any) {
         if (err?.name !== "AbortError") {
-          showToast?.("Use the social links below or Copy Profile Link.", "error");
+          showToast?.("Use the social links below or Copy Link.", "error");
         }
       }
     }
@@ -158,37 +214,75 @@ export function PhotographerOverviewSection({
     }
   };
 
+  const statCards: Array<{
+    label: string;
+    value: string | number;
+    caption: string;
+    cta: string;
+    icon: any;
+    onClick: () => void;
+  }> = [
+    {
+      label: "Total Leads",
+      value: totalLeads,
+      caption: "Couples connected with your studio",
+      cta: "View Leads",
+      icon: Users,
+      onClick: () => onNavigateTab("leads"),
+    },
+    {
+      label: "Pending Inquiries",
+      value: pendingInquiries,
+      caption: "Enquiries awaiting a reply",
+      cta: "Review Inquiries",
+      icon: Inbox,
+      onClick: () => onNavigateTab("inquiries"),
+    },
+    {
+      label: "Packages & Pricing",
+      value: activePackagesCount,
+      caption: `${m?.activeServicesCount ?? 0} service offering${(m?.activeServicesCount ?? 0) === 1 ? "" : "s"} listed`,
+      cta: "Manage Packages",
+      icon: Package,
+      onClick: () => onNavigateTab("packages"),
+    },
+    {
+      label: "Reviews & Ratings",
+      value: totalReviews > 0 ? avgRating.toFixed(1) : "—",
+      caption: totalReviews > 0 ? `${totalReviews} verified review${totalReviews === 1 ? "" : "s"}` : "Awaiting first review",
+      cta: "View Reviews",
+      icon: Star,
+      onClick: () => onNavigateTab("reviews"),
+    },
+  ];
+
   const quickActions = [
     {
-      title: "Manage Portfolio",
+      title: "Portfolio & Gallery",
       subtitle: `${m?.photosCount ?? 0} photos · ${m?.albumsCount ?? 0} albums`,
       icon: ImageIcon,
-      accent: "bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/30",
       onClick: () => onNavigateTab("portfolio"),
     },
     {
-      title: "Manage Packages",
-      subtitle: `${m?.activePackagesCount ?? 0} active offering${(m?.activePackagesCount ?? 0) === 1 ? "" : "s"}`,
+      title: "Packages & Pricing",
+      subtitle: `${activePackagesCount} active package${activePackagesCount === 1 ? "" : "s"}`,
       icon: Package,
-      accent: "bg-[#F8F5ED] text-[#C49A45] border border-[#C49A45]/30",
       onClick: () => onNavigateTab("packages"),
     },
     {
       title: "Messages",
       subtitle:
         unreadMessages > 0
-          ? `${unreadMessages} unread conversation${unreadMessages === 1 ? "" : "s"}`
-          : "View client chats",
+          ? `${unreadMessages} unread message${unreadMessages === 1 ? "" : "s"}`
+          : "Client conversations",
       badge: unreadMessages > 0 ? unreadMessages : undefined,
       icon: MessageSquare,
-      accent: "bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/30",
       onClick: () => onNavigateTab("messages"),
     },
     {
       title: "Share Profile",
       subtitle: "Send link to couples",
       icon: Share2,
-      accent: "bg-[#F8F5ED] text-[#C49A45] border border-[#C49A45]/30",
       onClick: handleOpenShare,
     },
   ];
@@ -197,13 +291,14 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Row 1: Refined Royal Green Welcome + Warm Ivory/White Profile Completion */}
+    <div className="space-y-7">
+      {/* Row 1: Editorial White Welcome Atelier + Profile Readiness */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Welcome Hero */}
-        <div className="lg:col-span-8 rounded-2xl border border-[#C49A45]/35 bg-[#0F4C45] p-6 sm:p-7 shadow-[0_6px_24px_rgba(15,76,69,0.08)] text-white flex flex-col justify-between gap-5">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl overflow-hidden border border-[#C49A45]/45 bg-[#0B3B2D]/60 shrink-0 flex items-center justify-center">
+        <div
+          className={`lg:col-span-8 ${ED_CARD} border-t-2 border-t-[#C49A45] p-6 sm:p-7 flex flex-col justify-between gap-5`}
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+            <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-2xl overflow-hidden border border-[#C49A45]/40 bg-[#FFFFFF] shrink-0 flex items-center justify-center">
               {thumbnailUrl ? (
                 <img
                   src={thumbnailUrl}
@@ -211,14 +306,14 @@ export function PhotographerOverviewSection({
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-7 h-7 text-[#C49A45]" />
+                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-6 h-6 text-[#C49A45]" />
               )}
             </div>
 
-            <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="min-w-0 flex-1 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-[#C49A45]/35 px-2.5 py-0.5 text-[11px] font-medium text-[#F8F5ED]">
-                  <Sparkles className="w-3 h-3 text-[#C49A45]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-0.5 text-[11px] font-medium text-[#0F4C45]">
+                  <Sparkles className="w-3 h-3 text-[#C49A45]" strokeWidth={1.65} />
                   {studioName}
                 </span>
                 <button
@@ -226,232 +321,335 @@ export function PhotographerOverviewSection({
                   disabled={togglingVisibility}
                   onClick={() => onTogglePublication(isPublished ? "draft" : "published")}
                   title="Click to toggle public listing visibility"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium border transition-colors ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
                     statusMeta.tone === "published"
-                      ? "bg-[#F8F5ED] text-[#0F4C45] border-[#C49A45]/40"
+                      ? "bg-[#0F4C45] text-[#FFFFFF] border-[#0F4C45]"
                       : statusTone.badge
                   }`}
                 >
                   <span
-                    className={`w-1.5 h-1.5 rounded-full ${statusMeta.tone === "published" ? "bg-[#0F4C45]" : statusTone.dot
-                      }`}
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      statusMeta.tone === "published" ? "bg-[#C49A45]" : statusTone.dot
+                    }`}
                   />
                   {statusMeta.label}
                 </button>
               </div>
 
-              <h2 className="font-serif text-xl sm:text-[26px] font-medium text-white tracking-tight truncate leading-snug">
-                Welcome back, {ownerDisplayName}!
-              </h2>
-              <p className="text-xs sm:text-sm font-normal text-white/80">
-                Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
-              </p>
+              <div>
+                <h2 className="font-serif text-2xl sm:text-[28px] font-normal text-[#0F4C45] tracking-tight leading-snug">
+                  Welcome back, {ownerDisplayName}
+                </h2>
+                <p className="text-xs sm:text-[13px] font-normal text-[#0F4C45]/70 mt-1 max-w-2xl leading-relaxed">
+                  {studioDesc}
+                </p>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3.5 border-t border-white/12">
-            <span className="text-xs font-normal text-[#F8F5ED]/80">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#0F4C45]/10">
+            <span className="text-xs font-normal text-[#0F4C45]/65">
               {statusMeta.description}
             </span>
-            {previewHref && (
-              <a
-                href={previewHref}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#F8F5ED] px-4 py-2 text-xs font-medium text-[#0F4C45] hover:bg-white transition-colors shrink-0"
-              >
-                Preview Public Profile
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" />
-              </a>
-            )}
+            <div className="flex items-center gap-2.5 shrink-0">
+              {previewHref && (
+                <a
+                  href={previewHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={ED_BTN_SUBTLE}
+                >
+                  Preview Public Profile
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.65} />
+                </a>
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Compact Profile Completion Card */}
-        <div className="lg:col-span-4 rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-6 shadow-[0_2px_14px_rgba(15,76,69,0.035)] flex flex-col justify-between gap-4">
-          <div className="space-y-3">
+        {/* Profile Readiness */}
+        <div className={`lg:col-span-4 ${ED_GOLD_CARD} p-6 flex flex-col justify-between gap-4`}>
+          <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A807C]">
-                Profile Completion
-              </span>
-              <span className="font-serif text-2xl font-medium text-[#0F4C45]">
+              <span className={ED_EYEBROW}>Profile Completion</span>
+              <span className="font-serif text-2xl font-normal text-[#0F4C45]">
                 {completion}%
               </span>
             </div>
 
-            <div className="h-1.5 w-full rounded-full bg-[#F8F5ED] overflow-hidden">
+            <div className="h-[3px] w-full rounded-full bg-[#0F4C45]/10 overflow-hidden">
               <div
                 className="h-full rounded-full bg-[#C49A45] transition-all duration-500"
                 style={{ width: `${completion}%` }}
               />
             </div>
 
-            <p className="text-xs font-normal text-[#5A625E] leading-relaxed">{completionSummary}</p>
+            <p className="text-xs font-normal text-[#0F4C45]/70 leading-relaxed">
+              {completionSummary}
+            </p>
           </div>
 
-          <div className="pt-3 border-t border-[#F8F5ED] flex items-center justify-between">
+          <div className="pt-3.5 border-t border-[#0F4C45]/10 flex items-center justify-between">
             <button
               type="button"
               onClick={() => onNavigateTab(completion < 100 ? nextMissingTab : "profile")}
-              className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1"
+              className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
-              {completion < 100 ? "Complete missing details →" : "Edit business profile →"}
+              {completion < 100 ? "Complete missing details →" : "Refine business profile →"}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Row 2: Two Clean, Balanced Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <button
-          type="button"
-          onClick={() => onNavigateTab("leads")}
-          className="group text-left rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(15,76,69,0.035)] transition-all duration-200 hover:border-[#C49A45]/60 hover:shadow-[0_8px_22px_rgba(15,76,69,0.06)] flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A807C]">
-              Total Leads
-            </p>
-            <p className="font-serif text-[28px] sm:text-[32px] font-medium text-[#0F4C45] leading-none">
-              {totalLeads}
-            </p>
-            <p className="text-xs font-normal text-[#5A625E]">
-              Unique couples who contacted your business ·{" "}
-              <span className="font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors whitespace-nowrap">
-                View Leads →
-              </span>
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-[#F8F5ED] text-[#0F4C45] border border-[#C49A45]/30 flex items-center justify-center shrink-0 group-hover:bg-[#0F4C45] group-hover:text-[#C49A45] transition-colors">
-            <Users className="w-5 h-5" strokeWidth={1.65} />
-          </div>
-        </button>
+      {/* Row 2: Balanced White Editorial Statistics Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <button
+              key={card.label}
+              type="button"
+              onClick={card.onClick}
+              className={`group text-left ${ED_CARD_INTERACTIVE} p-5 flex flex-col justify-between gap-4 cursor-pointer`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className={ED_EYEBROW}>{card.label}</span>
+                <span className="w-8 h-8 rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] text-[#C49A45] flex items-center justify-center shrink-0 group-hover:border-[#C49A45] transition-colors">
+                  <Icon className="w-4 h-4" strokeWidth={1.6} />
+                </span>
+              </div>
 
-        <button
-          type="button"
-          onClick={() => onNavigateTab("inquiries")}
-          className="group text-left rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(15,76,69,0.035)] transition-all duration-200 hover:border-[#C49A45]/60 hover:shadow-[0_8px_22px_rgba(15,76,69,0.06)] flex items-center justify-between gap-4"
-        >
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#7A807C]">
-              Pending Inquiries
-            </p>
-            <p className="font-serif text-[28px] sm:text-[32px] font-medium text-[#0F4C45] leading-none">
-              {pendingInquiries}
-            </p>
-            <p className="text-xs font-normal text-[#5A625E]">
-              Inquiries awaiting attention ·{" "}
-              <span className="font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors whitespace-nowrap">
-                Review Inquiries →
-              </span>
-            </p>
-          </div>
-          <div className="w-11 h-11 rounded-xl bg-[#F8F5ED] text-[#C49A45] border border-[#C49A45]/30 flex items-center justify-center shrink-0 group-hover:bg-[#0F4C45] group-hover:text-[#C49A45] transition-colors">
-            <Inbox className="w-5 h-5" strokeWidth={1.65} />
-          </div>
-        </button>
+              <div className="space-y-1">
+                <p className="font-serif text-[26px] font-normal text-[#0F4C45] leading-none">
+                  {card.value}
+                </p>
+                <p className="text-[11.5px] font-normal text-[#0F4C45]/60 truncate">
+                  {card.caption}
+                </p>
+              </div>
+
+              <div className="pt-2.5 border-t border-[#0F4C45]/8 flex items-center justify-between text-[11.5px] font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors">
+                <span>{card.cta}</span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.65} />
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Row 3: Four Unified, Airy Quick Actions */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[#7A807C]">
-            Quick Actions
-          </h3>
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          {quickActions.map((act) => {
-            const Icon = act.icon;
-            return (
-              <button
-                key={act.title}
-                type="button"
-                onClick={act.onClick}
-                className="group relative rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 text-left shadow-[0_2px_10px_rgba(15,76,69,0.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#C49A45]/60 hover:shadow-[0_6px_18px_rgba(15,76,69,0.05)] flex flex-col justify-between gap-3.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${act.accent}`}>
-                    <Icon className="w-4 h-4" strokeWidth={1.65} />
+      {/* Row 3: Asymmetrical Featured Enquiries (7 cols) + Recent Activity & Quick Actions (5 cols) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Featured Recent Enquiries */}
+        <section className={`lg:col-span-7 ${ED_CARD} p-6 space-y-4`}>
+          <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#0F4C45]/10">
+            <div>
+              <p className={ED_GOLD_EYEBROW}>Client Pipeline</p>
+              <h3 className="font-serif text-lg font-medium text-[#0F4C45] mt-0.5">
+                Recent Enquiries
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab("inquiries")}
+              className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
+            >
+              Review all →
+            </button>
+          </div>
+
+          {featuredEnquiries.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-[#C49A45]/40 bg-[#FFFFFF] py-9 px-5 text-center space-y-1.5">
+              <Inbox className="w-6 h-6 text-[#C49A45] mx-auto" strokeWidth={1.5} />
+              <p className="font-serif text-sm font-medium text-[#0F4C45]">
+                No client enquiries yet
+              </p>
+              <p className="text-xs font-normal text-[#0F4C45]/60 max-w-sm mx-auto">
+                Couples discovering your Cloche storefront will appear here with event dates and preferences.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#0F4C45]/8">
+              {featuredEnquiries.map((inq) => (
+                <div
+                  key={inq.id}
+                  className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-sm text-[#0F4C45] truncate">
+                        {inq.customerName}
+                      </span>
+                      {inq.isUnread && (
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C49A45] shrink-0" />
+                      )}
+                    </div>
+                    <p className="text-xs font-normal text-[#0F4C45]/65 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span>{inq.eventType}</span>
+                      <span>·</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-[#C49A45]" strokeWidth={1.6} />
+                        {formatShortDate(inq.eventDate)}
+                      </span>
+                      {inq.location && (
+                        <>
+                          <span>·</span>
+                          <span className="truncate">{inq.location}</span>
+                        </>
+                      )}
+                    </p>
                   </div>
-                  {act.badge !== undefined ? (
-                    <span className="rounded-full bg-[#0F4C45] border border-[#C49A45]/35 px-2 py-0.5 text-[10px] font-medium text-[#F8F5ED]">
-                      {act.badge}
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-normal ${
+                        ED_LEAD_STAGE_BADGE[inq.stage] || "border-[#0F4C45]/20 text-[#0F4C45]"
+                      }`}
+                    >
+                      {inq.stage}
                     </span>
-                  ) : (
-                    <ArrowUpRight className="w-4 h-4 text-[#C49A45] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => onNavigateTab("inquiries")}
+                      className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer"
+                    >
+                      Open
+                    </button>
+                  </div>
                 </div>
-                <div>
-                  <p className="font-serif text-[15px] font-medium text-[#1F2724] group-hover:text-[#0F4C45] transition-colors">
-                    {act.title}
-                  </p>
-                  <p className="text-[11.5px] font-normal text-[#6B7270] mt-0.5 truncate">
-                    {act.subtitle}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Right Column: Recent Activity + Compact Quick Actions */}
+        <div className="lg:col-span-5 space-y-5">
+          {/* Recent Activity */}
+          <section className={`${ED_CARD} p-6 space-y-4`}>
+            <div className="flex items-center justify-between pb-3 border-b border-[#0F4C45]/10">
+              <div>
+                <p className={ED_GOLD_EYEBROW}>Studio Log</p>
+                <h3 className="font-serif text-lg font-medium text-[#0F4C45] mt-0.5">
+                  Recent Activity
+                </h3>
+              </div>
+              <Clock className="w-4 h-4 text-[#C49A45]" strokeWidth={1.6} />
+            </div>
+
+            <div className="space-y-3">
+              {activityItems.map((act) => (
+                <button
+                  key={act.id}
+                  type="button"
+                  onClick={() => onNavigateTab(act.tab)}
+                  className="w-full text-left flex items-start gap-3 group cursor-pointer"
+                >
+                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#C49A45] shrink-0" />
+                  <div className="min-w-0 flex-1 border-b border-[#0F4C45]/8 pb-2.5 group-last:border-b-0 group-last:pb-0">
+                    <p className="text-xs font-medium text-[#0F4C45] group-hover:text-[#C49A45] transition-colors truncate">
+                      {act.title}
+                    </p>
+                    <p className="text-[11px] font-normal text-[#0F4C45]/60 mt-0.5 truncate">
+                      {act.detail}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Compact Quick Actions */}
+          <section className="space-y-2.5">
+            <h3 className={ED_EYEBROW}>Quick Actions</h3>
+            <div className="grid grid-cols-2 gap-3">
+              {quickActions.map((act) => {
+                const Icon = act.icon;
+                return (
+                  <button
+                    key={act.title}
+                    type="button"
+                    onClick={act.onClick}
+                    className={`group ${ED_CARD_INTERACTIVE} p-4 text-left flex flex-col justify-between gap-3 cursor-pointer`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="w-8 h-8 rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] text-[#0F4C45] flex items-center justify-center">
+                        <Icon className="w-4 h-4 text-[#C49A45]" strokeWidth={1.6} />
+                      </span>
+                      {act.badge !== undefined ? (
+                        <span className="rounded-full bg-[#0F4C45] px-2 py-0.5 text-[10px] font-medium text-[#FFFFFF]">
+                          {act.badge}
+                        </span>
+                      ) : (
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      )}
+                    </div>
+                    <div>
+                      <p className="font-serif text-[13.5px] font-medium text-[#0F4C45] truncate">
+                        {act.title}
+                      </p>
+                      <p className="text-[11px] font-normal text-[#0F4C45]/60 mt-0.5 truncate">
+                        {act.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         </div>
       </div>
 
-      {/* Share Profile Modal (Desktop & Fallback Sheet) */}
+      {/* Share Profile Modal */}
       {shareOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-black/45 backdrop-blur-xs flex items-center justify-center p-4"
-          onClick={() => setShareOpen(false)}
-        >
+        <div className={ED_MODAL_BACKDROP} onClick={() => setShareOpen(false)}>
           <div
-            className="w-full max-w-md rounded-2xl border border-[#C49A45]/30 bg-[#FFFFFF] p-6 shadow-2xl space-y-5"
+            className={`max-w-md ${ED_MODAL_PANEL} p-6 space-y-5`}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#C49A45]">
-                  Share Public Profile
-                </p>
+                <p className={ED_GOLD_EYEBROW}>Share Public Profile</p>
                 <h3 className="font-serif text-xl font-medium text-[#0F4C45] mt-0.5">
                   {studioName}
                 </h3>
-                <p className="text-xs font-normal text-[#5A625E] mt-1 line-clamp-2">{studioDesc}</p>
+                <p className="text-xs font-normal text-[#0F4C45]/65 mt-1 line-clamp-2">
+                  {studioDesc}
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShareOpen(false)}
-                className="p-1.5 rounded-lg text-[#7A807C] hover:bg-[#F8F5ED]"
+                className="p-1.5 rounded-lg text-[#0F4C45]/60 hover:bg-[#0F4C45]/[0.05] hover:text-[#0F4C45] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Copy URL Bar */}
-            <div className="rounded-xl border border-[#C49A45]/30 bg-[#F8F5ED]/60 p-2 flex items-center gap-2">
-              <Globe className="w-4 h-4 text-[#7A807C] ml-1.5 shrink-0" />
+            <div className="rounded-xl border border-[#C49A45]/35 bg-[#FFFFFF] p-2 flex items-center gap-2">
+              <Globe className="w-4 h-4 text-[#C49A45] ml-1.5 shrink-0" />
               <input
                 type="text"
                 readOnly
                 value={publicUrl}
-                className="flex-1 bg-transparent text-xs font-normal text-[#1F2724] outline-none truncate"
+                className="flex-1 bg-transparent text-xs font-normal text-[#0F4C45] outline-none truncate"
               />
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F4C45] px-3 py-1.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3B2D] shrink-0"
+                className={ED_BTN_PRIMARY}
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-[#C49A45]" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? "Copied!" : "Copy Link"}
               </button>
             </div>
 
-            {/* Direct Destination Buttons */}
             <div className="grid grid-cols-2 gap-2.5 text-xs font-medium">
               <a
                 href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${publicUrl}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3.5 py-2.5 text-[#0F4C45] hover:border-[#C49A45] transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-[#0F4C45]" />
+                <MessageCircle className="w-4 h-4 text-[#C49A45]" />
                 WhatsApp
               </a>
 
@@ -459,9 +657,9 @@ export function PhotographerOverviewSection({
                 href={`https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3.5 py-2.5 text-[#0F4C45] hover:border-[#C49A45] transition-colors"
               >
-                <Send className="w-4 h-4 text-[#0F4C45]" />
+                <Send className="w-4 h-4 text-[#C49A45]" />
                 Telegram
               </a>
 
@@ -469,17 +667,17 @@ export function PhotographerOverviewSection({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3.5 py-2.5 text-[#0F4C45] hover:border-[#C49A45] transition-colors"
               >
-                <Share2 className="w-4 h-4 text-[#0F4C45]" />
+                <Share2 className="w-4 h-4 text-[#C49A45]" />
                 Facebook
               </a>
 
               <a
                 href={`mailto:?subject=${encodeURIComponent(studioName)}&body=${encodeURIComponent(`${studioDesc}\n\nView our portfolio & packages on Cloche:\n${publicUrl}`)}`}
-                className="flex items-center gap-2.5 rounded-xl border border-[#C49A45]/25 bg-white px-3.5 py-2.5 text-[#1F2724] hover:border-[#0F4C45] transition-colors"
+                className="flex items-center gap-2.5 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3.5 py-2.5 text-[#0F4C45] hover:border-[#C49A45] transition-colors"
               >
-                <Mail className="w-4 h-4 text-[#0F4C45]" />
+                <Mail className="w-4 h-4 text-[#C49A45]" />
                 Email
               </a>
             </div>
@@ -488,13 +686,13 @@ export function PhotographerOverviewSection({
               <button
                 type="button"
                 onClick={handleNativeShareClick}
-                className="w-full rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#0B3B2D] transition-colors"
+                className={`w-full ${ED_BTN_PRIMARY}`}
               >
-                Share via Device Apps (Instagram Stories, Messages, etc.)
+                Share via Device Apps
               </button>
             ) : (
-              <p className="text-[11px] text-[#6B7280] bg-[#FFFFFF] rounded-xl px-3 py-2 border border-[#F3F4F6]">
-                To share on Instagram from desktop, copy your profile link above and paste it into your Instagram bio or story link sticker.
+              <p className="text-[11px] font-normal text-[#0F4C45]/65 bg-[#FFFFFF] rounded-xl px-3 py-2 border border-[#0F4C45]/10">
+                Copy your public profile link above to add directly to your Instagram bio or story link sticker.
               </p>
             )}
           </div>

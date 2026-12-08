@@ -24,6 +24,7 @@ import {
   type PlaceSearchSuggestion,
 } from "@/lib/locationUtils";
 import { getVendorPortalCategoryMeta } from "@/lib/vendorPortalMeta";
+import { ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerProfileData } from "../types";
 
 interface Props {
@@ -413,18 +414,17 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
     }
   };
 
-  const inputCls =
-    "w-full rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/50 px-3.5 py-2.5 text-sm text-[#1F2724] focus:outline-none focus:border-[#0F4C45] focus:bg-white transition-colors";
-  const labelCls = "block text-xs font-medium text-[#5A625E] mb-1.5";
+  const inputCls = ED_INPUT;
+  const labelCls = ED_LABEL;
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-serif text-2xl font-medium text-[#0F4C45]">
+          <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">
             Location &amp; Google Maps
           </h2>
-          <p className="text-xs text-[#7A807C] mt-0.5">
+          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
             Set your exact shop address and map pin so couples can view your location and open Google Maps directions directly from your {portalMeta.categoryLabel} profile.
           </p>
         </div>
@@ -433,12 +433,12 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
           type="submit"
           disabled={saving}
           data-testid="save-location-btn"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F4C45] px-5 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] disabled:opacity-50 shrink-0 cursor-pointer"
+          className={`${ED_BTN_PRIMARY} px-5 shrink-0`}
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
           ) : (
-            <CheckCircle2 className="w-4 h-4" />
+            <CheckCircle2 className="w-4 h-4 text-[#C49A45]" />
           )}
           {saving ? "Saving..." : "Save Location Details"}
         </button>
@@ -447,34 +447,34 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       {savedNotice && (
         <div
           data-testid="location-saved-banner"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-900 flex items-center gap-2"
+          className="rounded-xl border border-[#C49A45]/45 bg-[#0F4C45]/[0.04] px-4 py-3 text-xs font-medium text-[#0F4C45] flex items-center gap-2"
         >
-          <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#C49A45] shrink-0" />
           <span>{savedNotice}</span>
         </div>
       )}
 
       {/* Map Search + Interactive Pin Picker */}
-      <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-5 sm:p-6 space-y-4">
+      <div className={`${ED_CARD} p-5 sm:p-6 space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-serif text-lg font-medium text-[#0F4C45] flex items-center gap-2">
-              <Compass className="w-4.5 h-4.5 text-[#0F4C45]" />
+              <Compass className="w-4 h-4 text-[#C49A45]" />
               Search Location &amp; Adjust Map Pin
             </h3>
-            <p className="text-xs text-[#7A807C] mt-0.5">
+            <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
               Search a street or locality, drag the map, and click anywhere on the map to drop or adjust your exact storefront pin.
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] p-1 text-xs font-medium">
+          <div className="inline-flex rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] p-1 text-xs font-medium">
             <button
               type="button"
               onClick={() => setMapMode("picker")}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 mapMode === "picker"
-                  ? "bg-[#0F4C45] text-white"
-                  : "text-[#5A625E] hover:text-[#1F2724]"
+                  ? "bg-[#0F4C45] text-[#FFFFFF]"
+                  : "text-[#0F4C45]/70 hover:text-[#0F4C45]"
               }`}
             >
               Pin Adjuster
@@ -484,8 +484,8 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
               onClick={() => setMapMode("google")}
               className={`px-3 py-1.5 rounded-lg transition-colors cursor-pointer ${
                 mapMode === "google"
-                  ? "bg-[#0F4C45] text-white"
-                  : "text-[#5A625E] hover:text-[#1F2724]"
+                  ? "bg-[#0F4C45] text-[#FFFFFF]"
+                  : "text-[#0F4C45]/70 hover:text-[#0F4C45]"
               }`}
             >
               Google Maps Preview
@@ -496,7 +496,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
         {/* Search Input + Actions */}
         <div className="relative flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#7A807C] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#C49A45] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -508,7 +508,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 }
               }}
               placeholder="Search street, area, landmark or city (e.g. MG Road, Kochi)..."
-              className="w-full rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/60 pl-10 pr-4 py-2.5 text-sm text-[#1F2724] focus:outline-none focus:border-[#0F4C45] focus:bg-white"
+              className="w-full rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] pl-10 pr-4 py-2.5 text-sm text-[#0F4C45] placeholder:text-[#0F4C45]/40 focus:outline-none focus:border-[#C49A45]"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -516,7 +516,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
               type="button"
               disabled={searching}
               onClick={() => handlePlaceSearch()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-white hover:bg-[#0B3B2D] disabled:opacity-50 cursor-pointer"
+              className={ED_BTN_PRIMARY}
             >
               {searching ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -529,12 +529,12 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
               type="button"
               disabled={locatingGps}
               onClick={handleLocateGps}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] px-3.5 py-2.5 text-xs font-medium text-[#1F2724] hover:border-[#0F4C45] cursor-pointer"
+              className={ED_BTN_SUBTLE}
             >
               {locatingGps ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
               ) : (
-                <Crosshair className="w-3.5 h-3.5 text-[#0F4C45]" />
+                <Crosshair className="w-3.5 h-3.5 text-[#C49A45]" />
               )}
               Use GPS
             </button>
@@ -543,19 +543,19 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Search Results Dropdown */}
         {suggestions.length > 0 && (
-          <div className="rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] divide-y divide-[#C49A45]/25 overflow-hidden">
+          <div className="rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] divide-y divide-[#0F4C45]/10 overflow-hidden">
             {suggestions.map((item, idx) => (
               <button
                 key={`${item.lat}-${item.lng}-${idx}`}
                 type="button"
                 onClick={() => handleSelectSuggestion(item)}
-                className="w-full text-left px-4 py-2.5 text-xs hover:bg-white flex items-center justify-between gap-3 transition-colors cursor-pointer"
+                className="w-full text-left px-4 py-2.5 text-xs hover:bg-[#0F4C45]/[0.03] flex items-center justify-between gap-3 transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2 text-[#1F2724] font-medium truncate">
-                  <MapPin className="w-3.5 h-3.5 text-[#0F4C45] shrink-0" />
+                <span className="flex items-center gap-2 text-[#0F4C45] font-medium truncate">
+                  <MapPin className="w-3.5 h-3.5 text-[#C49A45] shrink-0" />
                   <span className="truncate">{item.label}</span>
                 </span>
-                <span className="text-[11px] font-medium text-[#0F4C45] shrink-0">
+                <span className="text-[11px] font-medium text-[#C49A45] shrink-0">
                   Select Pin
                 </span>
               </button>
@@ -565,7 +565,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Map Canvas or Google Maps Embed */}
         {mapMode === "picker" ? (
-          <div className="relative rounded-2xl border border-[#C49A45]/25 overflow-hidden bg-[#F8F5ED]">
+          <div className="relative rounded-2xl border border-[#C49A45]/30 overflow-hidden bg-[#FFFFFF]">
             <div
               ref={mapBoxRef}
               data-testid="interactive-map-picker"
@@ -618,7 +618,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 type="button"
                 aria-label="Zoom in map"
                 onClick={() => setZoom((z) => Math.min(18, z + 1))}
-                className="w-8 h-8 rounded-lg bg-white/95 border border-[#E6DFD1] shadow flex items-center justify-center text-[#1F2724] hover:bg-white cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#C49A45]/35 flex items-center justify-center text-[#0F4C45] hover:border-[#C49A45] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
               </button>
@@ -626,13 +626,13 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 type="button"
                 aria-label="Zoom out map"
                 onClick={() => setZoom((z) => Math.max(4, z - 1))}
-                className="w-8 h-8 rounded-lg bg-white/95 border border-[#E6DFD1] shadow flex items-center justify-center text-[#1F2724] hover:bg-white cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-[#FFFFFF] border border-[#C49A45]/35 flex items-center justify-center text-[#0F4C45] hover:border-[#C49A45] cursor-pointer"
               >
                 <Minus className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-[#FFFFFF] border-t border-[#E6DFD1] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#5A625E]">
+            <div className="bg-[#FFFFFF] border-t border-[#0F4C45]/10 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#0F4C45]/70">
               <span>
                 {latitude !== null && longitude !== null
                   ? `Pinned Coordinates: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
@@ -642,7 +642,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 <button
                   type="button"
                   onClick={() => handlePlaceSearch(formattedAddress)}
-                  className="text-[#0F4C45] font-medium hover:underline cursor-pointer"
+                  className="text-[#0F4C45] font-medium hover:text-[#C49A45] cursor-pointer"
                 >
                   Find Pin from Entered Address
                 </button>
@@ -650,7 +650,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#C49A45]/25 overflow-hidden bg-[#FFFFFF]">
+          <div className="rounded-2xl border border-[#C49A45]/30 overflow-hidden bg-[#FFFFFF]">
             {embedUrl ? (
               <iframe
                 title="Google Maps Location Preview"
@@ -660,7 +660,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 referrerPolicy="no-referrer-when-downgrade"
               />
             ) : (
-              <div className="h-64 flex items-center justify-center text-xs text-[#7A807C] px-4 text-center">
+              <div className="h-64 flex items-center justify-center text-xs text-[#0F4C45]/60 px-4 text-center">
                 Enter your address or drop a map pin to preview Google Maps here.
               </div>
             )}
@@ -717,12 +717,12 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       </div>
 
       {/* Full Address Details */}
-      <div className="rounded-2xl border border-[#C49A45]/25 bg-white p-5 sm:p-6 space-y-4">
+      <div className={`${ED_CARD} p-5 sm:p-6 space-y-4`}>
         <div>
           <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
             Shop / Studio Full Address Details
           </h3>
-          <p className="text-xs text-[#7A807C] mt-0.5">
+          <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">
             Provide clear building, road, and area details displayed directly on your public profile.
           </p>
         </div>
@@ -805,12 +805,12 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Live Storefront Preview Strip */}
         {(formattedAddress || directionsUrl) && (
-          <div className="rounded-xl border border-[#E6DFD1] bg-[#FFFFFF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1 min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#0F4C45]">
+              <p className="text-[11px] font-medium uppercase tracking-wider text-[#C49A45]">
                 Public Storefront Location Preview
               </p>
-              <p className="text-xs sm:text-sm font-medium text-[#1F2724]">
+              <p className="text-xs sm:text-sm font-medium text-[#0F4C45]">
                 {formattedAddress || "Coordinates pinned on Google Maps"}
               </p>
             </div>
@@ -819,9 +819,9 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-medium text-white hover:bg-[#0B3B2D] shrink-0"
+                className={`${ED_BTN_PRIMARY} shrink-0`}
               >
-                <Navigation className="w-3.5 h-3.5" />
+                <Navigation className="w-3.5 h-3.5 text-[#C49A45]" />
                 Test Get Directions
                 <ExternalLink className="w-3 h-3" />
               </a>

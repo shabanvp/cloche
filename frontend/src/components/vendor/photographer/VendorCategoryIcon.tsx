@@ -54,24 +54,24 @@ export function getPublicationToneClasses(
 ): { badge: string; dot: string } {
   if (tone === "published") {
     return {
-      badge: "bg-white text-[#0F4C45] border-[#C49A45]/45",
-      dot: "bg-[#C49A45]",
+      badge: "bg-[#FFFFFF] text-[#0F4C45] border-[#0F4C45]/25",
+      dot: "bg-[#0F4C45]",
     };
   }
   if (tone === "pending") {
     return {
-      badge: "bg-sky-50 text-sky-800 border-sky-200",
-      dot: "bg-sky-500",
+      badge: "bg-[#0F4C45]/[0.05] text-[#0F4C45] border-[#0F4C45]/20",
+      dot: "bg-[#C49A45]",
     };
   }
   if (tone === "changes") {
     return {
-      badge: "bg-rose-50 text-rose-800 border-rose-200",
-      dot: "bg-rose-500",
+      badge: "bg-[#C49A45]/[0.12] text-[#0F4C45] border-[#C49A45]/60",
+      dot: "bg-[#C49A45]",
     };
   }
   return {
-    badge: "bg-amber-50 text-amber-800 border-amber-200",
-    dot: "bg-amber-500",
+    badge: "bg-[#FFFFFF] text-[#0F4C45]/80 border-[#C49A45]/45",
+    dot: "bg-[#C49A45]",
   };
 }

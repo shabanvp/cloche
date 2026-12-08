@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Calendar, Mail, MapPin, MessageSquare, Phone, Search, X } from "lucide-react";
+import { ED_LEAD_STAGE_BADGE, ED_MODAL_BACKDROP, ED_MODAL_PANEL } from "../editorialTheme";
 import type { PhotographerLeadItem } from "../types";
 import { formatInr, formatShortDate } from "../types";
 
@@ -14,14 +15,7 @@ const STAGES: Array<PhotographerLeadItem["stage"]> = [
   "Lost",
 ];
 
-const STAGE_STYLES: Record<PhotographerLeadItem["stage"], string> = {
-  New: "bg-sky-50 text-sky-800 border-sky-200",
-  Contacted: "bg-amber-50 text-amber-800 border-amber-200",
-  Interested: "bg-[#C49A45]/20 text-[#0F4C45] border-[#C49A45]/25",
-  "Follow-up Required": "bg-orange-50 text-orange-800 border-orange-200",
-  Converted: "bg-[#0F4C45]/10 text-[#0F4C45] border-[#0F4C45]/30",
-  Lost: "bg-stone-100 text-stone-600 border-stone-200",
-};
+const STAGE_STYLES: Record<PhotographerLeadItem["stage"], string> = ED_LEAD_STAGE_BADGE;
 
 interface Props {
   leads: PhotographerLeadItem[];
@@ -121,30 +115,30 @@ export function PhotographerLeadsSection({
       {/* Compact Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45]">Leads</h2>
-        <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E6DFD1] bg-white px-3.5 py-1.5 text-xs font-medium text-[#5A625E] shadow-xs">
+        <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#C49A45]/35 bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-normal text-[#0F4C45]/70">
           <span>Total Leads:</span>
-          <span className="font-medium text-[#1F2724]">{uniqueLeads.length}</span>
+          <span className="font-medium text-[#0F4C45]">{uniqueLeads.length}</span>
         </div>
       </div>
 
       {/* Compact Toolbar: Search + Single Status Dropdown */}
       <div className="flex flex-col sm:flex-row gap-2.5">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#7A807C] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#C49A45] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search customer or event..."
             aria-label="Search leads"
-            className="w-full rounded-xl border border-[#E6DFD1] bg-white pl-9 pr-3 py-2 text-sm text-[#1F2724] placeholder:text-[#7A807C] focus:outline-none focus:border-[#0F4C45]"
+            className="w-full rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] pl-9 pr-3 py-2 text-sm text-[#0F4C45] placeholder:text-[#0F4C45]/40 focus:outline-none focus:border-[#C49A45]"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           aria-label="Filter leads by status"
-          className="sm:w-52 rounded-xl border border-[#E6DFD1] bg-white px-3 py-2 text-sm font-medium text-[#1F2724] focus:outline-none focus:border-[#0F4C45]"
+          className="sm:w-52 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-2 text-sm font-normal text-[#0F4C45] focus:outline-none focus:border-[#C49A45]"
         >
           <option value="All">All Statuses</option>
           {STAGES.map((st) => (
@@ -157,59 +151,59 @@ export function PhotographerLeadsSection({
 
       {/* Empty State or Clean 6-Column Leads Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[#C49A45]/25 bg-white py-8 px-4 text-center shadow-xs">
-          <p className="text-sm font-medium text-[#5A625E]">
+        <div className="rounded-2xl border border-[#0F4C45]/10 bg-[#FFFFFF] py-10 px-4 text-center">
+          <p className="text-sm font-normal text-[#0F4C45]/65">
             {uniqueLeads.length === 0 ? "No leads yet" : "No matching leads"}
           </p>
         </div>
       ) : (
         <>
           {/* Desktop / Tablet Clean Table */}
-          <div className="hidden sm:block rounded-2xl border border-[#C49A45]/25 bg-white shadow-xs overflow-hidden">
+          <div className="hidden sm:block rounded-2xl border border-[#0F4C45]/10 bg-[#FFFFFF] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#F8F5ED] border-b border-[#C49A45]/25 text-[11px] font-medium uppercase tracking-wider text-[#0F4C45]">
+                <thead className="bg-[#0F4C45]/[0.025] border-b border-[#C49A45]/30 text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#0F4C45]/70">
                   <tr>
-                    <th className="py-3 px-4">Customer Name</th>
-                    <th className="py-3 px-4">Event Type</th>
-                    <th className="py-3 px-4">Event Date</th>
-                    <th className="py-3 px-4">Inquiry Received Date</th>
-                    <th className="py-3 px-4">Lead Status</th>
-                    <th className="py-3 px-4 text-right">Action</th>
+                    <th className="py-3.5 px-4">Customer Name</th>
+                    <th className="py-3.5 px-4">Event Type</th>
+                    <th className="py-3.5 px-4">Event Date</th>
+                    <th className="py-3.5 px-4">Inquiry Received Date</th>
+                    <th className="py-3.5 px-4">Lead Status</th>
+                    <th className="py-3.5 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#C49A45]/25 text-sm">
+                <tbody className="divide-y divide-[#0F4C45]/10 text-sm">
                   {filtered.map((lead) => (
-                    <tr key={lead.id} className="hover:bg-[#FFFFFF]/60 transition-colors">
-                      <td className="py-3 px-4 font-medium text-[#1F2724] whitespace-nowrap">
+                    <tr key={lead.id} className="hover:bg-[#C49A45]/[0.04] transition-colors">
+                      <td className="py-3.5 px-4 font-medium text-[#0F4C45] whitespace-nowrap">
                         <span className="inline-flex items-center gap-2">
                           {lead.customerName}
                           {lead.isUnread && (
-                            <span className="h-2 w-2 rounded-full bg-[#C49A45]" title="Unread" />
+                            <span className="h-2 w-2 rounded-full bg-[#C8A96A]" title="Unread" />
                           )}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-[#3A433F] whitespace-nowrap">
+                      <td className="py-3.5 px-4 font-normal text-[#0F4C45]/80 whitespace-nowrap">
                         {lead.eventType}
                       </td>
-                      <td className="py-3 px-4 text-[#5A625E] whitespace-nowrap text-xs">
+                      <td className="py-3.5 px-4 font-normal text-[#0F4C45]/65 whitespace-nowrap text-xs">
                         {formatShortDate(lead.eventDate)}
                       </td>
-                      <td className="py-3 px-4 text-[#5A625E] whitespace-nowrap text-xs">
+                      <td className="py-3.5 px-4 font-normal text-[#0F4C45]/65 whitespace-nowrap text-xs">
                         {formatShortDate(lead.createdAt)}
                       </td>
-                      <td className="py-3 px-4 whitespace-nowrap">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${STAGE_STYLES[lead.stage]}`}
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-normal ${STAGE_STYLES[lead.stage]}`}
                         >
                           {lead.stage}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => setSelectedLeadId(lead.id)}
-                          className="rounded-lg border border-[#E6DFD1] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2724] hover:border-[#0F4C45] hover:text-[#0F4C45] transition-colors"
+                          className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#0F4C45] hover:border-[#C49A45] transition-colors cursor-pointer"
                         >
                           View
                         </button>
@@ -226,22 +220,22 @@ export function PhotographerLeadsSection({
             {filtered.map((lead) => (
               <div
                 key={lead.id}
-                className="rounded-xl border border-[#E6DFD1] bg-white p-3.5 shadow-xs space-y-2.5"
+                className="rounded-xl border border-[#0F4C45]/10 bg-[#FFFFFF] p-3.5 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="font-medium text-sm text-[#1F2724] truncate">
+                    <p className="font-medium text-sm text-[#0F4C45] truncate">
                       {lead.customerName}
                     </p>
-                    <p className="text-xs text-[#7A807C] mt-0.5">{lead.eventType}</p>
+                    <p className="text-xs text-[#0F4C45]/60 mt-0.5">{lead.eventType}</p>
                   </div>
                   <span
-                    className={`shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium ${STAGE_STYLES[lead.stage]}`}
+                    className={`shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-normal ${STAGE_STYLES[lead.stage]}`}
                   >
                     {lead.stage}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-[#5A625E] pt-1 border-t border-[#F9FAFB]">
+                <div className="flex items-center justify-between text-xs text-[#0F4C45]/65 pt-2 border-t border-[#0F4C45]/10">
                   <div className="space-y-0.5">
                     <p>Event: {formatShortDate(lead.eventDate)}</p>
                     <p>Received: {formatShortDate(lead.createdAt)}</p>
@@ -249,7 +243,7 @@ export function PhotographerLeadsSection({
                   <button
                     type="button"
                     onClick={() => setSelectedLeadId(lead.id)}
-                    className="rounded-lg border border-[#E6DFD1] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#1F2724]"
+                    className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#0F4C45]"
                   >
                     View
                   </button>
@@ -262,14 +256,14 @@ export function PhotographerLeadsSection({
 
       {/* Lead Details Panel */}
       {selectedLead && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#C49A45]/25 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between px-5 py-4 bg-[#FFFFFF] border-b border-[#E6DFD1]">
+        <div className={ED_MODAL_BACKDROP}>
+          <div className={`max-w-lg ${ED_MODAL_PANEL} max-h-[90vh] flex flex-col`}>
+            <div className="flex items-center justify-between px-5 py-4 bg-[#FFFFFF] border-b border-[#0F4C45]/10">
               <div className="min-w-0">
-                <h3 className="font-serif text-lg font-medium text-[#0F4C45] truncate">
+                <h3 className="font-serif text-lg font-semibold text-[#0F4C45] truncate">
                   {selectedLead.customerName}
                 </h3>
-                <p className="text-xs text-[#7A807C]">
+                <p className="text-xs text-[#0F4C45]/60">
                   Received {formatShortDate(selectedLead.createdAt)}
                 </p>
               </div>
@@ -277,7 +271,7 @@ export function PhotographerLeadsSection({
                 type="button"
                 onClick={() => setSelectedLeadId(null)}
                 aria-label="Close details"
-                className="p-1.5 rounded-lg text-[#7A807C] hover:bg-[#F8F5ED]"
+                className="p-1.5 rounded-lg text-[#0F4C45]/60 hover:bg-[#0F4C45]/[0.05] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -285,10 +279,10 @@ export function PhotographerLeadsSection({
 
             <div className="p-5 space-y-4 overflow-y-auto">
               {/* Lead Status Update */}
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/60 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3 rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] px-3.5 py-2.5">
                 <label
                   htmlFor="lead-status-select"
-                  className="text-xs font-medium uppercase tracking-wider text-[#7A807C]"
+                  className="text-xs font-medium uppercase tracking-wider text-[#0F4C45]/65"
                 >
                   Lead Status
                 </label>
@@ -299,9 +293,8 @@ export function PhotographerLeadsSection({
                   onChange={(e) =>
                     handleStageChange(selectedLead.id, e.target.value as PhotographerLeadItem["stage"])
                   }
-                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium focus:outline-none ${
-                    STAGE_STYLES[selectedLead.stage]
-                  }`}
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold focus:outline-none ${STAGE_STYLES[selectedLead.stage]
+                    }`}
                 >
                   {STAGES.map((st) => (
                     <option key={st} value={st}>
@@ -313,35 +306,35 @@ export function PhotographerLeadsSection({
 
               {/* Customer & Event Info */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-xl bg-[#FFFFFF] p-3">
-                  <span className="text-[#7A807C] flex items-center gap-1">
-                    <Phone className="w-3.5 h-3.5" /> Phone
+                <div className="rounded-xl border border-[#0F4C45]/10 bg-[#FFFFFF] p-3">
+                  <span className="text-[#0F4C45]/60 flex items-center gap-1">
+                    <Phone className="w-3.5 h-3.5 text-[#C49A45]" /> Phone
                   </span>
-                  <p className="font-medium text-[#1F2724] mt-1">
+                  <p className="font-medium text-[#0F4C45] mt-1">
                     {selectedLead.customerPhone || "Not provided"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FFFFFF] p-3">
-                  <span className="text-[#7A807C] flex items-center gap-1">
-                    <Mail className="w-3.5 h-3.5" /> Email
+                <div className="rounded-xl border border-[#0F4C45]/10 bg-[#FFFFFF] p-3">
+                  <span className="text-[#0F4C45]/60 flex items-center gap-1">
+                    <Mail className="w-3.5 h-3.5 text-[#C49A45]" /> Email
                   </span>
-                  <p className="font-medium text-[#1F2724] mt-1 truncate">
+                  <p className="font-medium text-[#0F4C45] mt-1 truncate">
                     {selectedLead.customerEmail || "Not provided"}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FFFFFF] p-3">
-                  <span className="text-[#7A807C] flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5" /> Event
+                <div className="rounded-xl border border-[#0F4C45]/10 bg-[#FFFFFF] p-3">
+                  <span className="text-[#0F4C45]/60 flex items-center gap-1">
+                    <Calendar className="w-3.5 h-3.5 text-[#C49A45]" /> Event
                   </span>
-                  <p className="font-medium text-[#1F2724] mt-1">
+                  <p className="font-medium text-[#0F4C45] mt-1">
                     {selectedLead.eventType} · {formatShortDate(selectedLead.eventDate)}
                   </p>
                 </div>
-                <div className="rounded-xl bg-[#FFFFFF] p-3">
-                  <span className="text-[#7A807C] flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" /> Location / Budget
+                <div className="rounded-xl border border-[#0F4C45]/10 bg-[#FFFFFF] p-3">
+                  <span className="text-[#0F4C45]/60 flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#C49A45]" /> Location / Budget
                   </span>
-                  <p className="font-medium text-[#1F2724] mt-1">
+                  <p className="font-medium text-[#0F4C45] mt-1">
                     {selectedLead.location || "Not specified"}
                     {selectedLead.estimatedBudget ? ` · ${formatInr(selectedLead.estimatedBudget)}` : ""}
                   </p>
@@ -350,17 +343,17 @@ export function PhotographerLeadsSection({
 
               {/* Related Inquiry */}
               <div>
-                <h4 className="text-xs font-medium uppercase tracking-wider text-[#7A807C] mb-1.5">
+                <h4 className="text-xs font-medium uppercase tracking-wider text-[#0F4C45]/60 mb-1.5">
                   Related Inquiry
                 </h4>
-                <div className="rounded-xl border border-[#E6DFD1] bg-[#FFFFFF]/60 p-3 text-sm text-[#1F2724]">
+                <div className="rounded-xl border border-[#0F4C45]/12 bg-[#FFFFFF] p-3 text-sm text-[#0F4C45]/85">
                   {selectedLead.message || selectedLead.latestMessage || "Direct inquiry via Cloche."}
                 </div>
               </div>
 
               {/* Internal Notes */}
               <div>
-                <h4 className="text-xs font-medium uppercase tracking-wider text-[#7A807C] mb-2">
+                <h4 className="text-xs font-medium uppercase tracking-wider text-[#0F4C45]/60 mb-2">
                   Studio Notes
                 </h4>
                 <form onSubmit={handleAddNote} className="flex gap-2">
@@ -369,12 +362,12 @@ export function PhotographerLeadsSection({
                     value={noteInput}
                     onChange={(e) => setNoteInput(e.target.value)}
                     placeholder="Add a note..."
-                    className="flex-1 rounded-xl border border-[#E6DFD1] px-3 py-2 text-xs text-[#1F2724] focus:outline-none focus:border-[#0F4C45]"
+                    className="flex-1 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-2 text-xs text-[#0F4C45] focus:outline-none focus:border-[#C49A45]"
                   />
                   <button
                     type="submit"
                     disabled={savingId === selectedLead.id || !noteInput.trim()}
-                    className="rounded-xl bg-[#111827] px-3.5 py-2 text-xs font-medium text-white disabled:opacity-50"
+                    className="rounded-xl bg-[#0F4C45] px-3.5 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3934] disabled:opacity-50 cursor-pointer"
                   >
                     Save
                   </button>
@@ -383,9 +376,9 @@ export function PhotographerLeadsSection({
                 {selectedLead.notes.length > 0 && (
                   <div className="mt-2.5 space-y-1.5">
                     {selectedLead.notes.map((n) => (
-                      <div key={n.id} className="rounded-lg bg-[#FFFFFF] px-3 py-2 text-xs text-[#1F2724]">
+                      <div key={n.id} className="rounded-lg border border-[#0F4C45]/10 bg-[#FFFFFF] px-3 py-2 text-xs text-[#0F4C45]">
                         <p>{n.note_text}</p>
-                        <p className="text-[10px] text-[#7A807C] mt-0.5">
+                        <p className="text-[10px] text-[#0F4C45]/55 mt-0.5">
                           {formatShortDate(n.created_at)}
                         </p>
                       </div>
@@ -395,11 +388,11 @@ export function PhotographerLeadsSection({
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-[#FFFFFF] border-t border-[#E6DFD1] flex items-center justify-between">
+            <div className="px-5 py-3.5 bg-[#FFFFFF] border-t border-[#0F4C45]/10 flex items-center justify-between">
               <button
                 type="button"
                 onClick={() => setSelectedLeadId(null)}
-                className="rounded-lg border border-[#E6DFD1] bg-white px-3.5 py-1.5 text-xs font-medium text-[#5A625E] hover:text-[#1F2724]"
+                className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#0F4C45]/75 hover:border-[#C49A45] hover:text-[#0F4C45] cursor-pointer"
               >
                 Close
               </button>
@@ -410,9 +403,9 @@ export function PhotographerLeadsSection({
                   setSelectedLeadId(null);
                   onOpenConversation(id);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-medium text-white hover:bg-[#0B3B2D]"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3934] cursor-pointer"
               >
-                <MessageSquare className="w-3.5 h-3.5" />
+                <MessageSquare className="w-3.5 h-3.5 text-[#C49A45]" />
                 Open Conversation
               </button>
             </div>
