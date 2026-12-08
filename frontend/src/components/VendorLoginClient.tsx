@@ -90,7 +90,7 @@ export function VendorLoginClient() {
           width: 100% !important;
         }
       `}</style>
-      {/* Purely decorative subtle architectural & homepage-gold geometry (non-interactive) */}
+      {/* Decorative Royal Green & Gold Wedding Graphics over Clean White Background (Non-Interactive) */}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full"
@@ -99,48 +99,116 @@ export function VendorLoginClient() {
       >
         <defs>
           <linearGradient id="clocheVendorLoginGold" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#C8A96A" stopOpacity="0.52" />
-            <stop offset="100%" stopColor="#C8A96A" stopOpacity="0.18" />
+            <stop offset="0%" stopColor="#C8A96A" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#C8A96A" stopOpacity="0.22" />
           </linearGradient>
           <linearGradient id="clocheVendorLoginArch" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0F4C45" stopOpacity="0.04" />
+            <stop offset="0%" stopColor="#0F4C45" stopOpacity="0.06" />
             <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
           </linearGradient>
         </defs>
+
+        {/* Wedding Mandap Arch Framing Editorial Side */}
         <path
           d="M90 860V320C90 190 195 95 320 95C445 95 550 190 550 320V860"
           fill="none"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1.4"
+          strokeWidth="1.5"
         />
         <path
           d="M135 860V345C135 235 218 148 320 148C422 148 505 235 505 345V860"
           fill="url(#clocheVendorLoginArch)"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1.1"
+          strokeWidth="1.2"
         />
+        {/* Mandap Arch Floral Lotus Crest */}
+        <g transform="translate(320,95)" fill="none" stroke="#C8A96A" strokeWidth="1.2" opacity="0.65">
+          <path d="M0-22 C6-10 6 0 0 8 C-6 0 -6-10 0-22Z" fill="#C8A96A" fillOpacity="0.18" />
+          <path d="M-2-8 C-14-14 -20-6 -12 4 C-6 2 -2-2 -2-8Z" fill="#0F4C45" fillOpacity="0.12" />
+          <path d="M2-8 C14-14 20-6 12 4 C6 2 2-2 2-8Z" fill="#0F4C45" fillOpacity="0.12" />
+        </g>
+
+        {/* Hanging Wedding Bell Ornament */}
+        <g transform="translate(612, 0)" fill="none" stroke="#C8A96A" strokeLinecap="round" strokeLinejoin="round" opacity="0.72">
+          <line x1="0" y1="0" x2="0" y2="96" strokeWidth="1.4" />
+          <circle cx="0" cy="102" r="5" strokeWidth="1.4" />
+          <path d="M0 108 C-18 112 -24 134 -28 158 C-30 166 -35 170 -38 174 H38 C35 170 30 166 28 158 C24 134 18 112 0 108Z" fill="#FFFFFF" strokeWidth="1.6" />
+          <path d="M-22 158 H22" strokeWidth="1" opacity="0.75" />
+          <circle cx="0" cy="180" r="4.5" fill="#C8A96A" fillOpacity="0.45" strokeWidth="1.3" />
+        </g>
+
+        {/* Top-Left Botanical Wedding Leaves */}
+        <g fill="#0F4C45" opacity="0.14">
+          <path d="M-10 120 Q45 140 85 185 Q38 190 -10 150 Z" />
+          <path d="M12 75 Q68 95 96 142 Q52 142 12 105 Z" />
+          <path d="M40 28 Q90 60 112 108 Q68 104 40 60 Z" />
+          <path d="M-8 178 Q42 195 72 238 Q30 238 -8 205 Z" />
+        </g>
+        <path d="M-20 40 Q70 140 125 265" fill="none" stroke="#C8A96A" strokeWidth="1.3" opacity="0.52" />
+
+        {/* Top-Right Botanical Floral Silhouette & Gold Concentric Rings */}
+        <circle cx="1220" cy="230" r="240" fill="none" stroke="url(#clocheVendorLoginGold)" strokeWidth="1.2" />
+        <circle cx="1220" cy="230" r="190" fill="none" stroke="url(#clocheVendorLoginGold)" strokeWidth="0.8" />
+        <g fill="#0F4C45" opacity="0.12">
+          <path d="M1455 95 Q1390 118 1350 168 Q1405 172 1455 128 Z" />
+          <path d="M1440 42 Q1375 70 1345 118 Q1396 118 1440 72 Z" />
+          <path d="M1452 152 Q1398 175 1372 218 Q1418 220 1452 182 Z" />
+        </g>
+
+        {/* Interlocking Gold Wedding Rings + Floral Sprig (Lower-Left) */}
+        <g transform="translate(175, 738)">
+          <circle cx="-22" cy="0" r="34" fill="none" stroke="#C8A96A" strokeWidth="3.2" opacity="0.62" />
+          <circle cx="24" cy="6" r="34" fill="none" stroke="#C8A96A" strokeWidth="3.2" opacity="0.72" />
+          <polygon points="24,-34 30,-26 24,-20 18,-26" fill="#0F4C45" opacity="0.7" stroke="#C8A96A" strokeWidth="1" />
+          <path d="M-76 26 Q-45 4 -14 26 Q-45 38 -76 26 Z" fill="#0F4C45" opacity="0.16" />
+          <path d="M62 28 Q92 8 118 28 Q90 40 62 28 Z" fill="#0F4C45" opacity="0.14" />
+        </g>
+
+        {/* Sweeping Gold Ribbons & Royal Green Corner Drape */}
         <path
           d="M-40 690C240 610 560 720 980 655C1210 620 1350 560 1480 510"
           fill="none"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1.35"
+          strokeWidth="1.4"
         />
-        <circle
-          cx="1220"
-          cy="230"
-          r="240"
+        <path
+          d="M-20 735C290 665 610 770 1040 705C1260 670 1380 620 1480 580"
           fill="none"
           stroke="url(#clocheVendorLoginGold)"
-          strokeWidth="1.15"
+          strokeWidth="0.9"
         />
         <path d="M1175 860C1255 775 1350 740 1440 725V860Z" fill="#0F4C45" opacity="0.95" />
         <path
           d="M1140 860C1235 760 1335 720 1440 702"
           fill="none"
           stroke="#C8A96A"
-          strokeWidth="1.6"
-          opacity="0.72"
+          strokeWidth="1.8"
+          opacity="0.78"
         />
+      </svg>
+
+      {/* Mobile-Visible Top-Corner Wedding Botanical & Bell Flourishes (Behind Form) */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 right-0 h-28 w-28 lg:hidden opacity-75"
+        viewBox="0 0 120 120"
+      >
+        <g fill="none" stroke="#C8A96A" strokeLinecap="round" strokeLinejoin="round">
+          <line x1="78" y1="0" x2="78" y2="26" strokeWidth="1.2" />
+          <path d="M78 28 C68 31 64 43 62 56 H94 C92 43 88 31 78 28Z" fill="#FFFFFF" strokeWidth="1.3" />
+          <circle cx="78" cy="60" r="2.6" fill="#C8A96A" />
+        </g>
+        <path d="M120 12 Q88 26 78 52 Q105 52 120 30 Z" fill="#0F4C45" opacity="0.14" />
+        <path d="M120 42 Q94 56 88 78 Q110 78 120 58 Z" fill="#0F4C45" opacity="0.12" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 h-24 w-32 lg:hidden opacity-80"
+        viewBox="0 0 140 100"
+      >
+        <circle cx="34" cy="70" r="14" fill="none" stroke="#C8A96A" strokeWidth="1.8" opacity="0.65" />
+        <circle cx="52" cy="72" r="14" fill="none" stroke="#C8A96A" strokeWidth="1.8" opacity="0.75" />
+        <path d="M0 100 C24 76 58 72 95 100 Z" fill="#0F4C45" opacity="0.14" />
       </svg>
 
       <div className="my-auto relative z-10 w-full max-w-[1120px] mx-auto px-4 py-3 sm:px-6 lg:px-12 lg:py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,456px)] gap-3 sm:gap-5 lg:gap-14 items-center">

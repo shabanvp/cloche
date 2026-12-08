@@ -198,7 +198,7 @@ export function PhotographerFaqsSection({
             </div>
           ) : (
             customerQuestions.map((cq) => (
-              <div key={cq.id} className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-3">
+              <div key={cq.id} className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-semibold text-xs text-[#111827]">{cq.customerName}</span>
@@ -309,7 +309,7 @@ export function PhotographerFaqsSection({
         <div className="space-y-5">
           <form
             onSubmit={handleSaveStudioFaq}
-            className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-3.5"
+            className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 space-y-3.5"
           >
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
               <Plus className="w-4 h-4 text-[#0F4C45]" />
@@ -368,7 +368,7 @@ export function PhotographerFaqsSection({
 
           <div className="space-y-3">
             {photographerFaqs.map((faq, idx) => (
-              <div key={faq.id} className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5">
+              <div key={faq.id} className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">

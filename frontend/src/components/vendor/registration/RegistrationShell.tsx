@@ -57,6 +57,26 @@ export function RegistrationShell({
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_68%_70%_at_50%_52%,rgba(255,255,255,0.94)_0%,rgba(255,255,255,0.44)_58%,rgba(255,255,255,0.08)_100%)]"
       />
+      {/* Corner Royal Green & Gold Wedding Filigree Framing */}
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none fixed top-16 left-0 z-0 h-44 w-44 opacity-80"
+        viewBox="0 0 180 180"
+      >
+        <path d="M0 160 Q45 105 90 100 Q50 130 0 180 Z" fill="#0F4C45" opacity="0.12" />
+        <path d="M0 95 Q52 60 84 68 Q45 96 0 128 Z" fill="#0F4C45" opacity="0.10" />
+        <path d="M0 10 C60 50 96 108 118 166" fill="none" stroke="#C8A96A" strokeWidth="1.3" opacity="0.55" />
+      </svg>
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none fixed bottom-0 right-0 z-0 h-44 w-44 opacity-85"
+        viewBox="0 0 180 180"
+      >
+        <path d="M55 180 C95 128 135 104 180 96 V180 Z" fill="#0F4C45" opacity="0.88" />
+        <path d="M35 180 C82 118 128 92 180 80" fill="none" stroke="#C8A96A" strokeWidth="1.6" opacity="0.82" />
+        <circle cx="88" cy="138" r="14" fill="none" stroke="#C8A96A" strokeWidth="1.5" opacity="0.6" />
+        <circle cx="106" cy="142" r="14" fill="none" stroke="#C8A96A" strokeWidth="1.5" opacity="0.7" />
+      </svg>
 
       {/* Top Header */}
       <header className="relative z-30 w-full border-b border-[#C8A96A]/40 bg-white/95 backdrop-blur-md">

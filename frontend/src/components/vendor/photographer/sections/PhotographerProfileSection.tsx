@@ -211,13 +211,13 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Logo & Cover Upload */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-5">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-5">
         <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Brand Visuals</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <label className={labelCls}>Studio Logo / Avatar</label>
             <div className="flex items-center gap-4">
-              <div className="w-20 h-20 rounded-2xl border border-[#C8A96A]/45 bg-[#FFFFFF] overflow-hidden flex items-center justify-center shrink-0">
+              <div className="w-20 h-20 rounded-2xl border-2 border-[#C8A96A]/65 bg-[#FFFFFF] overflow-hidden flex items-center justify-center shrink-0">
                 {form.logoUrl ? (
                   <img src={form.logoUrl} alt="Logo" className="w-full h-full object-cover" />
                 ) : (
@@ -248,7 +248,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
 
           <div className="md:col-span-2">
             <label className={labelCls}>Hero Cover Image</label>
-            <div className="relative h-36 rounded-2xl border border-[#C8A96A]/45 bg-[#FFFFFF] overflow-hidden flex items-center justify-center">
+            <div className="relative h-36 rounded-2xl border-2 border-[#C8A96A]/65 bg-[#FFFFFF] overflow-hidden flex items-center justify-center">
               {form.coverUrl ? (
                 <img src={form.coverUrl} alt="Cover" className="w-full h-full object-cover" />
               ) : (
@@ -277,7 +277,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Identity & Bio */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4">
         <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Business Identity & Story</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -356,7 +356,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Location & Contact */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4">
         <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Location, Service Areas & Contact</h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
@@ -483,7 +483,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       </div>
 
       {/* Category-Specific Business Attributes (Dynamic from Registration Schema) */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-6">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
@@ -677,7 +677,7 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
 
       {/* Photography Capabilities (only shown for Photography / Videography categories) */}
       {portalMeta.isPhotographyCategory && (
-        <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4">
+        <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4">
           <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
             Photography Specializations & Delivery
           </h3>

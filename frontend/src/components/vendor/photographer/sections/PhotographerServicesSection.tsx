@@ -175,7 +175,7 @@ export function PhotographerServicesSection({
 
       {/* Presets Strip */}
       {servicePresets.length > 0 && (
-        <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5">
+        <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[#6B7280] mb-3">
             Quick-Add {portalMeta.categoryLabel} Presets
           </p>

@@ -115,7 +115,7 @@ export function PhotographerInquiriesSection({ leads, onOpenConversation }: Prop
 
       {/* Empty State or Clean 6-Column Inquiries Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[#C8A96A]/45 bg-white py-8 px-4 text-center shadow-xs">
+        <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white py-8 px-4 text-center shadow-xs">
           <p className="text-sm font-medium text-[#4B5563]">
             {uniqueInquiries.length === 0 ? "No inquiries yet" : "No matching inquiries"}
           </p>
@@ -123,10 +123,10 @@ export function PhotographerInquiriesSection({ leads, onOpenConversation }: Prop
       ) : (
         <>
           {/* Desktop / Tablet Clean Table */}
-          <div className="hidden sm:block rounded-2xl border border-[#C8A96A]/45 bg-white shadow-xs overflow-hidden">
+          <div className="hidden sm:block rounded-2xl border-2 border-[#C8A96A]/65 bg-white shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
-                <thead className="bg-[#FFFFFF] border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                <thead className="bg-[#0F4C45] border-b-2 border-[#C8A96A] text-[11px] font-semibold uppercase tracking-wider text-[#C8A96A]">
                   <tr>
                     <th className="py-3 px-4">Customer Name</th>
                     <th className="py-3 px-4">Event Type</th>
@@ -221,7 +221,7 @@ export function PhotographerInquiriesSection({ leads, onOpenConversation }: Prop
       {/* Inquiry Details Panel */}
       {selectedInquiry && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-[#C8A96A]/45 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+          <div className="w-full max-w-lg rounded-2xl bg-white border-2 border-[#C8A96A]/65 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 bg-[#FFFFFF] border-b border-[#E5E7EB]">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

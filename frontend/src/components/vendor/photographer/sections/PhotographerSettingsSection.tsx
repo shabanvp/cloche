@@ -123,7 +123,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       </div>
 
       {/* Storefront Visibility */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {isPublished ? (
@@ -159,7 +159,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Account Info */}
       <form
         onSubmit={handleSaveAccount}
-        className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4"
+        className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#0F4C45]" />
@@ -220,7 +220,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Password Change */}
       <form
         onSubmit={handlePasswordChange}
-        className="rounded-2xl border border-[#C8A96A]/45 bg-white p-6 space-y-4"
+        className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-[#C8A96A]" />

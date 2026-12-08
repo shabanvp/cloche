@@ -318,7 +318,7 @@ export function VendorCollectionsSection({
       </div>
 
       {/* Summary Bar & Filters */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {config.allowBoth && (
             <div className="flex items-center gap-1.5 pr-3 border-r border-[#E5E7EB]">
@@ -382,7 +382,7 @@ export function VendorCollectionsSection({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl rounded-2xl border border-[#C8A96A]/45 bg-white shadow-2xl overflow-hidden my-6"
+            className="w-full max-w-2xl rounded-2xl border-2 border-[#C8A96A]/65 bg-white shadow-2xl overflow-hidden my-6"
           >
             <div className="bg-[#FFFFFF] border-b border-[#E5E7EB] px-6 py-4 flex items-center justify-between">
               <div>
@@ -636,7 +636,7 @@ export function VendorCollectionsSection({
 
       {/* Collection Grid */}
       {filteredItems.length === 0 ? (
-        <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-10 text-center space-y-3">
+        <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-10 text-center space-y-3">
           <ShoppingBag className="w-8 h-8 text-[#C8A96A] mx-auto" />
           <div className="space-y-1">
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">

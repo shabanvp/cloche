@@ -390,7 +390,7 @@ export function PhotographerVendorDashboard({
               }}
               className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all ${
                 active
-                  ? "bg-white text-[#0F4C45] font-semibold shadow-sm border-l-4 border-[#C8A96A]"
+                  ? "bg-[#C8A96A] text-[#0F4C45] font-semibold shadow-sm"
                   : "text-white/90 hover:bg-white/10 hover:text-white"
               }`}
             >
@@ -401,7 +401,7 @@ export function PhotographerVendorDashboard({
               {item.badge !== undefined && (
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    active ? "bg-[#C8A96A] text-[#0F4C45]" : "bg-white/15 text-white border border-[#C8A96A]/40"
+                    active ? "bg-[#0F4C45] text-[#C8A96A]" : "bg-[#C8A96A]/20 text-[#C8A96A] border border-[#C8A96A]/45"
                   }`}
                 >
                   {item.badge}
@@ -550,12 +550,12 @@ export function PhotographerVendorDashboard({
       {/* Main Content */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 bg-[#FFFFFF]/95 backdrop-blur border-b border-[#C8A96A]/45 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 bg-[#0F4C45] text-white border-b-2 border-[#C8A96A] px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4 shadow-sm">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl border border-[#C8A96A]/50 bg-[#0F4C45] text-[#C8A96A]"
+              className="lg:hidden p-2 rounded-xl border border-[#C8A96A] bg-[#0B3B2D] text-[#C8A96A]"
               aria-label="Open menu"
             >
               <Menu className="w-5 h-5" />
@@ -564,7 +564,7 @@ export function PhotographerVendorDashboard({
               <p className="text-[11px] uppercase tracking-wider font-semibold text-[#C8A96A]">
                 {portalMeta.headerBadge}
               </p>
-              <h1 className="font-serif text-base sm:text-lg font-semibold text-[#0F4C45]">
+              <h1 className="font-serif text-base sm:text-lg font-semibold text-white">
                 Welcome back, {ownerDisplayName}!
               </h1>
             </div>

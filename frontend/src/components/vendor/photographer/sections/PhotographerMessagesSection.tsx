@@ -389,7 +389,7 @@ export function PhotographerMessagesSection({
     return (
       <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {vendorShellLockStyles}
-        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border border-[#C8A96A]/45 bg-white">
+        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border-2 border-[#C8A96A]/65 bg-white">
           <Loader2 className="w-6 h-6 animate-spin text-[#0F4C45]" />
         </div>
       </section>
@@ -414,7 +414,7 @@ export function PhotographerMessagesSection({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border border-[#C8A96A]/45 bg-white overflow-hidden shadow-xs">
+      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border-2 border-[#C8A96A]/65 bg-white overflow-hidden shadow-xs">
         {/* Left Thread List (WhatsApp Web / Mobile Conversation List) */}
         <div
           className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#E5E7EB] flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] ${
@@ -588,7 +588,7 @@ export function PhotographerMessagesSection({
 
                   if (msg.isOfficial) {
                     return (
-                      <div key={msg.id} className="rounded-2xl border border-[#C8A96A]/45 bg-gradient-to-br from-[#FFFFFF] to-white p-5 shadow-xs space-y-2.5">
+                      <div key={msg.id} className="rounded-2xl border-2 border-[#C8A96A]/65 bg-gradient-to-br from-[#FFFFFF] to-white p-5 shadow-xs space-y-2.5">
                         <div className="flex items-center justify-between gap-2 flex-wrap">
                           <div className="flex items-center gap-2">
                             <span className="inline-flex items-center rounded-full bg-[#0F4C45] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#FFFFFF]">

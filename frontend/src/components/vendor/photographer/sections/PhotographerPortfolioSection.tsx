@@ -415,7 +415,7 @@ export function PhotographerPortfolioSection({
       {subTab === "photos" && (
         <div className="space-y-5">
           {/* Upload Panel */}
-          <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-4">
+          <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 space-y-4">
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">Upload Photos</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
@@ -644,7 +644,7 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleCreateAlbum}
-            className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-4"
+            className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 space-y-4"
           >
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
               <FolderPlus className="w-4 h-4 text-[#0F4C45]" />
@@ -808,7 +808,7 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleAddVideo}
-            className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 space-y-4"
+            className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 space-y-4"
           >
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
               <Film className="w-4 h-4 text-[#C8A96A]" />
@@ -931,7 +931,7 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSavePhotoEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#C8A96A]/45 p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border-2 border-[#C8A96A]/65 p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1032,7 +1032,7 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSaveAlbumEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#C8A96A]/45 p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border-2 border-[#C8A96A]/65 p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
@@ -1126,7 +1126,7 @@ export function PhotographerPortfolioSection({
         >
           <form
             onSubmit={handleSaveVideoEdit}
-            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border border-[#C8A96A]/45 p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-md rounded-2xl bg-[#FFFFFF] border-2 border-[#C8A96A]/65 p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">

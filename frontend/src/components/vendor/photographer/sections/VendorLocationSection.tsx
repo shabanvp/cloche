@@ -455,7 +455,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       )}
 
       {/* Map Search + Interactive Pin Picker */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-serif text-lg font-semibold text-[#0F4C45] flex items-center gap-2">
@@ -565,7 +565,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Map Canvas or Google Maps Embed */}
         {mapMode === "picker" ? (
-          <div className="relative rounded-2xl border border-[#C8A96A]/45 overflow-hidden bg-[#F3F4F6]">
+          <div className="relative rounded-2xl border-2 border-[#C8A96A]/65 overflow-hidden bg-[#F3F4F6]">
             <div
               ref={mapBoxRef}
               data-testid="interactive-map-picker"
@@ -650,7 +650,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
             </div>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[#C8A96A]/45 overflow-hidden bg-[#FFFFFF]">
+          <div className="rounded-2xl border-2 border-[#C8A96A]/65 overflow-hidden bg-[#FFFFFF]">
             {embedUrl ? (
               <iframe
                 title="Google Maps Location Preview"
@@ -717,7 +717,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       </div>
 
       {/* Full Address Details */}
-      <div className="rounded-2xl border border-[#C8A96A]/45 bg-white p-5 sm:p-6 space-y-4">
+      <div className="rounded-2xl border-2 border-[#C8A96A]/65 bg-white p-5 sm:p-6 space-y-4">
         <div>
           <h3 className="font-serif text-lg font-semibold text-[#0F4C45]">
             Shop / Studio Full Address Details

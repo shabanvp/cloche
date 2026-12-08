@@ -163,14 +163,16 @@ export function PhotographerOverviewSection({
       title: "Manage Portfolio",
       subtitle: `${m?.photosCount ?? 0} photos · ${m?.albumsCount ?? 0} albums`,
       icon: ImageIcon,
-      accent: "bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]/45",
+      variant: "green" as const,
+      accent: "bg-[#0B3B2D] text-[#C8A96A] border border-[#C8A96A]",
       onClick: () => onNavigateTab("portfolio"),
     },
     {
       title: "Manage Packages",
       subtitle: `${m?.activePackagesCount ?? 0} active offering${(m?.activePackagesCount ?? 0) === 1 ? "" : "s"}`,
       icon: Package,
-      accent: "bg-[#0F4C45]/10 text-[#0F4C45] border border-[#C8A96A]/50",
+      variant: "white" as const,
+      accent: "bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]",
       onClick: () => onNavigateTab("packages"),
     },
     {
@@ -181,14 +183,16 @@ export function PhotographerOverviewSection({
           : "View client chats",
       badge: unreadMessages > 0 ? unreadMessages : undefined,
       icon: MessageSquare,
-      accent: "bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]/45",
+      variant: "green" as const,
+      accent: "bg-[#0B3B2D] text-[#C8A96A] border border-[#C8A96A]",
       onClick: () => onNavigateTab("messages"),
     },
     {
       title: "Share Profile",
       subtitle: "Send link to couples",
       icon: Share2,
-      accent: "bg-[#0F4C45]/10 text-[#0F4C45] border border-[#C8A96A]/50",
+      variant: "white" as const,
+      accent: "bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]",
       onClick: handleOpenShare,
     },
   ];
@@ -201,7 +205,7 @@ export function PhotographerOverviewSection({
       {/* Row 1: Editorial Welcome + Compact Profile Completion */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
         {/* Welcome Hero */}
-        <div className="lg:col-span-8 rounded-2xl border border-[#C8A96A]/55 bg-gradient-to-br from-[#0F4C45] via-[#0F4C45] to-[#0B3B2D] p-5 sm:p-6 shadow-[0_10px_28px_rgba(15,76,69,0.14)] text-white flex flex-col justify-between gap-4">
+        <div className="lg:col-span-8 rounded-2xl border-2 border-[#C8A96A] bg-gradient-to-br from-[#0F4C45] via-[#0F4C45] to-[#0B3B2D] p-5 sm:p-6 shadow-[0_12px_30px_rgba(15,76,69,0.16)] text-white flex flex-col justify-between gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center gap-4">
             <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 border-[#C8A96A] bg-[#0B3B2D] shrink-0 shadow-sm flex items-center justify-center">
               {thumbnailUrl ? (
@@ -217,7 +221,7 @@ export function PhotographerOverviewSection({
 
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-[#C8A96A]/45 px-2.5 py-0.5 text-[11px] font-semibold text-[#C8A96A]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 border border-[#C8A96A]/65 px-2.5 py-0.5 text-[11px] font-semibold text-[#C8A96A]">
                   <Sparkles className="w-3 h-3 text-[#C8A96A]" />
                   {studioName}
                 </span>
@@ -228,7 +232,7 @@ export function PhotographerOverviewSection({
                   title="Click to toggle public listing visibility"
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border transition-colors ${
                     statusMeta.tone === "published"
-                      ? "bg-white text-[#0F4C45] border-[#C8A96A]"
+                      ? "bg-[#C8A96A] text-[#0F4C45] border-white/40"
                       : statusTone.badge
                   }`}
                 >
@@ -250,8 +254,8 @@ export function PhotographerOverviewSection({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#C8A96A]/30">
-            <span className="text-[11px] text-white/80">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#C8A96A]/35">
+            <span className="text-[11px] text-[#C8A96A]">
               {statusMeta.description}
             </span>
             {previewHref && (
@@ -259,30 +263,30 @@ export function PhotographerOverviewSection({
                 href={previewHref}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0F4C45] border border-[#C8A96A] hover:bg-[#F9FAFB] transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#C8A96A] px-3.5 py-1.5 text-xs font-semibold text-[#0F4C45] border border-white/30 hover:bg-white transition-colors shrink-0 shadow-xs"
               >
                 Preview Public Profile
-                <ArrowUpRight className="w-3.5 h-3.5 text-[#C8A96A]" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-[#0F4C45]" />
               </a>
             )}
           </div>
         </div>
 
         {/* Compact Profile Completion Card */}
-        <div className="lg:col-span-4 rounded-2xl border border-[#C8A96A]/50 border-t-2 border-t-[#C8A96A] bg-[#FFFFFF] p-5 shadow-[0_6px_22px_rgba(15,76,69,0.05)] flex flex-col justify-between gap-3">
+        <div className="lg:col-span-4 rounded-2xl border-2 border-[#C8A96A] border-t-4 border-t-[#0F4C45] bg-[#FFFFFF] p-5 shadow-[0_6px_22px_rgba(15,76,69,0.06)] flex flex-col justify-between gap-3">
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-[#0F4C45]">
                 Profile Completion
               </span>
-              <span className="font-serif text-xl font-semibold text-[#0F4C45]">
+              <span className="font-serif text-base font-bold rounded-lg bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A] px-2.5 py-0.5">
                 {completion}%
               </span>
             </div>
 
-            <div className="h-2.5 w-full rounded-full bg-[#F3F4F6] border border-[#C8A96A]/30 overflow-hidden">
+            <div className="h-2.5 w-full rounded-full bg-[#0F4C45]/12 border border-[#C8A96A]/45 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#0F4C45] to-[#C8A96A] transition-all duration-500"
+                className="h-full rounded-full bg-[#C8A96A] transition-all duration-500"
                 style={{ width: `${completion}%` }}
               />
             </div>
@@ -290,7 +294,7 @@ export function PhotographerOverviewSection({
             <p className="text-xs text-[#4B5563] leading-relaxed">{completionSummary}</p>
           </div>
 
-          <div className="pt-2 border-t border-[#C8A96A]/25 flex items-center justify-between">
+          <div className="pt-2 border-t border-[#C8A96A]/35 flex items-center justify-between">
             <button
               type="button"
               onClick={() => onNavigateTab(completion < 100 ? nextMissingTab : "profile")}
@@ -302,28 +306,28 @@ export function PhotographerOverviewSection({
         </div>
       </div>
 
-      {/* Row 2: Two Primary Statistics Only */}
+      {/* Row 2: Two Primary Statistics Only (Contrasting Royal Green + White Balance) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button
           type="button"
           onClick={() => onNavigateTab("leads")}
-          className="group text-left rounded-2xl border border-[#C8A96A]/45 border-l-4 border-l-[#0F4C45] bg-[#FFFFFF] p-5 transition-all hover:border-[#0F4C45] hover:shadow-[0_10px_26px_rgba(15,76,69,0.08)] flex items-center justify-between gap-4"
+          className="group text-left rounded-2xl border-2 border-[#C8A96A] bg-[#0F4C45] text-white p-5 transition-all hover:bg-[#0B3B2D] hover:shadow-[0_10px_28px_rgba(15,76,69,0.18)] flex items-center justify-between gap-4"
         >
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#C8A96A]">
               Total Leads
             </p>
-            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F4C45]">
+            <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#C8A96A]">
               {totalLeads}
             </p>
-            <p className="text-xs text-[#4B5563]">
+            <p className="text-xs text-white/85">
               Unique couples who contacted your business ·{" "}
-              <span className="font-semibold text-[#0F4C45] group-hover:underline whitespace-nowrap">
+              <span className="font-semibold text-[#C8A96A] group-hover:underline whitespace-nowrap">
                 View Leads →
               </span>
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A]/55 flex items-center justify-center shrink-0 group-hover:bg-[#0B3B2D] group-hover:text-white transition-colors">
+          <div className="w-12 h-12 rounded-2xl bg-[#0B3B2D] text-[#C8A96A] border border-[#C8A96A] flex items-center justify-center shrink-0 group-hover:bg-[#C8A96A] group-hover:text-[#0F4C45] transition-colors">
             <Users className="w-5 h-5" />
           </div>
         </button>
@@ -331,10 +335,10 @@ export function PhotographerOverviewSection({
         <button
           type="button"
           onClick={() => onNavigateTab("inquiries")}
-          className="group text-left rounded-2xl border border-[#C8A96A]/45 border-l-4 border-l-[#C8A96A] bg-[#FFFFFF] p-5 transition-all hover:border-[#0F4C45] hover:shadow-[0_10px_26px_rgba(15,76,69,0.08)] flex items-center justify-between gap-4"
+          className="group text-left rounded-2xl border-2 border-[#0F4C45] border-t-4 border-t-[#C8A96A] bg-[#FFFFFF] p-5 transition-all hover:shadow-[0_10px_26px_rgba(15,76,69,0.10)] flex items-center justify-between gap-4"
         >
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0F4C45]">
               Pending Inquiries
             </p>
             <p className="font-serif text-3xl sm:text-4xl font-semibold text-[#0F4C45]">
@@ -347,13 +351,13 @@ export function PhotographerOverviewSection({
               </span>
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-[#0F4C45]/10 text-[#0F4C45] border border-[#C8A96A]/60 flex items-center justify-center shrink-0 group-hover:bg-[#0F4C45] group-hover:text-[#C8A96A] transition-colors">
+          <div className="w-12 h-12 rounded-2xl bg-[#0F4C45] text-[#C8A96A] border border-[#C8A96A] flex items-center justify-center shrink-0 group-hover:bg-[#C8A96A] group-hover:text-[#0F4C45] transition-colors">
             <Inbox className="w-5 h-5" />
           </div>
         </button>
       </div>
 
-      {/* Row 3: Four Compact Quick Actions */}
+      {/* Row 3: Four Compact Quick Actions (Alternating Royal Green & Gold-Bordered White) */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#0F4C45]">
@@ -363,12 +367,17 @@ export function PhotographerOverviewSection({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           {quickActions.map((act) => {
             const Icon = act.icon;
+            const isGreenCard = act.variant === "green";
             return (
               <button
                 key={act.title}
                 type="button"
                 onClick={act.onClick}
-                className="group relative rounded-2xl border border-[#C8A96A]/40 bg-[#FFFFFF] p-4 text-left transition-all hover:border-[#0F4C45] hover:ring-1 hover:ring-[#C8A96A]/45 hover:shadow-sm flex flex-col justify-between gap-3"
+                className={`group relative rounded-2xl p-4 text-left transition-all hover:shadow-md flex flex-col justify-between gap-3 ${
+                  isGreenCard
+                    ? "border-2 border-[#C8A96A] bg-[#0F4C45] text-white hover:bg-[#0B3B2D]"
+                    : "border-2 border-[#0F4C45] border-t-4 border-t-[#C8A96A] bg-[#FFFFFF] hover:bg-[#F9FAFB]"
+                }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${act.accent}`}>
@@ -379,14 +388,30 @@ export function PhotographerOverviewSection({
                       {act.badge}
                     </span>
                   ) : (
-                    <ArrowUpRight className="w-4 h-4 text-[#C8A96A] group-hover:text-[#0F4C45] transition-colors" />
+                    <ArrowUpRight
+                      className={`w-4 h-4 transition-colors ${
+                        isGreenCard
+                          ? "text-[#C8A96A] group-hover:text-white"
+                          : "text-[#C8A96A] group-hover:text-[#0F4C45]"
+                      }`}
+                    />
                   )}
                 </div>
                 <div>
-                  <p className="font-serif text-sm font-semibold text-[#0F4C45]">
+                  <p
+                    className={`font-serif text-sm font-semibold ${
+                      isGreenCard ? "text-white" : "text-[#0F4C45]"
+                    }`}
+                  >
                     {act.title}
                   </p>
-                  <p className="text-[11px] text-[#6B7280] mt-0.5 truncate">{act.subtitle}</p>
+                  <p
+                    className={`text-[11px] mt-0.5 truncate ${
+                      isGreenCard ? "text-[#C8A96A]" : "text-[#4B5563]"
+                    }`}
+                  >
+                    {act.subtitle}
+                  </p>
                 </div>
               </button>
             );
