@@ -342,7 +342,11 @@ export function RegistrationShell({
         data-reg-main-scroll="true"
         className="max-lg:flex-1 max-lg:min-h-0 max-lg:overflow-y-auto max-lg:overflow-x-hidden max-lg:overscroll-contain lg:contents"
       >
-      <main className="relative z-10 mx-auto max-w-[1220px] px-3 pb-6 pt-3 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+      <main
+        className={`relative z-10 mx-auto max-w-[1220px] px-3 pb-6 pt-3 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 ${
+          isSubmitted ? "max-lg:min-h-full max-lg:flex max-lg:flex-col max-lg:justify-center" : ""
+        }`}
+      >
         {!isSubmitted && (
           <>
             {/* Mobile / Tablet 7-Step Horizontal Progress Indicator (Always shows 1–7 simultaneously) */}
@@ -434,7 +438,7 @@ export function RegistrationShell({
 
         {/* Layout Body */}
         {isSubmitted ? (
-          <div className="mx-auto flex min-h-full lg:min-h-[calc(100vh-140px)] max-w-[780px] items-center justify-center py-2 lg:py-6">
+          <div className="mx-auto w-full flex min-h-full lg:min-h-[calc(100vh-140px)] max-w-[780px] items-center justify-center py-4 lg:py-6">
             {children}
           </div>
         ) : (

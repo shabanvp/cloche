@@ -1001,7 +1001,7 @@ export function VendorRegistrationWizard() {
                 </div>
               )}
 
-              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
+              <div className="grid grid-cols-3 gap-2 sm:gap-2.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
                 {STEP1_CATEGORIES.map((cat) => {
                   const isSelected = draft.categoryKey === cat.key;
                   return (
@@ -1043,7 +1043,7 @@ export function VendorRegistrationWizard() {
                           return next;
                         });
                       }}
-                      className={`relative flex min-h-[96px] flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3.5 text-center transition-all sm:min-h-[110px] sm:px-3 ${
+                      className={`relative flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1.5 py-2.5 text-center transition-all sm:min-h-[110px] sm:gap-2 sm:rounded-2xl sm:px-3 sm:py-3.5 ${
                         isSelected
                           ? "border-2 border-[#0F4C45] bg-[#F0F6F4] shadow-[0_8px_20px_rgba(15,76,69,0.12)]"
                           : "border-[#E5E7EB] bg-[#FFFFFF] hover:border-[#C8A96A] hover:bg-[#F9FAFB]"
@@ -1072,12 +1072,12 @@ export function VendorRegistrationWizard() {
                 })}
               </div>
 
-              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-row items-center justify-end lg:justify-between gap-3 pt-4 border-t border-[#E5E7EB]">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={handleStep1SaveAndExit}
-                  className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] transition-colors hover:border-[#0F4C45] hover:bg-[#F9FAFB] disabled:opacity-60"
+                  className="hidden lg:inline-flex min-h-11 items-center justify-center rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] transition-colors hover:border-[#0F4C45] hover:bg-[#F9FAFB] disabled:opacity-60"
                 >
                   Save and Exit
                 </button>
@@ -1672,7 +1672,7 @@ export function VendorRegistrationWizard() {
                 <label className="mb-2 block text-xs font-semibold text-[#1F2937]">
                   {categoryConfig.servicesAndPricing.servicesLabel} <span className="text-rose-600">*</span>
                 </label>
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {Array.from(
                     new Set([
                       ...categoryConfig.servicesAndPricing.serviceOptions
@@ -1711,7 +1711,7 @@ export function VendorRegistrationWizard() {
                           }));
                           setErrors((prev) => ({ ...prev, servicesOffered: "" }));
                         }}
-                        className={`flex items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        className={`flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-left text-[11px] sm:gap-2.5 sm:px-3.5 sm:py-2.5 sm:text-sm transition-all ${
                           selected
                             ? "border-[#0F4C45] bg-[#F0F6F4] shadow-xs"
                             : "border-[#D1D5DB] bg-white hover:border-[#C8A96A]"
