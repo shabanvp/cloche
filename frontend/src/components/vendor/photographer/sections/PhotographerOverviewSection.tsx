@@ -242,7 +242,7 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div className="space-y-2.5 sm:space-y-6">
+    <div data-vendor-overview="true" className="space-y-2.5 sm:space-y-6">
       {/* Greeting Banner Directly on Royal Green Canvas */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 border-l-[3px] border-[#D0A13E] pl-2.5 sm:pl-3.5 lg:border-l-0 lg:pl-0">
         <div className="min-w-0">

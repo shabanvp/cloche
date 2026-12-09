@@ -438,10 +438,10 @@ export function PhotographerVendorDashboard({
 
       {/* Navigation */}
       <nav
-        className={`relative z-10 flex-1 px-3 pb-5 space-y-1 ${
+        className={`relative z-10 flex-1 px-3 ${
           mobile
-            ? "overflow-y-auto pt-14 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            : "lg:overflow-visible pt-5"
+            ? "overflow-y-auto pt-14 pb-3 flex flex-col justify-evenly [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            : "lg:overflow-visible pt-5 pb-5 space-y-1"
         }`}
       >
         {navItems.map((item) => {
@@ -461,7 +461,9 @@ export function PhotographerVendorDashboard({
                 setProfileMenuOpen(false);
               }}
               aria-current={active ? "page" : undefined}
-              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-200 cursor-pointer ${
+              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 ${
+                mobile ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"
+              } transition-all duration-200 cursor-pointer ${
                 active
                   ? "bg-gradient-to-r from-[#F0DEB0] via-[#D9B66C] to-[#C49A45] text-[#0F4C45] font-medium shadow-[0_4px_14px_rgba(196,154,69,0.28)]"
                   : "text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF]"
@@ -494,7 +496,9 @@ export function PhotographerVendorDashboard({
         <Link
           href="/vendor/subscription"
           onClick={() => setMobileMenuOpen(false)}
-          className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all"
+          className={`w-full flex items-center gap-3 rounded-xl px-3.5 ${
+            mobile ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"
+          } text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all`}
         >
           <ShieldCheck className="w-4 h-4 shrink-0 text-[#FFFFFF]/85" strokeWidth={1.65} />
           <span className="truncate">Subscription</span>
@@ -604,25 +608,56 @@ export function PhotographerVendorDashboard({
 
   return (
     <div className="h-dvh overflow-hidden lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
-      {/* Top Royal Green Header Bar with Subtle Gold Divider */}
-      <header className="sticky top-0 z-30 h-13 lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#D0A13E]/55 lg:border-[#C49A45]/45 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
-        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
+      {/* Mobile-only compact typography, cards, and buttons for secondary vendor sections (Desktop lg+ untouched) */}
+      <style>{`
+        @media (max-width: 1023px) {
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .p-6 {
+            padding: 0.875rem !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .p-5 {
+            padding: 0.75rem !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .space-y-6 > :not(:last-child) {
+            margin-bottom: 0.875rem !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .space-y-5 > :not(:last-child) {
+            margin-bottom: 0.75rem !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) h2.font-serif {
+            font-size: 1.0625rem !important;
+            line-height: 1.3 !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) h3.font-serif {
+            font-size: 0.9375rem !important;
+            line-height: 1.3 !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) button,
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) a.inline-flex {
+            font-size: 11px !important;
+          }
+        }
+      `}</style>
+      {/* Top Royal Green Header Bar (Matches main CLOCHE website mobile header while preserving desktop lg+) */}
+      <header className="sticky top-0 z-30 min-h-[60px] lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#D0A13E]/55 lg:border-[#C49A45]/45 px-4 py-2.5 lg:py-0 lg:px-8 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 lg:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className="lg:hidden p-1 text-[#FFFFFF]/90 hover:text-[#FFFFFF] transition-colors cursor-pointer"
             aria-label="Open menu"
           >
-            <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
+            <Menu className="w-5 h-5" strokeWidth={1.75} />
           </button>
 
-          <Link href="/" className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <img
-              src="/logo.png"
-              alt="Cloche Logo"
-              className="h-6 sm:h-8 w-auto object-contain"
-            />
-            <span className="font-serif text-lg sm:text-2xl tracking-wide font-medium text-[#FFFFFF]">
+          <Link href="/" className="inline-flex items-center gap-3 lg:gap-2.5 shrink-0">
+            <span className="relative flex items-center justify-center w-11 h-10 lg:w-auto lg:h-auto">
+              <img
+                src="/logo.png"
+                alt="Cloche Logo"
+                className="w-full h-full object-contain scale-[1.75] drop-shadow-sm origin-center lg:static lg:h-8 lg:w-auto lg:scale-100 lg:drop-shadow-none"
+              />
+            </span>
+            <span className="font-display text-[20px] font-bold tracking-wide mt-0.5 lg:mt-0 lg:font-serif lg:text-2xl lg:font-medium text-[#FFFFFF]">
               Cloche
             </span>
           </Link>

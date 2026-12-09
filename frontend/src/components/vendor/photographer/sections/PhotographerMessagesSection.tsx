@@ -533,7 +533,7 @@ export function PhotographerMessagesSection({
             </div>
 
               {/* Chat Message History */}
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 space-y-3 bg-[#FFFFFF]">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3 sm:p-5 space-y-2 sm:space-y-3 bg-[#FFFFFF]">
                 {activeThread.messages.map((msg) => {
                   const isVendor = msg.sender === "vendor";
                   const isSystem = msg.sender === "system";
@@ -587,7 +587,7 @@ export function PhotographerMessagesSection({
                         )}
 
                         <div
-                          className={`rounded-2xl px-4 py-2.5 text-sm ${
+                          className={`rounded-2xl px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm ${
                             isVendor
                               ? "bg-[#0F4C45] text-[#FFFFFF] rounded-br-xs"
                               : "bg-[#FFFFFF] border border-[#0F4C45]/15 text-[#0F4C45] rounded-bl-xs"
@@ -632,19 +632,19 @@ export function PhotographerMessagesSection({
               ) : (
                 <form
                   onSubmit={handleSendReply}
-                  className="shrink-0 p-3.5 border-t border-[#0F4C45]/10 bg-[#FFFFFF] flex items-center gap-2.5"
+                  className="shrink-0 p-2.5 sm:p-3.5 border-t border-[#0F4C45]/10 bg-[#FFFFFF] flex items-center gap-2 sm:gap-2.5"
                 >
                   <input
                     type="text"
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
                     placeholder={`Reply to ${activeThread.customerName}...`}
-                    className="flex-1 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#0F4C45] placeholder:text-[#0F4C45]/40 focus:outline-none focus:border-[#C49A45] transition-colors"
+                    className="flex-1 rounded-xl border border-[#0F4C45]/15 bg-[#FFFFFF] px-3 py-2 text-xs sm:px-4 sm:py-2.5 sm:text-sm text-[#0F4C45] placeholder:text-[#0F4C45]/40 focus:outline-none focus:border-[#C49A45] transition-colors"
                   />
                   <button
                     type="submit"
                     disabled={sending || !replyText.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-4 py-2.5 text-xs font-medium text-[#FFFFFF] hover:bg-[#0B3934] disabled:opacity-50 transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F4C45] px-3 py-2 text-xs sm:px-4 sm:py-2.5 font-medium text-[#FFFFFF] hover:bg-[#0B3934] disabled:opacity-50 transition-colors cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5 text-[#C49A45]" />
                     <span>Send</span>
