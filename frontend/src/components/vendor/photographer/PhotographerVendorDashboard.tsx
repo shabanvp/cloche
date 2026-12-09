@@ -610,10 +610,10 @@ export function PhotographerVendorDashboard({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="lg:hidden p-2 rounded-xl border border-[#C49A45]/35 bg-[#0B3934] text-[#FFFFFF] hover:border-[#C49A45] transition-colors cursor-pointer"
+            className="lg:hidden p-1.5 text-[#FFFFFF]/90 hover:text-[#FFFFFF] transition-colors cursor-pointer"
             aria-label="Open menu"
           >
-            <Menu className="w-5 h-5" strokeWidth={1.65} />
+            <Menu className="w-5 h-5" strokeWidth={1.75} />
           </button>
 
           <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
@@ -718,7 +718,7 @@ export function PhotographerVendorDashboard({
             )}
           </div>
 
-          <span className="hidden sm:block h-5 w-[1px] bg-[#C49A45]/35" />
+          <span className="h-5 w-[1px] bg-[#C49A45]/35" />
 
           {/* Profile Quick Access */}
           <div className="relative">

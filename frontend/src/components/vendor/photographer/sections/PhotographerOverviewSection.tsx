@@ -246,7 +246,7 @@ export function PhotographerOverviewSection({
       {/* Greeting Banner Directly on Royal Green Canvas */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-l-2 border-[#C49A45] pl-3 sm:pl-3.5 lg:border-l-0 lg:pl-0">
         <div className="min-w-0">
-          <h1 className="font-serif text-xl sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
+          <h1 className="font-serif text-[22px] sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
             Welcome back, {studioName || ownerDisplayName}!
           </h1>
           <p className="text-[11.5px] sm:text-[13.5px] font-normal text-[#FFFFFF]/75 mt-0.5 sm:mt-1 max-w-2xl">
@@ -339,10 +339,10 @@ export function PhotographerOverviewSection({
               </div>
 
               <div>
-                <p className="font-serif text-[22px] sm:text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
+                <p className="font-serif text-[24px] sm:text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
                   {card.value}
                 </p>
-                <p className="text-[11.5px] sm:text-xs font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5">
+                <p className="text-xs font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5">
                   {card.label}
                 </p>
               </div>
@@ -439,8 +439,8 @@ export function PhotographerOverviewSection({
                   onClick={act.onClick}
                   className="group rounded-xl border border-[#0F4C45]/12 bg-[#FFFFFF] p-2 sm:p-3.5 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2.5 hover:border-[#C49A45] hover:bg-[#C49A45]/[0.05] transition-colors cursor-pointer"
                 >
-                  <Icon className="w-4 h-4 sm:w-6 sm:h-6 text-[#C49A45] group-hover:scale-105 transition-transform" strokeWidth={1.65} />
-                  <span className="text-[10px] sm:text-[11.5px] font-medium text-[#0F4C45] leading-tight sm:leading-snug">
+                  <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-[#C49A45] group-hover:scale-105 transition-transform" strokeWidth={1.65} />
+                  <span className="text-[10.5px] sm:text-[11.5px] font-medium text-[#0F4C45] leading-tight sm:leading-snug">
                     {act.title}
                   </span>
                 </button>
