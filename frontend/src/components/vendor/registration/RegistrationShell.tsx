@@ -2,7 +2,19 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { Check, ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
+import {
+  BookOpenText,
+  Check,
+  ChevronDown,
+  Home,
+  Image as ImageIcon,
+  LogOut,
+  MapPin,
+  Menu,
+  Search,
+  Users,
+  X,
+} from "lucide-react";
 import {
   REGISTRATION_STEPS,
   type RegistrationStepNumber,
@@ -43,7 +55,78 @@ export function RegistrationShell({
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-white text-[#111827] font-sans">
+    <div className="max-lg:fixed max-lg:inset-0 max-lg:w-full max-lg:h-dvh max-lg:overflow-hidden max-lg:overscroll-none max-lg:flex max-lg:flex-col lg:relative lg:min-h-screen w-full lg:overflow-x-hidden bg-white text-[#111827] font-sans">
+      {/* Mobile-only compact panels, typography, and buttons across all registration steps (Desktop lg+ untouched) */}
+      <style>{`
+        @media (max-width: 1023px) {
+          [data-reg-form-card="true"] .p-6,
+          [data-reg-submitted-card="true"] .p-6 {
+            padding: 0.75rem !important;
+          }
+          [data-reg-form-card="true"] .p-5,
+          [data-reg-submitted-card="true"] .p-5 {
+            padding: 0.6875rem !important;
+          }
+          [data-reg-form-card="true"] .p-4,
+          [data-reg-submitted-card="true"] .p-4 {
+            padding: 0.625rem !important;
+          }
+          [data-reg-submitted-card="true"] {
+            padding: 1.25rem 0.9rem !important;
+          }
+          [data-reg-form-card="true"] .space-y-6 > :not(:last-child),
+          [data-reg-submitted-card="true"] .space-y-6 > :not(:last-child) {
+            margin-bottom: 0.75rem !important;
+          }
+          [data-reg-form-card="true"] .space-y-5 > :not(:last-child),
+          [data-reg-submitted-card="true"] .space-y-5 > :not(:last-child) {
+            margin-bottom: 0.625rem !important;
+          }
+          [data-reg-form-card="true"] .space-y-4 > :not(:last-child),
+          [data-reg-submitted-card="true"] .space-y-4 > :not(:last-child) {
+            margin-bottom: 0.5rem !important;
+          }
+          [data-reg-form-card="true"] h1,
+          [data-reg-form-card="true"] h2,
+          [data-reg-submitted-card="true"] h1,
+          [data-reg-submitted-card="true"] h2 {
+            font-size: 1.125rem !important;
+            line-height: 1.3 !important;
+          }
+          [data-reg-form-card="true"] h3,
+          [data-reg-submitted-card="true"] h3 {
+            font-size: 0.9rem !important;
+            line-height: 1.3 !important;
+          }
+          [data-reg-form-card="true"] p,
+          [data-reg-form-card="true"] label,
+          [data-reg-submitted-card="true"] p {
+            font-size: 0.75rem !important;
+            line-height: 1.4 !important;
+          }
+          [data-reg-form-card="true"] input:not([type="checkbox"]):not([type="radio"]),
+          [data-reg-form-card="true"] select,
+          [data-reg-form-card="true"] textarea {
+            font-size: 12.5px !important;
+            padding-top: 0.45rem !important;
+            padding-bottom: 0.45rem !important;
+          }
+          [data-reg-form-card="true"] button,
+          [data-reg-submitted-card="true"] button,
+          [data-reg-submitted-card="true"] a {
+            min-height: 34px !important;
+            padding: 0.38rem 0.85rem !important;
+            font-size: 11.5px !important;
+          }
+          [data-reg-form-card="true"] [data-reg-actions="true"] {
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 0.5rem !important;
+            padding-top: 0.75rem !important;
+          }
+        }
+      `}</style>
       {/* Original CLOCHE Wedding Collage + Crisp White Center Neutralization (No Beige) */}
       <div
         aria-hidden="true"
@@ -78,20 +161,46 @@ export function RegistrationShell({
         <circle cx="106" cy="142" r="14" fill="none" stroke="#C8A96A" strokeWidth="1.5" opacity="0.7" />
       </svg>
 
-      {/* Top Header */}
-      <header className="relative z-30 w-full border-b border-[#C8A96A]/40 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1260px] items-center justify-between px-4 py-2.5 sm:px-6 lg:px-10 lg:py-3.5">
+      {/* Top Header: Homepage Mobile Header (< lg) + Existing Desktop Header (lg+) */}
+      <header className="relative z-30 shrink-0 w-full bg-[#0F4C45] text-white shadow-md lg:border-b lg:border-[#C8A96A]/40 lg:bg-white/95 lg:text-[#111827] lg:shadow-none lg:backdrop-blur-md">
+        {/* Mobile Homepage Header (< lg) */}
+        <div className="flex lg:hidden items-center justify-between px-4 py-2.5">
+          <Link href="/" className="flex items-center gap-3 shrink-0">
+            <div className="relative flex items-center justify-center w-11 h-10">
+              <img
+                src="/logo.png"
+                alt="Cloche Logo"
+                className="w-full h-full object-contain scale-[1.75] drop-shadow-sm origin-center"
+              />
+            </div>
+            <span className="block font-display text-[20px] font-bold tracking-wide mt-0.5 text-white">
+              Cloche
+            </span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            aria-label="Open menu"
+            className="text-white hover:text-[#C8A96A] transition-colors cursor-pointer"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Desktop Header (lg+ untouched) */}
+        <div className="hidden lg:flex mx-auto max-w-[1260px] items-center justify-between px-10 py-3.5">
           {/* Exact Original CLOCHE Logo & Brand Mark */}
           <Link href="/" className="flex flex-col items-center text-center group shrink-0">
             <img
               src="/logo.png"
               alt="CLOCHE"
-              className="h-6 w-auto object-contain sm:h-7 lg:h-8 -mb-0.5"
+              className="h-8 w-auto object-contain -mb-0.5"
             />
-            <span className="font-display text-[20px] font-bold tracking-[0.06em] text-[#0F4C45] leading-none sm:text-[24px] lg:text-[27px]">
+            <span className="font-display text-[27px] font-bold tracking-[0.06em] text-[#0F4C45] leading-none">
               CLOCHE
             </span>
-            <span className="mt-0.5 text-[7px] font-semibold uppercase tracking-[0.34em] text-[#C8A96A] sm:text-[8px]">
+            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.34em] text-[#C8A96A]">
               PLAN • BOOK • CELEBRATE
             </span>
           </Link>
@@ -173,21 +282,11 @@ export function RegistrationShell({
               </Link>
             )}
           </div>
-
-          {/* Mobile Hamburger Trigger */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-            className="flex lg:hidden h-10 w-10 items-center justify-center rounded-xl text-[#0F4C45] hover:bg-[#0F4C45]/10"
-          >
-            <Menu className="h-6 w-6" />
-          </button>
         </div>
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="fixed inset-0 z-50 lg:hidden touch-none overscroll-none">
             <div
               className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
               onClick={() => setMobileMenuOpen(false)}
@@ -238,16 +337,20 @@ export function RegistrationShell({
         )}
       </header>
 
-      {/* Main Centered Container */}
-      <main className="relative z-10 mx-auto max-w-[1220px] px-3.5 pb-12 pt-4 sm:px-6 lg:px-10 lg:pt-8">
+      {/* Middle Scrollable Container on Mobile (< lg), Native Page on Desktop (lg+) */}
+      <div
+        data-reg-main-scroll="true"
+        className="max-lg:flex-1 max-lg:min-h-0 max-lg:overflow-y-auto max-lg:overflow-x-hidden max-lg:overscroll-contain lg:contents"
+      >
+      <main className="relative z-10 mx-auto max-w-[1220px] px-3 pb-6 pt-3 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
         {!isSubmitted && (
           <>
             {/* Mobile / Tablet 7-Step Horizontal Progress Indicator (Always shows 1–7 simultaneously) */}
             <section
               aria-label="Vendor Registration Progress"
-              className="mb-4 rounded-2xl border border-[#E5E7EB] bg-white/95 px-2 py-3 shadow-xs backdrop-blur-sm lg:hidden"
+              className="mb-2.5 rounded-xl border border-[#E5E7EB] bg-white/95 px-2 py-2 shadow-xs backdrop-blur-sm sm:rounded-2xl sm:py-3 lg:hidden"
             >
-              <div className="mb-2.5 text-center text-[12px] font-semibold tracking-wide text-[#1F2937]">
+              <div className="mb-1.5 text-center text-[11px] font-semibold tracking-wide text-[#1F2937] sm:mb-2.5 sm:text-[12px]">
                 Step {currentStep} of 7
               </div>
               <div className="relative">
@@ -331,11 +434,11 @@ export function RegistrationShell({
 
         {/* Layout Body */}
         {isSubmitted ? (
-          <div className="mx-auto flex min-h-[calc(100vh-140px)] max-w-[780px] items-center justify-center py-6">
+          <div className="mx-auto flex min-h-full lg:min-h-[calc(100vh-140px)] max-w-[780px] items-center justify-center py-2 lg:py-6">
             {children}
           </div>
         ) : (
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+          <div className="flex flex-col gap-3 sm:gap-5 lg:flex-row lg:items-start lg:gap-8">
             {/* Desktop Left Vertical 7-Step Progress Sidebar (Always shows 1–7 simultaneously) */}
             <aside
               aria-label="Registration Steps"
@@ -409,12 +512,44 @@ export function RegistrationShell({
             </aside>
 
             {/* Right Main Form Card */}
-            <section className="flex-1 min-w-0 rounded-[26px] border border-[#C8A96A]/45 bg-white p-5 shadow-[0_18px_48px_rgba(15,76,69,0.08)] backdrop-blur-md sm:p-7 lg:p-9">
+            <section
+              data-reg-form-card="true"
+              className="flex-1 min-w-0 rounded-2xl border border-[#C8A96A]/45 bg-white p-3.5 shadow-[0_18px_48px_rgba(15,76,69,0.08)] backdrop-blur-md sm:p-6 lg:rounded-[26px] lg:p-9"
+            >
               {children}
             </section>
           </div>
         )}
       </main>
+      </div>
+
+      {/* Fixed Mobile Homepage Footer (< lg) */}
+      <nav
+        aria-label="Mobile Bottom Navigation"
+        className="lg:hidden shrink-0 z-30 flex h-[64px] items-center justify-around bg-[#0F4C45] px-2 pb-[max(7px,env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.16)]"
+      >
+        {[
+          { label: "Home", href: "/", icon: Home, highlight: true },
+          { label: "Venues", href: "/venues", icon: MapPin, highlight: false },
+          { label: "Vendors", href: "/vendors", icon: Users, highlight: false },
+          { label: "Photos", href: "/inspiration", icon: ImageIcon, highlight: false },
+          { label: "Blogs", href: "/blogs", icon: BookOpenText, highlight: false },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors ${
+                item.highlight ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
+              }`}
+            >
+              <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
+              <span className="truncate text-[10px] leading-none">{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

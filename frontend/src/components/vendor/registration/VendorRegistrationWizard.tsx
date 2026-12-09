@@ -929,7 +929,10 @@ export function VendorRegistrationWizard() {
     >
       {/* FINAL SCREEN — APPROVAL PENDING (Not Step 8) */}
       {isSubmitted ? (
-        <div className="relative w-full rounded-[28px] border border-[#E5E7EB] bg-[#FFFFFF]/95 px-6 py-12 text-center shadow-[0_24px_60px_rgba(15,76,69,0.08)] backdrop-blur-md sm:px-12 sm:py-14">
+        <div
+          data-reg-submitted-card="true"
+          className="relative w-full rounded-[28px] border border-[#E5E7EB] bg-[#FFFFFF]/95 px-6 py-12 text-center shadow-[0_24px_60px_rgba(15,76,69,0.08)] backdrop-blur-md sm:px-12 sm:py-14"
+        >
           <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full border border-[#E5E7EB] bg-[#FFFFFF] shadow-sm">
             <div className="relative">
               <Clock className="h-11 w-11 text-[#0F4C45]" strokeWidth={1.7} />
@@ -1069,7 +1072,7 @@ export function VendorRegistrationWizard() {
                 })}
               </div>
 
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   disabled={saving}
@@ -1628,7 +1631,7 @@ export function VendorRegistrationWizard() {
               })}
 
               {/* Buttons */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(1)}
@@ -1638,15 +1641,6 @@ export function VendorRegistrationWizard() {
                   <span>Back</span>
                 </button>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
-                  >
-                    <Save className="h-4 w-4" />
-                    <span>Save as Draft</span>
-                  </button>
                   <button
                     type="button"
                     disabled={saving}
@@ -2002,7 +1996,7 @@ export function VendorRegistrationWizard() {
               )}
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(2)}
@@ -2012,15 +2006,6 @@ export function VendorRegistrationWizard() {
                   <span>Back</span>
                 </button>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
-                  >
-                    <Save className="h-4 w-4" />
-                    <span>Save as Draft</span>
-                  </button>
                   <button
                     type="button"
                     disabled={saving}
@@ -2347,7 +2332,7 @@ export function VendorRegistrationWizard() {
               )}
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(3)}
@@ -2357,15 +2342,6 @@ export function VendorRegistrationWizard() {
                   <span>Back</span>
                 </button>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
-                  >
-                    <Save className="h-4 w-4" />
-                    <span>Save as Draft</span>
-                  </button>
                   <button
                     type="button"
                     disabled={saving || hasActiveUploads}
@@ -2571,7 +2547,7 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(4)}
@@ -2581,15 +2557,6 @@ export function VendorRegistrationWizard() {
                   <span>Back</span>
                 </button>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
-                  >
-                    <Save className="h-4 w-4" />
-                    <span>Save as Draft</span>
-                  </button>
                   <button
                     type="button"
                     disabled={saving || hasActiveUploads}
@@ -2862,7 +2829,7 @@ export function VendorRegistrationWizard() {
               </div>
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
+              <div data-reg-actions="true" className="flex flex-col-reverse gap-3 pt-4 border-t border-[#E5E7EB] sm:flex-row sm:items-center sm:justify-between">
                 <button
                   type="button"
                   onClick={() => navigateToStep(5)}
@@ -2872,15 +2839,6 @@ export function VendorRegistrationWizard() {
                   <span>Back</span>
                 </button>
                 <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={handleSaveDraftClick}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45] disabled:opacity-60"
-                  >
-                    <Save className="h-4 w-4" />
-                    <span>Save as Draft</span>
-                  </button>
                   <button
                     type="button"
                     disabled={saving}
