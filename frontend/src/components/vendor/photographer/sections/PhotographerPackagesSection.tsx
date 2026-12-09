@@ -235,9 +235,9 @@ export function PhotographerPackagesSection({
         <button
           type="button"
           onClick={openCreate}
-          className={ED_BTN_HEADER_GOLD}
+          className={`${ED_BTN_HEADER_GOLD} self-start sm:self-auto px-3 py-1.5 text-[11px] sm:px-4 sm:py-2.5 sm:text-xs`}
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           {catConfig.servicesAndPricing.isProductCatalog ? "Add Listing" : "Create Package"}
         </button>
       </div>
@@ -245,7 +245,7 @@ export function PhotographerPackagesSection({
       {(creating || editing) && (
         <form
           onSubmit={handleSave}
-          className="rounded-2xl border border-[#C49A45]/45 bg-[#FFFFFF] p-6 space-y-4"
+          className="rounded-2xl border border-[#C49A45]/45 bg-[#FFFFFF] p-3.5 sm:p-6 space-y-3 sm:space-y-4"
         >
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-lg font-medium text-[#0F4C45]">

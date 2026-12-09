@@ -433,7 +433,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
           type="submit"
           disabled={saving}
           data-testid="save-location-btn"
-          className={`${ED_BTN_HEADER_GOLD} px-5 shrink-0`}
+          className={`${ED_BTN_HEADER_GOLD} self-start sm:self-auto px-3 py-1.5 text-[11px] sm:px-5 sm:py-2.5 sm:text-xs shrink-0`}
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -455,7 +455,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       )}
 
       {/* Map Search + Interactive Pin Picker */}
-      <div className={`${ED_CARD} p-5 sm:p-6 space-y-4`}>
+      <div className={`${ED_CARD} p-3.5 sm:p-6 space-y-3 sm:space-y-4`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-serif text-lg font-medium text-[#0F4C45] flex items-center gap-2">
@@ -717,7 +717,7 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
       </div>
 
       {/* Full Address Details */}
-      <div className={`${ED_CARD} p-5 sm:p-6 space-y-4`}>
+      <div className={`${ED_CARD} p-3.5 sm:p-6 space-y-3 sm:space-y-4`}>
         <div>
           <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
             Shop / Studio Full Address Details
@@ -805,9 +805,9 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
 
         {/* Live Storefront Preview Strip */}
         {(formattedAddress || directionsUrl) && (
-          <div className="rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="space-y-1 min-w-0">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#C49A45]">
+          <div className="rounded-xl border border-[#C49A45]/30 bg-[#FFFFFF] p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+            <div className="space-y-0.5 sm:space-y-1 min-w-0">
+              <p className="text-[10.5px] sm:text-[11px] font-medium uppercase tracking-wider text-[#C49A45]">
                 Public Storefront Location Preview
               </p>
               <p className="text-xs sm:text-sm font-medium text-[#0F4C45]">
@@ -819,9 +819,9 @@ export function VendorLocationSection({ profile, onRefresh, showToast }: Props) 
                 href={directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`${ED_BTN_PRIMARY} shrink-0`}
+                className={`${ED_BTN_PRIMARY} self-start sm:self-auto px-3 py-1.5 text-[11px] sm:px-4 sm:py-2.5 sm:text-xs shrink-0`}
               >
-                <Navigation className="w-3.5 h-3.5 text-[#C49A45]" />
+                <Navigation className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C49A45]" />
                 Test Get Directions
                 <ExternalLink className="w-3 h-3" />
               </a>

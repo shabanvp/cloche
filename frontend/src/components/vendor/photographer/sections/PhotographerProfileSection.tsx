@@ -236,9 +236,9 @@ export function PhotographerProfileSection({ profile, onRefresh, onProfileSaved,
       </div>
 
       {/* Logo & Cover Upload */}
-      <div className={`${ED_CARD} p-6 space-y-5`}>
+      <div className={`${ED_CARD} p-3.5 sm:p-6 space-y-3.5 sm:space-y-5`}>
         <h3 className="font-serif text-lg font-medium text-[#0F4C45]">Brand Visuals</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
           <div>
             <label className={labelCls}>Studio Logo / Avatar</label>
             <div className="flex items-center gap-4">
@@ -508,7 +508,7 @@ export function PhotographerProfileSection({ profile, onRefresh, onProfileSaved,
       </div>
 
       {/* Category-Specific Business Attributes (Dynamic from Registration Schema) */}
-      <div className={`${ED_CARD} p-6 space-y-6`}>
+      <div className={`${ED_CARD} p-3.5 sm:p-6 space-y-4 sm:space-y-6`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
@@ -702,7 +702,7 @@ export function PhotographerProfileSection({ profile, onRefresh, onProfileSaved,
 
       {/* Photography Capabilities */}
       {portalMeta.isPhotographyCategory && (
-        <div className={`${ED_CARD} p-6 space-y-4`}>
+        <div className={`${ED_CARD} p-3.5 sm:p-6 space-y-3 sm:space-y-4`}>
           <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
             Photography Specializations &amp; Delivery
           </h3>
@@ -779,7 +779,7 @@ export function PhotographerProfileSection({ profile, onRefresh, onProfileSaved,
           type="button"
           disabled={saving}
           onClick={() => handleSave()}
-          className={`${ED_BTN_PRIMARY} px-6 py-3 text-sm`}
+          className={`${ED_BTN_PRIMARY} px-4 py-2 text-xs sm:px-6 sm:py-3 sm:text-sm`}
         >
           {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
           {saving ? "Saving..." : "Save Changes"}

@@ -124,7 +124,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       </div>
 
       {/* Storefront Visibility */}
-      <div className={`${ED_CARD} p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+      <div className={`${ED_CARD} p-3.5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4`}>
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             {isPublished ? (
@@ -147,7 +147,11 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
           type="button"
           disabled={savingVisibility}
           onClick={() => handleToggleVisibility(isPublished ? "draft" : "published")}
-          className={isPublished ? `${ED_BTN_GOLD_OUTLINE} shrink-0` : `${ED_BTN_PRIMARY} shrink-0`}
+          className={
+            isPublished
+              ? `${ED_BTN_GOLD_OUTLINE} self-start sm:self-auto shrink-0`
+              : `${ED_BTN_PRIMARY} self-start sm:self-auto shrink-0`
+          }
         >
           {isPublished ? "Unpublish to Draft" : "Publish Profile Live"}
         </button>
@@ -156,7 +160,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Account Info */}
       <form
         onSubmit={handleSaveAccount}
-        className={`${ED_CARD} p-6 space-y-4`}
+        className={`${ED_CARD} p-3.5 sm:p-6 space-y-3 sm:space-y-4`}
       >
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-[#C49A45]" />
@@ -217,7 +221,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       {/* Password Change */}
       <form
         onSubmit={handlePasswordChange}
-        className={`${ED_CARD} p-6 space-y-4`}
+        className={`${ED_CARD} p-3.5 sm:p-6 space-y-3 sm:space-y-4`}
       >
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-[#C49A45]" />
@@ -274,7 +278,7 @@ export function PhotographerSettingsSection({ profile, onRefresh, onLogout, show
       </form>
 
       {/* Logout */}
-      <div className={`${ED_CARD} border-[#C49A45]/30 p-6 flex items-center justify-between gap-4`}>
+      <div className={`${ED_CARD} border-[#C49A45]/30 p-3.5 sm:p-6 flex items-center justify-between gap-3 sm:gap-4`}>
         <div>
           <h3 className="font-serif text-base font-medium text-[#0F4C45]">Sign Out of Studio Session</h3>
           <p className="text-xs font-normal text-[#0F4C45]/65 mt-0.5">

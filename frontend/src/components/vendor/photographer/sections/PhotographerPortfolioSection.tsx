@@ -416,7 +416,7 @@ export function PhotographerPortfolioSection({
       {subTab === "photos" && (
         <div className="space-y-5">
           {/* Upload Panel */}
-          <div className={`${ED_CARD} p-5 space-y-4`}>
+          <div className={`${ED_CARD} p-3.5 sm:p-5 space-y-3 sm:space-y-4`}>
             <h3 className="font-serif text-lg font-medium text-[#0F4C45]">Upload Photos</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
@@ -645,7 +645,7 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleCreateAlbum}
-            className={`${ED_CARD} p-5 space-y-4`}
+            className={`${ED_CARD} p-3.5 sm:p-5 space-y-3 sm:space-y-4`}
           >
             <h3 className="font-serif text-lg font-medium text-[#0F4C45] flex items-center gap-2">
               <FolderPlus className="w-4 h-4 text-[#C49A45]" />
@@ -809,7 +809,7 @@ export function PhotographerPortfolioSection({
         <div className="space-y-5">
           <form
             onSubmit={handleAddVideo}
-            className={`${ED_CARD} p-5 space-y-4`}
+            className={`${ED_CARD} p-3.5 sm:p-5 space-y-3 sm:space-y-4`}
           >
             <h3 className="font-serif text-lg font-medium text-[#0F4C45] flex items-center gap-2">
               <Film className="w-4 h-4 text-[#C49A45]" />
@@ -867,7 +867,7 @@ export function PhotographerPortfolioSection({
                 return (
                   <div
                     key={v.id}
-                    className={`${ED_CARD} p-4 flex items-center justify-between gap-4 ${
+                    className={`${ED_CARD} p-3 sm:p-4 flex items-center justify-between gap-3 sm:gap-4 ${
                       isVis ? "" : "border-[#C49A45]/55 opacity-85"
                     }`}
                   >

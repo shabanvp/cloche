@@ -167,16 +167,16 @@ export function PhotographerServicesSection({
         <button
           type="button"
           onClick={() => openCreate()}
-          className={ED_BTN_HEADER_GOLD}
+          className={`${ED_BTN_HEADER_GOLD} self-start sm:self-auto px-3 py-1.5 text-[11px] sm:px-4 sm:py-2.5 sm:text-xs`}
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           Add Custom Service
         </button>
       </div>
 
       {/* Presets Strip */}
       {servicePresets.length > 0 && (
-        <div className={`${ED_CARD} p-5`}>
+        <div className={`${ED_CARD} p-3.5 sm:p-5`}>
           <p className="text-[10.5px] font-medium uppercase tracking-[0.16em] text-[#0F4C45]/55 mb-3">
             Quick-Add {portalMeta.categoryLabel} Presets
           </p>

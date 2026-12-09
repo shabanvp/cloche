@@ -109,7 +109,7 @@ export function PhotographerInquiriesSection({ leads, onOpenConversation }: Prop
 
       {/* Empty State or Clean 6-Column Inquiries Table */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[#0F4C45]/10 bg-[#FFFFFF] py-10 px-4 text-center">
+        <div className="rounded-2xl border border-[#C49A45]/25 sm:border-[#0F4C45]/10 bg-[#FFFFFF] min-h-[calc(100dvh-250px)] sm:min-h-0 flex items-center justify-center py-10 px-4 text-center">
           <p className="text-sm font-normal text-[#0F4C45]/65">
             {uniqueInquiries.length === 0 ? "No inquiries yet" : "No matching inquiries"}
           </p>
@@ -173,35 +173,36 @@ export function PhotographerInquiriesSection({ leads, onOpenConversation }: Prop
             </div>
           </div>
 
-          {/* Mobile Compact List (<640px) */}
-          <div className="sm:hidden space-y-2">
+          {/* Mobile Spacious White Panel with Compact Inquiry Entries (<640px) */}
+          <div className="sm:hidden rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] min-h-[calc(100dvh-250px)] overflow-hidden divide-y divide-[#0F4C45]/10">
             {filtered.map((inq) => (
               <div
                 key={inq.id}
-                className="rounded-xl border border-[#0F4C45]/10 bg-[#FFFFFF] p-2.5 space-y-1.5"
+                className="px-3 py-2 flex items-center justify-between gap-2.5"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-medium text-[13px] text-[#0F4C45] truncate">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <p className="font-medium text-[12.5px] leading-tight text-[#0F4C45] truncate">
                       {inq.customerName}
                     </p>
-                    <p className="text-[11px] text-[#0F4C45]/60 mt-0.5">{inq.eventType}</p>
+                    {inq.isUnread && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#C49A45] shrink-0" title="Unread" />
+                    )}
                   </div>
+                  <p className="text-[10.5px] text-[#0F4C45]/60 truncate mt-0.5">
+                    {inq.eventType} · {formatShortDate(inq.eventDate)}
+                  </p>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
                   <span
-                    className={`shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-normal ${STATUS_STYLES[inq.stage]}`}
+                    className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[9.5px] font-normal ${STATUS_STYLES[inq.stage]}`}
                   >
                     {inq.stage}
                   </span>
-                </div>
-                <div className="flex items-center justify-between text-[11px] text-[#0F4C45]/65 pt-1.5 border-t border-[#0F4C45]/10">
-                  <div className="space-y-0.5">
-                    <p>Event: {formatShortDate(inq.eventDate)}</p>
-                    <p>Inquiry: {formatShortDate(inq.createdAt)}</p>
-                  </div>
                   <button
                     type="button"
                     onClick={() => setSelectedInquiryId(inq.id)}
-                    className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-2.5 py-1 text-[11px] font-medium text-[#0F4C45]"
+                    className="rounded-lg border border-[#0F4C45]/15 bg-[#FFFFFF] px-2.5 py-1 text-[10.5px] font-medium text-[#0F4C45]"
                   >
                     View
                   </button>

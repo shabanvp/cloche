@@ -100,6 +100,18 @@ export function PhotographerVendorDashboard({
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   useEffect(() => {
+    if (!mobileMenuOpen || typeof document === "undefined") return;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
     if (typeof window === "undefined") return;
     const rawTab = new URLSearchParams(window.location.search).get("tab") as PhotographerTab | null;
     if (rawTab && ALLOWED_VENDOR_TABS.includes(rawTab)) {
@@ -607,7 +619,7 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="h-dvh overflow-hidden lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
+    <div className="fixed inset-0 lg:static lg:h-screen overflow-hidden overscroll-none bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Mobile-only compact typography, cards, and buttons for secondary vendor sections (Desktop lg+ untouched) */}
       <style>{`
         @media (max-width: 1023px) {
@@ -856,9 +868,9 @@ export function PhotographerVendorDashboard({
 
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex">
-            <div className="fixed inset-0 bg-[#0B3934]/60 backdrop-blur-xs" onClick={() => setMobileMenuOpen(false)} />
-            <div className="relative w-72 max-w-[85vw] h-full bg-[#0F4C45] border-r border-[#C49A45]/35 z-10">
+          <div className="fixed inset-0 z-50 lg:hidden flex touch-none overscroll-none">
+            <div className="fixed inset-0 bg-[#0B3934]/60 backdrop-blur-xs touch-none" onClick={() => setMobileMenuOpen(false)} />
+            <div className="relative w-72 max-w-[85vw] h-full bg-[#0F4C45] border-r border-[#C49A45]/35 z-10 overflow-y-auto overscroll-contain touch-pan-y">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
@@ -876,7 +888,9 @@ export function PhotographerVendorDashboard({
         <div
           ref={mainScrollRef}
           data-vendor-main-scroll="true"
-          className={`flex-1 min-w-0 h-full relative overflow-x-hidden bg-[#0F4C45] max-lg:[scrollbar-width:none] max-lg:[-ms-overflow-style:none] max-lg:[&::-webkit-scrollbar]:hidden ${
+          className={`flex-1 min-w-0 h-full relative overflow-x-hidden overscroll-contain bg-[#0F4C45] max-lg:[scrollbar-width:none] max-lg:[-ms-overflow-style:none] max-lg:[&::-webkit-scrollbar]:hidden ${
+            mobileMenuOpen ? "max-lg:overflow-hidden max-lg:touch-none" : ""
+          } ${
             activeTab === "messages" ? "overflow-hidden lg:overflow-hidden" : "overflow-y-auto lg:overflow-y-auto"
           }`}
         >
@@ -1067,7 +1081,7 @@ export function PhotographerVendorDashboard({
       {/* Fixed Mobile Quick-Nav Footer */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
-        className="lg:hidden shrink-0 z-30 h-13 bg-[#0F4C45] border-t border-[#D0A13E]/55 grid grid-cols-4 divide-x divide-[#D0A13E]/25"
+        className="lg:hidden shrink-0 z-30 min-h-[52px] pb-[env(safe-area-inset-bottom)] bg-[#0F4C45] border-t border-[#D0A13E]/55 grid grid-cols-4 divide-x divide-[#D0A13E]/25"
       >
         {[
           { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
