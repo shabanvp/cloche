@@ -263,6 +263,52 @@ export interface PhotographerOverviewBundle {
   recentInquiries: PhotographerLeadItem[];
 }
 
+async function optimizeImageForUpload(
+  file: File,
+  kind: "logo" | "cover" | "gallery" | "service" | "package" | "album"
+): Promise<File> {
+  if (typeof window === "undefined" || typeof document === "undefined") return file;
+  // Skip re-encoding if file is already compact (< 380KB)
+  if (file.size <= 380 * 1024) return file;
+
+  const maxDim = kind === "logo" ? 640 : kind === "service" || kind === "package" ? 1200 : 1600;
+  try {
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (!bitmap) return file;
+
+    const { width, height } = bitmap;
+    const scale = Math.min(1, maxDim / Math.max(width, height));
+    const targetW = Math.max(1, Math.round(width * scale));
+    const targetH = Math.max(1, Math.round(height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetW;
+    canvas.height = targetH;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+    bitmap.close();
+
+    const targetMime =
+      file.type.toLowerCase() === "image/png" ? "image/webp" : "image/jpeg";
+    const quality = kind === "logo" ? 0.88 : 0.84;
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), targetMime, quality)
+    );
+    if (!blob || blob.size >= file.size) return file;
+
+    const ext = targetMime === "image/webp" ? "webp" : "jpg";
+    const baseName = file.name.replace(/\.[^/.]+$/, "") || kind;
+    return new File([blob], `${baseName}.${ext}`, { type: targetMime });
+  } catch {
+    return file;
+  }
+}
+
 export async function uploadPhotographerAsset(
   file: File,
   kind: "logo" | "cover" | "gallery" | "service" | "package" | "album"
@@ -275,8 +321,10 @@ export async function uploadPhotographerAsset(
     throw new Error("File size exceeds 10MB limit.");
   }
 
+  const preparedFile = await optimizeImageForUpload(file, kind);
+
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", preparedFile);
   formData.append("kind", kind);
 
   const res = await fetch("/api/vendor/photographer/upload", {

@@ -145,7 +145,7 @@ export async function GET(req: Request) {
 
     // Public read-only query; uses server service role when valid and safely falls back to anon key.
     // Keep both the publication gate and selected columns explicit; never return raw Supabase rows to callers.
-    const endpoint = `vendors?${filter}&select=id,vendor_code,status,publication_status,is_verified,created_at,vendor_categories(id,name,slug),vendor_profiles(id,vendor_id,business_name,slug,tagline,about,city,state,rating,review_count,starting_price,logo_media_id,cover_media_id,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_services(id,name,base_price,pricing_type),vendor_gallery(id,media(cdn_url)),vendor_social_links(platform,url),catering_details(*)&order=created_at.desc&limit=${limit}&offset=${offset}`;
+    const endpoint = `vendors?${filter}&select=id,vendor_code,status,publication_status,is_verified,created_at,vendor_categories(id,name,slug),vendor_profiles(id,vendor_id,business_name,slug,tagline,about,city,state,rating,review_count,starting_price,logo_url,cover_image,logo_media_id,cover_media_id,logo_media:media!logo_media_id(cdn_url),cover_media:media!cover_media_id(cdn_url)),vendor_services(id,name,base_price,pricing_type),vendor_gallery(id,media(cdn_url)),vendor_social_links(platform,url),catering_details(*)&order=created_at.desc&limit=${limit}&offset=${offset}`;
 
     const res = await supabasePublicFetch(endpoint);
     console.log(`[DB:FETCH] public_vendors filter=${filter} rows=${Array.isArray(res.data) ? res.data.length : 0} ms=${Date.now() - startTime}`);
@@ -266,7 +266,7 @@ export async function GET(req: Request) {
       {
         status: 200,
         headers: {
-          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+          "Cache-Control": "no-store, max-age=0",
         },
       }
     );

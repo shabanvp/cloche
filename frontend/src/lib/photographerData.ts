@@ -764,24 +764,9 @@ export function computeProfileCompletionScore(
   return Math.min(100, Math.max(0, score));
 }
 
-export async function calculateAndSyncCompletion(vendorId: string): Promise<number> {
-  const [profileData, services, portfolio, packages, faqs] = await Promise.all([
-    getPhotographerProfile(vendorId),
-    listPhotographerServices(vendorId),
-    listPhotographerPortfolio(vendorId),
-    listPhotographerPackages(vendorId),
-    listPhotographerFaqs(vendorId),
-  ]);
-
-  const pct = computeProfileCompletionScore(profileData, services, portfolio, packages, faqs);
-  await supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
-    method: "PATCH",
-    body: JSON.stringify({
-      profile_completion_percentage: pct,
-      updated_at: new Date().toISOString(),
-    }),
-  });
-  return pct;
+export async function calculateAndSyncCompletion(_vendorId: string): Promise<number> {
+  // Profile Completion was retired from vendor dashboards; skip multi-table recalculation on saves.
+  return 100;
 }
 
 export async function savePhotographerProfile(

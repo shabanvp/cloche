@@ -1950,9 +1950,7 @@ export async function fetchPublicVendorProfileFromDb(identifier: string, options
     storeHighlights: sfHighlights,
     featuredCollections: sfCollections,
     galleryLayout: profile.gallery_layout || sfRaw.galleryLayout || "grid",
-    gallery: gallery.map((item) => ({ url: item.image_url || item.url, caption: item.caption })).length > 0
-      ? gallery.map((item) => ({ url: item.image_url || item.url, caption: item.caption }))
-      : sfRaw.gallery || [],
+    gallery: gallery.map((item) => ({ url: item.image_url || item.url, caption: item.caption })),
     actionButtons: sfRaw.actionButtons || profile.action_buttons || profile.actionButtons || {
       callNow: true,
       whatsapp: true,

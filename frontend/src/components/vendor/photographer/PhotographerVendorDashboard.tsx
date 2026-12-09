@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -124,6 +124,13 @@ export function PhotographerVendorDashboard({
   const [faqs, setFaqs] = useState<PhotographerFaqItem[]>([]);
   const [customerQuestions, setCustomerQuestions] = useState<CustomerQuestionItem[]>([]);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const mainScrollRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTo({ top: 0 });
+    }
+  }, [activeTab]);
 
   const showToast = useCallback((msg: string, type: "success" | "error" = "success") => {
     if (typeof window !== "undefined") {
@@ -260,8 +267,13 @@ export function PhotographerVendorDashboard({
         credentials: "include",
         body: JSON.stringify({ publicationStatus: status }),
       });
-      if (!res.ok) throw new Error("Visibility toggle failed");
-      await refreshAll();
+      const json = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(json?.error || "Visibility toggle failed");
+      if (json?.data) {
+        handleProfileSaved(json.data);
+      } else {
+        await refreshAll();
+      }
       showToast(
         status === "published"
           ? "Studio published live on Cloche!"
@@ -384,6 +396,35 @@ export function PhotographerVendorDashboard({
       );
     }
   }, []);
+
+  const refreshSection = useCallback(
+    async (section: "leads" | "profile" | "services" | "portfolio" | "packages" | "reviews" | "faqs" | "collections") => {
+      try {
+        const res = await fetch(`/api/vendor/photographer/${section}`, {
+          credentials: "include",
+          cache: "no-store",
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success) return;
+        if (section === "leads" && Array.isArray(json.data)) setLeads(json.data);
+        else if (section === "profile" && json.data) handleProfileSaved(json.data);
+        else if (section === "services" && Array.isArray(json.data)) setServices(json.data);
+        else if (section === "portfolio" && json.data) {
+          setPhotos(json.data.photos || []);
+          setAlbums(json.data.albums || []);
+          setVideos(json.data.videos || []);
+        } else if (section === "packages" && Array.isArray(json.data)) setPackages(json.data);
+        else if (section === "reviews" && json.data) setReviewsData(json.data);
+        else if (section === "faqs" && json.data) {
+          setFaqs(json.data.photographerFaqs || []);
+          setCustomerQuestions(json.data.customerQuestions || []);
+        } else if (section === "collections" && Array.isArray(json.data)) setCollections(json.data);
+      } catch {
+        // Fallback silently; caller already showed error/success toast for mutation
+      }
+    },
+    [handleProfileSaved]
+  );
 
   const SidebarContent = ({ mobile = false }: { mobile?: boolean }) => (
     <div className="flex flex-col h-full bg-[#0F4C45] text-[#FFFFFF] relative overflow-hidden">
@@ -563,9 +604,9 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
+    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Top Royal Green Header Bar with Subtle Gold Divider */}
-      <header className="sticky top-0 z-30 h-16 bg-[#0F4C45] border-b border-[#C49A45]/45 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-30 h-16 shrink-0 bg-[#0F4C45] border-b border-[#C49A45]/45 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <button
             type="button"
@@ -761,9 +802,9 @@ export function PhotographerVendorDashboard({
         </div>
       </header>
 
-      <div className="flex-1 flex relative">
+      <div className="flex-1 flex min-h-0 relative">
         {/* Compact Desktop Sidebar */}
-        <aside className="hidden lg:block w-60 shrink-0 sticky top-16 h-[calc(100vh-4rem)] border-r border-[#C49A45]/35 bg-[#0F4C45]">
+        <aside className="hidden lg:block w-60 shrink-0 h-full border-r border-[#C49A45]/35 bg-[#0F4C45]">
           <SidebarContent />
         </aside>
 
@@ -786,7 +827,11 @@ export function PhotographerVendorDashboard({
         )}
 
         {/* Main Workspace Canvas (Royal Forest Green with Delicate Arch Backdrop) */}
-        <div className="flex-1 min-w-0 relative overflow-x-clip bg-[#0F4C45]">
+        <div
+          ref={mainScrollRef}
+          data-vendor-main-scroll="true"
+          className="flex-1 min-w-0 h-full relative overflow-x-hidden lg:overflow-y-auto bg-[#0F4C45]"
+        >
           <svg
             aria-hidden="true"
             className="pointer-events-none absolute top-0 right-0 w-[520px] h-[340px] text-[#C49A45] opacity-[0.07]"
@@ -814,7 +859,7 @@ export function PhotographerVendorDashboard({
           {activeTab === "leads" && (
             <PhotographerLeadsSection
               leads={leads}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("leads")}
               onOpenConversation={handleOpenConversation}
               showToast={showToast}
             />
@@ -841,7 +886,7 @@ export function PhotographerVendorDashboard({
             <VendorLocationSection
               key={`${profile?.vendorId || "vendor"}-location`}
               profile={profile}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("profile")}
               showToast={showToast}
             />
           )}
@@ -851,7 +896,7 @@ export function PhotographerVendorDashboard({
               collections={collections}
               categorySlug={portalMeta.categorySlug}
               categoryName={portalMeta.categoryLabel}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("collections")}
               showToast={showToast}
             />
           )}
@@ -874,7 +919,7 @@ export function PhotographerVendorDashboard({
               services={services}
               categorySlug={portalMeta.categorySlug}
               categoryName={portalMeta.categoryLabel}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("services")}
               showToast={showToast}
             />
           )}
@@ -886,7 +931,7 @@ export function PhotographerVendorDashboard({
               videos={videos}
               categorySlug={portalMeta.categorySlug}
               categoryName={portalMeta.categoryLabel}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("portfolio")}
               showToast={showToast}
             />
           )}
@@ -896,7 +941,7 @@ export function PhotographerVendorDashboard({
               packages={packages}
               categorySlug={portalMeta.categorySlug}
               categoryName={portalMeta.categoryLabel}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("packages")}
               showToast={showToast}
             />
           )}
@@ -905,7 +950,7 @@ export function PhotographerVendorDashboard({
             <PhotographerReviewsSection
               reviewsData={reviewsData}
               categoryLabel={portalMeta.categoryLabel}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("reviews")}
               showToast={showToast}
             />
           )}
@@ -915,7 +960,7 @@ export function PhotographerVendorDashboard({
               photographerFaqs={faqs}
               customerQuestions={customerQuestions}
               categoryLabel={portalMeta.categoryLabel}
-              onRefresh={refreshAll}
+              onRefresh={() => refreshSection("faqs")}
               showToast={showToast}
             />
           )}

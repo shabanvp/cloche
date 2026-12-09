@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import {
-  ArrowUpRight,
   Calendar,
   Check,
   CheckCircle2,
@@ -254,18 +253,6 @@ export function PhotographerOverviewSection({
             Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
           </p>
         </div>
-
-        {previewHref && (
-          <a
-            href={previewHref}
-            target="_blank"
-            rel="noreferrer"
-            className={`${ED_BTN_HEADER_OUTLINE} shrink-0 self-start sm:self-auto px-3 py-1.5 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs`}
-          >
-            <span>View Profile</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.75} />
-          </a>
-        )}
       </div>
 
       {/* Row 1: Pure White Business Hero Card (Full Width) */}
