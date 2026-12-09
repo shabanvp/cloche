@@ -5,9 +5,11 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Bell,
+  BookOpenText,
   Building2,
   ChevronDown,
   HelpCircle,
+  Home,
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
@@ -986,9 +988,8 @@ export function PhotographerVendorDashboard({
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
           <main
-            className={`relative z-10 flex-1 px-3.5 py-3.5 pb-[calc(18px+env(safe-area-inset-bottom))] sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
-              activeTab === "messages" ? "h-full flex flex-col pb-2 lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
-            }`}
+            className={`relative z-10 flex-1 px-3.5 py-3.5 pb-[calc(18px+env(safe-area-inset-bottom))] sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${activeTab === "messages" ? "h-full flex flex-col pb-2 lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
+              }`}
           >
             {activeTab === "overview" && (
               <PhotographerOverviewSection
@@ -1135,44 +1136,30 @@ export function PhotographerVendorDashboard({
         </div>
       </div>
 
-      {/* Fixed Mobile Bottom Navigation Bar (Matches Homepage BottomNavBar styling) */}
+      {/* Fixed Mobile Bottom Navigation Bar (Matches Homepage BottomNavBar) */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
         className="lg:hidden shrink-0 z-30 flex h-[64px] items-center justify-around bg-[#0F4C45] px-2 pb-[max(7px,env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.16)]"
       >
         {[
-          { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
-          { id: "leads" as PhotographerTab, label: "Leads", icon: Users },
-          { id: "messages" as PhotographerTab, label: "Messages", icon: MessageSquare, badge: unreadMessages },
-          { id: "settings" as PhotographerTab, label: "Settings", icon: Settings },
+          { label: "Home", href: "/", icon: Home, highlight: true },
+          { label: "Venues", href: "/venues", icon: MapPin, highlight: false },
+          { label: "Vendors", href: "/vendors", icon: Users, highlight: false },
+          { label: "Photos", href: "/inspiration", icon: ImageIcon, highlight: false },
+          { label: "Blogs", href: "/blogs", icon: BookOpenText, highlight: false },
         ].map((item) => {
           const Icon = item.icon;
-          const active = activeTab === item.id;
           return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                if (item.id === "messages") setSelectedChatLeadId(null);
-                setActiveTab(item.id);
-                setMobileMenuOpen(false);
-                setNotifOpen(false);
-                setProfileMenuOpen(false);
-              }}
-              aria-current={active ? "page" : undefined}
-              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors cursor-pointer ${active ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
-                }`}
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors ${
+                item.highlight ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
+              }`}
             >
-              <span className="relative">
-                <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#C8A96A] text-[#0F4C45] text-[8.5px] font-semibold flex items-center justify-center">
-                    {item.badge > 99 ? "99+" : item.badge}
-                  </span>
-                )}
-              </span>
+              <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
               <span className="truncate text-[10px] leading-none">{item.label}</span>
-            </button>
+            </Link>
           );
         })}
       </nav>
