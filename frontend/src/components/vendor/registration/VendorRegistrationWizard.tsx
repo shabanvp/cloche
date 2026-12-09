@@ -465,16 +465,31 @@ export function VendorRegistrationWizard() {
   };
 
   const saveQueueRef = useRef<Promise<any>>(Promise.resolve());
+  const lastQueuedSignatureRef = useRef<string>("");
 
   const queueBackgroundStepSave = (
     nextDraft: VendorRegistrationDraft,
     syncScopes?: string[],
     errorLabel = "Could not sync changes in background."
   ) => {
+    const signature = JSON.stringify({ draft: nextDraft, syncScopes: syncScopes || [] });
+    if (signature === lastQueuedSignatureRef.current) {
+      return;
+    }
+    lastQueuedSignatureRef.current = signature;
+
     saveQueueRef.current = saveQueueRef.current
       .then(async () => {
-        const res = await persistDraftToServer(nextDraft, "save_draft", syncScopes);
+        let res = await persistDraftToServer(nextDraft, "save_draft", syncScopes);
         if (!res.ok) {
+          // Single automatic retry after a brief backoff for transient network issues
+          await new Promise((r) => setTimeout(r, 350));
+          res = await persistDraftToServer(nextDraft, "save_draft", syncScopes);
+        }
+        if (!res.ok) {
+          if (lastQueuedSignatureRef.current === signature) {
+            lastQueuedSignatureRef.current = "";
+          }
           showToast(res.error || errorLabel);
           return;
         }
@@ -483,7 +498,11 @@ export function VendorRegistrationWizard() {
           setDraft((prev) => (prev.vendorId ? prev : { ...prev, vendorId: savedVendorId }));
         }
       })
-      .catch(() => null);
+      .catch(() => {
+        if (lastQueuedSignatureRef.current === signature) {
+          lastQueuedSignatureRef.current = "";
+        }
+      });
   };
 
   const navigateToStep = (step: RegistrationStepNumber, updatedDraft?: VendorRegistrationDraft) => {
@@ -2931,25 +2950,28 @@ export function VendorRegistrationWizard() {
               </label>
 
               {/* Footer Actions */}
-              <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+              <div
+                data-reg-actions="true"
+                className="flex flex-row items-center justify-between gap-2 pt-2 sm:gap-3"
+              >
                 <button
                   type="button"
                   onClick={() => navigateToStep(6)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
+                  className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1 sm:gap-1.5 rounded-full border border-[#D1D5DB] bg-white px-3 py-1.5 text-[11px] sm:px-6 sm:py-2.5 sm:text-sm font-medium text-[#1F2937] hover:border-[#0F4C45]"
                 >
-                  <ArrowLeft className="h-4 w-4" />
+                  <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   <span>Back to Review</span>
                 </button>
                 <button
                   type="button"
                   disabled={!checklistStatus.allComplete || !draft.acceptedTerms || submitting}
                   onClick={handleFinalSubmit}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(15,76,69,0.25)] transition-all hover:bg-[#0B3B2D] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="inline-flex min-h-9 sm:min-h-11 items-center justify-center gap-1.5 sm:gap-2 rounded-full bg-[#0F4C45] px-3.5 py-1.5 text-[11px] sm:px-8 sm:py-3 sm:text-sm font-semibold text-white shadow-[0_10px_24px_rgba(15,76,69,0.25)] transition-all hover:bg-[#0B3B2D] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
                   ) : (
-                    <Send className="h-4 w-4" />
+                    <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   )}
                   <span>{submitting ? "Submitting..." : "Submit for Approval"}</span>
                 </button>

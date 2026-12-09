@@ -10,10 +10,7 @@ import {
   Image as ImageIcon,
   LogOut,
   MapPin,
-  Menu,
-  Search,
   Users,
-  X,
 } from "lucide-react";
 import {
   REGISTRATION_STEPS,
@@ -38,7 +35,6 @@ export function RegistrationShell({
   onSelectStep,
   children,
 }: RegistrationShellProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [vendorsDropdownOpen, setVendorsDropdownOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -177,15 +173,6 @@ export function RegistrationShell({
               Cloche
             </span>
           </Link>
-
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-            className="text-white hover:text-[#C8A96A] transition-colors cursor-pointer"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
         </div>
 
         {/* Desktop Homepage Header (lg+) */}
@@ -248,29 +235,16 @@ export function RegistrationShell({
           </nav>
 
           {/* Desktop Right Controls */}
-          <div className="hidden lg:flex items-center gap-3.5">
-            <Link
-              href="/search"
-              aria-label="Search vendors"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-[#C8A96A]"
-            >
-              <Search className="h-4 w-4" />
-            </Link>
-            <span className="h-5 w-px bg-white/20" aria-hidden="true" />
+          <div className="hidden lg:flex items-center">
             {userEmail ? (
-              <div className="flex items-center gap-2.5">
-                <span className="max-w-[180px] truncate rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-medium text-white">
-                  {userEmail}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/60 bg-[#0B3934] px-4 py-1.5 text-[12.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[#C8A96A] hover:text-[#0F4C45] cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Log Out</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/60 bg-[#0B3934] px-4 py-1.5 text-[12.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[#C8A96A] hover:text-[#0F4C45] cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>Log Out</span>
+              </button>
             ) : (
               <Link
                 href="/login"
@@ -281,58 +255,6 @@ export function RegistrationShell({
             )}
           </div>
         </div>
-
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden touch-none overscroll-none">
-            <div
-              className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-            <div className="relative ml-auto flex h-full w-72 flex-col bg-white p-5 shadow-2xl border-l border-[#E5E7EB]">
-              <div className="flex items-center justify-between border-b border-[#E5E7EB] pb-3">
-                <span className="font-display text-xl font-bold text-[#0F4C45]">CLOCHE</span>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close menu"
-                  className="rounded-lg p-1.5 text-[#374151] hover:bg-[#F3F4F6]"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              {userEmail && (
-                <div className="mt-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 text-xs text-[#0F4C45] font-medium truncate">
-                  Signed in: {userEmail}
-                </div>
-              )}
-              <nav className="mt-4 flex flex-col gap-1.5 text-sm font-medium text-[#1F2937]">
-                <Link href="/" className="rounded-xl px-3 py-2.5 hover:bg-[#F3F4F6]" onClick={() => setMobileMenuOpen(false)}>
-                  Home
-                </Link>
-                <Link href="/vendors" className="rounded-xl px-3 py-2.5 hover:bg-[#F3F4F6]" onClick={() => setMobileMenuOpen(false)}>
-                  Vendors
-                </Link>
-                <Link href="/about" className="rounded-xl px-3 py-2.5 hover:bg-[#F3F4F6]" onClick={() => setMobileMenuOpen(false)}>
-                  About Us
-                </Link>
-                <Link href="/contact" className="rounded-xl px-3 py-2.5 hover:bg-[#F3F4F6]" onClick={() => setMobileMenuOpen(false)}>
-                  Contact
-                </Link>
-              </nav>
-              <div className="mt-auto pt-4 border-t border-[#E5E7EB]">
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0F4C45] py-3 text-sm font-semibold text-white"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span>Log Out</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </header>
 
       {/* Middle Scrollable Container Below Fixed Header (Mobile & Desktop) */}
