@@ -605,7 +605,7 @@ export function PhotographerVendorDashboard({
   return (
     <div className="h-dvh overflow-hidden lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Top Royal Green Header Bar with Subtle Gold Divider */}
-      <header className="sticky top-0 z-30 h-14 lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#D0A13E]/55 lg:border-[#C49A45]/45 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 h-13 lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#D0A13E]/55 lg:border-[#C49A45]/45 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
         <div className="flex items-center gap-2 lg:gap-3 min-w-0">
           <button
             type="button"
@@ -613,16 +613,16 @@ export function PhotographerVendorDashboard({
             className="lg:hidden p-1 text-[#FFFFFF]/90 hover:text-[#FFFFFF] transition-colors cursor-pointer"
             aria-label="Open menu"
           >
-            <Menu className="w-5 h-5" strokeWidth={1.75} />
+            <Menu className="w-[18px] h-[18px]" strokeWidth={1.75} />
           </button>
 
           <Link href="/" className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <img
               src="/logo.png"
               alt="Cloche Logo"
-              className="h-7 sm:h-8 w-auto object-contain"
+              className="h-6 sm:h-8 w-auto object-contain"
             />
-            <span className="font-serif text-xl sm:text-2xl tracking-wide font-medium text-[#FFFFFF]">
+            <span className="font-serif text-lg sm:text-2xl tracking-wide font-medium text-[#FFFFFF]">
               Cloche
             </span>
           </Link>
@@ -644,11 +644,11 @@ export function PhotographerVendorDashboard({
                 setNotifOpen((prev) => !prev);
                 setProfileMenuOpen(false);
               }}
-              className="relative inline-flex items-center justify-center w-9 h-9 rounded-full text-[#FFFFFF] hover:bg-[#FFFFFF]/10 transition-colors cursor-pointer"
+              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-[#FFFFFF] hover:bg-[#FFFFFF]/10 transition-colors cursor-pointer"
             >
-              <Bell className="w-5 h-5" strokeWidth={1.65} />
+              <Bell className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.65} />
               {totalNotifications > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D0A13E] lg:bg-[#C49A45] text-[#0F4C45] text-[10px] font-semibold lg:font-medium flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 rounded-full bg-[#D0A13E] lg:bg-[#C49A45] text-[#0F4C45] text-[9px] sm:text-[10px] font-semibold lg:font-medium flex items-center justify-center">
                   {totalNotifications > 99 ? "99+" : totalNotifications}
                 </span>
               )}
@@ -731,7 +731,7 @@ export function PhotographerVendorDashboard({
               }}
               className="inline-flex items-center gap-1.5 rounded-full hover:opacity-90 transition-opacity cursor-pointer"
             >
-              <span className="w-9 h-9 rounded-full bg-[#0B3934] text-[#FFFFFF] overflow-hidden border border-[#C49A45]/75 flex items-center justify-center text-xs font-serif shrink-0">
+              <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#0B3934] text-[#FFFFFF] overflow-hidden border border-[#C49A45]/75 flex items-center justify-center text-xs font-serif shrink-0">
                 {profile?.logoUrl || overview?.logoUrl ? (
                   <img
                     src={profile?.logoUrl || overview?.logoUrl}
@@ -868,7 +868,7 @@ export function PhotographerVendorDashboard({
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
           <main
-            className={`relative z-10 flex-1 px-3.5 py-3.5 pb-5 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
+            className={`relative z-10 flex-1 px-3 py-3 pb-4 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
               activeTab === "messages" ? "h-full flex flex-col lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
             }`}
           >
@@ -1020,7 +1020,7 @@ export function PhotographerVendorDashboard({
       {/* Fixed Mobile Quick-Nav Footer */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
-        className="lg:hidden shrink-0 z-30 h-14 bg-[#0F4C45] border-t border-[#D0A13E]/55 grid grid-cols-4 divide-x divide-[#D0A13E]/25"
+        className="lg:hidden shrink-0 z-30 h-13 bg-[#0F4C45] border-t border-[#D0A13E]/55 grid grid-cols-4 divide-x divide-[#D0A13E]/25"
       >
         {[
           { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
@@ -1041,21 +1041,21 @@ export function PhotographerVendorDashboard({
                 setNotifOpen(false);
                 setProfileMenuOpen(false);
               }}
-              className={`relative flex flex-col items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
                 active ? "text-[#D9AD4B]" : "text-[#FFFFFF]/88 hover:text-[#FFFFFF]"
               }`}
             >
               <span className="relative">
-                <Icon className="w-5 h-5" strokeWidth={active ? 1.9 : 1.7} />
+                <Icon className="w-[18px] h-[18px]" strokeWidth={active ? 1.9 : 1.7} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#D0A13E] text-[#0F4C45] text-[9px] font-semibold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#D0A13E] text-[#0F4C45] text-[8.5px] font-semibold flex items-center justify-center">
                     {item.badge > 99 ? "99+" : item.badge}
                   </span>
                 )}
               </span>
               <span>{item.label}</span>
               {active && (
-                <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#D0A13E]" />
+                <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#D0A13E]" />
               )}
             </button>
           );
