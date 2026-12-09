@@ -99,11 +99,11 @@ interface VendorDashboardBootstrap {
   leads?: PhotographerLeadItem[];
   reviews?: PhotographerReviewsBundle | null;
   faqs?:
-    | PhotographerFaqItem[]
-    | {
-        photographerFaqs?: PhotographerFaqItem[];
-        customerQuestions?: CustomerQuestionItem[];
-      };
+  | PhotographerFaqItem[]
+  | {
+    photographerFaqs?: PhotographerFaqItem[];
+    customerQuestions?: CustomerQuestionItem[];
+  };
   customerQuestions?: CustomerQuestionItem[];
 }
 
@@ -363,7 +363,7 @@ export function PhotographerVendorDashboard({
 
   const handleLogout = async () => {
     try {
-      await fetch("/api/v1/auth/logout", { method: "POST", credentials: "include" }).catch(() => {});
+      await fetch("/api/v1/auth/logout", { method: "POST", credentials: "include" }).catch(() => { });
     } finally {
       clearActiveVendorIdentity();
       document.cookie = "user_role=; Max-Age=0; path=/";
@@ -392,13 +392,13 @@ export function PhotographerVendorDashboard({
     icon: any;
     badge?: number;
   }> = [
-    { id: "overview", label: "Overview", icon: LayoutDashboard },
-    { id: "leads", label: "Leads", icon: Users, badge: leads.length > 0 ? leads.length : undefined },
-    { id: "inquiries", label: "Inquiries", icon: Inbox },
-    { id: "profile", label: "Business Profile", icon: Building2 },
-    { id: "location", label: "Location & Maps", icon: MapPin },
-    ...(canManageCollections
-      ? [
+      { id: "overview", label: "Overview", icon: LayoutDashboard },
+      { id: "leads", label: "Leads", icon: Users, badge: leads.length > 0 ? leads.length : undefined },
+      { id: "inquiries", label: "Inquiries", icon: Inbox },
+      { id: "profile", label: "Business Profile", icon: Building2 },
+      { id: "location", label: "Location & Maps", icon: MapPin },
+      ...(canManageCollections
+        ? [
           {
             id: "collections" as PhotographerTab,
             label: "Collections",
@@ -406,25 +406,25 @@ export function PhotographerVendorDashboard({
             badge: collections.length > 0 ? collections.length : undefined,
           },
         ]
-      : []),
-    { id: "services", label: "Services", icon: Sparkles },
-    { id: "portfolio", label: "Portfolio & Gallery", icon: ImageIcon },
-    { id: "packages", label: "Packages & Pricing", icon: Package },
-    { id: "reviews", label: "Reviews & Ratings", icon: Star },
-    {
-      id: "faqs",
-      label: "FAQs",
-      icon: HelpCircle,
-      badge: pendingFaqCount > 0 ? pendingFaqCount : undefined,
-    },
-    {
-      id: "messages",
-      label: "Messages",
-      icon: MessageSquare,
-      badge: unreadMessages > 0 ? unreadMessages : undefined,
-    },
-    { id: "settings", label: "Settings", icon: Settings },
-  ];
+        : []),
+      { id: "services", label: "Services", icon: Sparkles },
+      { id: "portfolio", label: "Portfolio & Gallery", icon: ImageIcon },
+      { id: "packages", label: "Packages & Pricing", icon: Package },
+      { id: "reviews", label: "Reviews & Ratings", icon: Star },
+      {
+        id: "faqs",
+        label: "FAQs",
+        icon: HelpCircle,
+        badge: pendingFaqCount > 0 ? pendingFaqCount : undefined,
+      },
+      {
+        id: "messages",
+        label: "Messages",
+        icon: MessageSquare,
+        badge: unreadMessages > 0 ? unreadMessages : undefined,
+      },
+      { id: "settings", label: "Settings", icon: Settings },
+    ];
 
   const rawPubStatus =
     profile?.publicationStatus || overview?.publicationStatus || profile?.status || "draft";
@@ -452,16 +452,16 @@ export function PhotographerVendorDashboard({
     setOverview((prev) =>
       prev
         ? {
-            ...prev,
-            businessName: updatedProfile.businessName,
-            ownerName: updatedProfile.ownerName,
-            slug: updatedProfile.slug,
-            logoUrl: updatedProfile.logoUrl,
-            coverUrl: updatedProfile.coverUrl,
-            intro: updatedProfile.intro,
-            tagline: updatedProfile.tagline,
-            publicationStatus: updatedProfile.publicationStatus,
-          }
+          ...prev,
+          businessName: updatedProfile.businessName,
+          ownerName: updatedProfile.ownerName,
+          slug: updatedProfile.slug,
+          logoUrl: updatedProfile.logoUrl,
+          coverUrl: updatedProfile.coverUrl,
+          intro: updatedProfile.intro,
+          tagline: updatedProfile.tagline,
+          publicationStatus: updatedProfile.publicationStatus,
+        }
         : prev
     );
     if (typeof window !== "undefined") {
@@ -515,11 +515,10 @@ export function PhotographerVendorDashboard({
 
       {/* Navigation */}
       <nav
-        className={`relative z-10 flex-1 px-3 ${
-          mobile
-            ? "overflow-y-auto pt-14 pb-3 flex flex-col justify-evenly [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            : "lg:overflow-visible pt-5 pb-5 space-y-1"
-        }`}
+        className={`relative z-10 flex-1 px-3 ${mobile
+          ? "overflow-y-auto pt-14 pb-3 flex flex-col justify-evenly [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          : "lg:overflow-visible pt-5 pb-5 space-y-1"
+          }`}
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -538,30 +537,26 @@ export function PhotographerVendorDashboard({
                 setProfileMenuOpen(false);
               }}
               aria-current={active ? "page" : undefined}
-              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 ${
-                mobile ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"
-              } transition-all duration-200 cursor-pointer ${
-                active
+              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 ${mobile ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"
+                } transition-all duration-200 cursor-pointer ${active
                   ? "bg-gradient-to-r from-[#F0DEB0] via-[#D9B66C] to-[#C49A45] text-[#0F4C45] font-medium shadow-[0_4px_14px_rgba(196,154,69,0.28)]"
                   : "text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF]"
-              }`}
+                }`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    active ? "text-[#0F4C45]" : "text-[#FFFFFF]/85"
-                  }`}
+                  className={`w-4 h-4 shrink-0 transition-colors ${active ? "text-[#0F4C45]" : "text-[#FFFFFF]/85"
+                    }`}
                   strokeWidth={1.65}
                 />
                 <span className="truncate">{item.label}</span>
               </span>
               {item.badge !== undefined && (
                 <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                    active
-                      ? "bg-[#0F4C45] text-[#FFFFFF]"
-                      : "bg-[#C49A45] text-[#0F4C45]"
-                  }`}
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${active
+                    ? "bg-[#0F4C45] text-[#FFFFFF]"
+                    : "bg-[#C49A45] text-[#0F4C45]"
+                    }`}
                 >
                   {item.badge}
                 </span>
@@ -573,9 +568,8 @@ export function PhotographerVendorDashboard({
         <Link
           href="/vendor/subscription"
           onClick={() => setMobileMenuOpen(false)}
-          className={`w-full flex items-center gap-3 rounded-xl px-3.5 ${
-            mobile ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"
-          } text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all`}
+          className={`w-full flex items-center gap-3 rounded-xl px-3.5 ${mobile ? "py-2 text-[12.5px]" : "py-2.5 text-[13px]"
+            } text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all`}
         >
           <ShieldCheck className="w-4 h-4 shrink-0 text-[#FFFFFF]/85" strokeWidth={1.65} />
           <span className="truncate">Subscription</span>
@@ -609,11 +603,10 @@ export function PhotographerVendorDashboard({
               CLOCHE · PARTNER PORTAL
             </span>
             <span
-              className={`rounded-full px-3 py-1 text-xs font-medium border ${
-                isRejected || isSuspended
-                  ? "bg-[#FFFFFF] text-[#0F4C45] border-[#C49A45]"
-                  : "bg-[#0F4C45]/[0.04] text-[#0F4C45] border-[#C49A45]/40"
-              }`}
+              className={`rounded-full px-3 py-1 text-xs font-medium border ${isRejected || isSuspended
+                ? "bg-[#FFFFFF] text-[#0F4C45] border-[#C49A45]"
+                : "bg-[#0F4C45]/[0.04] text-[#0F4C45] border-[#C49A45]/40"
+                }`}
             >
               {isRejected ? "Application Not Approved" : isSuspended ? "Account Suspended" : "Pending Approval"}
             </span>
@@ -684,7 +677,7 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="fixed inset-0 lg:static lg:h-screen overflow-hidden overscroll-none bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
+    <div className="fixed inset-0 w-full h-dvh lg:static lg:h-screen overflow-hidden overscroll-none bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Mobile-only compact typography, cards, and buttons for secondary vendor sections (Desktop lg+ untouched) */}
       <style>{`
         @media (max-width: 1023px) {
@@ -954,11 +947,9 @@ export function PhotographerVendorDashboard({
         <div
           ref={mainScrollRef}
           data-vendor-main-scroll="true"
-          className={`flex-1 min-w-0 h-full relative overflow-x-hidden overscroll-contain bg-[#0F4C45] max-lg:[scrollbar-width:none] max-lg:[-ms-overflow-style:none] max-lg:[&::-webkit-scrollbar]:hidden ${
-            mobileMenuOpen ? "max-lg:overflow-hidden max-lg:touch-none" : ""
-          } ${
-            activeTab === "messages" ? "overflow-hidden lg:overflow-hidden" : "overflow-y-auto lg:overflow-y-auto"
-          }`}
+          className={`flex-1 min-w-0 h-full relative overflow-x-hidden overscroll-contain bg-[#0F4C45] max-lg:[scrollbar-width:none] max-lg:[-ms-overflow-style:none] max-lg:[&::-webkit-scrollbar]:hidden ${mobileMenuOpen ? "max-lg:overflow-hidden max-lg:touch-none" : ""
+            } ${activeTab === "messages" ? "overflow-hidden lg:overflow-hidden" : "overflow-y-auto lg:overflow-y-auto"
+            }`}
         >
           {/* Mobile Architectural Arch Backdrop behind Welcome Section */}
           <svg
@@ -995,151 +986,151 @@ export function PhotographerVendorDashboard({
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
           <main
-            className={`relative z-10 flex-1 px-3 py-3 pb-4 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
-              activeTab === "messages" ? "h-full flex flex-col lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
+            className={`relative z-10 flex-1 px-3.5 py-3.5 pb-[calc(18px+env(safe-area-inset-bottom))] sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
+              activeTab === "messages" ? "h-full flex flex-col pb-2 lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
             }`}
           >
-          {activeTab === "overview" && (
-            <PhotographerOverviewSection
-              overview={overview}
-              leads={leads}
-              reviewsData={reviewsData}
-              loading={loading}
-              onNavigateTab={setActiveTab}
-              onTogglePublication={handleTogglePublication}
-              togglingVisibility={togglingVis}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "overview" && (
+              <PhotographerOverviewSection
+                overview={overview}
+                leads={leads}
+                reviewsData={reviewsData}
+                loading={loading}
+                onNavigateTab={setActiveTab}
+                onTogglePublication={handleTogglePublication}
+                togglingVisibility={togglingVis}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "leads" && (
-            <PhotographerLeadsSection
-              leads={leads}
-              onRefresh={() => refreshSection("leads")}
-              onOpenConversation={handleOpenConversation}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "leads" && (
+              <PhotographerLeadsSection
+                leads={leads}
+                onRefresh={() => refreshSection("leads")}
+                onOpenConversation={handleOpenConversation}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "inquiries" && (
-            <PhotographerInquiriesSection
-              leads={leads}
-              onOpenConversation={handleOpenConversation}
-            />
-          )}
+            {activeTab === "inquiries" && (
+              <PhotographerInquiriesSection
+                leads={leads}
+                onOpenConversation={handleOpenConversation}
+              />
+            )}
 
-          {activeTab === "profile" && (
-            <PhotographerProfileSection
-              key={profile?.vendorId || "vendor-profile"}
-              profile={profile}
-              onRefresh={refreshAll}
-              onProfileSaved={handleProfileSaved}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "profile" && (
+              <PhotographerProfileSection
+                key={profile?.vendorId || "vendor-profile"}
+                profile={profile}
+                onRefresh={refreshAll}
+                onProfileSaved={handleProfileSaved}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "location" && (
-            <VendorLocationSection
-              key={`${profile?.vendorId || "vendor"}-location`}
-              profile={profile}
-              onRefresh={() => refreshSection("profile")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "location" && (
+              <VendorLocationSection
+                key={`${profile?.vendorId || "vendor"}-location`}
+                profile={profile}
+                onRefresh={() => refreshSection("profile")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "collections" && canManageCollections && (
-            <VendorCollectionsSection
-              collections={collections}
-              categorySlug={portalMeta.categorySlug}
-              categoryName={portalMeta.categoryLabel}
-              onRefresh={() => refreshSection("collections")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "collections" && canManageCollections && (
+              <VendorCollectionsSection
+                collections={collections}
+                categorySlug={portalMeta.categorySlug}
+                categoryName={portalMeta.categoryLabel}
+                onRefresh={() => refreshSection("collections")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "collections" && !canManageCollections && !loading && (
-            <PhotographerOverviewSection
-              overview={overview}
-              leads={leads}
-              reviewsData={reviewsData}
-              loading={loading}
-              onNavigateTab={setActiveTab}
-              onTogglePublication={handleTogglePublication}
-              togglingVisibility={togglingVis}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "collections" && !canManageCollections && !loading && (
+              <PhotographerOverviewSection
+                overview={overview}
+                leads={leads}
+                reviewsData={reviewsData}
+                loading={loading}
+                onNavigateTab={setActiveTab}
+                onTogglePublication={handleTogglePublication}
+                togglingVisibility={togglingVis}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "services" && (
-            <PhotographerServicesSection
-              services={services}
-              categorySlug={portalMeta.categorySlug}
-              categoryName={portalMeta.categoryLabel}
-              onRefresh={() => refreshSection("services")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "services" && (
+              <PhotographerServicesSection
+                services={services}
+                categorySlug={portalMeta.categorySlug}
+                categoryName={portalMeta.categoryLabel}
+                onRefresh={() => refreshSection("services")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "portfolio" && (
-            <PhotographerPortfolioSection
-              photos={photos}
-              albums={albums}
-              videos={videos}
-              categorySlug={portalMeta.categorySlug}
-              categoryName={portalMeta.categoryLabel}
-              onRefresh={() => refreshSection("portfolio")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "portfolio" && (
+              <PhotographerPortfolioSection
+                photos={photos}
+                albums={albums}
+                videos={videos}
+                categorySlug={portalMeta.categorySlug}
+                categoryName={portalMeta.categoryLabel}
+                onRefresh={() => refreshSection("portfolio")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "packages" && (
-            <PhotographerPackagesSection
-              packages={packages}
-              categorySlug={portalMeta.categorySlug}
-              categoryName={portalMeta.categoryLabel}
-              onRefresh={() => refreshSection("packages")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "packages" && (
+              <PhotographerPackagesSection
+                packages={packages}
+                categorySlug={portalMeta.categorySlug}
+                categoryName={portalMeta.categoryLabel}
+                onRefresh={() => refreshSection("packages")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "reviews" && (
-            <PhotographerReviewsSection
-              reviewsData={reviewsData}
-              categoryLabel={portalMeta.categoryLabel}
-              onRefresh={() => refreshSection("reviews")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "reviews" && (
+              <PhotographerReviewsSection
+                reviewsData={reviewsData}
+                categoryLabel={portalMeta.categoryLabel}
+                onRefresh={() => refreshSection("reviews")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "faqs" && (
-            <PhotographerFaqsSection
-              photographerFaqs={faqs}
-              customerQuestions={customerQuestions}
-              categoryLabel={portalMeta.categoryLabel}
-              onRefresh={() => refreshSection("faqs")}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "faqs" && (
+              <PhotographerFaqsSection
+                photographerFaqs={faqs}
+                customerQuestions={customerQuestions}
+                categoryLabel={portalMeta.categoryLabel}
+                onRefresh={() => refreshSection("faqs")}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "messages" && (profile?.vendorId || overview?.vendorId) && (
-            <PhotographerMessagesSection
-              vendorId={profile?.vendorId || overview?.vendorId || ""}
-              initialLeadId={selectedChatLeadId}
-              categoryLabel={portalMeta.categoryLabel}
-              onUnreadCountChange={handleUnreadCountChange}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "messages" && (profile?.vendorId || overview?.vendorId) && (
+              <PhotographerMessagesSection
+                vendorId={profile?.vendorId || overview?.vendorId || ""}
+                initialLeadId={selectedChatLeadId}
+                categoryLabel={portalMeta.categoryLabel}
+                onUnreadCountChange={handleUnreadCountChange}
+                showToast={showToast}
+              />
+            )}
 
-          {activeTab === "settings" && (
-            <PhotographerSettingsSection
-              key={`${profile?.vendorId || ""}-settings-${profile?.publicationStatus || ""}`}
-              profile={profile}
-              onRefresh={refreshAll}
-              onLogout={handleLogout}
-              showToast={showToast}
-            />
-          )}
+            {activeTab === "settings" && (
+              <PhotographerSettingsSection
+                key={`${profile?.vendorId || ""}-settings-${profile?.publicationStatus || ""}`}
+                profile={profile}
+                onRefresh={refreshAll}
+                onLogout={handleLogout}
+                showToast={showToast}
+              />
+            )}
           </main>
         </div>
       </div>
@@ -1169,9 +1160,8 @@ export function PhotographerVendorDashboard({
                 setProfileMenuOpen(false);
               }}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors cursor-pointer ${
-                active ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
-              }`}
+              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors cursor-pointer ${active ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
+                }`}
             >
               <span className="relative">
                 <Icon className="h-[22px] w-[22px]" strokeWidth={2} />

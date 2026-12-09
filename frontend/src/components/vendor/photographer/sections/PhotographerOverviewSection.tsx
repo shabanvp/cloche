@@ -242,7 +242,7 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div data-vendor-overview="true" className="space-y-2.5 sm:space-y-6">
+    <div data-vendor-overview="true" className="space-y-3.5 sm:space-y-6">
       {/* Greeting Banner Directly on Royal Green Canvas */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 border-l-[3px] border-[#D0A13E] pl-2.5 sm:pl-3.5 lg:border-l-0 lg:pl-0">
         <div className="min-w-0">
@@ -256,7 +256,7 @@ export function PhotographerOverviewSection({
       </div>
 
       {/* Row 1: Pure White Business Hero Card (Full Width) */}
-      <div className="rounded-2xl border border-[#D0A13E]/40 sm:border-[#C49A45]/25 bg-[#FFFFFF] p-3 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-5">
+      <div className="rounded-2xl border border-[#D0A13E]/40 sm:border-[#C49A45]/25 bg-[#FFFFFF] p-3.5 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-5">
         {/* Delicate Architectural Arch Watermark Inside Card */}
         <svg
           aria-hidden="true"
@@ -329,7 +329,7 @@ export function PhotographerOverviewSection({
       </div>
 
       {/* Row 2: 4 Pure White Statistics Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -337,7 +337,7 @@ export function PhotographerOverviewSection({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className="group text-left rounded-2xl border border-[#D0A13E]/30 sm:border-[#C49A45]/20 bg-[#FFFFFF] p-2.5 sm:p-5 flex flex-col justify-between gap-1 sm:gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
+              className="group text-left rounded-2xl border border-[#D0A13E]/30 sm:border-[#C49A45]/20 bg-[#FFFFFF] p-3 sm:p-5 flex flex-col justify-between gap-1.5 sm:gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
             >
               <div className="flex items-center justify-between gap-1.5 sm:gap-2">
                 <span className="w-6 h-6 sm:w-9 sm:h-9 rounded-full bg-[#D0A13E]/22 sm:bg-[#C49A45]/15 text-[#B8862D] sm:text-[#C49A45] flex items-center justify-center shrink-0">
