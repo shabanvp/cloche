@@ -57,9 +57,15 @@ export async function PATCH(req: Request) {
     const body = await req.json();
     const status = body?.publicationStatus === "draft" ? "draft" : "published";
     await setPhotographerPublicationStatus(context.vendorId, status, context.userId);
-    const profile = await getPhotographerProfile(context.vendorId, context);
-    revalidateStorefront(profile.slug, context.vendorId);
-    return NextResponse.json({ success: true, data: profile });
+    revalidateStorefront(context.slug, context.vendorId);
+    return NextResponse.json({
+      success: true,
+      data: {
+        vendorId: context.vendorId,
+        slug: context.slug,
+        publicationStatus: status,
+      },
+    });
   } catch (err: any) {
     console.error("[PHOTOGRAPHER_PROFILE_PATCH]", err);
     return NextResponse.json(

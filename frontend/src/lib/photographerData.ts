@@ -769,6 +769,8 @@ export async function calculateAndSyncCompletion(_vendorId: string): Promise<num
   return 100;
 }
 
+const knownMissingVendorProfileCols = new Set<string>();
+
 async function patchOrUpsertVendorProfile(
   vendorId: string,
   profilePatch: Record<string, any>
@@ -778,6 +780,9 @@ async function patchOrUpsertVendorProfile(
   );
   const existing = Array.isArray(existingRows) ? existingRows[0] : null;
   const currentPayload: Record<string, any> = { ...profilePatch };
+  for (const col of knownMissingVendorProfileCols) {
+    delete currentPayload[col];
+  }
 
   for (let attempt = 0; attempt < 8; attempt++) {
     const res = existing
@@ -807,6 +812,7 @@ async function patchOrUpsertVendorProfile(
       /Could not find the ['"]([^'"]+)['"] column of ['"]vendor_profiles['"]/i
     );
     if (missingColMatch?.[1] && missingColMatch[1] in currentPayload) {
+      knownMissingVendorProfileCols.add(missingColMatch[1]);
       delete currentPayload[missingColMatch[1]];
       continue;
     }
@@ -1259,11 +1265,67 @@ export async function savePhotographerProfile(
       : Promise.resolve(null),
   ]);
 
-  const [completion, updatedProfile] = await Promise.all([
-    calculateAndSyncCompletion(vendorId),
-    getPhotographerProfile(vendorId, context),
-  ]);
-  return { profile: updatedProfile, completion };
+  const nextPublicationStatus =
+    body.publicationStatus === "draft" || body.publicationStatus === "published"
+      ? body.publicationStatus
+      : current.publicationStatus;
+
+  const updatedProfile = {
+    ...current,
+    publicationStatus: nextPublicationStatus,
+    businessName: nextBusinessName,
+    ownerName: nextOwnerName,
+    tagline: profilePatch.tagline,
+    intro: typeof body.intro === "string" ? body.intro.trim() : current.intro,
+    about: profilePatch.about,
+    experienceYears: nextExpYears,
+    startingPrice: startingPriceNum,
+    pricingNotes:
+      typeof body.pricingNotes === "string" ? body.pricingNotes.trim() : current.pricingNotes,
+    logoMediaId:
+      body.logoMediaId !== undefined ? body.logoMediaId || null : current.logoMediaId,
+    logoUrl:
+      typeof body.logoUrl === "string" && body.logoUrl.trim()
+        ? body.logoUrl.trim()
+        : current.logoUrl,
+    coverMediaId:
+      body.coverMediaId !== undefined ? body.coverMediaId || null : current.coverMediaId,
+    coverUrl:
+      typeof body.coverUrl === "string" && body.coverUrl.trim()
+        ? body.coverUrl.trim()
+        : current.coverUrl,
+    city: profilePatch.city,
+    state: profilePatch.state,
+    pincode: profilePatch.pincode,
+    addressLine1,
+    addressLine2,
+    building: buildingVal,
+    road: roadVal,
+    area: areaVal,
+    landmark: landmarkVal,
+    latitude: nextLat,
+    longitude: nextLng,
+    googleMapsUrl: rawMapsUrl,
+    areasServed: nextAreasServed,
+    phone: phoneVal,
+    whatsapp: whatsappVal,
+    email: emailVal,
+    instagram: socialPlatforms[0][1],
+    website: socialPlatforms[1][1],
+    youtube: socialPlatforms[2][1],
+    facebook: socialPlatforms[3][1],
+    candidPhotography,
+    cinematicVideo,
+    droneCoverage,
+    deliveryDays,
+    albumPages,
+    equipment: nextEquipment,
+    styles: nextStyles,
+    specializations: nextSpecializations,
+    customAttributes: mergedCustomAttrs,
+  };
+
+  return { profile: updatedProfile, completion: Number(current.profileCompletionPercentage ?? 100) };
 }
 
 export async function setPhotographerPublicationStatus(
@@ -1271,33 +1333,37 @@ export async function setPhotographerPublicationStatus(
   publicationStatus: "draft" | "published",
   userId?: string | null
 ) {
-  const { data: vRows } = await supabaseFetch<any[]>(
-    `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,status,publication_status&limit=1`
-  );
+  const [{ data: vRows }, versionId] = await Promise.all([
+    supabaseFetch<any[]>(
+      `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,status,publication_status&limit=1`
+    ),
+    getOrCreateProfileVersionId(vendorId, userId),
+  ]);
   const currentVendor = Array.isArray(vRows) ? vRows[0] : null;
   if (!currentVendor || getVendorApprovalGateStatus(currentVendor) !== "approved") {
     throw new Error("Forbidden: Only admin-approved vendors can change storefront publication visibility.");
   }
 
-  await supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
-    method: "PATCH",
-    body: JSON.stringify({
-      publication_status: publicationStatus,
-      updated_at: new Date().toISOString(),
-    }),
-  });
-
-  const versionId = await getOrCreateProfileVersionId(vendorId, userId);
-  if (versionId) {
-    await supabaseFetch(`vendor_profile_versions?id=eq.${encodeURIComponent(versionId)}`, {
+  const nowIso = new Date().toISOString();
+  await Promise.all([
+    supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
       body: JSON.stringify({
-        status: publicationStatus,
-        published_at: publicationStatus === "published" ? new Date().toISOString() : null,
-        updated_at: new Date().toISOString(),
+        publication_status: publicationStatus,
+        updated_at: nowIso,
       }),
-    });
-  }
+    }),
+    versionId
+      ? supabaseFetch(`vendor_profile_versions?id=eq.${encodeURIComponent(versionId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            status: publicationStatus,
+            published_at: publicationStatus === "published" ? nowIso : null,
+            updated_at: nowIso,
+          }),
+        })
+      : Promise.resolve(null),
+  ]);
 }
 
 export async function uploadPhotographerMediaFile(

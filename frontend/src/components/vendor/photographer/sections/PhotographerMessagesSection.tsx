@@ -120,6 +120,8 @@ function ClientAvatar({
   );
 }
 
+const threadsCacheByVendor = new Map<string, ConversationThreadItem[]>();
+
 export function PhotographerMessagesSection({
   vendorId,
   initialLeadId,
@@ -127,9 +129,10 @@ export function PhotographerMessagesSection({
   onUnreadCountChange,
   showToast,
 }: Props) {
-  const [threads, setThreads] = useState<ConversationThreadItem[]>([]);
+  const cachedInitial = vendorId ? threadsCacheByVendor.get(vendorId) || [] : [];
+  const [threads, setThreads] = useState<ConversationThreadItem[]>(cachedInitial);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(cachedInitial.length === 0);
   const [searchQuery, setSearchQuery] = useState("");
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
@@ -152,6 +155,7 @@ export function PhotographerMessagesSection({
           : [];
         // Keep only vendor inbox conversations (incoming client inquiries to this photographer)
         const vendorThreads = rawList.filter((c) => c.viewerRole === "vendor");
+        threadsCacheByVendor.set(vendorId, vendorThreads);
         setThreads(vendorThreads);
 
         const totalUnread = vendorThreads.reduce((sum, c) => sum + (c.unreadCount || 0), 0);
@@ -247,15 +251,18 @@ export function PhotographerMessagesSection({
   useEffect(() => {
     if (activeThread && activeThread.unreadCount > 0) {
       markAsRead(activeThread).then(() => {
-        // Optimistically clear unread badge for active thread
-        setThreads((prev) =>
-          prev.map((t) => (t.id === activeThread.id ? { ...t, unreadCount: 0 } : t))
-        );
-        loadThreads(true);
+        // Optimistically clear unread badge for active thread without re-fetching full inbox
+        setThreads((prev) => {
+          const next = prev.map((t) =>
+            t.id === activeThread.id ? { ...t, unreadCount: 0 } : t
+          );
+          threadsCacheByVendor.set(vendorId, next);
+          return next;
+        });
       });
     }
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [activeThread?.id, markAsRead, loadThreads]);
+  }, [activeThread?.id, markAsRead, vendorId]);
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -340,65 +347,11 @@ export function PhotographerMessagesSection({
     );
   });
 
-  const vendorShellLockStyles = (
-    <style>{`
-      html:has([data-vendor-messages-shell="true"]),
-      body:has([data-vendor-messages-shell="true"]) {
-        height: 100dvh !important;
-        max-height: 100dvh !important;
-        overflow: hidden !important;
-        overscroll-behavior: none !important;
-      }
-      body:has([data-vendor-messages-shell="true"]) > div:has([data-vendor-messages-shell="true"]) {
-        height: 100dvh !important;
-        min-height: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-      }
-      body:has([data-vendor-messages-shell="true"]) > div:has([data-vendor-messages-shell="true"]) > main {
-        flex: 1 1 0% !important;
-        min-height: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-      }
-      body:has([data-vendor-messages-shell="true"]) .min-h-screen:has([data-vendor-messages-shell="true"]) {
-        height: 100% !important;
-        min-height: 0 !important;
-        max-height: 100dvh !important;
-        overflow: hidden !important;
-      }
-      body:has([data-vendor-messages-shell="true"]) .min-h-screen:has([data-vendor-messages-shell="true"]) > div.flex-1 {
-        height: 100% !important;
-        min-height: 0 !important;
-        overflow: hidden !important;
-      }
-      body:has([data-vendor-messages-shell="true"]) main:has(> [data-vendor-messages-shell="true"]) {
-        flex: 1 1 0% !important;
-        min-height: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        padding-bottom: 12px !important;
-      }
-    `}</style>
-  );
-
-  if (loading && threads.length === 0) {
-    return (
-      <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {vendorShellLockStyles}
-        <div className="flex-1 min-h-0 flex items-center justify-center rounded-2xl border border-[#C49A45]/25 bg-white">
-          <Loader2 className="w-6 h-6 animate-spin text-[#0F4C45]" />
-        </div>
-      </section>
-    );
-  }
-
   return (
-    <section data-vendor-messages-shell="true" className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
-      {vendorShellLockStyles}
+    <section
+      data-vendor-messages-shell="true"
+      className="w-full flex-1 min-h-[540px] lg:min-h-0 lg:h-full flex flex-col gap-3 overflow-hidden"
+    >
       <div className={`shrink-0 items-center justify-between flex-wrap gap-2 ${activeThread ? "hidden md:flex" : "flex"}`}>
         <div>
           <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#FFFFFF] flex items-center gap-2">
@@ -414,7 +367,7 @@ export function PhotographerMessagesSection({
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 flex flex-col md:flex-row rounded-2xl border border-[#0F4C45]/12 bg-[#FFFFFF] overflow-hidden">
+      <div className="flex-1 min-h-0 h-full flex flex-col md:flex-row rounded-2xl border border-[#0F4C45]/12 bg-[#FFFFFF] overflow-hidden">
         {/* Left Thread List */}
         <div
           className={`w-full md:w-[320px] lg:w-[340px] shrink-0 md:border-r border-[#0F4C45]/10 flex flex-col min-h-0 overflow-hidden bg-[#FFFFFF] ${
@@ -437,7 +390,11 @@ export function PhotographerMessagesSection({
 
           {/* Conversation Items */}
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain divide-y divide-[#0F4C45]/10">
-            {threads.length === 0 ? (
+            {loading && threads.length === 0 ? (
+              <div className="h-full min-h-[260px] flex items-center justify-center p-8">
+                <Loader2 className="w-5 h-5 animate-spin text-[#0F4C45]" />
+              </div>
+            ) : threads.length === 0 ? (
               <div className="p-10 text-center">
                 <MessageSquare className="w-7 h-7 mx-auto text-[#C49A45] mb-2" strokeWidth={1.5} />
                 <p className="text-sm font-medium text-[#0F4C45]">No client conversations yet</p>
@@ -696,7 +653,17 @@ export function PhotographerMessagesSection({
               )}
             </div>
           ) : (
-            <div className="hidden md:block flex-1 min-w-0 bg-[#FFFFFF]" />
+            <div className="hidden md:flex flex-1 min-w-0 min-h-0 flex-col items-center justify-center p-8 text-center bg-[#FFFFFF]">
+              <div className="w-12 h-12 rounded-2xl border border-[#C49A45]/30 bg-[#0F4C45]/[0.04] flex items-center justify-center mb-3">
+                <MessageSquare className="w-5 h-5 text-[#C49A45]" strokeWidth={1.6} />
+              </div>
+              <p className="font-serif text-base font-medium text-[#0F4C45]">
+                Select a conversation
+              </p>
+              <p className="text-xs font-normal text-[#0F4C45]/60 mt-1 max-w-xs">
+                Choose a client thread on the left to read their inquiry details and reply in real time.
+              </p>
+            </div>
           )}
       </div>
     </section>

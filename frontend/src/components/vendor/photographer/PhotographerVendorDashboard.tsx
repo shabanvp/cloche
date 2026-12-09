@@ -269,11 +269,8 @@ export function PhotographerVendorDashboard({
       });
       const json = await res.json().catch(() => null);
       if (!res.ok) throw new Error(json?.error || "Visibility toggle failed");
-      if (json?.data) {
-        handleProfileSaved(json.data);
-      } else {
-        await refreshAll();
-      }
+      setProfile((prev) => (prev ? { ...prev, publicationStatus: status } : prev));
+      setOverview((prev) => (prev ? { ...prev, publicationStatus: status } : prev));
       showToast(
         status === "published"
           ? "Studio published live on Cloche!"
@@ -441,10 +438,10 @@ export function PhotographerVendorDashboard({
 
       {/* Navigation */}
       <nav
-        className={`relative z-10 flex-1 px-3 ${
+        className={`relative z-10 flex-1 px-3 pb-5 space-y-1 ${
           mobile
-            ? "overflow-y-auto pt-14 pb-5 space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
-            : "lg:overflow-visible pt-5 lg:pt-3 pb-5 lg:pb-2.5 space-y-1 lg:space-y-0.5"
+            ? "overflow-y-auto pt-14 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            : "lg:overflow-visible pt-5"
         }`}
       >
         {navItems.map((item) => {
@@ -464,7 +461,7 @@ export function PhotographerVendorDashboard({
                 setProfileMenuOpen(false);
               }}
               aria-current={active ? "page" : undefined}
-              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 lg:py-[7px] text-[13px] transition-all duration-200 cursor-pointer ${
+              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-200 cursor-pointer ${
                 active
                   ? "bg-gradient-to-r from-[#F0DEB0] via-[#D9B66C] to-[#C49A45] text-[#0F4C45] font-medium shadow-[0_4px_14px_rgba(196,154,69,0.28)]"
                   : "text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF]"
@@ -497,7 +494,7 @@ export function PhotographerVendorDashboard({
         <Link
           href="/vendor/subscription"
           onClick={() => setMobileMenuOpen(false)}
-          className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 lg:py-[7px] text-[13px] text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all"
+          className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all"
         >
           <ShieldCheck className="w-4 h-4 shrink-0 text-[#FFFFFF]/85" strokeWidth={1.65} />
           <span className="truncate">Subscription</span>
@@ -505,11 +502,11 @@ export function PhotographerVendorDashboard({
       </nav>
 
       {/* Bottom Footer Controls */}
-      <div className="relative z-10 px-3.5 py-4 lg:py-2.5 border-t border-[#C49A45]/25 space-y-1">
+      <div className="relative z-10 px-3.5 py-4 border-t border-[#C49A45]/25 space-y-1">
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 lg:py-2 text-[13px] font-normal text-[#FFFFFF]/85 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-normal text-[#FFFFFF]/85 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 text-[#FFFFFF]/85" strokeWidth={1.65} />
           Sign Out
@@ -832,7 +829,9 @@ export function PhotographerVendorDashboard({
         <div
           ref={mainScrollRef}
           data-vendor-main-scroll="true"
-          className="flex-1 min-w-0 h-full relative overflow-x-hidden lg:overflow-y-auto bg-[#0F4C45]"
+          className={`flex-1 min-w-0 h-full relative overflow-x-hidden bg-[#0F4C45] ${
+            activeTab === "messages" ? "lg:overflow-hidden" : "lg:overflow-y-auto"
+          }`}
         >
           <svg
             aria-hidden="true"
@@ -844,7 +843,11 @@ export function PhotographerVendorDashboard({
             <path d="M295 340V160C295 102 342 60 398 60C454 60 500 102 500 160V340" stroke="currentColor" strokeWidth="1.2" />
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
-          <main className="relative z-10 flex-1 px-4 py-6 pb-24 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto">
+          <main
+            className={`relative z-10 flex-1 px-4 py-6 pb-24 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
+              activeTab === "messages" ? "lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
+            }`}
+          >
           {activeTab === "overview" && (
             <PhotographerOverviewSection
               overview={overview}

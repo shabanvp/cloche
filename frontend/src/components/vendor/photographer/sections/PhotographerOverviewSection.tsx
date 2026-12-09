@@ -288,38 +288,13 @@ export function PhotographerOverviewSection({
             )}
           </div>
 
-          <div className="min-w-0 flex-1 space-y-1 sm:space-y-2">
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                disabled={togglingVisibility}
-                onClick={() => onTogglePublication(isPublished ? "draft" : "published")}
-                title="Click to toggle public listing visibility"
-                className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 py-0.5 text-[10px] sm:text-[11px] font-medium border transition-colors cursor-pointer ${
-                  statusMeta.tone === "published"
-                    ? "bg-[#0F4C45] text-[#FFFFFF] border-[#0F4C45]"
-                    : statusTone.badge
-                }`}
-              >
-                <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C49A45]" strokeWidth={1.9} />
-                {statusMeta.label}
-              </button>
-              <span className="inline-flex items-center rounded-full border border-[#C49A45]/35 bg-[#FFFFFF] px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#0F4C45]/75">
-                {portalMeta.categoryLabel}
-              </span>
-            </div>
-
-            <div>
-              <h2 className="font-serif text-base sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
-                {studioName}
-              </h2>
-              <p className="text-[11.5px] sm:text-[13px] font-normal text-[#0F4C45]/75 mt-0.5 sm:mt-1 line-clamp-1">
-                {studioDesc}
-              </p>
-              <p className="text-[10.5px] sm:text-[11.5px] font-normal text-[#0F4C45]/55 mt-0.5 sm:mt-1.5 line-clamp-1">
-                {statusMeta.description}
-              </p>
-            </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-serif text-base sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
+              {studioName}
+            </h2>
+            <p className="text-[11.5px] sm:text-[13px] font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5 line-clamp-2">
+              {studioDesc}
+            </p>
           </div>
         </div>
 
