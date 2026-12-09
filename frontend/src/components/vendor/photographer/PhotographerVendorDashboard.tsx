@@ -89,8 +89,12 @@ interface VendorApprovalGate {
 
 export function PhotographerVendorDashboard({
   initialTab = "overview",
+  initialOverview = null,
+  initialAuthGate = null,
 }: {
   initialTab?: PhotographerTab | null;
+  initialOverview?: PhotographerOverviewBundle | null;
+  initialAuthGate?: VendorApprovalGate | null;
 } = {}) {
   const safeInitialTab: PhotographerTab =
     initialTab && ALLOWED_VENDOR_TABS.includes(initialTab) ? initialTab : "overview";
@@ -119,11 +123,11 @@ export function PhotographerVendorDashboard({
     }
   }, []);
   const [selectedChatLeadId, setSelectedChatLeadId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initialOverview && !initialAuthGate);
   const [togglingVis, setTogglingVis] = useState(false);
-  const [authGate, setAuthGate] = useState<VendorApprovalGate | null>(null);
+  const [authGate, setAuthGate] = useState<VendorApprovalGate | null>(initialAuthGate);
 
-  const [overview, setOverview] = useState<PhotographerOverviewBundle | null>(null);
+  const [overview, setOverview] = useState<PhotographerOverviewBundle | null>(initialOverview);
   const [profile, setProfile] = useState<PhotographerProfileData | null>(null);
   const [services, setServices] = useState<PhotographerServiceItem[]>([]);
   const [photos, setPhotos] = useState<PhotographerPhotoItem[]>([]);
@@ -135,7 +139,9 @@ export function PhotographerVendorDashboard({
   const [reviewsData, setReviewsData] = useState<PhotographerReviewsBundle | null>(null);
   const [faqs, setFaqs] = useState<PhotographerFaqItem[]>([]);
   const [customerQuestions, setCustomerQuestions] = useState<CustomerQuestionItem[]>([]);
-  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(
+    initialOverview?.metrics?.unreadMessagesCount || 0
+  );
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

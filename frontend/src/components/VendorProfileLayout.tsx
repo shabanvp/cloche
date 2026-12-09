@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { buildGoogleMapsDirectionsUrl, resolveVendorCoordinates } from "@/lib/locationUtils";
 import {
   ArrowLeft,
   Heart,
@@ -305,6 +306,36 @@ export function VendorProfileLayout({ vendor }: { vendor: VendorProfileData }) {
   const catKey = (vendor.category || "").toLowerCase();
   const isJewellery = catKey.includes("jewel");
   const isVenue = catKey.includes("venue");
+
+  const vAny = vendor as any;
+  const savedGoogleMaps = vendor.googleMaps || vAny.maps_url || vAny.google_maps_url || "";
+  const savedStreetAddr = vendor.address || vAny.formattedAddress || "";
+  const savedCityOrLoc = String(vAny.city || vendor.location || "").trim();
+  const hasSavedCoords = Boolean(
+    resolveVendorCoordinates({
+      latitude: vAny.latitude,
+      longitude: vAny.longitude,
+      googleMapsUrl: savedGoogleMaps,
+    })
+  );
+  const hasRealLocation = Boolean(
+    hasSavedCoords ||
+      /^https?:\/\//i.test(String(savedGoogleMaps || "").trim()) ||
+      String(savedStreetAddr || "").trim() ||
+      (savedCityOrLoc && savedCityOrLoc.toLowerCase() !== "kerala")
+  );
+  const getMapUrl = hasRealLocation
+    ? vAny.directionsUrl ||
+      buildGoogleMapsDirectionsUrl({
+        latitude: vAny.latitude,
+        longitude: vAny.longitude,
+        googleMapsUrl: savedGoogleMaps,
+        address: savedStreetAddr,
+        city: vAny.city || vendor.location,
+        state: vAny.state,
+        businessName: vendor.name,
+      })
+    : "";
 
   // Category Configuration Engine (Dynamic Mappings)
   const getCategoryDefaults = () => {
@@ -827,6 +858,18 @@ export function VendorProfileLayout({ vendor }: { vendor: VendorProfileData }) {
                   <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
                 </a>
               </div>
+
+              {getMapUrl && (
+                <a
+                  href={getMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="layout-desktop-get-map-btn"
+                  className="w-full py-2 rounded-xl bg-[#FAF9F6] border border-[#0F4C45]/20 text-[#0F4C45] font-bold text-xs hover:bg-[#FAF5EA] transition-colors flex items-center justify-center gap-1.5"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#0F4C45]" /> Get Map
+                </a>
+              )}
             </div>
           </div>
 
@@ -886,6 +929,26 @@ export function VendorProfileLayout({ vendor }: { vendor: VendorProfileData }) {
                     <Sparkles className="w-2.5 h-2.5 text-[#C8A96A]" /> {badge}
                   </span>
                 ))}
+              </div>
+            )}
+
+            {(vendor.address || vendor.location || getMapUrl) && (
+              <div className="flex items-center justify-between gap-2 pt-2.5 mt-2.5 border-t border-black/5">
+                <div className="flex items-center gap-1.5 min-w-0 text-xs text-[#6B5E52]">
+                  <MapPin className="w-3.5 h-3.5 text-[#0F4C45] shrink-0" />
+                  <span className="truncate font-medium">{vendor.address || vendor.location}</span>
+                </div>
+                {getMapUrl && (
+                  <a
+                    href={getMapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="layout-mobile-get-map-btn"
+                    className="px-3 py-1 rounded-lg bg-[#FAF9F6] border border-[#0F4C45]/20 text-[#0F4C45] font-bold text-[11px] flex items-center gap-1 hover:bg-[#FAF5EA] transition-colors shrink-0 whitespace-nowrap"
+                  >
+                    <MapPin className="w-3 h-3 text-[#0F4C45]" /> Get Map
+                  </a>
+                )}
               </div>
             )}
           </div>

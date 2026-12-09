@@ -52,7 +52,7 @@ import {
 } from "lucide-react";
 import { COLOR_THEMES, ColorThemeOption } from "@/components/vendor/sections/CustomizeStoreSection";
 import { DB_CATEGORY_UUID_MAP, normalizeCategory, CategorySlug } from "@/lib/categories";
-import { buildGoogleMapsDirectionsUrl } from "@/lib/locationUtils";
+import { buildGoogleMapsDirectionsUrl, resolveVendorCoordinates } from "@/lib/locationUtils";
 import { VendorLocationStorefrontSection } from "@/components/vendor/VendorLocationStorefrontSection";
 import { StudioCollectionsSection } from "@/components/vendor/StudioCollectionsSection";
 import { isItemInWishlist, toggleWishlistItem } from "@/lib/wishlistStore";
@@ -912,19 +912,41 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
   const phone = vendor?.phone || sf.contactInfo?.phone || "";
   const whatsapp = vendor?.whatsapp || sf.contactInfo?.whatsapp || phone || "";
   const email = vendor?.email || sf.contactInfo?.email || "";
-  const address = vendor?.address || sf.contactInfo?.address || location || "";
+  const savedStreetAddress =
+    vendor?.address ||
+    sf.contactInfo?.address ||
+    [vendor?.building, vendor?.road, vendor?.area, vendor?.landmark, vendor?.address_line_1]
+      .filter(Boolean)
+      .join(", ") ||
+    "";
+  const address = savedStreetAddress || location || "";
+  const savedCity = String(vendor?.city || "").trim();
   const googleMaps = vendor?.googleMaps || vendor?.maps_url || vendor?.google_maps_url || sf.contactInfo?.googleMaps || "";
-  const directionsUrl =
-    vendor?.directionsUrl ||
-    buildGoogleMapsDirectionsUrl({
+  const hasSavedCoords = Boolean(
+    resolveVendorCoordinates({
       latitude: vendor?.latitude,
       longitude: vendor?.longitude,
       googleMapsUrl: googleMaps,
-      address,
-      city: vendor?.city,
-      state: vendor?.state,
-      businessName: displayName,
-    });
+    })
+  );
+  const hasSavedLocation = Boolean(
+    hasSavedCoords ||
+      /^https?:\/\//i.test(String(googleMaps || "").trim()) ||
+      String(savedStreetAddress || "").trim() ||
+      savedCity
+  );
+  const directionsUrl = hasSavedLocation
+    ? vendor?.directionsUrl ||
+      buildGoogleMapsDirectionsUrl({
+        latitude: vendor?.latitude,
+        longitude: vendor?.longitude,
+        googleMapsUrl: googleMaps,
+        address: savedStreetAddress,
+        city: savedCity,
+        state: vendor?.state,
+        businessName: displayName,
+      })
+    : "";
 
   // Social Media Links (Live dynamic values managed by vendor in dashboard)
   const instagram = vendor?.instagram || sf.socialLinks?.instagram || vendor?.socialLinks?.instagram || "";
@@ -1786,7 +1808,7 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
                 data-testid="hero-directions-btn"
                 className="w-full py-2.5 rounded-2xl bg-[#FAF7F2] border border-gold/25 text-[#0F4C45] font-bold text-xs hover:bg-gold/15 transition-all flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
               >
-                <Compass className="h-4 w-4" /> Get Directions
+                <Compass className="h-4 w-4" /> Get Map
               </a>
             )}
           </div>
@@ -1931,16 +1953,23 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
           <div className="flex items-center justify-between text-xs text-charcoal/70 pt-2 border-t border-gold/10 gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-[#0F4C45] shrink-0" />
-              <span className="truncate font-medium">{address || location || "Kerala, India"}</span>
+              <span className="truncate font-medium">
+                {savedStreetAddress || savedCity || location || "Location not added"}
+              </span>
             </div>
-            <a
-              href={previewMode ? "#" : (directionsUrl || googleMaps || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(address || location)}`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-gold/20 text-[#0F4C45] font-extrabold text-[11px] flex items-center gap-1 hover:bg-gold/15 transition-colors shrink-0 whitespace-nowrap"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#0F4C45]" /> Get Directions
-            </a>
+            {directionsUrl ? (
+              <a
+                href={previewMode ? "#" : directionsUrl}
+                target={previewMode ? undefined : "_blank"}
+                rel={previewMode ? undefined : "noopener noreferrer"}
+                data-testid="mobile-hero-get-map-btn"
+                className="px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-gold/20 text-[#0F4C45] font-extrabold text-[11px] flex items-center gap-1 hover:bg-gold/15 transition-colors shrink-0 whitespace-nowrap"
+              >
+                <Compass className="w-3.5 h-3.5 text-[#0F4C45]" /> Get Map
+              </a>
+            ) : (
+              <span className="text-[11px] text-charcoal/45 shrink-0">Location not added</span>
+            )}
           </div>
         </div>
       </div>
@@ -4492,13 +4521,6 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
             </section>
           </>
         )}
-
-        {/* ── UNIVERSAL LOCATION & GOOGLE MAPS DIRECTIONS SECTION (ALL VENDOR CATEGORIES) ── */}
-        <VendorLocationStorefrontSection
-          vendor={vendor}
-          displayName={displayName}
-          previewMode={previewMode}
-        />
 
       </div>
       {/* ── WEDMEGOOD-STYLE STICKY MOBILE ACTION BAR ── */}

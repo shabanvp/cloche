@@ -49,7 +49,7 @@ export async function login(formData: FormData) {
     const dbLookupPromise = (async () => {
       if (url && apiKey) {
         const userRes = await fetch(
-          `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
+          `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status,onboarding_stage,category_id,vendor_categories(slug,name)),user_roles(roles(name))`,
           {
             headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
@@ -77,7 +77,7 @@ export async function login(formData: FormData) {
             const resolvedUid = Array.isArray(vcVendor) ? vcVendor[0]?.user_id : vcVendor?.user_id;
             if (resolvedUid) {
               const linkedUserRes = await fetch(
-                `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))&limit=1`,
+                `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status,onboarding_stage,category_id,vendor_categories(slug,name)),user_roles(roles(name))&limit=1`,
                 {
                   headers: getSupabaseAuthHeaders(apiKey),
                   cache: "no-store",
@@ -372,10 +372,16 @@ export async function login(formData: FormData) {
     let redirectTo = "/vendor/dashboard";
     let vendorCategorySlug: string | null = null;
     if ((requestedRole === "vendor" || requestedRole === "partner") && userId) {
+      const initialVendorsList = Array.isArray(user?.vendors)
+        ? user.vendors
+        : user?.vendors
+          ? [user.vendors]
+          : [];
       const resolvedVendor = await resolveAccountVendorProfile({
         userIds: [userId, user?.supabase_user_id, authResult?.user?.id],
         emails: [userEmail],
         phones: [user?.phone],
+        initialVendors: initialVendorsList,
         sbToken: authResult?.session?.access_token,
       });
       if (resolvedVendor.vendor) {

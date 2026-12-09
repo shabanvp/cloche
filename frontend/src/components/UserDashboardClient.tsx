@@ -66,6 +66,11 @@ type DashboardTab =
 
 interface UserDashboardClientProps {
   initialTab?: string;
+  initialUser?: {
+    id?: string;
+    name?: string;
+    email?: string;
+  } | null;
 }
 
 const VALID_TABS: DashboardTab[] = [
@@ -86,13 +91,13 @@ function normalizeTab(raw?: string | null): DashboardTab {
   return VALID_TABS.includes(raw as DashboardTab) ? (raw as DashboardTab) : "overview";
 }
 
-export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {}) {
+export function UserDashboardClient({ initialTab, initialUser }: UserDashboardClientProps = {}) {
   const [activeTab, setActiveTab] = useState<DashboardTab>(() => normalizeTab(initialTab));
 
   // Authenticated User Profile State
-  const [userId, setUserId] = useState("");
-  const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
+  const [userId, setUserId] = useState(() => initialUser?.id || "");
+  const [userName, setUserName] = useState(() => initialUser?.name || "");
+  const [userEmail, setUserEmail] = useState(() => initialUser?.email || "");
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [weddingDate, setWeddingDate] = useState("");
