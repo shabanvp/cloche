@@ -327,11 +327,29 @@ export function UserDashboardClient({ initialTab, initialUser }: UserDashboardCl
       }
     );
 
+    const handleFocusRefreshCollections = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      syncSavedCollectionsWithServer()
+        .then((items) => {
+          if (mounted) setSavedCollections(items);
+        })
+        .catch(() => null);
+    };
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", handleFocusRefreshCollections);
+      document.addEventListener("visibilitychange", handleFocusRefreshCollections);
+    }
+
     return () => {
       mounted = false;
       unbindVendors();
       unbindCollections();
       unbindInspirations();
+      if (typeof window !== "undefined") {
+        window.removeEventListener("focus", handleFocusRefreshCollections);
+        document.removeEventListener("visibilitychange", handleFocusRefreshCollections);
+      }
     };
   }, []);
 
@@ -1164,9 +1182,11 @@ export function UserDashboardClient({ initialTab, initialUser }: UserDashboardCl
                             <span
                               data-testid={`saved-collection-status-${item.collectionId}`}
                               className={`absolute top-2.5 right-2.5 text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs inline-flex items-center gap-1 ${
-                                item.isAvailable
-                                  ? "bg-emerald-600 text-white"
-                                  : "bg-amber-600 text-white"
+                                item.isDeleted
+                                  ? "bg-slate-600 text-white"
+                                  : item.isAvailable
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-amber-600 text-white"
                               }`}
                             >
                               {item.isAvailable ? (

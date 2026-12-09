@@ -19,7 +19,8 @@ export interface SavedCollectionItem {
   vendorCategorySlug?: string;
   vendorHref: string;
   isAvailable: boolean;
-  availabilityStatus: "Available" | "Currently Rented Out";
+  isDeleted?: boolean;
+  availabilityStatus: "Available" | "Currently Rented Out" | "Unavailable";
   savedAt?: number;
 }
 
@@ -33,6 +34,16 @@ function dedupeCollections(items: SavedCollectionItem[]): SavedCollectionItem[] 
     const key = String(item.collectionId || "").trim();
     if (!key || seen.has(key)) continue;
     seen.add(key);
+    if (item.isDeleted || item.availabilityStatus === "Unavailable") {
+      out.push({
+        ...item,
+        collectionId: key,
+        isDeleted: true,
+        isAvailable: false,
+        availabilityStatus: "Unavailable",
+      });
+      continue;
+    }
     const isAvailable =
       item.availabilityStatus === "Currently Rented Out"
         ? false
@@ -40,6 +51,7 @@ function dedupeCollections(items: SavedCollectionItem[]): SavedCollectionItem[] 
     out.push({
       ...item,
       collectionId: key,
+      isDeleted: false,
       isAvailable,
       availabilityStatus: isAvailable ? "Available" : "Currently Rented Out",
     });

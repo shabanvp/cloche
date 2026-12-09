@@ -1044,7 +1044,8 @@ export interface CustomerSavedCollectionRecord {
   vendorCategorySlug?: string;
   vendorHref: string;
   isAvailable: boolean;
-  availabilityStatus: "Available" | "Currently Rented Out";
+  isDeleted?: boolean;
+  availabilityStatus: "Available" | "Currently Rented Out" | "Unavailable";
   savedAt: number;
 }
 
@@ -1192,12 +1193,14 @@ export async function fetchCustomerSavedCollectionsFromDb(
   );
 
   const liveMap = new Map<string, any>();
+  let catalogQuerySucceeded = false;
   if (uuidIds.length > 0) {
     const idFilter = `id=in.(${uuidIds.map((id) => encodeURIComponent(id)).join(",")})`;
-    const { data: liveRows } = await supabaseFetch<any[]>(
-      `vendor_catalog_items?${idFilter}&deleted_at=is.null&select=id,vendor_id,title,category,image_url,price,price_unit,is_available,vendor_catalog_images(image_url,sort_order)`
-    ).catch(() => ({ data: null }));
+    const { data: liveRows, error: liveError } = await supabaseFetch<any[]>(
+      `vendor_catalog_items?${idFilter}&select=id,vendor_id,title,category,image_url,price,price_unit,is_available,deleted_at,vendor_catalog_images(image_url,sort_order)`
+    ).catch(() => ({ data: null, error: true }));
 
+    catalogQuerySucceeded = !liveError && Array.isArray(liveRows);
     if (Array.isArray(liveRows) && liveRows.length > 0) {
       const vIds = Array.from(new Set(liveRows.map((r) => r.vendor_id).filter(Boolean)));
       const vendorMap = new Map<string, any>();
@@ -1216,9 +1219,19 @@ export async function fetchCustomerSavedCollectionsFromDb(
     }
   }
 
+  const uuidSet = new Set(uuidIds);
   const enriched: CustomerSavedCollectionRecord[] = storedList.map((saved) => {
-    const live = liveMap.get(String(saved.collectionId));
-    if (!live) {
+    const colIdStr = String(saved.collectionId || "").trim();
+    const live = liveMap.get(colIdStr);
+    if (!live || live.deleted_at) {
+      if (live?.deleted_at || (catalogQuerySucceeded && uuidSet.has(colIdStr) && !live)) {
+        return {
+          ...saved,
+          isDeleted: true,
+          isAvailable: false,
+          availabilityStatus: "Unavailable",
+        };
+      }
       const isAvail = saved.isAvailable !== false;
       return {
         ...saved,
@@ -1261,6 +1274,7 @@ export async function fetchCustomerSavedCollectionsFromDb(
 
     return {
       ...saved,
+      isDeleted: false,
       collectionName: live.title || saved.collectionName,
       category: live.category || saved.category,
       image: live.image_url || sortedGallery[0] || saved.image || "",
