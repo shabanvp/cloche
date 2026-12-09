@@ -605,7 +605,7 @@ export function PhotographerVendorDashboard({
   return (
     <div className="h-dvh overflow-hidden lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Top Royal Green Header Bar with Subtle Gold Divider */}
-      <header className="sticky top-0 z-30 h-14 lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#C49A45]/45 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 h-14 lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#D0A13E]/55 lg:border-[#C49A45]/45 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 lg:gap-3 min-w-0">
           <button
             type="button"
@@ -648,7 +648,7 @@ export function PhotographerVendorDashboard({
             >
               <Bell className="w-5 h-5" strokeWidth={1.65} />
               {totalNotifications > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C49A45] text-[#0F4C45] text-[10px] font-medium flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#D0A13E] lg:bg-[#C49A45] text-[#0F4C45] text-[10px] font-semibold lg:font-medium flex items-center justify-center">
                   {totalNotifications > 99 ? "99+" : totalNotifications}
                 </span>
               )}
@@ -833,9 +833,33 @@ export function PhotographerVendorDashboard({
             activeTab === "messages" ? "overflow-hidden lg:overflow-hidden" : "overflow-y-auto lg:overflow-y-auto"
           }`}
         >
+          {/* Mobile Architectural Arch Backdrop behind Welcome Section */}
           <svg
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 right-0 w-[520px] h-[340px] text-[#C49A45] opacity-[0.07]"
+            className="lg:hidden pointer-events-none select-none absolute top-0 right-0 w-[330px] h-[215px]"
+            viewBox="0 0 330 215"
+            fill="none"
+          >
+            <defs>
+              <radialGradient id="clocheMobileArchGlow" cx="68%" cy="32%" r="70%">
+                <stop offset="0%" stopColor="#1D7267" stopOpacity="0.58" />
+                <stop offset="65%" stopColor="#14584F" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#0F4C45" stopOpacity="0" />
+              </radialGradient>
+              <linearGradient id="clocheMobileArchFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#1E766A" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#0F4C45" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <rect width="330" height="215" fill="url(#clocheMobileArchGlow)" />
+            <path d="M52 215V106C52 56 90 22 138 22C186 22 224 56 224 106V215H194V108C194 74 169 50 138 50C107 50 82 74 82 108V215H52Z" fill="url(#clocheMobileArchFill)" />
+            <path d="M168 215V98C168 42 210 8 262 8C304 8 330 34 330 82V215H296V96C296 62 276 42 252 42C224 42 200 66 200 100V215H168Z" fill="url(#clocheMobileArchFill)" />
+            <path d="M25 215V126C25 84 54 58 92 58" stroke="#D0A13E" strokeOpacity="0.14" strokeWidth="1" />
+          </svg>
+          {/* Desktop Delicate Arch Backdrop (unchanged) */}
+          <svg
+            aria-hidden="true"
+            className="hidden lg:block pointer-events-none absolute top-0 right-0 w-[520px] h-[340px] text-[#C49A45] opacity-[0.07]"
             viewBox="0 0 520 340"
             fill="none"
           >
@@ -996,7 +1020,7 @@ export function PhotographerVendorDashboard({
       {/* Fixed Mobile Quick-Nav Footer */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
-        className="lg:hidden shrink-0 z-30 h-14 bg-[#0F4C45] border-t border-[#C49A45]/40 grid grid-cols-4 divide-x divide-[#C49A45]/20"
+        className="lg:hidden shrink-0 z-30 h-14 bg-[#0F4C45] border-t border-[#D0A13E]/55 grid grid-cols-4 divide-x divide-[#D0A13E]/25"
       >
         {[
           { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
@@ -1018,20 +1042,20 @@ export function PhotographerVendorDashboard({
                 setProfileMenuOpen(false);
               }}
               className={`relative flex flex-col items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                active ? "text-[#C49A45]" : "text-[#FFFFFF]/85 hover:text-[#FFFFFF]"
+                active ? "text-[#D9AD4B]" : "text-[#FFFFFF]/88 hover:text-[#FFFFFF]"
               }`}
             >
               <span className="relative">
-                <Icon className="w-5 h-5" strokeWidth={1.7} />
+                <Icon className="w-5 h-5" strokeWidth={active ? 1.9 : 1.7} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#C49A45] text-[#0F4C45] text-[9px] font-medium flex items-center justify-center">
+                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#D0A13E] text-[#0F4C45] text-[9px] font-semibold flex items-center justify-center">
                     {item.badge > 99 ? "99+" : item.badge}
                   </span>
                 )}
               </span>
               <span>{item.label}</span>
               {active && (
-                <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#C49A45]" />
+                <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#D0A13E]" />
               )}
             </button>
           );
