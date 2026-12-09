@@ -45,86 +45,91 @@ export async function login(formData: FormData) {
     let rpcVerifiedPassword = false;
     let rpcPasswordRejected = false;
 
-    // 1. Primary Authentication: Query custom database users table (or RPC fallback if serviceKey unavailable)
-    if (url && apiKey) {
-      const userRes = await fetch(
-        `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
-        {
-          headers: getSupabaseAuthHeaders(apiKey),
-          cache: "no-store",
-        }
-      ).catch(() => null);
-
-      if (userRes && userRes.ok) {
-        const users = await userRes.json();
-        if (Array.isArray(users) && users.length > 0) {
-          user = users[0];
-        }
-      }
-
-      if (!user) {
-        const vcEmailRes = await fetch(
-          `${url}/rest/v1/vendor_contacts?email=ilike.${encodeURIComponent(email)}&select=vendor_id,vendors(user_id)&limit=1`,
+    // 1. Run primary DB lookup (or RPC) in parallel with Supabase GoTrue Auth
+    const dbLookupPromise = (async () => {
+      if (url && apiKey) {
+        const userRes = await fetch(
+          `${url}/rest/v1/users?email=ilike.${encodeURIComponent(email)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))`,
           {
             headers: getSupabaseAuthHeaders(apiKey),
             cache: "no-store",
           }
         ).catch(() => null);
-        if (vcEmailRes && vcEmailRes.ok) {
-          const vcRows = await vcEmailRes.json().catch(() => []);
-          const vcVendor = Array.isArray(vcRows) && vcRows[0]?.vendors;
-          const resolvedUid = Array.isArray(vcVendor) ? vcVendor[0]?.user_id : vcVendor?.user_id;
-          if (resolvedUid) {
-            const linkedUserRes = await fetch(
-              `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))&limit=1`,
-              {
-                headers: getSupabaseAuthHeaders(apiKey),
-                cache: "no-store",
-              }
-            ).catch(() => null);
-            if (linkedUserRes && linkedUserRes.ok) {
-              const linkedUsers = await linkedUserRes.json().catch(() => []);
-              if (Array.isArray(linkedUsers) && linkedUsers.length > 0) {
-                user = linkedUsers[0];
+
+        if (userRes && userRes.ok) {
+          const users = await userRes.json();
+          if (Array.isArray(users) && users.length > 0) {
+            user = users[0];
+          }
+        }
+
+        if (!user) {
+          const vcEmailRes = await fetch(
+            `${url}/rest/v1/vendor_contacts?email=ilike.${encodeURIComponent(email)}&select=vendor_id,vendors(user_id)&limit=1`,
+            {
+              headers: getSupabaseAuthHeaders(apiKey),
+              cache: "no-store",
+            }
+          ).catch(() => null);
+          if (vcEmailRes && vcEmailRes.ok) {
+            const vcRows = await vcEmailRes.json().catch(() => []);
+            const vcVendor = Array.isArray(vcRows) && vcRows[0]?.vendors;
+            const resolvedUid = Array.isArray(vcVendor) ? vcVendor[0]?.user_id : vcVendor?.user_id;
+            if (resolvedUid) {
+              const linkedUserRes = await fetch(
+                `${url}/rest/v1/users?id=eq.${encodeURIComponent(resolvedUid)}&select=id,email,password_hash,full_name,name,phone,is_active,is_verified,vendors(id,status,publication_status),user_roles(roles(name))&limit=1`,
+                {
+                  headers: getSupabaseAuthHeaders(apiKey),
+                  cache: "no-store",
+                }
+              ).catch(() => null);
+              if (linkedUserRes && linkedUserRes.ok) {
+                const linkedUsers = await linkedUserRes.json().catch(() => []);
+                if (Array.isArray(linkedUsers) && linkedUsers.length > 0) {
+                  user = linkedUsers[0];
+                }
               }
             }
           }
         }
-      }
-    } else if (url && anonKey) {
-      const rpcRes = await fetch(`${url}/rest/v1/rpc/authenticate_account_direct`, {
-        method: "POST",
-        headers: getSupabaseAuthHeaders(anonKey, { "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          p_identifier: email,
-          p_password: password,
-        }),
-        cache: "no-store",
-      }).catch(() => null);
+      } else if (url && anonKey) {
+        const rpcRes = await fetch(`${url}/rest/v1/rpc/authenticate_account_direct`, {
+          method: "POST",
+          headers: getSupabaseAuthHeaders(anonKey, { "Content-Type": "application/json" }),
+          body: JSON.stringify({
+            p_identifier: email,
+            p_password: password,
+          }),
+          cache: "no-store",
+        }).catch(() => null);
 
-      if (rpcRes?.ok) {
-        const rpcData = await rpcRes.json().catch(() => null);
-        if (rpcData?.found) {
-          if (rpcData.password_valid && rpcData.user) {
-            user = rpcData.user;
-            rpcVerifiedPassword = true;
-            if (Array.isArray(rpcData.roles)) {
-              userRoles = rpcData.roles.filter((r: any) => typeof r === "string" && r);
+        if (rpcRes?.ok) {
+          const rpcData = await rpcRes.json().catch(() => null);
+          if (rpcData?.found) {
+            if (rpcData.password_valid && rpcData.user) {
+              user = rpcData.user;
+              rpcVerifiedPassword = true;
+              if (Array.isArray(rpcData.roles)) {
+                userRoles = rpcData.roles.filter((r: any) => typeof r === "string" && r);
+              }
+              if (rpcData.vendor) {
+                vendorRecord = rpcData.vendor;
+                isVendorAccount = true;
+                if (!userRoles.includes("vendor")) userRoles.push("vendor");
+              }
+            } else {
+              rpcPasswordRejected = true;
             }
-            if (rpcData.vendor) {
-              vendorRecord = rpcData.vendor;
-              isVendorAccount = true;
-              if (!userRoles.includes("vendor")) userRoles.push("vendor");
-            }
-          } else {
-            rpcPasswordRejected = true;
           }
         }
       }
-    }
+    })();
 
-    // 2. Parallel check against Supabase GoTrue Auth
-    authResult = await signInWithSupabaseAuth(email, password);
+    const [, sbAuth] = await Promise.all([
+      dbLookupPromise,
+      signInWithSupabaseAuth(email, password),
+    ]);
+    authResult = sbAuth;
     let authUserExistsInSupabase = false;
 
     if (url && serviceKey && !user && (authResult.error || !authResult.user) && email.includes("@")) {

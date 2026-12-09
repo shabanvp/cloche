@@ -68,7 +68,7 @@ export function Header({ session }: HeaderProps = {}) {
   }, [isMobileMenuOpen]);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || isAuthRoute || isVendorDashboardPortal || isVendorRegistration) {
       setUnreadCount(0);
       return;
     }
@@ -185,29 +185,31 @@ export function Header({ session }: HeaderProps = {}) {
     };
 
     // Fetch authenticated vendor's live database record only when a real session exists
-    fetchAuthenticatedVendorFromDb().then((identity) => {
-      if (identity && (identity.name || identity.boutique_name)) {
-        applyVendorData(identity);
-      } else {
-        // If no vendor record returned, check if authenticated customer
-        fetch("/api/v1/auth/me", { cache: "no-store", credentials: "include" })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((json) => {
-            if (json?.data?.user && isMounted) {
-              const u = json.data.user;
-              const isVendorRole = u.roles?.includes("vendor") || u.roles?.includes("partner") || u.role === "vendor";
-              setVendorState({
-                name: u.fullName || u.email?.split("@")[0] || "",
-                category: isVendorRole ? "Wedding Services" : "Member",
-                logo: u.avatarUrl || u.avatar || "",
-                isVerified: Boolean(u.isEmailVerified),
-                isVendor: isVendorRole,
-              });
-            }
-          })
-          .catch(() => { });
-      }
-    });
+    if (!isAuthRoute && !isVendorDashboardPortal && !isVendorRegistration) {
+      fetchAuthenticatedVendorFromDb().then((identity) => {
+        if (identity && (identity.name || identity.boutique_name)) {
+          applyVendorData(identity);
+        } else {
+          // If no vendor record returned, check if authenticated customer
+          fetch("/api/v1/auth/me", { cache: "no-store", credentials: "include" })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((json) => {
+              if (json?.data?.user && isMounted) {
+                const u = json.data.user;
+                const isVendorRole = u.roles?.includes("vendor") || u.roles?.includes("partner") || u.role === "vendor";
+                setVendorState({
+                  name: u.fullName || u.email?.split("@")[0] || "",
+                  category: isVendorRole ? "Wedding Services" : "Member",
+                  logo: u.avatarUrl || u.avatar || "",
+                  isVerified: Boolean(u.isEmailVerified),
+                  isVendor: isVendorRole,
+                });
+              }
+            })
+            .catch(() => { });
+        }
+      });
+    }
 
     // 3. Listen for live profile updates across dashboard
     const handleProfileUpdate = (e: any) => {

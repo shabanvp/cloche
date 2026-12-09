@@ -152,26 +152,36 @@ export function PhotographerVendorDashboard({
 
   const refreshAll = useCallback(async () => {
     try {
-      const [ovRes, prRes, svRes, pfRes, pkRes, ldRes, rvRes, fqRes] = await Promise.all([
-        fetch("/api/vendor/photographer/overview", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/profile", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/services", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/portfolio", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/packages", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/leads", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/reviews", { credentials: "include", cache: "no-store" }),
-        fetch("/api/vendor/photographer/faqs", { credentials: "include", cache: "no-store" }),
+      // Fire all section fetches concurrently, but unblock initial Overview render
+      // as soon as the 3 critical endpoints (overview, profile, leads) resolve.
+      const secondaryPromise = Promise.all([
+        fetch("/api/vendor/photographer/services", { credentials: "include", cache: "no-store" })
+          .then((r) => r.json().catch(() => null))
+          .catch(() => null),
+        fetch("/api/vendor/photographer/portfolio", { credentials: "include", cache: "no-store" })
+          .then((r) => r.json().catch(() => null))
+          .catch(() => null),
+        fetch("/api/vendor/photographer/packages", { credentials: "include", cache: "no-store" })
+          .then((r) => r.json().catch(() => null))
+          .catch(() => null),
+        fetch("/api/vendor/photographer/reviews", { credentials: "include", cache: "no-store" })
+          .then((r) => r.json().catch(() => null))
+          .catch(() => null),
+        fetch("/api/vendor/photographer/faqs", { credentials: "include", cache: "no-store" })
+          .then((r) => r.json().catch(() => null))
+          .catch(() => null),
       ]);
 
-      const [ovJ, prJ, svJ, pfJ, pkJ, ldJ, rvJ, fqJ] = await Promise.all([
+      const [ovRes, prRes, ldRes] = await Promise.all([
+        fetch("/api/vendor/photographer/overview", { credentials: "include", cache: "no-store" }),
+        fetch("/api/vendor/photographer/profile", { credentials: "include", cache: "no-store" }),
+        fetch("/api/vendor/photographer/leads", { credentials: "include", cache: "no-store" }),
+      ]);
+
+      const [ovJ, prJ, ldJ] = await Promise.all([
         ovRes.json().catch(() => null),
         prRes.json().catch(() => null),
-        svRes.json().catch(() => null),
-        pfRes.json().catch(() => null),
-        pkRes.json().catch(() => null),
         ldRes.json().catch(() => null),
-        rvRes.json().catch(() => null),
-        fqRes.json().catch(() => null),
       ]);
 
       if (ovRes.status === 401 || prRes.status === 401) {
@@ -194,6 +204,7 @@ export function PhotographerVendorDashboard({
             categoryName: gateData.categoryName,
             onboardingStage: gateData.onboardingStage,
           });
+          setLoading(false);
           return;
         }
       }
@@ -205,23 +216,35 @@ export function PhotographerVendorDashboard({
       }
       if (prJ?.success && prJ.data) {
         setProfile(prJ.data);
-        const colCfg = getStudioCollectionConfig(
-          prJ.data.categorySlug || ovJ?.data?.categorySlug,
-          prJ.data.categoryName || ovJ?.data?.categoryName
-        );
-        if (colCfg.eligible) {
-          const colRes = await fetch("/api/vendor/photographer/collections", {
-            credentials: "include",
-            cache: "no-store",
-          }).catch(() => null);
-          const colJ = colRes && colRes.ok ? await colRes.json().catch(() => null) : null;
-          if (colJ?.success && Array.isArray(colJ.data)) {
-            setCollections(colJ.data);
-          }
-        } else {
-          setCollections([]);
-        }
       }
+      if (ldJ?.success && Array.isArray(ldJ.data)) {
+        setLeads(ldJ.data);
+      }
+
+      // Overview is now ready to display immediately without waiting for secondary tabs
+      setLoading(false);
+
+      const resolvedCategorySlug = prJ?.data?.categorySlug || ovJ?.data?.categorySlug;
+      const resolvedCategoryName = prJ?.data?.categoryName || ovJ?.data?.categoryName;
+      const colCfg = getStudioCollectionConfig(resolvedCategorySlug, resolvedCategoryName);
+
+      if (colCfg.eligible) {
+        fetch("/api/vendor/photographer/collections", {
+          credentials: "include",
+          cache: "no-store",
+        })
+          .then((r) => (r.ok ? r.json().catch(() => null) : null))
+          .then((colJ) => {
+            if (colJ?.success && Array.isArray(colJ.data)) {
+              setCollections(colJ.data);
+            }
+          })
+          .catch(() => null);
+      } else {
+        setCollections([]);
+      }
+
+      const [svJ, pfJ, pkJ, rvJ, fqJ] = await secondaryPromise;
       if (svJ?.success && Array.isArray(svJ.data)) setServices(svJ.data);
       if (pfJ?.success && pfJ.data) {
         setPhotos(pfJ.data.photos || []);
@@ -229,7 +252,6 @@ export function PhotographerVendorDashboard({
         setVideos(pfJ.data.videos || []);
       }
       if (pkJ?.success && Array.isArray(pkJ.data)) setPackages(pkJ.data);
-      if (ldJ?.success && Array.isArray(ldJ.data)) setLeads(ldJ.data);
       if (rvJ?.success && rvJ.data) setReviewsData(rvJ.data);
       if (fqJ?.success && fqJ.data) {
         setFaqs(fqJ.data.photographerFaqs || []);
@@ -661,18 +683,9 @@ export function PhotographerVendorDashboard({
           }
         }
       `}</style>
-      {/* Top Royal Green Header Bar (Matches main CLOCHE website mobile header while preserving desktop lg+) */}
-      <header className="sticky top-0 z-30 min-h-[60px] lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#D0A13E]/55 lg:border-[#C49A45]/45 px-4 py-2.5 lg:py-0 lg:px-8 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 lg:gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="lg:hidden p-1 text-[#FFFFFF]/90 hover:text-[#FFFFFF] transition-colors cursor-pointer"
-            aria-label="Open menu"
-          >
-            <Menu className="w-5 h-5" strokeWidth={1.75} />
-          </button>
-
+      {/* Top Royal Green Header Bar (Matches main CLOCHE homepage mobile header while preserving desktop lg+) */}
+      <header className="sticky top-0 z-30 min-h-[60px] lg:h-16 shrink-0 bg-[#0F4C45] shadow-md lg:shadow-none lg:border-b lg:border-[#C49A45]/45 px-4 py-2.5 lg:py-0 lg:px-8 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
           <Link href="/" className="inline-flex items-center gap-3 lg:gap-2.5 shrink-0">
             <span className="relative flex items-center justify-center w-11 h-10 lg:w-auto lg:h-auto">
               <img
@@ -691,7 +704,7 @@ export function PhotographerVendorDashboard({
           </span>
         </div>
 
-        {/* Right Header Controls: Notifications + Profile Avatar */}
+        {/* Right Header Controls: Notifications + Profile Avatar + Mobile Hamburger (Matches Homepage) */}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
 
           {/* Notification Bell Access */}
@@ -703,11 +716,11 @@ export function PhotographerVendorDashboard({
                 setNotifOpen((prev) => !prev);
                 setProfileMenuOpen(false);
               }}
-              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full text-[#FFFFFF] hover:bg-[#FFFFFF]/10 transition-colors cursor-pointer"
+              className="relative inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 lg:bg-transparent text-[#FFFFFF] hover:bg-[#FFFFFF]/20 lg:hover:bg-[#FFFFFF]/10 transition-colors cursor-pointer"
             >
-              <Bell className="w-[18px] h-[18px] sm:w-5 sm:h-5" strokeWidth={1.65} />
+              <Bell className="w-[17px] h-[17px] sm:w-5 sm:h-5" strokeWidth={1.75} />
               {totalNotifications > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 rounded-full bg-[#D0A13E] lg:bg-[#C49A45] text-[#0F4C45] text-[9px] sm:text-[10px] font-semibold lg:font-medium flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] px-1 rounded-full bg-[#C8A96A] lg:bg-[#C49A45] text-[#0F4C45] text-[9px] sm:text-[10px] font-semibold lg:font-medium flex items-center justify-center">
                   {totalNotifications > 99 ? "99+" : totalNotifications}
                 </span>
               )}
@@ -857,6 +870,16 @@ export function PhotographerVendorDashboard({
               </div>
             )}
           </div>
+
+          {/* Mobile Hamburger Menu (Right-aligned to match Homepage Header) */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(true)}
+            className="lg:hidden text-white hover:text-[#C8A96A] transition-colors cursor-pointer"
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
         </div>
       </header>
 
@@ -866,16 +889,16 @@ export function PhotographerVendorDashboard({
           <SidebarContent />
         </aside>
 
-        {/* Mobile Drawer */}
+        {/* Mobile Drawer (Slides from Right to match Homepage Header Drawer) */}
         {mobileMenuOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden flex touch-none overscroll-none">
-            <div className="fixed inset-0 bg-[#0B3934]/60 backdrop-blur-xs touch-none" onClick={() => setMobileMenuOpen(false)} />
-            <div className="relative w-72 max-w-[85vw] h-full bg-[#0F4C45] border-r border-[#C49A45]/35 z-10 overflow-y-auto overscroll-contain touch-pan-y">
+          <div className="fixed inset-0 z-50 lg:hidden flex justify-end touch-none overscroll-none">
+            <div className="fixed inset-0 bg-black/65 backdrop-blur-[2px] touch-none" onClick={() => setMobileMenuOpen(false)} />
+            <div className="relative w-[76vw] max-w-[340px] h-full bg-[#0B3B36] text-[#F7F3EC] border-l border-[#C49A45]/35 shadow-[-28px_0_70px_rgba(0,0,0,0.38)] z-10 overflow-y-auto overscroll-contain touch-pan-y">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-[#FFFFFF]/85 bg-[#0B3934]/90 border border-[#C49A45]/30 hover:text-[#FFFFFF] z-20 cursor-pointer"
+                className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-[#D8C39A] bg-[#082F2C]/80 border border-[#C49A45]/30 hover:text-[#FFFFFF] z-20 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1078,10 +1101,10 @@ export function PhotographerVendorDashboard({
         </div>
       </div>
 
-      {/* Fixed Mobile Quick-Nav Footer */}
+      {/* Fixed Mobile Bottom Navigation Bar (Matches Homepage BottomNavBar styling) */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
-        className="lg:hidden shrink-0 z-30 min-h-[52px] pb-[env(safe-area-inset-bottom)] bg-[#0F4C45] border-t border-[#D0A13E]/55 grid grid-cols-4 divide-x divide-[#D0A13E]/25"
+        className="lg:hidden shrink-0 z-30 flex h-[64px] items-center justify-around bg-[#0F4C45] px-2 pb-[max(7px,env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.16)]"
       >
         {[
           { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
@@ -1102,22 +1125,20 @@ export function PhotographerVendorDashboard({
                 setNotifOpen(false);
                 setProfileMenuOpen(false);
               }}
-              className={`relative flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
-                active ? "text-[#D9AD4B]" : "text-[#FFFFFF]/88 hover:text-[#FFFFFF]"
+              aria-current={active ? "page" : undefined}
+              className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors cursor-pointer ${
+                active ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
               }`}
             >
               <span className="relative">
-                <Icon className="w-[18px] h-[18px]" strokeWidth={active ? 1.9 : 1.7} />
+                <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
                 {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#D0A13E] text-[#0F4C45] text-[8.5px] font-semibold flex items-center justify-center">
+                  <span className="absolute -top-1 -right-2 min-w-[14px] h-[14px] px-1 rounded-full bg-[#C8A96A] text-[#0F4C45] text-[8.5px] font-semibold flex items-center justify-center">
                     {item.badge > 99 ? "99+" : item.badge}
                   </span>
                 )}
               </span>
-              <span>{item.label}</span>
-              {active && (
-                <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#D0A13E]" />
-              )}
+              <span className="truncate text-[10px] leading-none">{item.label}</span>
             </button>
           );
         })}

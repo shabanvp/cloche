@@ -147,7 +147,39 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
     let mounted = true;
 
     async function initUserDashboard() {
+      // Immediately hydrate user display name from freshly-set auth cookie & local saved caches
       try {
+        const cookieMatch = document.cookie.match(/(?:^|;\s*)user_data=([^;]+)/);
+        if (cookieMatch?.[1]) {
+          const parsedUser = JSON.parse(decodeURIComponent(cookieMatch[1]));
+          if (parsedUser?.id) setUserId(String(parsedUser.id));
+          if (parsedUser?.name || parsedUser?.fullName) {
+            setUserName(String(parsedUser.fullName || parsedUser.name).trim());
+          }
+          if (parsedUser?.email) setUserEmail(String(parsedUser.email).trim());
+        }
+      } catch {}
+
+      const cachedVendors = getWishlistItems();
+      setSavedVendors(cachedVendors);
+      setSavedVenues(
+        cachedVendors.filter(
+          (i) =>
+            (i.category || "").toLowerCase() === "venue" ||
+            (i.category || "").toLowerCase() === "venues"
+        )
+      );
+      setSavedCollections(getSavedCollections());
+      setSavedInspirations(getSavedInspirations());
+
+      try {
+        // Start all 5 server syncs concurrently rather than waiting in a 2-step waterfall
+        const savedSyncPromise = Promise.all([
+          syncWishlistWithServer(),
+          syncSavedCollectionsWithServer(),
+          syncSavedInspirationsWithServer(),
+        ]);
+
         const [settingsRes, dashRes] = await Promise.all([
           fetch("/api/v1/customer/settings", { cache: "no-store", credentials: "include" })
             .then((r) => (r.ok ? r.json() : null))
@@ -217,6 +249,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
         setWeddingDate(resolvedDate);
         setAvatarUrl(resolvedAvatar);
         setAvatarLoadError(false);
+        setIsLoading(false);
 
         if (typeof window !== "undefined") {
           window.dispatchEvent(
@@ -238,16 +271,7 @@ export function UserDashboardClient({ initialTab }: UserDashboardClientProps = {
           if (resolvedPhone) localStorage.setItem("userPhone", resolvedPhone);
         } catch {}
 
-        // Hydrate from immediate local cache first, then sync with server for this authenticated user
-        setSavedVendors(getWishlistItems());
-        setSavedCollections(getSavedCollections());
-        setSavedInspirations(getSavedInspirations());
-
-        const [vendorItems, collectionItems, inspirationItems] = await Promise.all([
-          syncWishlistWithServer(),
-          syncSavedCollectionsWithServer(),
-          syncSavedInspirationsWithServer(),
-        ]);
+        const [vendorItems, collectionItems, inspirationItems] = await savedSyncPromise;
         if (!mounted) return;
         setSavedVendors(vendorItems);
         setSavedVenues(
