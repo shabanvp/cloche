@@ -55,7 +55,7 @@ export function RegistrationShell({
   };
 
   return (
-    <div className="max-lg:fixed max-lg:inset-0 max-lg:w-full max-lg:h-dvh max-lg:overflow-hidden max-lg:overscroll-none max-lg:flex max-lg:flex-col lg:relative lg:min-h-screen w-full lg:overflow-x-hidden bg-white text-[#111827] font-sans">
+    <div className="fixed inset-0 w-full h-dvh lg:h-screen overflow-hidden overscroll-none flex flex-col bg-white text-[#111827] font-sans">
       {/* Mobile-only compact panels, typography, and buttons across all registration steps (Desktop lg+ untouched) */}
       <style>{`
         @media (max-width: 1023px) {
@@ -161,8 +161,8 @@ export function RegistrationShell({
         <circle cx="106" cy="142" r="14" fill="none" stroke="#C8A96A" strokeWidth="1.5" opacity="0.7" />
       </svg>
 
-      {/* Top Header: Homepage Mobile Header (< lg) + Existing Desktop Header (lg+) */}
-      <header className="relative z-30 shrink-0 w-full bg-[#0F4C45] text-white shadow-md lg:border-b lg:border-[#C8A96A]/40 lg:bg-white/95 lg:text-[#111827] lg:shadow-none lg:backdrop-blur-md">
+      {/* Top Header: Official CLOCHE Homepage Header (Fixed on Mobile & Desktop) */}
+      <header className="relative z-30 shrink-0 w-full bg-[#0F4C45] text-white shadow-md">
         {/* Mobile Homepage Header (< lg) */}
         <div className="flex lg:hidden items-center justify-between px-4 py-2.5">
           <Link href="/" className="flex items-center gap-3 shrink-0">
@@ -188,26 +188,24 @@ export function RegistrationShell({
           </button>
         </div>
 
-        {/* Desktop Header (lg+ untouched) */}
-        <div className="hidden lg:flex mx-auto max-w-[1260px] items-center justify-between px-10 py-3.5">
-          {/* Exact Original CLOCHE Logo & Brand Mark */}
-          <Link href="/" className="flex flex-col items-center text-center group shrink-0">
-            <img
-              src="/logo.png"
-              alt="CLOCHE"
-              className="h-8 w-auto object-contain -mb-0.5"
-            />
-            <span className="font-display text-[27px] font-bold tracking-[0.06em] text-[#0F4C45] leading-none">
-              CLOCHE
-            </span>
-            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.34em] text-[#C8A96A]">
-              PLAN • BOOK • CELEBRATE
+        {/* Desktop Homepage Header (lg+) */}
+        <div className="hidden lg:flex items-center justify-between px-10 xl:px-12 py-4 bg-[#0F4C45] text-white">
+          <Link href="/" className="flex items-center gap-3 shrink-0">
+            <div className="relative flex items-center justify-center w-[65px] h-[52px] xl:w-[70px] xl:h-[56px]">
+              <img
+                src="/logo.png"
+                alt="Cloche Logo"
+                className="absolute inset-0 w-full h-full object-contain scale-[1.9] drop-shadow-sm origin-center"
+              />
+            </div>
+            <span className="block font-display text-[28px] font-bold tracking-wide mt-1 text-white">
+              Cloche
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-8 text-[14px] font-medium text-[#1F2937]">
-            <Link href="/" className="transition-colors hover:text-[#0F4C45]">
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 font-semibold text-[14px] xl:text-[15px] text-white">
+            <Link href="/" className="transition-colors hover:text-[#C8A96A]">
               Home
             </Link>
             <div className="relative">
@@ -215,7 +213,7 @@ export function RegistrationShell({
                 type="button"
                 onClick={() => setVendorsDropdownOpen((prev) => !prev)}
                 onBlur={() => setTimeout(() => setVendorsDropdownOpen(false), 180)}
-                className="flex items-center gap-1 transition-colors hover:text-[#0F4C45]"
+                className="flex items-center gap-1 transition-colors hover:text-[#C8A96A] cursor-pointer"
               >
                 <span>Vendors</span>
                 <ChevronDown className="h-3.5 w-3.5" />
@@ -241,10 +239,10 @@ export function RegistrationShell({
                 </div>
               )}
             </div>
-            <Link href="/about" className="transition-colors hover:text-[#0F4C45]">
+            <Link href="/about" className="transition-colors hover:text-[#C8A96A]">
               About Us
             </Link>
-            <Link href="/contact" className="transition-colors hover:text-[#0F4C45]">
+            <Link href="/contact" className="transition-colors hover:text-[#C8A96A]">
               Contact
             </Link>
           </nav>
@@ -254,20 +252,20 @@ export function RegistrationShell({
             <Link
               href="/search"
               aria-label="Search vendors"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[#1F2937] transition-colors hover:bg-[#0F4C45]/10 hover:text-[#0F4C45]"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10 hover:text-[#C8A96A]"
             >
               <Search className="h-4 w-4" />
             </Link>
-            <span className="h-5 w-px bg-[#E5E7EB]" aria-hidden="true" />
+            <span className="h-5 w-px bg-white/20" aria-hidden="true" />
             {userEmail ? (
-              <div className="flex items-center gap-2">
-                <span className="max-w-[175px] truncate rounded-full border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-[12px] font-medium text-[#0F4C45]">
+              <div className="flex items-center gap-2.5">
+                <span className="max-w-[180px] truncate rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-[12px] font-medium text-white">
                   {userEmail}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0F4C45] px-5 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0B3B2D]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A96A]/60 bg-[#0B3934] px-4 py-1.5 text-[12.5px] font-semibold text-white shadow-xs transition-colors hover:bg-[#C8A96A] hover:text-[#0F4C45] cursor-pointer"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Log Out</span>
@@ -276,7 +274,7 @@ export function RegistrationShell({
             ) : (
               <Link
                 href="/login"
-                className="rounded-full bg-[#0F4C45] px-6 py-2 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#0B3B2D]"
+                className="rounded-full border border-[#C8A96A]/60 bg-[#0B3934] px-5 py-1.5 text-[13px] font-semibold text-white shadow-xs transition-colors hover:bg-[#C8A96A] hover:text-[#0F4C45]"
               >
                 Login / Sign Up
               </Link>
@@ -337,10 +335,10 @@ export function RegistrationShell({
         )}
       </header>
 
-      {/* Middle Scrollable Container on Mobile (< lg), Native Page on Desktop (lg+) */}
+      {/* Middle Scrollable Container Below Fixed Header (Mobile & Desktop) */}
       <div
         data-reg-main-scroll="true"
-        className="max-lg:flex-1 max-lg:min-h-0 max-lg:overflow-y-auto max-lg:overflow-x-hidden max-lg:overscroll-contain lg:contents"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"
       >
       <main
         className={`relative z-10 mx-auto max-w-[1220px] px-3 pb-6 pt-3 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12 ${

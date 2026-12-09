@@ -464,6 +464,28 @@ export function VendorRegistrationWizard() {
     }
   };
 
+  const saveQueueRef = useRef<Promise<any>>(Promise.resolve());
+
+  const queueBackgroundStepSave = (
+    nextDraft: VendorRegistrationDraft,
+    syncScopes?: string[],
+    errorLabel = "Could not sync changes in background."
+  ) => {
+    saveQueueRef.current = saveQueueRef.current
+      .then(async () => {
+        const res = await persistDraftToServer(nextDraft, "save_draft", syncScopes);
+        if (!res.ok) {
+          showToast(res.error || errorLabel);
+          return;
+        }
+        const savedVendorId = res.draft?.vendorId;
+        if (savedVendorId) {
+          setDraft((prev) => (prev.vendorId ? prev : { ...prev, vendorId: savedVendorId }));
+        }
+      })
+      .catch(() => null);
+  };
+
   const navigateToStep = (step: RegistrationStepNumber, updatedDraft?: VendorRegistrationDraft) => {
     setErrors({});
     const base = updatedDraft || draft;
@@ -472,19 +494,8 @@ export function VendorRegistrationWizard() {
     setMaxReachedStep((prev) => (step > prev ? step : prev));
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "auto" });
+      document.querySelector('[data-reg-main-scroll="true"]')?.scrollTo({ top: 0, behavior: "auto" });
     }
-  };
-
-  const handleSaveDraftClick = async () => {
-    setSaving(true);
-    const res = await persistDraftToServer(draft, "save_draft");
-    setSaving(false);
-    if (!res.ok) {
-      showToast(res.error || "Failed to save draft.");
-      return;
-    }
-    if (res.draft) setDraft(res.draft);
-    showToast("Draft saved");
   };
 
   // File upload helper using existing /api/v1/vendor/upload endpoint
@@ -514,30 +525,15 @@ export function VendorRegistrationWizard() {
 
   // ---------------- Step Validations & Handlers ----------------
 
-  const handleStep1SaveAndExit = async () => {
-    if (draft.categoryKey) {
-      setSaving(true);
-      await persistDraftToServer(draft, "save_draft");
-      setSaving(false);
-    }
-    window.location.href = "/vendor/login";
-  };
-
-  const handleStep1Continue = async () => {
+  const handleStep1Continue = () => {
     if (!draft.categoryKey) {
       setErrors({ categoryKey: "Please select a business category to continue." });
       return;
     }
     setErrors({});
-    setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 2 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft", ["vendor"]);
-    setSaving(false);
-    if (!saved.ok) {
-      showToast(saved.error || "Could not save category selection.");
-      return;
-    }
-    navigateToStep(2, saved.draft || nextDraft);
+    navigateToStep(2, nextDraft);
+    queueBackgroundStepSave(nextDraft, ["vendor"], "Could not save category selection.");
   };
 
   const validateStep2 = (): Record<string, string> => {
@@ -552,21 +548,15 @@ export function VendorRegistrationWizard() {
     return e;
   };
 
-  const handleStep2Continue = async () => {
+  const handleStep2Continue = () => {
     const e = validateStep2();
     if (Object.keys(e).length > 0) {
       setErrors(e);
       return;
     }
-    setSaving(true);
     const prepared = ensureStarterPackagesIfEmpty({ ...draft, currentStep: 3 });
-    const saved = await persistDraftToServer(prepared, "save_draft", ["vendor", "profile"]);
-    setSaving(false);
-    if (!saved.ok) {
-      showToast(saved.error || "Could not save business details.");
-      return;
-    }
-    navigateToStep(3, saved.draft || prepared);
+    navigateToStep(3, prepared);
+    queueBackgroundStepSave(prepared, ["vendor", "profile"], "Could not save business details.");
   };
 
   const validateStep3 = (): Record<string, string> => {
@@ -584,25 +574,19 @@ export function VendorRegistrationWizard() {
     return e;
   };
 
-  const handleStep3Continue = async () => {
+  const handleStep3Continue = () => {
     const e = validateStep3();
     if (Object.keys(e).length > 0) {
       setErrors(e);
       return;
     }
-    setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 4 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft", [
-      "vendor",
-      "services",
-      "packages",
-    ]);
-    setSaving(false);
-    if (!saved.ok) {
-      showToast(saved.error || "Could not save services and pricing.");
-      return;
-    }
-    navigateToStep(4, saved.draft || nextDraft);
+    navigateToStep(4, nextDraft);
+    queueBackgroundStepSave(
+      nextDraft,
+      ["vendor", "services", "packages"],
+      "Could not save services and pricing."
+    );
   };
 
   const handleCoverUpload = async (file: File | null | undefined) => {
@@ -724,24 +708,15 @@ export function VendorRegistrationWizard() {
     return e;
   };
 
-  const handleStep4Continue = async () => {
+  const handleStep4Continue = () => {
     const e = validateStep4();
     if (Object.keys(e).length > 0) {
       setErrors(e);
       return;
     }
-    setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 5 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft", [
-      "vendor",
-      "media",
-    ]);
-    setSaving(false);
-    if (!saved.ok) {
-      showToast(saved.error || "Could not save portfolio.");
-      return;
-    }
-    navigateToStep(5, saved.draft || nextDraft);
+    navigateToStep(5, nextDraft);
+    queueBackgroundStepSave(nextDraft, ["vendor", "media"], "Could not save portfolio.");
   };
 
   const handleDocumentUpload = async (
@@ -803,41 +778,29 @@ export function VendorRegistrationWizard() {
     return e;
   };
 
-  const handleStep5Continue = async () => {
+  const handleStep5Continue = () => {
     const e = validateStep5();
     if (Object.keys(e).length > 0) {
       setErrors(e);
       return;
     }
-    setSaving(true);
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 6 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft", ["vendor", "documents"]);
-    setSaving(false);
-    if (!saved.ok) {
-      showToast(saved.error || "Could not save verification documents.");
-      return;
-    }
-    navigateToStep(6, saved.draft || nextDraft);
+    navigateToStep(6, nextDraft);
+    queueBackgroundStepSave(
+      nextDraft,
+      ["vendor", "documents"],
+      "Could not save verification documents."
+    );
   };
 
-  const handleStep6LooksGood = async () => {
-    setSaving(true);
+  const handleStep6LooksGood = () => {
     const nextDraft: VendorRegistrationDraft = { ...draft, currentStep: 7 };
-    const saved = await persistDraftToServer(nextDraft, "save_draft", [
-      "vendor",
-      "profile",
-      "services",
-      "packages",
-      "media",
-      "documents",
-      "version",
-    ]);
-    setSaving(false);
-    if (!saved.ok) {
-      showToast(saved.error || "Could not save progress.");
-      return;
-    }
-    navigateToStep(7, saved.draft || nextDraft);
+    navigateToStep(7, nextDraft);
+    queueBackgroundStepSave(
+      nextDraft,
+      ["vendor", "profile", "services", "packages", "media", "documents", "version"],
+      "Could not save progress."
+    );
   };
 
   // Checklist completion status for Step 7
@@ -871,6 +834,7 @@ export function VendorRegistrationWizard() {
   const handleFinalSubmit = async () => {
     if (!checklistStatus.allComplete || !draft.acceptedTerms || submitting) return;
     setSubmitting(true);
+    await saveQueueRef.current.catch(() => null);
     const payloadDraft: VendorRegistrationDraft = {
       ...draft,
       currentStep: 7,
@@ -1072,20 +1036,12 @@ export function VendorRegistrationWizard() {
                 })}
               </div>
 
-              <div data-reg-actions="true" className="flex flex-row items-center justify-end lg:justify-between gap-3 pt-4 border-t border-[#E5E7EB]">
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={handleStep1SaveAndExit}
-                  className="hidden lg:inline-flex min-h-11 items-center justify-center rounded-full border border-[#D1D5DB] bg-white px-6 py-2.5 text-sm font-medium text-[#1F2937] transition-colors hover:border-[#0F4C45] hover:bg-[#F9FAFB] disabled:opacity-60"
-                >
-                  Save and Exit
-                </button>
+              <div data-reg-actions="true" className="flex flex-row items-center justify-end gap-3 pt-4 border-t border-[#E5E7EB]">
                 <button
                   type="button"
                   disabled={saving}
                   onClick={handleStep1Continue}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] transition-all hover:bg-[#0B3B2D] disabled:opacity-60"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#0F4C45] px-8 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(15,76,69,0.22)] transition-all hover:bg-[#0B3B2D] disabled:opacity-60 cursor-pointer"
                 >
                   <span>{saving ? "Saving..." : "Continue"}</span>
                   <ArrowRight className="h-4 w-4" />
