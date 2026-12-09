@@ -885,7 +885,10 @@ export function UserDashboardClient({ initialTab, initialUser }: UserDashboardCl
                   <div className="hidden md:block pointer-events-none absolute inset-y-0 left-0 w-3/5 bg-gradient-to-r from-white via-white/95 to-transparent" />
 
                   <div className="relative z-10 max-w-md mx-auto md:mx-0 space-y-2">
-                    <h1 className="font-display italic text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F4C45] leading-tight">
+                    <h1
+                      style={{ fontFamily: '"Times New Roman", Times, serif' }}
+                      className="not-italic text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#0F4C45] leading-tight"
+                    >
                       Your Personal
                       <br className="md:hidden" /> Dashboard
                     </h1>

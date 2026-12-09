@@ -538,7 +538,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
             {/* Left Showcase Column */}
             <div className="col-span-5 p-8 lg:p-10 flex flex-col justify-between min-h-[430px] border-r border-[#E5E7EB]">
               <div className="text-center space-y-2.5">
-                <h1 className="font-display italic text-3xl lg:text-[34px] leading-tight font-semibold text-[#0F4C45]">
+                <h1
+                  style={{ fontFamily: '"Times New Roman", Times, serif' }}
+                  className="not-italic text-3xl lg:text-[34px] leading-tight font-semibold text-[#0F4C45]"
+                >
                   {mode === "register" ? (
                     <>
                       Create Your
@@ -627,7 +630,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
         <div className="relative z-10 -mt-6 flex-1 min-h-0 rounded-t-[32px] border-t-2 border-[#C8A96A]/65 bg-white px-5 pt-3.5 pb-3 flex flex-col justify-center overflow-hidden shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
           <div className="max-w-sm w-full mx-auto space-y-2.5">
             <div className="text-center space-y-1">
-              <h1 className="font-display italic text-[24px] leading-tight font-semibold text-[#0F4C45]">
+              <h1
+                style={{ fontFamily: '"Times New Roman", Times, serif' }}
+                className="not-italic text-[24px] leading-tight font-semibold text-[#0F4C45]"
+              >
                 {mode === "register" ? (
                   <>
                     Create Your
