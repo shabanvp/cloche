@@ -236,10 +236,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
   };
 
   const inputShellCls =
-    "flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 transition-colors focus-within:border-[#0F4C45] focus-within:bg-white shadow-[0_1px_2px_rgba(15,76,69,0.03)]";
+    "flex min-h-[40px] md:min-h-[44px] items-center gap-2.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 transition-colors focus-within:border-[#0F4C45] focus-within:bg-white shadow-[0_1px_2px_rgba(15,76,69,0.03)]";
 
   const renderFormContent = () => (
-    <div className="space-y-3.5">
+    <div className="space-y-2.5 md:space-y-3.5">
       {infoMsg && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/90 px-3.5 py-2.5 text-xs font-medium text-emerald-900">
           {infoMsg}
@@ -278,7 +278,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
       )}
 
       {mode === "register" ? (
-        <form data-testid="user-register-form" onSubmit={handleRegisterSubmit} className="space-y-3">
+        <form data-testid="user-register-form" onSubmit={handleRegisterSubmit} className="space-y-2.5 md:space-y-3">
           <div className={inputShellCls}>
             <UserRound className="h-4 w-4 shrink-0 text-[#4B5563]" strokeWidth={1.7} />
             <input
@@ -484,9 +484,9 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
   );
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-white font-sans text-[#111827]">
+    <div className="max-md:fixed max-md:inset-0 max-md:h-dvh max-md:overflow-hidden max-md:overscroll-none md:min-h-screen w-full flex flex-col bg-white font-sans text-[#111827]">
       {/* Royal Green Auth Top Bar (Desktop & Mobile) */}
-      <header className="relative z-20 flex items-center justify-between px-4 sm:px-8 lg:px-12 py-2.5 md:py-3.5 bg-[#0F4C45] text-white shadow-sm">
+      <header className="relative z-20 shrink-0 flex items-center justify-between px-4 sm:px-8 lg:px-12 py-2.5 md:py-3.5 bg-[#0F4C45] text-white shadow-sm">
         <Link href="/" className="flex items-center gap-2.5 shrink-0">
           <div className="relative flex items-center justify-center w-10 h-9 md:w-12 md:h-10">
             <img
@@ -495,8 +495,8 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               className="w-full h-full object-contain scale-[1.7] origin-center"
             />
           </div>
-          <span className="font-display text-[19px] md:text-[24px] font-bold tracking-wider text-[#C8A96A]">
-            CLOCHE
+          <span className="block font-display text-[20px] md:text-2xl lg:text-[28px] font-bold tracking-wide mt-0.5 md:mt-1 text-white">
+            Cloche
           </span>
         </Link>
 
@@ -602,9 +602,15 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
       </main>
 
       {/* ═════════ MOBILE LAYOUT (< md) ═════════ */}
-      <main className="md:hidden relative flex-1 flex flex-col bg-white overflow-x-hidden">
+      <main className="md:hidden relative flex-1 min-h-0 flex flex-col bg-white overflow-hidden">
         {/* Top Shared Wedding Banner Image */}
-        <div className="relative w-full h-48 sm:h-56 shrink-0 overflow-hidden bg-[#0F4C45]">
+        <div
+          className={`relative w-full shrink-0 overflow-hidden bg-[#0F4C45] ${
+            mode === "login"
+              ? "h-[36dvh] min-h-[240px] max-h-[310px]"
+              : "h-[27dvh] min-h-[192px] max-h-[245px]"
+          }`}
+        >
           <img
             src={SHARED_AUTH_BG}
             alt="Cloche Wedding Celebration"
@@ -614,10 +620,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
         </div>
 
         {/* Arched White Card Overlapping Banner */}
-        <div className="relative z-10 -mt-8 flex-1 rounded-t-[36px] border-t-2 border-[#C8A96A]/65 bg-white px-5 pt-6 pb-10 flex flex-col justify-between shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
-          <div className="max-w-sm w-full mx-auto space-y-4">
-            <div className="text-center space-y-1.5">
-              <h1 className="font-display italic text-[28px] leading-tight font-semibold text-[#0F4C45]">
+        <div className="relative z-10 -mt-7 flex-1 min-h-0 rounded-t-[34px] border-t-2 border-[#C8A96A]/65 bg-white px-5 pt-4 pb-5 flex flex-col justify-between overflow-hidden shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
+          <div className="max-w-sm w-full mx-auto space-y-2.5">
+            <div className="text-center space-y-1">
+              <h1 className="font-display italic text-[26px] leading-tight font-semibold text-[#0F4C45]">
                 {mode === "register" ? (
                   <>
                     Create Your
@@ -628,7 +634,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
                   "Welcome Back!"
                 )}
               </h1>
-              <p className="text-[12.5px] leading-snug text-[#4B5563] max-w-[240px] mx-auto">
+              <p className="text-[12px] leading-snug text-[#4B5563] max-w-[240px] mx-auto">
                 {mode === "register"
                   ? "Join CLOCHE and explore the best wedding vendors"
                   : "Log in to continue your wedding journey with CLOCHE"}
@@ -641,7 +647,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               </div>
 
               {mode === "register" && (
-                <p className="font-display italic text-[13px] text-[#0F4C45]">
+                <p className="font-display italic text-[12.5px] text-[#0F4C45]">
                   Plan &bull; Dream &bull; Celebrate
                 </p>
               )}
@@ -653,7 +659,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
           {/* Subtle Royal Green Bottom Decorative Wave */}
           <div
             aria-hidden="true"
-            className="pointer-events-none mt-6 -mx-5 -mb-10 h-10 bg-gradient-to-r from-white via-[#0F4C45]/90 to-[#0B3B2D] rounded-tl-[80px] border-t border-[#C8A96A]/60"
+            className="pointer-events-none mt-2 -mx-5 -mb-5 h-7 shrink-0 bg-gradient-to-r from-white via-[#0F4C45]/90 to-[#0B3B2D] rounded-tl-[80px] border-t border-[#C8A96A]/60"
           />
         </div>
       </main>
