@@ -441,8 +441,10 @@ export function PhotographerVendorDashboard({
 
       {/* Navigation */}
       <nav
-        className={`relative z-10 flex-1 overflow-y-auto px-3 pb-5 space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
-          mobile ? "pt-14" : "pt-5"
+        className={`relative z-10 flex-1 px-3 ${
+          mobile
+            ? "overflow-y-auto pt-14 pb-5 space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            : "lg:overflow-visible pt-5 lg:pt-3 pb-5 lg:pb-2.5 space-y-1 lg:space-y-0.5"
         }`}
       >
         {navItems.map((item) => {
@@ -462,7 +464,7 @@ export function PhotographerVendorDashboard({
                 setProfileMenuOpen(false);
               }}
               aria-current={active ? "page" : undefined}
-              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] transition-all duration-200 cursor-pointer ${
+              className={`relative w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 lg:py-[7px] text-[13px] transition-all duration-200 cursor-pointer ${
                 active
                   ? "bg-gradient-to-r from-[#F0DEB0] via-[#D9B66C] to-[#C49A45] text-[#0F4C45] font-medium shadow-[0_4px_14px_rgba(196,154,69,0.28)]"
                   : "text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF]"
@@ -495,7 +497,7 @@ export function PhotographerVendorDashboard({
         <Link
           href="/vendor/subscription"
           onClick={() => setMobileMenuOpen(false)}
-          className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[13px] text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all"
+          className="w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 lg:py-[7px] text-[13px] text-[#FFFFFF]/88 font-normal hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-all"
         >
           <ShieldCheck className="w-4 h-4 shrink-0 text-[#FFFFFF]/85" strokeWidth={1.65} />
           <span className="truncate">Subscription</span>
@@ -503,11 +505,11 @@ export function PhotographerVendorDashboard({
       </nav>
 
       {/* Bottom Footer Controls */}
-      <div className="relative z-10 px-3.5 py-4 border-t border-[#C49A45]/25 space-y-1">
+      <div className="relative z-10 px-3.5 py-4 lg:py-2.5 border-t border-[#C49A45]/25 space-y-1">
         <button
           type="button"
           onClick={handleLogout}
-          className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-[13px] font-normal text-[#FFFFFF]/85 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 lg:py-2 text-[13px] font-normal text-[#FFFFFF]/85 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4 text-[#FFFFFF]/85" strokeWidth={1.65} />
           Sign Out

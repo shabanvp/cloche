@@ -480,7 +480,7 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
       `vendors?id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=id,user_id,vendor_code,status,publication_status,category_id,profile_completion_percentage,is_verified,service_areas,experience_years,working_hours,vendor_categories(id,name,slug)&limit=1`
     ),
     supabaseFetch<any[]>(
-      `vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+      `vendor_profiles?or=(vendor_id.eq.${encodeURIComponent(vendorId)},id.eq.${encodeURIComponent(vendorId)})&limit=1`
     ),
     supabaseFetch<any[]>(
       `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&order=is_primary.desc,created_at.asc`
@@ -767,6 +767,52 @@ export function computeProfileCompletionScore(
 export async function calculateAndSyncCompletion(_vendorId: string): Promise<number> {
   // Profile Completion was retired from vendor dashboards; skip multi-table recalculation on saves.
   return 100;
+}
+
+async function patchOrUpsertVendorProfile(
+  vendorId: string,
+  profilePatch: Record<string, any>
+) {
+  const { data: existingRows } = await supabaseFetch<any[]>(
+    `vendor_profiles?or=(vendor_id.eq.${encodeURIComponent(vendorId)},id.eq.${encodeURIComponent(vendorId)})&select=id,vendor_id&limit=1`
+  );
+  const existing = Array.isArray(existingRows) ? existingRows[0] : null;
+  const currentPayload: Record<string, any> = { ...profilePatch };
+
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const res = existing
+      ? await supabaseFetch(
+          existing.vendor_id
+            ? `vendor_profiles?vendor_id=eq.${encodeURIComponent(existing.vendor_id)}`
+            : `vendor_profiles?id=eq.${encodeURIComponent(existing.id)}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify(currentPayload),
+          }
+        )
+      : await supabaseFetch("vendor_profiles", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+          body: JSON.stringify({
+            id: vendorId,
+            vendor_id: vendorId,
+            ...currentPayload,
+          }),
+        });
+
+    if (!res.error) return;
+
+    const errMsg = res.error.message || "";
+    const missingColMatch = errMsg.match(
+      /Could not find the ['"]([^'"]+)['"] column of ['"]vendor_profiles['"]/i
+    );
+    if (missingColMatch?.[1] && missingColMatch[1] in currentPayload) {
+      delete currentPayload[missingColMatch[1]];
+      continue;
+    }
+
+    throw new Error(`Failed to save vendor profile: ${errMsg || "Database write error"}`);
+  }
 }
 
 export async function savePhotographerProfile(
@@ -1067,10 +1113,7 @@ export async function savePhotographerProfile(
         }),
       })
       : Promise.resolve(null),
-    supabaseFetch(`vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
-      method: "PATCH",
-      body: JSON.stringify(profilePatch),
-    }),
+    patchOrUpsertVendorProfile(vendorId, profilePatch),
     supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
       method: "PATCH",
       body: JSON.stringify({
