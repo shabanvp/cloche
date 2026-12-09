@@ -87,13 +87,35 @@ interface VendorApprovalGate {
   onboardingStage?: string | null;
 }
 
+interface VendorDashboardBootstrap {
+  overview?: PhotographerOverviewBundle | null;
+  profile?: PhotographerProfileData | null;
+  services?: PhotographerServiceItem[];
+  photos?: PhotographerPhotoItem[];
+  albums?: PhotographerAlbumItem[];
+  videos?: PhotographerVideoItem[];
+  packages?: PhotographerPackageItem[];
+  collections?: StudioCollectionItem[];
+  leads?: PhotographerLeadItem[];
+  reviews?: PhotographerReviewsBundle | null;
+  faqs?:
+    | PhotographerFaqItem[]
+    | {
+        photographerFaqs?: PhotographerFaqItem[];
+        customerQuestions?: CustomerQuestionItem[];
+      };
+  customerQuestions?: CustomerQuestionItem[];
+}
+
 export function PhotographerVendorDashboard({
   initialTab = "overview",
   initialOverview = null,
+  initialBootstrap = null,
   initialAuthGate = null,
 }: {
   initialTab?: PhotographerTab | null;
   initialOverview?: PhotographerOverviewBundle | null;
+  initialBootstrap?: VendorDashboardBootstrap | null;
   initialAuthGate?: VendorApprovalGate | null;
 } = {}) {
   const safeInitialTab: PhotographerTab =
@@ -122,25 +144,34 @@ export function PhotographerVendorDashboard({
       setActiveTab(rawTab);
     }
   }, []);
+  const resolvedInitialOverview = initialBootstrap?.overview ?? initialOverview ?? null;
   const [selectedChatLeadId, setSelectedChatLeadId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(!initialOverview && !initialAuthGate);
+  const [loading, setLoading] = useState(!resolvedInitialOverview && !initialAuthGate);
   const [togglingVis, setTogglingVis] = useState(false);
   const [authGate, setAuthGate] = useState<VendorApprovalGate | null>(initialAuthGate);
 
-  const [overview, setOverview] = useState<PhotographerOverviewBundle | null>(initialOverview);
-  const [profile, setProfile] = useState<PhotographerProfileData | null>(null);
-  const [services, setServices] = useState<PhotographerServiceItem[]>([]);
-  const [photos, setPhotos] = useState<PhotographerPhotoItem[]>([]);
-  const [albums, setAlbums] = useState<PhotographerAlbumItem[]>([]);
-  const [videos, setVideos] = useState<PhotographerVideoItem[]>([]);
-  const [packages, setPackages] = useState<PhotographerPackageItem[]>([]);
-  const [collections, setCollections] = useState<StudioCollectionItem[]>([]);
-  const [leads, setLeads] = useState<PhotographerLeadItem[]>([]);
-  const [reviewsData, setReviewsData] = useState<PhotographerReviewsBundle | null>(null);
-  const [faqs, setFaqs] = useState<PhotographerFaqItem[]>([]);
-  const [customerQuestions, setCustomerQuestions] = useState<CustomerQuestionItem[]>([]);
+  const [overview, setOverview] = useState<PhotographerOverviewBundle | null>(resolvedInitialOverview);
+  const [profile, setProfile] = useState<PhotographerProfileData | null>(initialBootstrap?.profile ?? null);
+  const [services, setServices] = useState<PhotographerServiceItem[]>(initialBootstrap?.services ?? []);
+  const [photos, setPhotos] = useState<PhotographerPhotoItem[]>(initialBootstrap?.photos ?? []);
+  const [albums, setAlbums] = useState<PhotographerAlbumItem[]>(initialBootstrap?.albums ?? []);
+  const [videos, setVideos] = useState<PhotographerVideoItem[]>(initialBootstrap?.videos ?? []);
+  const [packages, setPackages] = useState<PhotographerPackageItem[]>(initialBootstrap?.packages ?? []);
+  const [collections, setCollections] = useState<StudioCollectionItem[]>(initialBootstrap?.collections ?? []);
+  const [leads, setLeads] = useState<PhotographerLeadItem[]>(initialBootstrap?.leads ?? []);
+  const [reviewsData, setReviewsData] = useState<PhotographerReviewsBundle | null>(initialBootstrap?.reviews ?? null);
+  const [faqs, setFaqs] = useState<PhotographerFaqItem[]>(() =>
+    Array.isArray(initialBootstrap?.faqs)
+      ? initialBootstrap.faqs
+      : initialBootstrap?.faqs?.photographerFaqs ?? []
+  );
+  const [customerQuestions, setCustomerQuestions] = useState<CustomerQuestionItem[]>(() =>
+    initialBootstrap?.customerQuestions ??
+    (!Array.isArray(initialBootstrap?.faqs) ? initialBootstrap?.faqs?.customerQuestions : undefined) ??
+    []
+  );
   const [unreadMessages, setUnreadMessages] = useState(
-    initialOverview?.metrics?.unreadMessagesCount || 0
+    resolvedInitialOverview?.metrics?.unreadMessagesCount || 0
   );
   const mainScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -268,7 +299,13 @@ export function PhotographerVendorDashboard({
     }
   }, []);
 
+  const didSkipInitialRefreshRef = useRef(Boolean(initialBootstrap));
+
   useEffect(() => {
+    if (didSkipInitialRefreshRef.current) {
+      didSkipInitialRefreshRef.current = false;
+      return;
+    }
     refreshAll();
   }, [refreshAll]);
 

@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 import { UniversalVendorDashboard } from "@/components/vendor/photographer/PhotographerVendorDashboard";
 import { requireAuthenticatedPhotographer } from "@/lib/photographerAuth";
-import { getPhotographerOverviewData } from "@/lib/photographerData";
+import { getVendorDashboardBootstrap } from "@/lib/photographerData";
 
 export default async function VendorDashboardPage() {
-  let initialOverview = null;
+  let initialBootstrap = null;
   let initialAuthGate = null;
 
   try {
@@ -20,7 +20,7 @@ export default async function VendorDashboardPage() {
       });
       const { context, response } = await requireAuthenticatedPhotographer(req);
       if (context) {
-        initialOverview = await getPhotographerOverviewData(context).catch(() => null);
+        initialBootstrap = await getVendorDashboardBootstrap(context).catch(() => null);
       } else if (response && response.status === 403) {
         const gateData = await response.json().catch(() => null);
         if (gateData?.approvalStatus) {
@@ -38,12 +38,12 @@ export default async function VendorDashboardPage() {
       }
     }
   } catch {
-    initialOverview = null;
+    initialBootstrap = null;
   }
 
   return (
     <UniversalVendorDashboard
-      initialOverview={initialOverview}
+      initialBootstrap={initialBootstrap as any}
       initialAuthGate={initialAuthGate}
     />
   );
