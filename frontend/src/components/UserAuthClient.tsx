@@ -4,17 +4,21 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
+  BookOpenText,
   Bookmark,
   Eye,
   EyeOff,
   Heart,
   HelpCircle,
+  Home,
   Image as ImageIcon,
   Loader2,
   Lock,
   Mail,
+  MapPin,
   Smartphone,
   UserRound,
+  Users,
   X,
 } from "lucide-react";
 import { login, signup } from "@/app/actions/auth";
@@ -607,8 +611,8 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
         <div
           className={`relative w-full shrink-0 overflow-hidden bg-[#0F4C45] ${
             mode === "login"
-              ? "h-[36dvh] min-h-[240px] max-h-[310px]"
-              : "h-[27dvh] min-h-[192px] max-h-[245px]"
+              ? "h-[31dvh] min-h-[210px] max-h-[265px]"
+              : "h-[21dvh] min-h-[155px] max-h-[195px]"
           }`}
         >
           <img
@@ -620,10 +624,10 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
         </div>
 
         {/* Arched White Card Overlapping Banner */}
-        <div className="relative z-10 -mt-7 flex-1 min-h-0 rounded-t-[34px] border-t-2 border-[#C8A96A]/65 bg-white px-5 pt-4 pb-5 flex flex-col justify-between overflow-hidden shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
+        <div className="relative z-10 -mt-6 flex-1 min-h-0 rounded-t-[32px] border-t-2 border-[#C8A96A]/65 bg-white px-5 pt-3.5 pb-3 flex flex-col justify-center overflow-hidden shadow-[0_-10px_30px_rgba(15,76,69,0.12)]">
           <div className="max-w-sm w-full mx-auto space-y-2.5">
             <div className="text-center space-y-1">
-              <h1 className="font-display italic text-[26px] leading-tight font-semibold text-[#0F4C45]">
+              <h1 className="font-display italic text-[24px] leading-tight font-semibold text-[#0F4C45]">
                 {mode === "register" ? (
                   <>
                     Create Your
@@ -647,7 +651,7 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
               </div>
 
               {mode === "register" && (
-                <p className="font-display italic text-[12.5px] text-[#0F4C45]">
+                <p className="font-display italic text-[12px] text-[#0F4C45]">
                   Plan &bull; Dream &bull; Celebrate
                 </p>
               )}
@@ -655,13 +659,35 @@ export function UserAuthClient({ initialMode = "register" }: UserAuthClientProps
 
             {renderFormContent()}
           </div>
-
-          {/* Subtle Royal Green Bottom Decorative Wave */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none mt-2 -mx-5 -mb-5 h-7 shrink-0 bg-gradient-to-r from-white via-[#0F4C45]/90 to-[#0B3B2D] rounded-tl-[80px] border-t border-[#C8A96A]/60"
-          />
         </div>
+
+        {/* Static Common Mobile Footer */}
+        <nav
+          aria-label="Mobile Bottom Navigation"
+          className="shrink-0 z-20 flex h-[64px] items-center justify-around bg-[#0F4C45] px-2 pb-[max(7px,env(safe-area-inset-bottom))] pt-2 text-white shadow-[0_-8px_24px_rgba(0,0,0,0.16)]"
+        >
+          {[
+            { label: "Home", href: "/", icon: Home, highlight: true },
+            { label: "Venues", href: "/venues", icon: MapPin, highlight: false },
+            { label: "Vendors", href: "/vendors", icon: Users, highlight: false },
+            { label: "Photos", href: "/inspiration", icon: ImageIcon, highlight: false },
+            { label: "Blogs", href: "/blogs", icon: BookOpenText, highlight: false },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors ${
+                  item.highlight ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
+                }`}
+              >
+                <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
+                <span className="truncate text-[10px] leading-none">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
       </main>
 
       {/* How Our Website Works Modal */}
