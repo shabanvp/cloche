@@ -30,6 +30,27 @@ interface VendorCategoryListingProps {
   initialCategoryConfig?: CategoryConfig;
 }
 
+const CAT_VENDORS_TTL_MS = 60 * 1000;
+const memoryCatVendorsCache = new Map<string, { items: VendorCategoryItem[]; ts: number }>();
+
+function readCategoryCache(slug: string): VendorCategoryItem[] | null {
+  const mem = memoryCatVendorsCache.get(slug);
+  if (mem && Date.now() - mem.ts < CAT_VENDORS_TTL_MS) return mem.items;
+  if (typeof window !== "undefined") {
+    try {
+      const raw = sessionStorage.getItem(`cloche_cat_vendors_v1_${slug}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && Date.now() - Number(parsed.ts || 0) < CAT_VENDORS_TTL_MS) {
+          memoryCatVendorsCache.set(slug, parsed);
+          return parsed.items;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
 export function VendorCategoryListing({
   categorySlug = "venues",
   initialCategoryConfig,
@@ -60,6 +81,7 @@ export function VendorCategoryListing({
     };
 
     let unbindWishlist = () => {};
+    let cleanupScroll = () => {};
     if (typeof window !== "undefined") {
       updateWishlistSet();
       unbindWishlist = bindCrossTabSavedListener(
@@ -69,8 +91,28 @@ export function VendorCategoryListing({
       );
 
       const targetSlug = (categorySlug || "").toLowerCase().trim();
+      const scrollKey = `cloche_cat_scroll_${window.location.pathname}${window.location.search}`;
+      const cachedCat = readCategoryCache(targetSlug);
+      if (cachedCat) {
+        setAllVendors(cachedCat);
+        setIsLoading(false);
+        try {
+          const savedScroll = Number(sessionStorage.getItem(scrollKey) || 0);
+          if (savedScroll > 0) {
+            requestAnimationFrame(() => window.scrollTo(0, savedScroll));
+          }
+        } catch {}
+      }
 
-      fetch(`/api/v1/public/vendors?category=${encodeURIComponent(targetSlug)}&limit=100&t=${Date.now()}`)
+      const onScroll = () => {
+        try {
+          sessionStorage.setItem(scrollKey, String(window.scrollY));
+        } catch {}
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      cleanupScroll = () => window.removeEventListener("scroll", onScroll);
+
+      fetch(`/api/v1/public/vendors?category=${encodeURIComponent(targetSlug)}&limit=100`)
         .then((r) => r.json())
         .then((res) => {
           if (!isMounted) return;
@@ -109,13 +151,19 @@ export function VendorCategoryListing({
               };
             });
           }
-          // Only use real database vendors from API
+          const nextCache = { items: apiVendors, ts: Date.now() };
+          memoryCatVendorsCache.set(targetSlug, nextCache);
+          try {
+            sessionStorage.setItem(`cloche_cat_vendors_v1_${targetSlug}`, JSON.stringify(nextCache));
+          } catch {}
           setAllVendors(apiVendors);
           setIsLoading(false);
         })
         .catch(() => {
           if (!isMounted) return;
-          setAllVendors([]);
+          if (!readCategoryCache(targetSlug)) {
+            setAllVendors([]);
+          }
           setIsLoading(false);
         });
     }
@@ -123,6 +171,7 @@ export function VendorCategoryListing({
     return () => {
       isMounted = false;
       unbindWishlist();
+      cleanupScroll();
     };
   }, [categorySlug, categoryConfig]);
 

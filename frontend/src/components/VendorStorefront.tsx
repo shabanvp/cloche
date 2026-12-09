@@ -1664,6 +1664,12 @@ export function VendorStorefront({ vendor: initialVendor, storefront: propStoref
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
             <Link
               href={previewMode ? "#" : "/vendors"}
+              onClick={(e) => {
+                if (!previewMode && typeof window !== "undefined" && window.history.length > 1) {
+                  e.preventDefault();
+                  router.back();
+                }
+              }}
               className="w-10 h-10 rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors flex items-center justify-center border border-white/20"
               aria-label="Back"
             >

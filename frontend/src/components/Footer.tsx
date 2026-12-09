@@ -114,14 +114,14 @@ export function Footer() {
             <div className="pt-3 space-y-2">
               <span className="text-[10px] uppercase tracking-wider text-white/60 block">Download Cloche App</span>
               <div className="flex items-center gap-3">
-                <a href="/download" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-medium transition-colors">
+                <Link href="/download" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-medium transition-colors">
                   <Apple className="w-4 h-4 text-[#C8A96A]" />
                   <span>App Store</span>
-                </a>
-                <a href="/download" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-medium transition-colors">
+                </Link>
+                <Link href="/download" className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-medium transition-colors">
                   <Smartphone className="w-4 h-4 text-[#C8A96A]" />
                   <span>Google Play</span>
-                </a>
+                </Link>
               </div>
             </div>
           </div>

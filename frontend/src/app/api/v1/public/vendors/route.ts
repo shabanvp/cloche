@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSupabaseConfig, getSupabaseConfigError, supabasePublicFetch } from "@/lib/supabase";
 import { normalizeCategory } from "@/lib/categories";
 import { mapPublicVendor } from "@/lib/vendorMapper";
+import { getCachedPublicVendors, setCachedPublicVendors } from "@/lib/publicVendorsCache";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -84,12 +85,39 @@ async function getCachedVendorCategories(): Promise<any[]> {
   }
 }
 
+let cachedPublicVendorsMap = new Map<string, { payload: any; timestamp: number }>();
+const PUBLIC_VENDORS_CACHE_TTL = 30 * 1000;
+
 export async function GET(req: Request) {
   const startTime = Date.now();
   try {
     const reqUrl = new URL(req.url);
     const { searchParams } = reqUrl;
     const vendorIdParam = searchParams.get("id") || "";
+    const cacheKey = reqUrl.searchParams.toString();
+    if (!vendorIdParam) {
+      const hit = cachedPublicVendorsMap.get(cacheKey);
+      if (hit && Date.now() - hit.timestamp < PUBLIC_VENDORS_CACHE_TTL) {
+        return NextResponse.json(hit.payload, {
+          status: 200,
+          headers: {
+            "Cache-Control": "public, max-age=15, s-maxage=30, stale-while-revalidate=120",
+          },
+        });
+      }
+    }
+    const cacheKey = reqUrl.searchParams.toString();
+    if (!vendorIdParam) {
+      const cached = getCachedPublicVendors(cacheKey);
+      if (cached) {
+        return NextResponse.json(cached, {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store, max-age=0",
+          },
+        });
+      }
+    }
     const categorySlug = searchParams.get("category") || searchParams.get("categorySlug") || searchParams.get("category_slug") || "";
     const city = searchParams.get("city") || "";
     const search = searchParams.get("search") || "";
@@ -111,7 +139,7 @@ export async function GET(req: Request) {
 
     // A vendor is public only after both account approval and profile publication.
     let filter = `deleted_at=is.null&status=eq.active&publication_status=eq.published`;
-    
+
     // Add category filter if provided
     if (categorySlug && categorySlug.toLowerCase() !== "all") {
       const targetNorm = normalizeCategory(categorySlug);
@@ -164,8 +192,8 @@ export async function GET(req: Request) {
         Array.isArray(v.vendor_profiles) && v.vendor_profiles.length > 0
           ? v.vendor_profiles[0]
           : v.vendor_profiles && typeof v.vendor_profiles === "object"
-          ? v.vendor_profiles
-          : {};
+            ? v.vendor_profiles
+            : {};
       const gallery = Array.isArray(v.vendor_gallery) ? v.vendor_gallery : [];
       const services = Array.isArray(v.vendor_services) ? v.vendor_services : [];
       const socialList = Array.isArray(v.vendor_social_links) ? v.vendor_social_links : [];
@@ -231,8 +259,8 @@ export async function GET(req: Request) {
           (cateringDetail.min_cater_capacity && cateringDetail.max_cater_capacity
             ? `${cateringDetail.min_cater_capacity} - ${cateringDetail.max_cater_capacity} Guests`
             : cateringDetail.max_cater_capacity
-            ? `Up to ${cateringDetail.max_cater_capacity} Guests`
-            : "") ||
+              ? `Up to ${cateringDetail.max_cater_capacity} Guests`
+              : "") ||
           profile.guest_capacity ||
           "",
         cateringSpecialities: cateringDetail.catering_specialities || profile.catering_specialities || [],
@@ -257,17 +285,35 @@ export async function GET(req: Request) {
       items = items.filter((item: any) => item.rating >= minRating);
     }
 
+    const payload = {
+      success: true,
+      statusCode: 200,
+      data: items,
+      count: items.length,
+    };
+    if (!vendorIdParam) {
+      if (cachedPublicVendorsMap.size > 40) cachedPublicVendorsMap.clear();
+      cachedPublicVendorsMap.set(cacheKey, { payload, timestamp: Date.now() });
+    }
+
+    const payload = {
+      success: true,
+      statusCode: 200,
+      data: items,
+      count: items.length,
+    };
+    if (!vendorIdParam) {
+      setCachedPublicVendors(cacheKey, payload);
+    }
+
     return NextResponse.json(
-      {
-        success: true,
-        statusCode: 200,
-        data: items,
-        count: items.length,
-      },
+      payload,
       {
         status: 200,
         headers: {
-          "Cache-Control": "no-store, max-age=0",
+          "Cache-Control": vendorIdParam
+            ? "no-store, max-age=0"
+            : "public, max-age=15, s-maxage=30, stale-while-revalidate=120",
         },
       }
     );

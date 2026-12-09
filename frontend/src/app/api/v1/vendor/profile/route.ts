@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAuthHeaders, getSupabaseConfig, supabaseFetch } from "@/lib/supabase";
 import { extractSupabaseBearerToken, requireAuthenticatedVendor, resolveVendorCategoryAndDashboard } from "@/lib/vendorAuth";
+import { invalidatePublicVendorsCache } from "@/lib/publicVendorsCache";
 
 function getCategoryTable(categorySlug: string): string {
   const slug = (categorySlug || "").toLowerCase();
@@ -969,6 +970,7 @@ export async function PUT(req: Request) {
     });
 
     // Clear Next.js cache to ensure public profiles update instantly across all categories
+    invalidatePublicVendorsCache();
     const { revalidatePath } = await import("next/cache");
     revalidatePath("/", "layout");
 

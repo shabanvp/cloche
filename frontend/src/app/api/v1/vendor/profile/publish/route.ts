@@ -1,12 +1,15 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
 import { getSupabaseAuthHeaders, getSupabaseConfig } from "@/lib/supabase";
+import { invalidatePublicVendorsCache } from "@/lib/publicVendorsCache";
 
 export async function POST(req: Request) {
   try {
     const authUser = getAuthenticatedUser(req as any);
     if (!authUser) {
-      return NextResponse.json(
+      invalidatePublicVendorsCache();
+
+    return NextResponse.json(
         { success: false, statusCode: 401, error: { code: "UNAUTHORIZED", message: "Vendor authentication required." } },
         { status: 401 }
       );
@@ -16,7 +19,9 @@ export async function POST(req: Request) {
     const apiKey = serviceKey;
 
     if (!url || !apiKey) {
-      return NextResponse.json(
+      invalidatePublicVendorsCache();
+
+    return NextResponse.json(
         { success: false, statusCode: 500, error: { code: "CONFIG_ERROR", message: "Database unconfigured." } },
         { status: 500 }
       );
@@ -71,7 +76,9 @@ export async function POST(req: Request) {
     }
 
     if (!vendorId) {
-      return NextResponse.json(
+      invalidatePublicVendorsCache();
+
+    return NextResponse.json(
         { success: false, statusCode: 404, error: { code: "VENDOR_NOT_FOUND", message: "Vendor identity not found." } },
         { status: 404 }
       );
@@ -140,7 +147,9 @@ export async function POST(req: Request) {
     }
 
     if (missingItems.length > 0) {
-      return NextResponse.json(
+      invalidatePublicVendorsCache();
+
+    return NextResponse.json(
         {
           success: false,
           statusCode: 400,
@@ -188,6 +197,8 @@ export async function POST(req: Request) {
       }
     }
 
+    invalidatePublicVendorsCache();
+
     return NextResponse.json(
       {
         success: true,
@@ -202,6 +213,8 @@ export async function POST(req: Request) {
       { status: 200 }
     );
   } catch (err: any) {
+    invalidatePublicVendorsCache();
+
     return NextResponse.json(
       { success: false, statusCode: 500, error: { code: "SERVER_ERROR", message: err.message } },
       { status: 500 }

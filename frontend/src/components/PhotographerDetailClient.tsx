@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -32,6 +33,7 @@ import { formatTelUri } from "@/lib/formatters";
 import { ExploreOtherVendors } from "@/components/ExploreOtherVendors";
 
 export function PhotographerDetailClient({ photographer }: { photographer: VendorDetail }) {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<"about" | "portfolio" | "packages" | "reviews" | "info">("about");
   const [portfolioCategory, setPortfolioCategory] = useState<string>("all");
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -232,6 +234,12 @@ export function PhotographerDetailClient({ photographer }: { photographer: Vendo
               <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
                 <Link
                   href="/photographers"
+                  onClick={(e) => {
+                    if (typeof window !== "undefined" && window.history.length > 1) {
+                      e.preventDefault();
+                      router.back();
+                    }
+                  }}
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md transition-transform active:scale-95"
                 >
                   <ArrowLeft className="h-5 w-5" />

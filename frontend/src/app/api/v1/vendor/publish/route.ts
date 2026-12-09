@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/rbac";
 import { getSupabaseConfig } from "@/lib/supabase";
 import { revalidatePath } from "next/cache";
+import { invalidatePublicVendorsCache } from "@/lib/publicVendorsCache";
 
 // Category slug/key to canonical Supabase vendor_categories UUID mapping
 const CATEGORY_MAP: Record<string, string> = {
@@ -227,6 +228,7 @@ export async function POST(req: Request) {
     // 5. Revalidate cache tags and public listing routes
     try {
       revalidatePath("/vendors");
+      invalidatePublicVendorsCache();
       revalidatePath("/categories");
       revalidatePath("/makeup");
       revalidatePath("/makeup-artists");

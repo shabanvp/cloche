@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { buildGoogleMapsDirectionsUrl, resolveVendorCoordinates } from "@/lib/locationUtils";
 import {
@@ -291,6 +292,7 @@ export interface VendorProfileData {
 }
 
 export function VendorProfileLayout({ vendor }: { vendor: VendorProfileData }) {
+  const router = useRouter();
   const [isWishlisted, setIsWishlisted] = useState(false);
   const [activeModal, setActiveModal] = useState<null | "quote" | "share">(null);
 
@@ -659,6 +661,12 @@ export function VendorProfileLayout({ vendor }: { vendor: VendorProfileData }) {
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 sm:px-8 pt-4 pb-2 z-10 max-w-7xl mx-auto">
           <Link
             href={`/vendors`}
+            onClick={(e) => {
+              if (typeof window !== "undefined" && window.history.length > 1) {
+                e.preventDefault();
+                router.back();
+              }
+            }}
             className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors"
             aria-label="Back"
           >
@@ -711,6 +719,12 @@ export function VendorProfileLayout({ vendor }: { vendor: VendorProfileData }) {
             <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10">
               <Link
                 href={`/vendors`}
+                onClick={(e) => {
+                  if (typeof window !== "undefined" && window.history.length > 1) {
+                    e.preventDefault();
+                    router.back();
+                  }
+                }}
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-md hover:bg-black/60 transition-colors"
                 aria-label="Back"
               >

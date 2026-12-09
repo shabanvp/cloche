@@ -102,6 +102,29 @@ function normalizeImageUrl(value: any): string {
   return fullUrl;
 }
 
+const VENDORS_LISTING_CACHE_KEY = "cloche_vendors_listing_v1";
+const VENDORS_LISTING_TTL_MS = 60 * 1000;
+let memoryVendorsListingCache: { items: Boutique[]; ts: number } | null = null;
+
+function readVendorsListingCache(): Boutique[] | null {
+  if (memoryVendorsListingCache && Date.now() - memoryVendorsListingCache.ts < VENDORS_LISTING_TTL_MS) {
+    return memoryVendorsListingCache.items;
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const raw = sessionStorage.getItem(VENDORS_LISTING_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.items) && Date.now() - Number(parsed.ts || 0) < VENDORS_LISTING_TTL_MS) {
+          memoryVendorsListingCache = parsed;
+          return parsed.items;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
 export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingProps) {
   const [search, setSearch] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("");
@@ -125,6 +148,40 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
       const paramSearch = urlParams.get("search") || "";
       if (paramDistrict.trim()) setActiveDistrict(paramDistrict.trim());
       if (paramSearch.trim()) setSearch(paramSearch.trim());
+
+      const stateKey = `cloche_vl_state_${window.location.pathname}${window.location.search}`;
+      let savedScrollY = 0;
+      try {
+        const savedStateRaw = sessionStorage.getItem(stateKey);
+        if (savedStateRaw) {
+          const st = JSON.parse(savedStateRaw);
+          if (!paramSearch.trim() && typeof st.search === "string") setSearch(st.search);
+          if (!paramDistrict.trim() && typeof st.activeDistrict === "string") setActiveDistrict(st.activeDistrict);
+          if (st.activeFilter) setActiveFilter(st.activeFilter);
+          if (typeof st.currentPage === "number" && st.currentPage > 0) setCurrentPage(st.currentPage);
+          if (typeof st.scrollY === "number" && st.scrollY > 0) savedScrollY = st.scrollY;
+        }
+      } catch {}
+
+      const cachedItems = readVendorsListingCache();
+      if (cachedItems && cachedItems.length > 0) {
+        setBoutiquesList(cachedItems);
+        setLoadError(false);
+        setIsLoading(false);
+        if (savedScrollY > 0) {
+          requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+        }
+      }
+
+      const saveListingState = () => {
+        try {
+          sessionStorage.setItem(
+            stateKey,
+            JSON.stringify({ scrollY: window.scrollY })
+          );
+        } catch {}
+      };
+      window.addEventListener("scroll", saveListingState, { passive: true });
 
       updateWishlistSet();
       window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
@@ -157,36 +214,45 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
 
       const loadRealDbVendors = async () => {
         try {
-          const publicRows: any[] = [];
           let publicAvailable = false;
-
-          try {
-            for (let offset = 0; ; offset += 100) {
-              const res = await fetch(`/api/v1/public/vendors?limit=100&offset=${offset}`, { cache: "no-store" });
-              const data = await res.json().catch(() => null);
-              if (!res.ok || !data?.success || !Array.isArray(data.data)) {
-                break;
-              }
-              publicAvailable = true;
-              publicRows.push(...data.data);
-              if (data.data.length < 100) break;
-            }
-          } catch (_) {}
-
-          let boutiqueRows: any[] = [];
           let boutiquesAvailable = false;
-          try {
-            const bRes = await fetch("/api/boutiques", { cache: "no-store" });
-            const bData = await bRes.json().catch(() => null);
-            if (bRes.ok && Array.isArray(bData)) {
-              boutiquesAvailable = true;
-              boutiqueRows = bData;
-            }
-          } catch (_) {}
+
+          const [publicResult, boutiqueResult] = await Promise.all([
+            (async () => {
+              const rows: any[] = [];
+              try {
+                for (let offset = 0; ; offset += 100) {
+                  const res = await fetch(`/api/v1/public/vendors?limit=100&offset=${offset}`);
+                  const data = await res.json().catch(() => null);
+                  if (!res.ok || !data?.success || !Array.isArray(data.data)) break;
+                  publicAvailable = true;
+                  rows.push(...data.data);
+                  if (data.data.length < 100) break;
+                }
+              } catch (_) {}
+              return rows;
+            })(),
+            (async () => {
+              try {
+                const bRes = await fetch("/api/boutiques");
+                const bData = await bRes.json().catch(() => null);
+                if (bRes.ok && Array.isArray(bData)) {
+                  boutiquesAvailable = true;
+                  return bData;
+                }
+              } catch (_) {}
+              return [];
+            })(),
+          ]);
+
+          const publicRows = publicResult;
+          const boutiqueRows = boutiqueResult;
 
           if (!publicAvailable && !boutiquesAvailable) {
-            setLoadError(true);
-            setBoutiquesList([]);
+            if (!readVendorsListingCache()) {
+              setLoadError(true);
+              setBoutiquesList([]);
+            }
             return;
           }
 
@@ -202,11 +268,20 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
             }
           });
 
+          const finalItems = Array.from(uniqueMap.values());
+          const nextCache = { items: finalItems, ts: Date.now() };
+          memoryVendorsListingCache = nextCache;
+          try {
+            sessionStorage.setItem(VENDORS_LISTING_CACHE_KEY, JSON.stringify(nextCache));
+          } catch {}
+
           setLoadError(false);
-          setBoutiquesList(Array.from(uniqueMap.values()));
+          setBoutiquesList(finalItems);
         } catch (_) {
-          setLoadError(true);
-          setBoutiquesList([]);
+          if (!readVendorsListingCache()) {
+            setLoadError(true);
+            setBoutiquesList([]);
+          }
         } finally {
           setIsLoading(false);
         }
