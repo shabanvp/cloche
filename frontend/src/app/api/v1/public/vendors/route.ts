@@ -87,7 +87,9 @@ async function getCachedVendorCategories(): Promise<any[]> {
 export async function GET(req: Request) {
   const startTime = Date.now();
   try {
-    const { searchParams } = new URL(req.url);
+    const reqUrl = new URL(req.url);
+    const { searchParams } = reqUrl;
+    const vendorIdParam = searchParams.get("id") || "";
     const categorySlug = searchParams.get("category") || searchParams.get("categorySlug") || searchParams.get("category_slug") || "";
     const city = searchParams.get("city") || "";
     const search = searchParams.get("search") || "";
@@ -138,7 +140,6 @@ export async function GET(req: Request) {
       }
     }
 
-    const vendorIdParam = searchParams.get("id") || "";
     if (vendorIdParam) {
       filter += `&id=eq.${encodeURIComponent(vendorIdParam)}`;
     }

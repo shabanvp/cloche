@@ -60,6 +60,34 @@ function rankVendors(vendors: VendorCardItem[]): VendorCardItem[] {
   });
 }
 
+const HOMEPAGE_VENDORS_CACHE_KEY = "cloche_home_vendors_v1";
+const HOMEPAGE_VENDORS_TTL_MS = 60 * 1000;
+let memoryHomepageCache: {
+  all: VendorCardItem[];
+  top: VendorCardItem[];
+  more: VendorCardItem[];
+  ts: number;
+} | null = null;
+
+function readHomepageVendorCache() {
+  if (memoryHomepageCache && Date.now() - memoryHomepageCache.ts < HOMEPAGE_VENDORS_TTL_MS) {
+    return memoryHomepageCache;
+  }
+  if (typeof window !== "undefined") {
+    try {
+      const raw = sessionStorage.getItem(HOMEPAGE_VENDORS_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.all) && Date.now() - Number(parsed.ts || 0) < HOMEPAGE_VENDORS_TTL_MS) {
+          memoryHomepageCache = parsed;
+          return parsed;
+        }
+      }
+    } catch {}
+  }
+  return null;
+}
+
 export default function Home() {
   const [allVendors, setAllVendors] = useState<VendorCardItem[]>([]);
   const [topRatedVendors, setTopRatedVendors] = useState<VendorCardItem[]>([]);
@@ -69,6 +97,15 @@ export default function Home() {
   // Fetch the public vendor catalog and legacy boutique catalog concurrently.
   useEffect(() => {
     let isMounted = true;
+
+    const cached = readHomepageVendorCache();
+    if (cached) {
+      setAllVendors(cached.all);
+      setTopRatedVendors(cached.top);
+      setMoreVendors(cached.more);
+      setVendorsError(false);
+      setVendorsLoading(false);
+    }
 
     async function loadData() {
       const results = await Promise.allSettled([
@@ -110,10 +147,19 @@ export default function Home() {
       );
       const topRated = [...ratedWithPhoto, ...otherWithPhoto, ...fallbackRated].slice(0, 4);
       const topIds = new Set(topRated.map((vendor) => vendor.id));
+      const more = ranked.filter((vendor) => !topIds.has(vendor.id)).slice(0, 4);
+
+      if (sourceAvailable) {
+        const nextCache = { all: ranked, top: topRated, more, ts: Date.now() };
+        memoryHomepageCache = nextCache;
+        try {
+          sessionStorage.setItem(HOMEPAGE_VENDORS_CACHE_KEY, JSON.stringify(nextCache));
+        } catch {}
+      }
 
       setAllVendors(ranked);
       setTopRatedVendors(topRated);
-      setMoreVendors(ranked.filter((vendor) => !topIds.has(vendor.id)).slice(0, 4));
+      setMoreVendors(more);
       setVendorsError(!sourceAvailable);
       setVendorsLoading(false);
     }
@@ -198,7 +244,7 @@ export default function Home() {
 
   return (
     <>
-      <main className="pb-20 w-full overflow-x-hidden">
+      <main className="pb-20 w-full overflow-x-clip">
 
         {/* Hero Section */}
         <section className="relative h-[480px] md:h-[520px] w-full flex flex-col justify-end">

@@ -364,20 +364,27 @@ export function PhotographerVendorDashboard({
   };
 
   const handleLogout = async () => {
+    clearActiveVendorIdentity();
+    document.cookie = "user_role=; Max-Age=0; path=/";
+    document.cookie = "user_data=; Max-Age=0; path=/";
+    document.cookie = "cloche_auth_token=; Max-Age=0; path=/";
+    document.cookie = "auth_token=; Max-Age=0; path=/";
     try {
-      await fetch("/api/v1/auth/logout", { method: "POST", credentials: "include" }).catch(() => { });
+      await Promise.race([
+        fetch("/api/v1/auth/logout", {
+          method: "POST",
+          credentials: "include",
+          keepalive: true,
+        }).catch(() => null),
+        new Promise((resolve) => setTimeout(resolve, 350)),
+      ]);
     } finally {
-      clearActiveVendorIdentity();
-      document.cookie = "user_role=; Max-Age=0; path=/";
-      document.cookie = "user_data=; Max-Age=0; path=/";
-      document.cookie = "cloche_auth_token=; Max-Age=0; path=/";
-      document.cookie = "auth_token=; Max-Age=0; path=/";
       if (typeof window !== "undefined" && window.self !== window.top) {
         window.parent.postMessage({ type: "cloche-vendor-signout" }, window.location.origin);
         window.parent.postMessage({ type: "cloche-photographer-signout" }, window.location.origin);
         return;
       }
-      window.location.href = "/vendor/login";
+      window.location.replace("/");
     }
   };
 
@@ -1153,9 +1160,8 @@ export function PhotographerVendorDashboard({
             <Link
               key={item.label}
               href={item.href}
-              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors ${
-                item.highlight ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
-              }`}
+              className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[10px] font-medium uppercase leading-none transition-colors ${item.highlight ? "text-[#D4B66E]" : "text-white hover:text-[#D4B66E]"
+                }`}
             >
               <Icon className="h-[22px] w-[22px]" strokeWidth={2} />
               <span className="truncate text-[10px] leading-none">{item.label}</span>

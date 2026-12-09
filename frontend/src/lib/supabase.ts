@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { deleteImageFromCloudinary } from "./cloudinary";
 
 export interface SupabaseConfig {
@@ -1721,7 +1722,17 @@ async function resolvePublicVendor(identifier: string, options?: { includeNonAct
   return { vendor: null, error: byProfileSlug.error || byCode.error || null };
 }
 
+const fetchPublicVendorProfileCached = cache(
+  async (identifier: string, includeNonActive: boolean) => {
+    return fetchPublicVendorProfileUncached(identifier, { includeNonActive });
+  }
+);
+
 export async function fetchPublicVendorProfileFromDb(identifier: string, options?: { includeNonActive?: boolean }) {
+  return fetchPublicVendorProfileCached(identifier, Boolean(options?.includeNonActive));
+}
+
+async function fetchPublicVendorProfileUncached(identifier: string, options?: { includeNonActive?: boolean }) {
   if (!identifier) return { data: null, error: new Error("Vendor slug or ID is required.") };
 
   const start = Date.now();

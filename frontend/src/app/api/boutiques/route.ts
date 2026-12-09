@@ -26,42 +26,58 @@ function normalizeImageUrl(value: any): string {
   return fullUrl;
 }
 
+let cachedBoutiquesResponse: { data: any[]; timestamp: number } | null = null;
+const BOUTIQUES_CACHE_TTL = 30 * 1000;
+
 export async function GET() {
   try {
-    // 1. Fetch ONLY logo media from Supabase media table (Do NOT query boutique_showcase or cover media)
+    if (cachedBoutiquesResponse && Date.now() - cachedBoutiquesResponse.timestamp < BOUTIQUES_CACHE_TTL) {
+      return NextResponse.json(cachedBoutiquesResponse.data, {
+        headers: {
+          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+        },
+      });
+    }
+
+    // Fetch media, boutiques, and vendors concurrently instead of sequentially
+    const [mediaResult, boutiquesResult, vendorsResult] = await Promise.all([
+      supabasePublicFetch("media?select=*&order=created_at.desc").catch(() => ({ data: null, error: null })),
+      supabasePublicFetch("boutiques?status=eq.active&select=*&order=created_at.desc"),
+      supabasePublicFetch(
+        "vendors?deleted_at=is.null&or=(status.eq.active,publication_status.eq.published)&select=*,vendor_categories(id,name,slug),vendor_profiles(*),vendor_addresses(*),vendor_gallery(media(cdn_url))"
+      ),
+    ]);
+
     const logoMediaMap = new Map<string, string>();
-    try {
-      const { data: mediaRows } = await supabasePublicFetch("media?select=*&order=created_at.desc");
-      if (Array.isArray(mediaRows)) {
-        mediaRows.forEach((m: any) => {
-          const url = m.cdn_url || m.file_path;
-          if (!url) return;
+    const mediaRows = mediaResult?.data;
+    if (Array.isArray(mediaRows)) {
+      mediaRows.forEach((m: any) => {
+        const url = m.cdn_url || m.file_path;
+        if (!url) return;
 
-          const pathLower = (
-            (m.file_path || "") + " " +
-            (m.original_name || "") + " " +
-            (m.bucket_name || "") + " " +
-            (m.media_type || "")
-          ).toLowerCase();
+        const pathLower = (
+          (m.file_path || "") + " " +
+          (m.original_name || "") + " " +
+          (m.bucket_name || "") + " " +
+          (m.media_type || "")
+        ).toLowerCase();
 
-          if (pathLower.includes("logo")) {
-            const targets = [m.vendor_id, m.user_id, m.boutique_id].filter(Boolean);
-            targets.forEach((targetId) => {
-              const idStr = String(targetId);
-              if (!logoMediaMap.has(idStr)) {
-                logoMediaMap.set(idStr, normalizeImageUrl(url));
-              }
-            });
-          }
-        });
-      }
-    } catch (e) {}
+        if (pathLower.includes("logo")) {
+          const targets = [m.vendor_id, m.user_id, m.boutique_id].filter(Boolean);
+          targets.forEach((targetId) => {
+            const idStr = String(targetId);
+            if (!logoMediaMap.has(idStr)) {
+              logoMediaMap.set(idStr, normalizeImageUrl(url));
+            }
+          });
+        }
+      });
+    }
 
     const resultList: any[] = [];
     const seenIds = new Set<string>();
 
-    // 2. Query Supabase 'boutiques' table directly using select=* to prevent PostgREST column missing errors
-    const { data: boutiques, error: bErr } = await supabasePublicFetch("boutiques?status=eq.active&select=*&order=created_at.desc");
+    const { data: boutiques, error: bErr } = boutiquesResult;
 
     if (!bErr && Array.isArray(boutiques) && boutiques.length > 0) {
       boutiques.forEach((b: any) => {
@@ -90,10 +106,7 @@ export async function GET() {
       });
     }
 
-    // 3. Query Supabase 'vendors' & 'vendor_profiles' for registered vendor accounts using select=*
-    const { data: vendors, error: vErr } = await supabasePublicFetch(
-      "vendors?deleted_at=is.null&or=(status.eq.active,publication_status.eq.published)&select=*,vendor_categories(id,name,slug),vendor_profiles(*),vendor_addresses(*),vendor_gallery(media(cdn_url))"
-    );
+    const { data: vendors, error: vErr } = vendorsResult;
 
     if (!vErr && Array.isArray(vendors) && vendors.length > 0) {
       vendors.forEach((v: any) => {
@@ -137,6 +150,7 @@ export async function GET() {
       });
     }
 
+    cachedBoutiquesResponse = { data: resultList, timestamp: Date.now() };
     return NextResponse.json(resultList, {
       headers: {
         "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",

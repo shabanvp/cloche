@@ -106,13 +106,15 @@ export function Header({ session }: HeaderProps = {}) {
     };
 
     try {
-      const { syncWishlistWithServer } = require("@/lib/wishlistStore");
-      const { syncSavedCollectionsWithServer } = require("@/lib/savedCollectionsStore");
-      const { syncSavedInspirationsWithServer } = require("@/lib/inspirationStore");
-      syncWishlistWithServer().then(updateCount);
       if (isAuthenticated) {
+        const { syncWishlistWithServer } = require("@/lib/wishlistStore");
+        const { syncSavedCollectionsWithServer } = require("@/lib/savedCollectionsStore");
+        const { syncSavedInspirationsWithServer } = require("@/lib/inspirationStore");
+        syncWishlistWithServer().then(updateCount);
         syncSavedCollectionsWithServer().catch(() => null);
         syncSavedInspirationsWithServer().catch(() => null);
+      } else {
+        updateCount();
       }
     } catch (e) {
       updateCount();
