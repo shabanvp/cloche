@@ -4342,12 +4342,8 @@
           S.step = 'login';
         } else if (S.user && S.profileConfirmedNotFound && (isNewRegSession || hasOAuthCallback)) {
           S.isNewRegistration = true;
-          if (requestedStep && requestedStep !== 'dashboard') {
-            S.step = requestedStep;
-            S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-          } else {
-            S.step = 'category';
-          }
+          window.location.replace('/vendor/register');
+          return;
         } else if (S.user) {
           S.loginVendorError = 'Unable to confirm your vendor profile right now. Please retry.';
           S.authTab = 'login';
@@ -4363,9 +4359,16 @@
     }
     /* ---------- navigation ---------- */
     function go(name, push = true) {
-      S.step = name; S.reached = Math.max(S.reached, STEPS.indexOf(name)); S.err = {}; S.sheet = null;
-      if (push) { try { history.pushState({ s: name }, '', '#' + name) } catch (e) { } }
-      if (name === 'dashboard' && S.user) loadDash();
+      if (name && name !== 'login') {
+        if (name === 'dashboard') {
+          window.location.replace(getVendorCategoryRoute() || '/vendor/dashboard');
+          return;
+        }
+        window.location.replace('/vendor/register');
+        return;
+      }
+      S.step = 'login'; S.err = {}; S.sheet = null;
+      if (push) { try { history.pushState({ s: 'login' }, '', '#login') } catch (e) { } }
       render(); window.scrollTo(0, 0);
     }
     function next(def) { const r = S.ret; S.ret = null; go(r || def) }
@@ -4877,7 +4880,8 @@
         // State D: Only proceed to new-vendor category registration during an explicit registration flow.
         S.loginVendorError = '';
         if (isRegistrationFlow || S.isNewRegistration) {
-          go('category');
+          window.location.replace('/vendor/register');
+          return;
         } else {
           S.loginVendorError = S.profileConfirmedNotFound
             ? 'No vendor dashboard profile was found for this account. Click Retry Opening Dashboard, or choose Start New Registration if setting up a new business.'

@@ -1,7 +1,6 @@
-"use client";
+﻿import { redirect } from "next/navigation";
 
-import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
-
-export default function VendorEnquiriesPage() {
-  return <UnifiedVendorDashboard initialTab="inquiries" />;
+export default function LegacyVendorRedirectPage() {
+  redirect("/vendor/dashboard?tab=inquiries");
 }
+

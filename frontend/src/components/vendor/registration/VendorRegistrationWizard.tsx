@@ -362,7 +362,7 @@ export function VendorRegistrationWizard() {
           cache: "no-store",
         });
         if (res.status === 401) {
-          window.location.href = "/signup?account_type=vendor";
+          window.location.href = "/partner?tab=register";
           return;
         }
         const json = await res.json().catch(() => null);

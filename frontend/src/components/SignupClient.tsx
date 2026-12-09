@@ -9,7 +9,7 @@ export function SignupClient() {
       const params = new URLSearchParams(window.location.search);
       const t = (params.get("account_type") || params.get("type") || params.get("role") || "").toLowerCase();
       if (t === "vendor" || t === "partner") {
-        window.location.href = "/vendor/register";
+        window.location.href = "/partner?tab=register";
       }
     }
   }, []);

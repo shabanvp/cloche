@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/boutiques", destination: "/vendors", permanent: true },
       { source: "/genie", destination: "/aura", permanent: true },
+      { source: "/partner/index.html", destination: "/partner", permanent: true },
+      { source: "/vendor/onboarding", destination: "/vendor/register", permanent: true },
     ];
   },
   async rewrites() {
@@ -66,6 +68,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      {
+        source: "/partner",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-store, no-cache, must-revalidate, proxy-revalidate",
+          },
+        ],
+      },
       {
         source: "/:all*(svg|jpg|png|webp|avif)",
         headers: [

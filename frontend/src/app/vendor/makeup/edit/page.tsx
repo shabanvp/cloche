@@ -1,7 +1,6 @@
-"use client";
+﻿import { redirect } from "next/navigation";
 
-import { UnifiedVendorDashboard } from "@/components/vendor/UnifiedVendorDashboard";
-
-export default function MakeupEditPage() {
-  return <UnifiedVendorDashboard initialTab="profile" />;
+export default function LegacyVendorRedirectPage() {
+  redirect("/vendor/dashboard?tab=profile");
 }
+

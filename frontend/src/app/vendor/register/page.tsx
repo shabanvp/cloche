@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default async function VendorRegisterPage() {
   const session = await getSession();
   if (!session?.token) {
-    redirect("/signup?account_type=vendor");
+    redirect("/partner?tab=register");
   }
 
   return <VendorRegistrationWizard />;
