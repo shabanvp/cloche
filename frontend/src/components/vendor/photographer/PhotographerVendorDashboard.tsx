@@ -603,7 +603,7 @@ export function PhotographerVendorDashboard({
   }
 
   return (
-    <div className="min-h-screen lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
+    <div className="h-dvh overflow-hidden lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Top Royal Green Header Bar with Subtle Gold Divider */}
       <header className="sticky top-0 z-30 h-16 shrink-0 bg-[#0F4C45] border-b border-[#C49A45]/45 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
@@ -830,7 +830,7 @@ export function PhotographerVendorDashboard({
           ref={mainScrollRef}
           data-vendor-main-scroll="true"
           className={`flex-1 min-w-0 h-full relative overflow-x-hidden bg-[#0F4C45] ${
-            activeTab === "messages" ? "lg:overflow-hidden" : "lg:overflow-y-auto"
+            activeTab === "messages" ? "overflow-hidden lg:overflow-hidden" : "overflow-y-auto lg:overflow-y-auto"
           }`}
         >
           <svg
@@ -844,8 +844,8 @@ export function PhotographerVendorDashboard({
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
           <main
-            className={`relative z-10 flex-1 px-4 py-6 pb-24 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
-              activeTab === "messages" ? "lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
+            className={`relative z-10 flex-1 px-4 py-5 pb-6 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
+              activeTab === "messages" ? "h-full flex flex-col lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
             }`}
           >
           {activeTab === "overview" && (
@@ -996,7 +996,7 @@ export function PhotographerVendorDashboard({
       {/* Fixed Mobile Quick-Nav Footer */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#0F4C45]/95 backdrop-blur-md border-t border-[#C49A45]/40 px-2 flex items-center justify-around"
+        className="lg:hidden shrink-0 z-30 h-16 bg-[#0F4C45] border-t border-[#C49A45]/40 grid grid-cols-4 divide-x divide-[#C49A45]/20"
       >
         {[
           { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
@@ -1017,8 +1017,8 @@ export function PhotographerVendorDashboard({
                 setNotifOpen(false);
                 setProfileMenuOpen(false);
               }}
-              className={`relative flex flex-col items-center justify-center gap-1 px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
-                active ? "text-[#C49A45]" : "text-[#FFFFFF]/80 hover:text-[#FFFFFF]"
+              className={`relative flex flex-col items-center justify-center gap-1 px-2 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                active ? "text-[#C49A45]" : "text-[#FFFFFF]/85 hover:text-[#FFFFFF]"
               }`}
             >
               <span className="relative">
@@ -1031,7 +1031,7 @@ export function PhotographerVendorDashboard({
               </span>
               <span>{item.label}</span>
               {active && (
-                <span aria-hidden="true" className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[#C49A45]" />
+                <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#C49A45]" />
               )}
             </button>
           );
