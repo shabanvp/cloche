@@ -612,28 +612,40 @@ export function PhotographerVendorDashboard({
       <style>{`
         @media (max-width: 1023px) {
           [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .p-6 {
-            padding: 0.875rem !important;
-          }
-          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .p-5 {
             padding: 0.75rem !important;
           }
-          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .space-y-6 > :not(:last-child) {
-            margin-bottom: 0.875rem !important;
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .p-5 {
+            padding: 0.6875rem !important;
           }
-          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .space-y-5 > :not(:last-child) {
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .p-4 {
+            padding: 0.625rem !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .space-y-6 > :not(:last-child) {
             margin-bottom: 0.75rem !important;
           }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) .space-y-5 > :not(:last-child) {
+            margin-bottom: 0.625rem !important;
+          }
           [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) h2.font-serif {
-            font-size: 1.0625rem !important;
+            font-size: 1.05rem !important;
             line-height: 1.3 !important;
           }
           [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) h3.font-serif {
-            font-size: 0.9375rem !important;
+            font-size: 0.9rem !important;
             line-height: 1.3 !important;
+          }
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) input:not([type="checkbox"]):not([type="radio"]),
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) select,
+          [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) textarea {
+            font-size: 12px !important;
           }
           [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) button,
           [data-vendor-main-scroll="true"] main:not(:has([data-vendor-overview="true"])):not(:has([data-vendor-messages-shell="true"])) a.inline-flex {
             font-size: 11px !important;
+            padding-top: 0.35rem !important;
+            padding-bottom: 0.35rem !important;
+            padding-left: 0.65rem !important;
+            padding-right: 0.65rem !important;
           }
         }
       `}</style>
