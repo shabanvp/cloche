@@ -23,12 +23,16 @@ import {
   buildVersionSectionPayloads,
 } from "@/lib/vendorCategorySync";
 import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsPinUrl,
   formatStructuredAddress,
   parseCoordinateNumber,
   parseGoogleMapsCoordinates,
-  buildGoogleMapsDirectionsUrl,
-  buildGoogleMapsPinUrl,
 } from "@/lib/locationUtils";
+import {
+  getStudioCollectionConfig,
+  resolveOutfitCategoryForStudio,
+} from "@/lib/studioCollections";
 
 function getTypedDetailTableForCategory(categoryKey: Step1CategoryKey): string | null {
   switch (categoryKey) {
@@ -737,15 +741,13 @@ export async function getPhotographerProfile(vendorId: string, context?: Photogr
   };
 }
 
-export async function calculateAndSyncCompletion(vendorId: string): Promise<number> {
-  const [profileData, services, portfolio, packages, faqs] = await Promise.all([
-    getPhotographerProfile(vendorId),
-    listPhotographerServices(vendorId),
-    listPhotographerPortfolio(vendorId),
-    listPhotographerPackages(vendorId),
-    listPhotographerFaqs(vendorId),
-  ]);
-
+export function computeProfileCompletionScore(
+  profileData: Awaited<ReturnType<typeof getPhotographerProfile>>,
+  services: Awaited<ReturnType<typeof listPhotographerServices>>,
+  portfolio: Awaited<ReturnType<typeof listPhotographerPortfolio>>,
+  packages: Awaited<ReturnType<typeof listPhotographerPackages>>,
+  faqs: Awaited<ReturnType<typeof listPhotographerFaqs>>
+): number {
   let score = 0;
   if (profileData.businessName.trim().length > 1) score += 10;
   if (profileData.ownerName.trim().length > 1) score += 5;
@@ -759,8 +761,19 @@ export async function calculateAndSyncCompletion(vendorId: string): Promise<numb
   if (portfolio.photos.length + portfolio.videos.length >= 3) score += 10;
   if (packages.some((p) => p.isActive)) score += 5;
   if (faqs.photographerFaqs.filter((f) => f.isPublished).length >= 1) score += 5;
+  return Math.min(100, Math.max(0, score));
+}
 
-  const pct = Math.min(100, Math.max(0, score));
+export async function calculateAndSyncCompletion(vendorId: string): Promise<number> {
+  const [profileData, services, portfolio, packages, faqs] = await Promise.all([
+    getPhotographerProfile(vendorId),
+    listPhotographerServices(vendorId),
+    listPhotographerPortfolio(vendorId),
+    listPhotographerPackages(vendorId),
+    listPhotographerFaqs(vendorId),
+  ]);
+
+  const pct = computeProfileCompletionScore(profileData, services, portfolio, packages, faqs);
   await supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
     method: "PATCH",
     body: JSON.stringify({
@@ -777,7 +790,30 @@ export async function savePhotographerProfile(
 ) {
   const { vendorId, userId } = context;
 
-  const current = await getPhotographerProfile(vendorId, context);
+  const [
+    current,
+    contactsRes,
+    addrRes,
+    catTplRes,
+    existingCatDetailsPayload,
+    activeSvcRes,
+  ] = await Promise.all([
+    getPhotographerProfile(vendorId, context),
+    supabaseFetch<any[]>(
+      `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+    ).catch(() => ({ data: [] as any[] })),
+    supabaseFetch<any[]>(
+      `vendor_addresses?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+    ).catch(() => ({ data: [] as any[] })),
+    supabaseFetch<any[]>(
+      `category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
+    ).catch(() => ({ data: [] as any[] })),
+    readVersionSection<Record<string, any>>(vendorId, "category_details"),
+    supabaseFetch<any[]>(
+      `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=name`
+    ).catch(() => ({ data: [] as any[] })),
+  ]);
+
   const categoryKey: Step1CategoryKey =
     current.categoryKey || resolveStep1CategoryKey(current.categorySlug, current.categoryName);
 
@@ -790,19 +826,6 @@ export async function savePhotographerProfile(
     throw new Error("Business / Studio name is required.");
   }
 
-  // Update users full_name / name if changed
-  if (nextOwnerName && userId) {
-    await supabaseFetch(`users?id=eq.${encodeURIComponent(userId)}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        full_name: nextOwnerName,
-        name: nextOwnerName,
-        updated_at: new Date().toISOString(),
-      }),
-    });
-  }
-
-  // Update vendor_profiles
   const startingPriceNum =
     body.startingPrice !== undefined
       ? body.startingPrice === null || body.startingPrice === ""
@@ -810,6 +833,7 @@ export async function savePhotographerProfile(
         : Number(body.startingPrice)
       : current.startingPrice;
 
+  const nowIso = new Date().toISOString();
   const profilePatch: Record<string, any> = {
     business_name: nextBusinessName,
     tagline: typeof body.tagline === "string" ? body.tagline.trim() : current.tagline,
@@ -818,7 +842,7 @@ export async function savePhotographerProfile(
     state: typeof body.state === "string" ? body.state.trim() || current.state || "India" : current.state,
     pincode: typeof body.pincode === "string" ? body.pincode.trim() : current.pincode,
     starting_price: startingPriceNum,
-    updated_at: new Date().toISOString(),
+    updated_at: nowIso,
   };
 
   if (body.logoMediaId !== undefined) {
@@ -833,11 +857,6 @@ export async function savePhotographerProfile(
   if (typeof body.coverUrl === "string" && body.coverUrl.trim()) {
     profilePatch.cover_image = body.coverUrl.trim();
   }
-
-  await supabaseFetch(`vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
-    method: "PATCH",
-    body: JSON.stringify(profilePatch),
-  });
 
   const parseList = (v: any, fallback: string[]) => {
     if (Array.isArray(v)) return v.map((x) => String(x).trim()).filter(Boolean);
@@ -861,50 +880,11 @@ export async function savePhotographerProfile(
         : Math.max(0, Number(body.experienceYears))
       : current.experienceYears;
 
-  await supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
-    method: "PATCH",
-    body: JSON.stringify({
-      service_areas: nextAreasServed.join(", "),
-      ...(nextExpYears != null ? { experience_years: String(nextExpYears) } : {}),
-      updated_at: new Date().toISOString(),
-    }),
-  }).catch(() => null);
-
-  // Upsert vendor_contacts primary
   const phoneVal = typeof body.phone === "string" ? body.phone.trim() : current.phone;
   const whatsappVal = typeof body.whatsapp === "string" ? body.whatsapp.trim() : current.whatsapp;
   const emailVal = typeof body.email === "string" ? body.email.trim().toLowerCase() : current.email;
+  const existingContacts = contactsRes.data;
 
-  const { data: existingContacts } = await supabaseFetch<any[]>(
-    `vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
-  );
-  if (Array.isArray(existingContacts) && existingContacts[0]?.id) {
-    await supabaseFetch(`vendor_contacts?id=eq.${encodeURIComponent(existingContacts[0].id)}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        contact_name: nextOwnerName,
-        phone: phoneVal,
-        whatsapp: whatsappVal,
-        email: emailVal,
-        is_primary: true,
-        updated_at: new Date().toISOString(),
-      }),
-    });
-  } else {
-    await supabaseFetch("vendor_contacts", {
-      method: "POST",
-      body: JSON.stringify({
-        vendor_id: vendorId,
-        contact_name: nextOwnerName,
-        phone: phoneVal,
-        whatsapp: whatsappVal,
-        email: emailVal,
-        is_primary: true,
-      }),
-    });
-  }
-
-  // Upsert vendor_addresses & structured location coordinates
   const buildingVal = typeof body.building === "string" ? body.building.trim() : current.building || "";
   const roadVal = typeof body.road === "string" ? body.road.trim() : current.road || "";
   const areaVal = typeof body.area === "string" ? body.area.trim() : current.area || "";
@@ -938,62 +918,18 @@ export async function savePhotographerProfile(
     typeof body.addressLine2 === "string" && body.area === undefined && body.landmark === undefined
       ? body.addressLine2.trim()
       : derivedLine2;
+  const existingAddr = addrRes.data;
 
-  const { data: existingAddr } = await supabaseFetch<any[]>(
-    `vendor_addresses?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
-  );
-  if (Array.isArray(existingAddr) && existingAddr[0]?.id) {
-    await supabaseFetch(`vendor_addresses?id=eq.${encodeURIComponent(existingAddr[0].id)}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        address_line1: addressLine1 || profilePatch.city,
-        address_line2: addressLine2 || null,
-        city: profilePatch.city,
-        state: profilePatch.state,
-        pincode: profilePatch.pincode || null,
-        latitude: nextLat,
-        longitude: nextLng,
-        updated_at: new Date().toISOString(),
-      }),
-    });
-  } else if (addressLine1 || profilePatch.city || (nextLat != null && nextLng != null)) {
-    await supabaseFetch("vendor_addresses", {
-      method: "POST",
-      body: JSON.stringify({
-        vendor_id: vendorId,
-        address_line1: addressLine1 || profilePatch.city || "Studio Address",
-        address_line2: addressLine2 || null,
-        city: profilePatch.city || "India",
-        state: profilePatch.state || "India",
-        pincode: profilePatch.pincode || null,
-        latitude: nextLat,
-        longitude: nextLng,
-      }),
-    });
-  }
-
-  // Sync vendor_social_links
   const socialPlatforms: Array<["instagram" | "website" | "youtube" | "facebook", string]> = [
     ["instagram", normalizeUrl(body.instagram !== undefined ? body.instagram : current.instagram)],
     ["website", normalizeUrl(body.website !== undefined ? body.website : current.website)],
     ["youtube", normalizeUrl(body.youtube !== undefined ? body.youtube : current.youtube)],
     ["facebook", normalizeUrl(body.facebook !== undefined ? body.facebook : current.facebook)],
   ];
-
-  await supabaseFetch(`vendor_social_links?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
-    method: "DELETE",
-  });
   const socialRows = socialPlatforms
     .filter(([, url]) => Boolean(url))
     .map(([platform, url]) => ({ vendor_id: vendorId, platform, url }));
-  if (socialRows.length > 0) {
-    await supabaseFetch("vendor_social_links", {
-      method: "POST",
-      body: JSON.stringify(socialRows),
-    });
-  }
 
-  // Merge category-specific customAttributes
   const incomingCustomAttrs =
     body.customAttributes && typeof body.customAttributes === "object" ? body.customAttributes : {};
   const mergedCustomAttrs: Record<string, any> = {
@@ -1002,7 +938,6 @@ export async function savePhotographerProfile(
     leadPersonName: incomingCustomAttrs.leadPersonName ?? current.customAttributes?.leadPersonName ?? nextOwnerName,
   };
 
-  // Upsert category-specific typed extension table (*_details)
   const candidPhotography =
     body.candidPhotography !== undefined ? Boolean(body.candidPhotography) : current.candidPhotography;
   const cinematicVideo =
@@ -1020,75 +955,7 @@ export async function savePhotographerProfile(
         : Number(body.albumPages)
       : current.albumPages;
 
-  if (isPhotographerCategory(current.categorySlug) || isPhotographerCategory(current.categoryName) || categoryKey === "photographer") {
-    const scope = String(mergedCustomAttrs.mediaServiceScope || "").toLowerCase();
-    const resolvedCinematicVideo =
-      scope.includes("video") || scope.includes("both") ? true : cinematicVideo;
-    await upsertTypedCategoryDetailRow("photographer_details", vendorId, {
-      vendor_id: vendorId,
-      candid_photography: scope === "videography" ? false : candidPhotography,
-      cinematic_video: resolvedCinematicVideo,
-      drone_coverage: droneCoverage,
-      delivery_days: deliveryDays,
-      album_pages: albumPages,
-      updated_at: new Date().toISOString(),
-    });
-  } else {
-    const [{ data: activeSvcRows }, existingDraftSection] = await Promise.all([
-      supabaseFetch<any[]>(
-        `vendor_services?vendor_id=eq.${encodeURIComponent(vendorId)}&deleted_at=is.null&select=name`
-      ).catch(() => ({ data: [] as any[] })),
-      supabaseFetch<any[]>(
-        `category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
-      ).catch(() => ({ data: [] as any[] })),
-    ]);
-
-    const regDraftExisting =
-      Array.isArray(existingDraftSection.data) && existingDraftSection.data[0]?.custom_attributes?.registrationDraft
-        ? existingDraftSection.data[0].custom_attributes.registrationDraft
-        : {};
-
-    const synthDraft: VendorRegistrationDraft = {
-      vendorId,
-      categoryKey,
-      businessName: nextBusinessName,
-      profileTitle: profilePatch.tagline,
-      businessDescription: profilePatch.about,
-      location: [profilePatch.city, profilePatch.state].filter(Boolean).join(", "),
-      serviceArea: nextAreasServed.join(", "),
-      yearsExperience: nextExpYears != null ? String(nextExpYears) : "",
-      specialties: nextSpecializations,
-      customAttributes: mergedCustomAttrs,
-      servicesOffered: Array.isArray(activeSvcRows)
-        ? activeSvcRows.map((s) => String(s.name || "")).filter(Boolean)
-        : regDraftExisting.servicesOffered || [],
-      startingPrice: startingPriceNum != null ? String(startingPriceNum) : "",
-      pricingNotes:
-        typeof body.pricingNotes === "string"
-          ? body.pricingNotes.trim()
-          : regDraftExisting.pricingNotes || current.pricingNotes || "",
-      packages: Array.isArray(regDraftExisting.packages) ? regDraftExisting.packages : [],
-      coverPhoto: regDraftExisting.coverPhoto || null,
-      galleryPhotos: Array.isArray(regDraftExisting.galleryPhotos) ? regDraftExisting.galleryPhotos : [],
-      videoLink: regDraftExisting.videoLink || "",
-      businessProof: regDraftExisting.businessProof || null,
-      ownerIdProof: regDraftExisting.ownerIdProof || null,
-      acceptedTerms: true,
-      currentStep: 7,
-      applicationStatus: "pending_approval",
-    };
-
-    const typedWrite = buildCategoryExtensionWrite(vendorId, categoryKey, synthDraft, startingPriceNum);
-    if (typedWrite) {
-      await upsertTypedCategoryDetailRow(typedWrite.table, vendorId, typedWrite.payload);
-    }
-  }
-
-  // Persist category_extension_template custom_attributes + sync registrationDraft
-  const { data: catTplRows } = await supabaseFetch<any[]>(
-    `category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}&limit=1`
-  ).catch(() => ({ data: [] as any[] }));
-  const existingTpl = Array.isArray(catTplRows) ? catTplRows[0] : null;
+  const existingTpl = Array.isArray(catTplRes.data) ? catTplRes.data[0] : null;
   const existingTplAttrs =
     existingTpl?.custom_attributes && typeof existingTpl.custom_attributes === "object"
       ? existingTpl.custom_attributes
@@ -1125,25 +992,6 @@ export async function savePhotographerProfile(
     registrationDraft: updatedRegDraft,
   };
 
-  if (existingTpl?.vendor_id) {
-    await supabaseFetch(`category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        custom_attributes: nextTplCustomAttrs,
-        updated_at: new Date().toISOString(),
-      }),
-    }).catch(() => null);
-  } else {
-    await supabaseFetch("category_extension_template", {
-      method: "POST",
-      body: JSON.stringify({
-        vendor_id: vendorId,
-        custom_attributes: nextTplCustomAttrs,
-      }),
-    }).catch(() => null);
-  }
-
-  // Sync category_details section in vendor_profile_versions so public storefront gets fresh category attributes
   const resolvedFullAddr = formatStructuredAddress({
     building: buildingVal,
     road: roadVal,
@@ -1164,72 +1012,229 @@ export async function savePhotographerProfile(
     state: profilePatch.state,
     businessName: nextBusinessName,
   });
-
-  const existingCatDetailsPayload = await readVersionSection<Record<string, any>>(vendorId, "category_details");
   const { categoryDetailsSection } = buildVersionSectionPayloads(categoryKey, updatedRegDraft as any, []);
-  await replaceVersionSection(
-    vendorId,
-    "category_details",
-    {
-      ...existingCatDetailsPayload,
-      profile: {
-        ...(existingCatDetailsPayload?.profile || {}),
-        businessName: nextBusinessName,
-        tagline: profilePatch.tagline,
-        about: profilePatch.about,
-        city: profilePatch.city,
-        state: profilePatch.state,
-        storefront: {
-          ...((existingCatDetailsPayload?.profile || {})?.storefront || {}),
-          contactInfo: {
-            ...(((existingCatDetailsPayload?.profile || {})?.storefront || {})?.contactInfo || {}),
-            address: resolvedFullAddr || undefined,
-            googleMaps: resolvedMapsPinUrl || rawMapsUrl || undefined,
-          },
-        },
-      },
-      categoryDetails: {
-        ...(existingCatDetailsPayload?.categoryDetails || {}),
-        ...categoryDetailsSection,
-        full_attributes: mergedCustomAttrs,
-        specialties: nextSpecializations,
-      },
-    },
-    userId
-  );
 
-  // Save extended studio info & structured location into basic_info version section
-  await upsertVersionSection(
-    vendorId,
-    "basic_info",
-    {
-      ownerName: nextOwnerName,
-      contactName: nextOwnerName,
-      whatsapp: whatsappVal,
-      intro: typeof body.intro === "string" ? body.intro.trim() : current.intro,
-      experienceYears: nextExpYears,
-      areasServed: nextAreasServed,
-      equipment: nextEquipment,
-      styles: nextStyles,
-      specializations: nextSpecializations,
+  const isPhotoCat =
+    isPhotographerCategory(current.categorySlug) ||
+    isPhotographerCategory(current.categoryName) ||
+    categoryKey === "photographer";
+
+  let typedDetailTask: Promise<any> = Promise.resolve(null);
+  if (isPhotoCat) {
+    const scope = String(mergedCustomAttrs.mediaServiceScope || "").toLowerCase();
+    const resolvedCinematicVideo =
+      scope.includes("video") || scope.includes("both") ? true : cinematicVideo;
+    typedDetailTask = upsertTypedCategoryDetailRow("photographer_details", vendorId, {
+      vendor_id: vendorId,
+      candid_photography: scope === "videography" ? false : candidPhotography,
+      cinematic_video: resolvedCinematicVideo,
+      drone_coverage: droneCoverage,
+      delivery_days: deliveryDays,
+      album_pages: albumPages,
+      updated_at: nowIso,
+    });
+  } else {
+    const activeSvcRows = activeSvcRes.data;
+    const synthDraft: VendorRegistrationDraft = {
+      vendorId,
+      categoryKey,
+      businessName: nextBusinessName,
+      profileTitle: profilePatch.tagline,
+      businessDescription: profilePatch.about,
+      location: [profilePatch.city, profilePatch.state].filter(Boolean).join(", "),
+      serviceArea: nextAreasServed.join(", "),
+      yearsExperience: nextExpYears != null ? String(nextExpYears) : "",
+      specialties: nextSpecializations,
+      customAttributes: mergedCustomAttrs,
+      servicesOffered: Array.isArray(activeSvcRows)
+        ? activeSvcRows.map((s) => String(s.name || "")).filter(Boolean)
+        : existingRegDraft.servicesOffered || [],
+      startingPrice: startingPriceNum != null ? String(startingPriceNum) : "",
       pricingNotes:
-        typeof body.pricingNotes === "string" ? body.pricingNotes.trim() : current.pricingNotes || "",
-      building: buildingVal,
-      road: roadVal,
-      area: areaVal,
-      landmark: landmarkVal,
-      googleMapsUrl: rawMapsUrl,
-    },
-    userId
-  );
-
-  // Sync publication_status if requested
-  if (body.publicationStatus === "draft" || body.publicationStatus === "published") {
-    await setPhotographerPublicationStatus(vendorId, body.publicationStatus, userId);
+        typeof body.pricingNotes === "string"
+          ? body.pricingNotes.trim()
+          : existingRegDraft.pricingNotes || current.pricingNotes || "",
+      packages: Array.isArray(existingRegDraft.packages) ? existingRegDraft.packages : [],
+      coverPhoto: existingRegDraft.coverPhoto || null,
+      galleryPhotos: Array.isArray(existingRegDraft.galleryPhotos) ? existingRegDraft.galleryPhotos : [],
+      videoLink: existingRegDraft.videoLink || "",
+      businessProof: existingRegDraft.businessProof || null,
+      ownerIdProof: existingRegDraft.ownerIdProof || null,
+      acceptedTerms: true,
+      currentStep: 7,
+      applicationStatus: "pending_approval",
+    };
+    const typedWrite = buildCategoryExtensionWrite(vendorId, categoryKey, synthDraft, startingPriceNum);
+    if (typedWrite) {
+      typedDetailTask = upsertTypedCategoryDetailRow(typedWrite.table, vendorId, typedWrite.payload);
+    }
   }
 
-  const completion = await calculateAndSyncCompletion(vendorId);
-  const updatedProfile = await getPhotographerProfile(vendorId, context);
+  // Execute all independent table updates in parallel
+  await Promise.all([
+    nextOwnerName && userId
+      ? supabaseFetch(`users?id=eq.${encodeURIComponent(userId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          full_name: nextOwnerName,
+          name: nextOwnerName,
+          updated_at: nowIso,
+        }),
+      })
+      : Promise.resolve(null),
+    supabaseFetch(`vendor_profiles?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(profilePatch),
+    }),
+    supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        service_areas: nextAreasServed.join(", "),
+        ...(nextExpYears != null ? { experience_years: String(nextExpYears) } : {}),
+        updated_at: nowIso,
+      }),
+    }).catch(() => null),
+    Array.isArray(existingContacts) && existingContacts[0]?.id
+      ? supabaseFetch(`vendor_contacts?id=eq.${encodeURIComponent(existingContacts[0].id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          contact_name: nextOwnerName,
+          phone: phoneVal,
+          whatsapp: whatsappVal,
+          email: emailVal,
+          is_primary: true,
+          updated_at: nowIso,
+        }),
+      })
+      : supabaseFetch("vendor_contacts", {
+        method: "POST",
+        body: JSON.stringify({
+          vendor_id: vendorId,
+          contact_name: nextOwnerName,
+          phone: phoneVal,
+          whatsapp: whatsappVal,
+          email: emailVal,
+          is_primary: true,
+        }),
+      }),
+    Array.isArray(existingAddr) && existingAddr[0]?.id
+      ? supabaseFetch(`vendor_addresses?id=eq.${encodeURIComponent(existingAddr[0].id)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          address_line1: addressLine1 || profilePatch.city,
+          address_line2: addressLine2 || null,
+          city: profilePatch.city,
+          state: profilePatch.state,
+          pincode: profilePatch.pincode || null,
+          latitude: nextLat,
+          longitude: nextLng,
+          updated_at: nowIso,
+        }),
+      })
+      : addressLine1 || profilePatch.city || (nextLat != null && nextLng != null)
+        ? supabaseFetch("vendor_addresses", {
+          method: "POST",
+          body: JSON.stringify({
+            vendor_id: vendorId,
+            address_line1: addressLine1 || profilePatch.city || "Studio Address",
+            address_line2: addressLine2 || null,
+            city: profilePatch.city || "India",
+            state: profilePatch.state || "India",
+            pincode: profilePatch.pincode || null,
+            latitude: nextLat,
+            longitude: nextLng,
+          }),
+        })
+        : Promise.resolve(null),
+    (async () => {
+      await supabaseFetch(`vendor_social_links?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
+        method: "DELETE",
+      });
+      if (socialRows.length > 0) {
+        await supabaseFetch("vendor_social_links", {
+          method: "POST",
+          body: JSON.stringify(socialRows),
+        });
+      }
+    })(),
+    typedDetailTask,
+    existingTpl?.vendor_id
+      ? supabaseFetch(`category_extension_template?vendor_id=eq.${encodeURIComponent(vendorId)}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          custom_attributes: nextTplCustomAttrs,
+          updated_at: nowIso,
+        }),
+      }).catch(() => null)
+      : supabaseFetch("category_extension_template", {
+        method: "POST",
+        body: JSON.stringify({
+          vendor_id: vendorId,
+          custom_attributes: nextTplCustomAttrs,
+        }),
+      }).catch(() => null),
+    replaceVersionSection(
+      vendorId,
+      "category_details",
+      {
+        ...existingCatDetailsPayload,
+        profile: {
+          ...(existingCatDetailsPayload?.profile || {}),
+          businessName: nextBusinessName,
+          tagline: profilePatch.tagline,
+          about: profilePatch.about,
+          city: profilePatch.city,
+          state: profilePatch.state,
+          storefront: {
+            ...((existingCatDetailsPayload?.profile || {})?.storefront || {}),
+            contactInfo: {
+              ...(((existingCatDetailsPayload?.profile || {})?.storefront || {})?.contactInfo || {}),
+              address: resolvedFullAddr || undefined,
+              googleMaps: resolvedMapsPinUrl || rawMapsUrl || undefined,
+            },
+          },
+        },
+        categoryDetails: {
+          ...(existingCatDetailsPayload?.categoryDetails || {}),
+          ...categoryDetailsSection,
+          full_attributes: mergedCustomAttrs,
+          specialties: nextSpecializations,
+        },
+      },
+      userId
+    ),
+    upsertVersionSection(
+      vendorId,
+      "basic_info",
+      {
+        ownerName: nextOwnerName,
+        contactName: nextOwnerName,
+        whatsapp: whatsappVal,
+        intro: typeof body.intro === "string" ? body.intro.trim() : current.intro,
+        experienceYears: nextExpYears,
+        areasServed: nextAreasServed,
+        equipment: nextEquipment,
+        styles: nextStyles,
+        specializations: nextSpecializations,
+        pricingNotes:
+          typeof body.pricingNotes === "string" ? body.pricingNotes.trim() : current.pricingNotes || "",
+        building: buildingVal,
+        road: roadVal,
+        area: areaVal,
+        landmark: landmarkVal,
+        googleMapsUrl: rawMapsUrl,
+      },
+      userId
+    ),
+    body.publicationStatus === "draft" || body.publicationStatus === "published"
+      ? setPhotographerPublicationStatus(vendorId, body.publicationStatus, userId)
+      : Promise.resolve(null),
+  ]);
+
+  const [completion, updatedProfile] = await Promise.all([
+    calculateAndSyncCompletion(vendorId),
+    getPhotographerProfile(vendorId, context),
+  ]);
   return { profile: updatedProfile, completion };
 }
 
@@ -2833,28 +2838,23 @@ export async function moderateCustomerQuestion(
 }
 
 // ---------- OVERVIEW METRICS ----------
-export async function getPhotographerOverviewData(context: PhotographerAuthContext) {
+function buildOverviewFromLoaded(
+  context: PhotographerAuthContext,
+  profile: Awaited<ReturnType<typeof getPhotographerProfile>>,
+  services: Awaited<ReturnType<typeof listPhotographerServices>>,
+  portfolio: Awaited<ReturnType<typeof listPhotographerPortfolio>>,
+  packages: Awaited<ReturnType<typeof listPhotographerPackages>>,
+  leads: Awaited<ReturnType<typeof listPhotographerLeads>>,
+  reviewsData: Awaited<ReturnType<typeof listPhotographerReviews>>,
+  faqsData: Awaited<ReturnType<typeof listPhotographerFaqs>>,
+  viewsData: any[] | null | undefined
+) {
   const { vendorId } = context;
-
-  const [profile, services, portfolio, packages, leads, reviewsData, faqsData, viewsRes] =
-    await Promise.all([
-      getPhotographerProfile(vendorId, context),
-      listPhotographerServices(vendorId),
-      listPhotographerPortfolio(vendorId),
-      listPhotographerPackages(vendorId),
-      listPhotographerLeads(vendorId),
-      listPhotographerReviews(vendorId),
-      listPhotographerFaqs(vendorId),
-      supabaseFetch<any[]>(
-        `analytics_profile_views?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id`
-      ),
-    ]);
-
   const unreadMessagesCount = leads.filter((l) => l.isUnread).length;
   const pendingInquiriesCount = leads.filter(
     (l) => l.isUnread || l.stage === "New" || l.stage === "Follow-up Required"
   ).length;
-  const profileViewsCount = Array.isArray(viewsRes.data) ? viewsRes.data.length : 0;
+  const profileViewsCount = Array.isArray(viewsData) ? viewsData.length : 0;
   const publishedPortfolioCount =
     portfolio.photos.filter((p) => p.isPublic !== false).length +
     portfolio.videos.filter((v) => v.isPublic !== false).length;
@@ -2872,7 +2872,16 @@ export async function getPhotographerOverviewData(context: PhotographerAuthConte
   if (!services.some((s) => s.is_active)) missingSteps.push({ label: "Add a service offering", tab: "services" });
   if (!packages.some((p) => p.isActive)) missingSteps.push({ label: "Create a pricing package", tab: "packages" });
 
-  const completion = await calculateAndSyncCompletion(vendorId);
+  const completion = computeProfileCompletionScore(profile, services, portfolio, packages, faqsData);
+  if (context.vendor.profile_completion_percentage !== completion) {
+    supabaseFetch(`vendors?id=eq.${encodeURIComponent(vendorId)}`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        profile_completion_percentage: completion,
+        updated_at: new Date().toISOString(),
+      }),
+    }).catch(() => null);
+  }
 
   return {
     ownerName: profile.ownerName,
@@ -2905,6 +2914,119 @@ export async function getPhotographerOverviewData(context: PhotographerAuthConte
       pendingQuestionsCount,
     },
     recentInquiries: leads.slice(0, 6),
+  };
+}
+
+export async function getPhotographerOverviewData(context: PhotographerAuthContext) {
+  const { vendorId } = context;
+
+  const [profile, services, portfolio, packages, leads, reviewsData, faqsData, viewsRes] =
+    await Promise.all([
+      getPhotographerProfile(vendorId, context),
+      listPhotographerServices(vendorId),
+      listPhotographerPortfolio(vendorId),
+      listPhotographerPackages(vendorId),
+      listPhotographerLeads(vendorId),
+      listPhotographerReviews(vendorId),
+      listPhotographerFaqs(vendorId),
+      supabaseFetch<any[]>(
+        `analytics_profile_views?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id`
+      ),
+    ]);
+
+  return buildOverviewFromLoaded(
+    context,
+    profile,
+    services,
+    portfolio,
+    packages,
+    leads,
+    reviewsData,
+    faqsData,
+    viewsRes.data
+  );
+}
+
+export async function getVendorDashboardBootstrap(context: PhotographerAuthContext) {
+  const { vendorId, categorySlug, categoryName } = context;
+  const colCfg = getStudioCollectionConfig(categorySlug, categoryName);
+
+  const [profile, services, portfolio, packages, leads, reviewsData, faqsData, viewsRes, colRes] =
+    await Promise.all([
+      getPhotographerProfile(vendorId, context),
+      listPhotographerServices(vendorId),
+      listPhotographerPortfolio(vendorId),
+      listPhotographerPackages(vendorId),
+      listPhotographerLeads(vendorId),
+      listPhotographerReviews(vendorId),
+      listPhotographerFaqs(vendorId),
+      supabaseFetch<any[]>(
+        `analytics_profile_views?vendor_id=eq.${encodeURIComponent(vendorId)}&select=id`
+      ),
+      colCfg.eligible
+        ? supabaseFetch<any[]>(
+          `vendor_catalog_items?vendor_id=eq.${encodeURIComponent(
+            vendorId
+          )}&deleted_at=is.null&order=sort_order.asc,created_at.desc&select=*,vendor_catalog_images(*)`
+        )
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+
+  const overview = buildOverviewFromLoaded(
+    context,
+    profile,
+    services,
+    portfolio,
+    packages,
+    leads,
+    reviewsData,
+    faqsData,
+    viewsRes.data
+  );
+
+  const collections = colCfg.eligible
+    ? (Array.isArray(colRes.data) ? colRes.data : []).map((row) => {
+      const galleryUrls: string[] = [];
+      if (row.image_url) galleryUrls.push(String(row.image_url));
+      if (Array.isArray(row.vendor_catalog_images)) {
+        const sorted = row.vendor_catalog_images
+          .slice()
+          .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+        for (const img of sorted) {
+          if (img?.image_url) galleryUrls.push(String(img.image_url));
+        }
+      }
+      const uniqueImages = Array.from(new Set(galleryUrls.filter(Boolean)));
+      const isAvailable = row.is_available !== false;
+      const priceNum = Number(row.price || 0);
+      return {
+        id: String(row.id),
+        name: String(row.title || ""),
+        title: String(row.title || ""),
+        description: String(row.description || ""),
+        category: resolveOutfitCategoryForStudio(row.category, colCfg),
+        price: Number.isFinite(priceNum) && priceNum > 0 ? priceNum : null,
+        priceUnit: String(row.price_unit || "per rental"),
+        imageUrl: uniqueImages[0] || "",
+        images: uniqueImages,
+        isAvailable,
+        availabilityStatus: isAvailable ? "Available" : "Currently Rented Out",
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+      };
+    })
+    : [];
+
+  return {
+    overview,
+    profile,
+    services,
+    portfolio,
+    packages,
+    collections,
+    leads,
+    reviews: reviewsData,
+    faqs: faqsData,
   };
 }
 

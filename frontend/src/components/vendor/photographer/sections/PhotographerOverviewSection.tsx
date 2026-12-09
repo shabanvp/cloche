@@ -97,8 +97,11 @@ export function PhotographerOverviewSection({
     overview?.categorySlug,
     overview?.categoryName
   );
-  const completion = overview?.profileCompletion ?? 0;
   const thumbnailUrl = overview?.coverUrl || overview?.logoUrl || "";
+  const logoBadgeUrl =
+    overview?.coverUrl && overview?.logoUrl && overview.coverUrl !== overview.logoUrl
+      ? overview.logoUrl
+      : "";
   const slugOrId = overview?.slug || overview?.vendorId || "";
   const studioName = overview?.businessName || portalMeta.categoryLabel;
   const ownerDisplayName = overview?.ownerName || portalMeta.defaultOwnerTitle;
@@ -122,15 +125,6 @@ export function PhotographerOverviewSection({
   const activePackagesCount = m?.activePackagesCount ?? 0;
   const avgRating = reviewsData?.averageRating ?? m?.averageRating ?? 0;
   const totalReviews = reviewsData?.totalReviews ?? m?.totalReviews ?? 0;
-
-  const firstHint = overview?.completionHints?.[0];
-  const nextMissingTab = (firstHint?.tab as PhotographerTab) || "profile";
-  const completionSummary =
-    completion >= 100
-      ? "All essential business details and portfolio visuals are complete."
-      : firstHint?.label
-        ? `Next step: ${firstHint.label}`
-        : "Complete your business details and portfolio to boost couple trust.";
 
   const featuredEnquiries = leads.slice(0, 4);
 
@@ -249,14 +243,14 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Greeting Banner Directly on Royal Green Canvas */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-l-2 border-[#C49A45] pl-3 sm:pl-3.5 lg:border-l-0 lg:pl-0">
         <div className="min-w-0">
-          <h1 className="font-serif text-2xl sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
+          <h1 className="font-serif text-xl sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
             Welcome back, {studioName || ownerDisplayName}!
           </h1>
-          <p className="text-xs sm:text-[13.5px] font-normal text-[#FFFFFF]/75 mt-1 max-w-2xl">
+          <p className="text-[11.5px] sm:text-[13.5px] font-normal text-[#FFFFFF]/75 mt-0.5 sm:mt-1 max-w-2xl">
             Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
           </p>
         </div>
@@ -266,7 +260,7 @@ export function PhotographerOverviewSection({
             href={previewHref}
             target="_blank"
             rel="noreferrer"
-            className={`${ED_BTN_HEADER_OUTLINE} shrink-0 self-start sm:self-auto`}
+            className={`${ED_BTN_HEADER_OUTLINE} shrink-0 self-start sm:self-auto px-3 py-1.5 text-[11px] sm:px-3.5 sm:py-1.5 sm:text-xs`}
           >
             <span>View Profile</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.75} />
@@ -274,123 +268,88 @@ export function PhotographerOverviewSection({
         )}
       </div>
 
-      {/* Row 1: Pure White Business Hero Card (8 cols) + Profile Completion Card (4 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-8 rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-          {/* Delicate Architectural Arch Watermark Inside Card */}
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-2 right-4 w-36 h-36 text-[#0F4C45] opacity-[0.045]"
-            viewBox="0 0 160 160"
-            fill="none"
-          >
-            <path d="M20 160V76C20 42 46 18 80 18C114 18 140 42 140 76V160" stroke="currentColor" strokeWidth="1.5" />
-            <path d="M40 160V82C40 56 58 38 80 38C102 38 120 56 120 82V160" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
+      {/* Row 1: Pure White Business Hero Card (Full Width) */}
+      <div className="rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-3.5 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-5">
+        {/* Delicate Architectural Arch Watermark Inside Card */}
+        <svg
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-2 right-4 w-28 h-28 sm:w-36 sm:h-36 text-[#0F4C45] opacity-[0.045]"
+          viewBox="0 0 160 160"
+          fill="none"
+        >
+          <path d="M20 160V76C20 42 46 18 80 18C114 18 140 42 140 76V160" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M40 160V82C40 56 58 38 80 38C102 38 120 56 120 82V160" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
 
-          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center gap-5 min-w-0 flex-1">
-            <div className="w-24 h-20 sm:w-32 sm:h-28 rounded-xl overflow-hidden border border-[#C49A45]/35 bg-[#0F4C45]/[0.04] shrink-0 flex items-center justify-center">
-              {thumbnailUrl ? (
-                <img
-                  src={thumbnailUrl}
-                  alt={studioName}
-                  className="w-full h-full object-cover"
-                />
-              ) : (
-                <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-7 h-7 text-[#C49A45]" />
-              )}
-            </div>
-
-            <div className="min-w-0 flex-1 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={togglingVisibility}
-                  onClick={() => onTogglePublication(isPublished ? "draft" : "published")}
-                  title="Click to toggle public listing visibility"
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer ${
-                    statusMeta.tone === "published"
-                      ? "bg-[#0F4C45] text-[#FFFFFF] border-[#0F4C45]"
-                      : statusTone.badge
-                  }`}
-                >
-                  <CheckCircle2 className="w-3 h-3 text-[#C49A45]" strokeWidth={1.9} />
-                  {statusMeta.label}
-                </button>
-                <span className="inline-flex items-center rounded-full border border-[#C49A45]/35 bg-[#FFFFFF] px-2.5 py-0.5 text-[10.5px] font-medium text-[#0F4C45]/75">
-                  {portalMeta.categoryLabel}
-                </span>
-              </div>
-
-              <div>
-                <h2 className="font-serif text-xl sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
-                  {studioName}
-                </h2>
-                <p className="text-xs sm:text-[13px] font-normal text-[#0F4C45]/75 mt-1 line-clamp-1">
-                  {studioDesc}
-                </p>
-                <p className="text-[11.5px] font-normal text-[#0F4C45]/55 mt-1.5 line-clamp-1">
-                  {statusMeta.description}
-                </p>
-              </div>
-            </div>
+        <div className="relative z-10 flex flex-row items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
+          <div className="relative w-16 h-16 sm:w-32 sm:h-28 rounded-xl overflow-hidden border border-[#C49A45]/35 bg-[#0F4C45]/[0.04] shrink-0 flex items-center justify-center">
+            {thumbnailUrl ? (
+              <img
+                src={thumbnailUrl}
+                alt={studioName}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <VendorCategoryIcon iconKey={portalMeta.iconKey} className="w-6 h-6 sm:w-7 sm:h-7 text-[#C49A45]" />
+            )}
+            {logoBadgeUrl && (
+              <img
+                src={logoBadgeUrl}
+                alt={`${studioName} logo`}
+                className="absolute bottom-1 right-1 w-6 h-6 sm:w-8 sm:h-8 rounded-full object-cover border border-[#FFFFFF] shadow-sm bg-[#FFFFFF]"
+              />
+            )}
           </div>
 
-          <div className="relative z-10 shrink-0 self-start sm:self-end">
-            <button
-              type="button"
-              onClick={() => onNavigateTab("profile")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/60 bg-[#FFFFFF] px-4 py-1.5 text-xs font-medium text-[#0F4C45] hover:bg-[#C49A45]/10 transition-colors cursor-pointer"
-            >
-              <Pencil className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.7} />
-              <span>Edit Profile</span>
-            </button>
+          <div className="min-w-0 flex-1 space-y-1 sm:space-y-2">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                disabled={togglingVisibility}
+                onClick={() => onTogglePublication(isPublished ? "draft" : "published")}
+                title="Click to toggle public listing visibility"
+                className={`inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2.5 sm:px-3 py-0.5 text-[10px] sm:text-[11px] font-medium border transition-colors cursor-pointer ${
+                  statusMeta.tone === "published"
+                    ? "bg-[#0F4C45] text-[#FFFFFF] border-[#0F4C45]"
+                    : statusTone.badge
+                }`}
+              >
+                <CheckCircle2 className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-[#C49A45]" strokeWidth={1.9} />
+                {statusMeta.label}
+              </button>
+              <span className="inline-flex items-center rounded-full border border-[#C49A45]/35 bg-[#FFFFFF] px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[10.5px] font-medium text-[#0F4C45]/75">
+                {portalMeta.categoryLabel}
+              </span>
+            </div>
+
+            <div>
+              <h2 className="font-serif text-base sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
+                {studioName}
+              </h2>
+              <p className="text-[11.5px] sm:text-[13px] font-normal text-[#0F4C45]/75 mt-0.5 sm:mt-1 line-clamp-1">
+                {studioDesc}
+              </p>
+              <p className="text-[10.5px] sm:text-[11.5px] font-normal text-[#0F4C45]/55 mt-0.5 sm:mt-1.5 line-clamp-1">
+                {statusMeta.description}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Profile Completion Card */}
-        <div className="lg:col-span-4 rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between gap-4">
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-2 right-2 w-28 h-28 text-[#0F4C45] opacity-[0.04]"
-            viewBox="0 0 120 120"
-            fill="none"
+        <div className="relative z-10 shrink-0 self-end sm:self-end">
+          <button
+            type="button"
+            onClick={() => onNavigateTab("profile")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/60 bg-[#FFFFFF] px-3 sm:px-4 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium text-[#0F4C45] hover:bg-[#C49A45]/10 transition-colors cursor-pointer"
           >
-            <path d="M18 120V56C18 32 36 14 60 14C84 14 102 32 102 56V120" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-
-          <div className="relative z-10 space-y-3">
-            <p className="font-serif text-base font-medium text-[#0F4C45]">
-              Profile Completion
-            </p>
-            <p className="font-serif text-3xl sm:text-[34px] font-medium text-[#0F4C45] leading-none tabular-nums">
-              {completion}%
-            </p>
-            <div className="h-2 w-full rounded-full bg-[#0F4C45]/10 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#C49A45] to-[#E6CA85] transition-all duration-500"
-                style={{ width: `${completion}%` }}
-              />
-            </div>
-            <p className="text-xs font-normal text-[#0F4C45]/70 leading-relaxed">
-              {completionSummary}
-            </p>
-          </div>
-
-          <div className="relative z-10 pt-2">
-            <button
-              type="button"
-              onClick={() => onNavigateTab(completion < 100 ? nextMissingTab : "profile")}
-              className="text-xs font-medium text-[#0F4C45] underline underline-offset-4 hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
-            >
-              {completion < 100 ? "Complete Profile →" : "Review Profile →"}
-            </button>
-          </div>
+            <Pencil className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C49A45]" strokeWidth={1.7} />
+            <span>Edit Profile</span>
+          </button>
         </div>
       </div>
 
       {/* Row 2: 4 Pure White Statistics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -398,22 +357,22 @@ export function PhotographerOverviewSection({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className="group text-left rounded-2xl border border-[#C49A45]/20 bg-[#FFFFFF] p-5 flex flex-col justify-between gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
+              className="group text-left rounded-2xl border border-[#C49A45]/20 bg-[#FFFFFF] p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="w-9 h-9 rounded-full bg-[#C49A45]/15 text-[#C49A45] flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4" strokeWidth={1.7} />
+              <div className="flex items-center justify-between gap-1.5 sm:gap-2">
+                <span className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#C49A45]/15 text-[#C49A45] flex items-center justify-center shrink-0">
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.7} />
                 </span>
-                <span className="text-[11px] font-medium text-[#C49A45]">
+                <span className="text-[10px] sm:text-[11px] font-medium text-[#C49A45] truncate">
                   {card.caption}
                 </span>
               </div>
 
               <div>
-                <p className="font-serif text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
+                <p className="font-serif text-[20px] sm:text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
                   {card.value}
                 </p>
-                <p className="text-xs font-normal text-[#0F4C45]/75 mt-1.5">
+                <p className="text-[11px] sm:text-xs font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5">
                   {card.label}
                 </p>
               </div>
@@ -423,32 +382,32 @@ export function PhotographerOverviewSection({
       </div>
 
       {/* Row 3: Asymmetrical Recent Leads (7 cols) + Quick Actions (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
         {/* Recent Leads White Card */}
-        <section className={`lg:col-span-7 ${ED_CARD} border-[#C49A45]/25 p-5 sm:p-6 space-y-4`}>
-          <div className="flex items-center justify-between gap-3 pb-3 border-b border-[#0F4C45]/10">
-            <div className="flex items-center gap-2.5">
-              <span className="w-[3px] h-5 rounded-full bg-[#C49A45]" />
-              <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
+        <section className={`order-2 lg:order-1 lg:col-span-7 ${ED_CARD} border-[#C49A45]/25 p-3.5 sm:p-6 space-y-3 sm:space-y-4`}>
+          <div className="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b border-[#0F4C45]/10">
+            <div className="flex items-center gap-2 sm:gap-2.5">
+              <span className="w-[3px] h-4 sm:h-5 rounded-full bg-[#C49A45]" />
+              <h3 className="font-serif text-base sm:text-lg font-medium text-[#0F4C45]">
                 Recent Leads
               </h3>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab("leads")}
-              className="text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
+              className="text-[11px] sm:text-xs font-medium text-[#0F4C45] hover:text-[#C49A45] transition-colors inline-flex items-center gap-1 cursor-pointer"
             >
               View All →
             </button>
           </div>
 
           {featuredEnquiries.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#C49A45]/40 bg-[#FFFFFF] py-9 px-5 text-center space-y-1.5">
-              <Inbox className="w-6 h-6 text-[#C49A45] mx-auto" strokeWidth={1.5} />
-              <p className="font-serif text-sm font-medium text-[#0F4C45]">
+            <div className="rounded-xl border border-dashed border-[#C49A45]/40 bg-[#FFFFFF] py-6 sm:py-9 px-4 sm:px-5 text-center space-y-1 sm:space-y-1.5">
+              <Inbox className="w-5 h-5 sm:w-6 sm:h-6 text-[#C49A45] mx-auto" strokeWidth={1.5} />
+              <p className="font-serif text-xs sm:text-sm font-medium text-[#0F4C45]">
                 No client leads yet
               </p>
-              <p className="text-xs font-normal text-[#0F4C45]/60 max-w-sm mx-auto">
+              <p className="text-[11px] sm:text-xs font-normal text-[#0F4C45]/60 max-w-sm mx-auto">
                 Couples discovering your Cloche profile will appear here with event dates and preferences.
               </p>
             </div>
@@ -459,17 +418,17 @@ export function PhotographerOverviewSection({
                   key={inq.id}
                   type="button"
                   onClick={() => onNavigateTab("leads")}
-                  className="w-full py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-3 text-left hover:bg-[#0F4C45]/[0.02] rounded-lg px-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2 sm:py-3 first:pt-1 last:pb-1 flex items-center justify-between gap-2.5 sm:gap-3 text-left hover:bg-[#0F4C45]/[0.02] rounded-lg px-1 sm:px-1.5 transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <span className="w-8 h-8 rounded-full bg-[#0F4C45] text-[#FFFFFF] text-[11px] font-medium flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                    <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0F4C45] text-[#FFFFFF] text-[10px] sm:text-[11px] font-medium flex items-center justify-center shrink-0">
                       {getLeadInitials(inq.customerName)}
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs sm:text-[13px] font-medium text-[#0F4C45] truncate">
                         {inq.customerName}
                       </p>
-                      <p className="text-[11px] font-normal text-[#0F4C45]/65 truncate flex items-center gap-1.5">
+                      <p className="text-[10.5px] sm:text-[11px] font-normal text-[#0F4C45]/65 truncate flex items-center gap-1.5">
                         <span>{inq.eventType}</span>
                         <span>·</span>
                         <Calendar className="w-3 h-3 text-[#C49A45] shrink-0" strokeWidth={1.6} />
@@ -479,7 +438,7 @@ export function PhotographerOverviewSection({
                   </div>
 
                   <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium shrink-0 ${
+                    className={`inline-flex items-center rounded-full border px-2 sm:px-2.5 py-0.5 text-[10px] sm:text-[11px] font-medium shrink-0 ${
                       ED_LEAD_STAGE_BADGE[inq.stage] || "border-[#0F4C45]/20 text-[#0F4C45]"
                     }`}
                   >
@@ -492,15 +451,15 @@ export function PhotographerOverviewSection({
         </section>
 
         {/* Quick Actions White Card */}
-        <section className={`lg:col-span-5 ${ED_CARD} border-[#C49A45]/25 p-5 sm:p-6 space-y-4 flex flex-col justify-between`}>
-          <div className="flex items-center gap-2.5 pb-3 border-b border-[#0F4C45]/10">
-            <span className="w-[3px] h-5 rounded-full bg-[#C49A45]" />
-            <h3 className="font-serif text-lg font-medium text-[#0F4C45]">
+        <section className={`order-1 lg:order-2 lg:col-span-5 ${ED_CARD} border-[#C49A45]/25 p-3.5 sm:p-6 space-y-3 sm:space-y-4 flex flex-col justify-between`}>
+          <div className="flex items-center gap-2 sm:gap-2.5 pb-2.5 sm:pb-3 border-b border-[#0F4C45]/10">
+            <span className="w-[3px] h-4 sm:h-5 rounded-full bg-[#C49A45]" />
+            <h3 className="font-serif text-base sm:text-lg font-medium text-[#0F4C45]">
               Quick Actions
             </h3>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-3 flex-1 items-stretch">
+          <div className="grid grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-1.5 sm:gap-3 flex-1 items-stretch">
             {quickActions.map((act) => {
               const Icon = act.icon;
               return (
@@ -508,10 +467,10 @@ export function PhotographerOverviewSection({
                   key={act.title}
                   type="button"
                   onClick={act.onClick}
-                  className="group rounded-xl border border-[#0F4C45]/12 bg-[#FFFFFF] p-3.5 flex flex-col items-center justify-center text-center gap-2.5 hover:border-[#C49A45] hover:bg-[#C49A45]/[0.05] transition-colors cursor-pointer"
+                  className="group rounded-xl border border-[#0F4C45]/12 bg-[#FFFFFF] p-2 sm:p-3.5 flex flex-col items-center justify-center text-center gap-1.5 sm:gap-2.5 hover:border-[#C49A45] hover:bg-[#C49A45]/[0.05] transition-colors cursor-pointer"
                 >
-                  <Icon className="w-6 h-6 text-[#C49A45] group-hover:scale-105 transition-transform" strokeWidth={1.65} />
-                  <span className="text-[11.5px] font-medium text-[#0F4C45] leading-snug">
+                  <Icon className="w-4 h-4 sm:w-6 sm:h-6 text-[#C49A45] group-hover:scale-105 transition-transform" strokeWidth={1.65} />
+                  <span className="text-[10px] sm:text-[11.5px] font-medium text-[#0F4C45] leading-tight sm:leading-snug">
                     {act.title}
                   </span>
                 </button>

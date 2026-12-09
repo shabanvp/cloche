@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, CheckCircle2, Loader2, Upload } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, Loader2, Save, Upload } from "lucide-react";
 import {
   getVendorPortalCategoryMeta,
   getVendorStorefrontPreviewHref,
@@ -10,17 +10,18 @@ import {
   getRegistrationConfigForCategory,
   resolveStep1CategoryKey,
 } from "@/lib/vendorRegistrationConfig";
-import { ED_BTN_GOLD_OUTLINE, ED_BTN_HEADER_GOLD, ED_BTN_HEADER_OUTLINE, ED_BTN_PRIMARY, ED_BTN_SUBTLE, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
+import { ED_BTN_HEADER_GOLD, ED_BTN_HEADER_OUTLINE, ED_BTN_PRIMARY, ED_CARD, ED_INPUT, ED_LABEL } from "../editorialTheme";
 import type { PhotographerProfileData } from "../types";
 import { uploadPhotographerAsset } from "../types";
 
 interface Props {
   profile: PhotographerProfileData | null;
   onRefresh: () => Promise<void>;
+  onProfileSaved?: (updated: PhotographerProfileData) => void;
   showToast: (msg: string, type?: "success" | "error") => void;
 }
 
-export function PhotographerProfileSection({ profile, onRefresh, showToast }: Props) {
+export function PhotographerProfileSection({ profile, onRefresh, onProfileSaved, showToast }: Props) {
   const categoryKey =
     profile?.categoryKey ||
     resolveStep1CategoryKey(profile?.categorySlug, profile?.categoryName);
@@ -137,13 +138,30 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error || "Failed to save profile");
-      await onRefresh();
+
+      const updatedProfile: PhotographerProfileData | undefined = json?.data?.profile;
+      if (updatedProfile) {
+        onProfileSaved?.(updatedProfile);
+        setForm((prev) => ({
+          ...prev,
+          businessName: updatedProfile.businessName || prev.businessName,
+          ownerName: updatedProfile.ownerName || prev.ownerName,
+          tagline: updatedProfile.tagline ?? prev.tagline,
+          intro: updatedProfile.intro ?? prev.intro,
+          about: updatedProfile.about ?? prev.about,
+          logoMediaId: updatedProfile.logoMediaId ?? prev.logoMediaId,
+          logoUrl: updatedProfile.logoUrl || prev.logoUrl,
+          coverMediaId: updatedProfile.coverMediaId ?? prev.coverMediaId,
+          coverUrl: updatedProfile.coverUrl || prev.coverUrl,
+        }));
+      } else {
+        await onRefresh();
+      }
+
       showToast(
-        publicationStatus === "draft"
-          ? "Saved as Draft (hidden from public listings)"
-          : publicationStatus === "published"
-            ? `${portalMeta.categoryLabel} profile published live!`
-            : `${portalMeta.categoryLabel} profile updated successfully`,
+        publicationStatus === "published"
+          ? `${portalMeta.categoryLabel} profile published live!`
+          : `${portalMeta.categoryLabel} profile saved successfully`,
         "success"
       );
     } catch (err: any) {
@@ -192,21 +210,28 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           <button
             type="button"
             disabled={saving}
-            onClick={() => handleSave("draft")}
-            className={ED_BTN_GOLD_OUTLINE}
-          >
-            Save as Draft
-          </button>
-
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => handleSave(isPublished ? undefined : "published")}
+            onClick={() => handleSave()}
             className={ED_BTN_HEADER_GOLD}
           >
-            {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-[#0F4C45]" />}
-            {isPublished ? "Save & Keep Live" : "Save & Publish Live"}
+            {saving ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0F4C45]" />
+            ) : (
+              <Save className="w-3.5 h-3.5 text-[#0F4C45]" />
+            )}
+            {saving ? "Saving..." : "Save Changes"}
           </button>
+
+          {!isPublished && (
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => handleSave("published")}
+              className={ED_BTN_HEADER_OUTLINE}
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#C49A45]" />
+              Publish Profile
+            </button>
+          )}
         </div>
       </div>
 
@@ -756,8 +781,8 @@ export function PhotographerProfileSection({ profile, onRefresh, showToast }: Pr
           onClick={() => handleSave()}
           className={`${ED_BTN_PRIMARY} px-6 py-3 text-sm`}
         >
-          {saving && <Loader2 className="w-4 h-4 animate-spin" />}
-          Save Business Profile
+          {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+          {saving ? "Saving..." : "Save Changes"}
         </button>
       </div>
     </div>

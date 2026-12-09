@@ -361,7 +361,31 @@ export function PhotographerVendorDashboard({
   const recentAlertItems = leads.slice(0, 3);
   const ownerInitial = (ownerDisplayName || businessTitle || "C").charAt(0).toUpperCase();
 
-  const SidebarContent = () => (
+  const handleProfileSaved = useCallback((updatedProfile: PhotographerProfileData) => {
+    setProfile(updatedProfile);
+    setOverview((prev) =>
+      prev
+        ? {
+            ...prev,
+            businessName: updatedProfile.businessName,
+            ownerName: updatedProfile.ownerName,
+            slug: updatedProfile.slug,
+            logoUrl: updatedProfile.logoUrl,
+            coverUrl: updatedProfile.coverUrl,
+            intro: updatedProfile.intro,
+            tagline: updatedProfile.tagline,
+            publicationStatus: updatedProfile.publicationStatus,
+          }
+        : prev
+    );
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("cloche_vendor_profile_updated", { detail: updatedProfile })
+      );
+    }
+  }, []);
+
+  const SidebarContent = ({ mobile = false }: { mobile?: boolean }) => (
     <div className="flex flex-col h-full bg-[#0F4C45] text-[#FFFFFF] relative overflow-hidden">
       {/* Subtle Architectural Arch Watermark */}
       <svg
@@ -375,7 +399,11 @@ export function PhotographerVendorDashboard({
       </svg>
 
       {/* Navigation */}
-      <nav className="relative z-10 flex-1 overflow-y-auto px-3 py-5 space-y-1">
+      <nav
+        className={`relative z-10 flex-1 overflow-y-auto px-3 pb-5 space-y-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+          mobile ? "pt-14" : "pt-5"
+        }`}
+      >
         {navItems.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -435,17 +463,6 @@ export function PhotographerVendorDashboard({
 
       {/* Bottom Footer Controls */}
       <div className="relative z-10 px-3.5 py-4 border-t border-[#C49A45]/25 space-y-1">
-        {storefrontHref && (
-          <a
-            href={storefrontHref}
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[13px] font-normal text-[#FFFFFF]/90 hover:bg-[#FFFFFF]/[0.07] hover:text-[#FFFFFF] transition-colors"
-          >
-            <span>View Profile</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.7} />
-          </a>
-        )}
         <button
           type="button"
           onClick={handleLogout}
@@ -464,8 +481,8 @@ export function PhotographerVendorDashboard({
     const canResumeWizard = String(authGate.onboardingStage || "").startsWith("wizard_step_");
 
     return (
-      <div className="min-h-screen bg-[#FFFFFF] text-[#0F4C45] flex items-center justify-center p-4 sm:p-8">
-        <div className="max-w-lg w-full rounded-2xl border border-[#C49A45]/35 bg-[#FFFFFF] p-7 sm:p-9 shadow-[0_8px_30px_rgba(15,76,69,0.06)] space-y-6">
+      <div className="min-h-screen bg-[#0F4C45] text-[#0F4C45] flex items-center justify-center p-4 sm:p-8">
+        <div className="max-w-lg w-full rounded-2xl border border-[#C49A45]/40 bg-[#FFFFFF] p-7 sm:p-9 shadow-[0_14px_40px_rgba(11,57,52,0.3)] space-y-6">
           <div className="flex items-center justify-between gap-3">
             <span className="text-[11px] uppercase tracking-[0.2em] font-medium text-[#C49A45]">
               CLOCHE · PARTNER PORTAL
@@ -575,14 +592,8 @@ export function PhotographerVendorDashboard({
           </span>
         </div>
 
-        {/* Right Header Controls: Status Pill + Notifications + Profile Avatar */}
+        {/* Right Header Controls: Notifications + Profile Avatar */}
         <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-          <span
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/40 bg-[#0B3934] px-3 py-1 text-[11px] font-medium text-[#FFFFFF]"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C49A45]" />
-            {statusMeta.pillLabel}
-          </span>
 
           {/* Notification Bell Access */}
           <div className="relative">
@@ -765,11 +776,11 @@ export function PhotographerVendorDashboard({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="absolute top-3.5 right-3.5 p-1.5 rounded-lg text-[#FFFFFF]/80 bg-[#0B3934] hover:text-[#FFFFFF] z-20 cursor-pointer"
+                className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center rounded-lg text-[#FFFFFF]/85 bg-[#0B3934]/90 border border-[#C49A45]/30 hover:text-[#FFFFFF] z-20 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
-              <SidebarContent />
+              <SidebarContent mobile />
             </div>
           </div>
         )}
@@ -786,7 +797,7 @@ export function PhotographerVendorDashboard({
             <path d="M295 340V160C295 102 342 60 398 60C454 60 500 102 500 160V340" stroke="currentColor" strokeWidth="1.2" />
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
-          <main className="relative z-10 flex-1 px-4 py-6 sm:px-8 lg:px-10 sm:py-8 max-w-6xl w-full mx-auto">
+          <main className="relative z-10 flex-1 px-4 py-6 pb-24 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto">
           {activeTab === "overview" && (
             <PhotographerOverviewSection
               overview={overview}
@@ -818,9 +829,10 @@ export function PhotographerVendorDashboard({
 
           {activeTab === "profile" && (
             <PhotographerProfileSection
-              key={`${profile?.vendorId || ""}-${profile?.publicationStatus || ""}`}
+              key={profile?.vendorId || "vendor-profile"}
               profile={profile}
               onRefresh={refreshAll}
+              onProfileSaved={handleProfileSaved}
               showToast={showToast}
             />
           )}
@@ -930,6 +942,51 @@ export function PhotographerVendorDashboard({
           </main>
         </div>
       </div>
+
+      {/* Fixed Mobile Quick-Nav Footer */}
+      <nav
+        aria-label="Vendor Mobile Quick Navigation"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-30 h-16 bg-[#0F4C45]/95 backdrop-blur-md border-t border-[#C49A45]/40 px-2 flex items-center justify-around"
+      >
+        {[
+          { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },
+          { id: "leads" as PhotographerTab, label: "Leads", icon: Users },
+          { id: "messages" as PhotographerTab, label: "Messages", icon: MessageSquare, badge: unreadMessages },
+          { id: "settings" as PhotographerTab, label: "Settings", icon: Settings },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (item.id === "messages") setSelectedChatLeadId(null);
+                setActiveTab(item.id);
+                setMobileMenuOpen(false);
+                setNotifOpen(false);
+                setProfileMenuOpen(false);
+              }}
+              className={`relative flex flex-col items-center justify-center gap-1 px-3 py-1.5 text-[11px] font-medium transition-colors cursor-pointer ${
+                active ? "text-[#C49A45]" : "text-[#FFFFFF]/80 hover:text-[#FFFFFF]"
+              }`}
+            >
+              <span className="relative">
+                <Icon className="w-5 h-5" strokeWidth={1.7} />
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] px-1 rounded-full bg-[#C49A45] text-[#0F4C45] text-[9px] font-medium flex items-center justify-center">
+                    {item.badge > 99 ? "99+" : item.badge}
+                  </span>
+                )}
+              </span>
+              <span>{item.label}</span>
+              {active && (
+                <span aria-hidden="true" className="absolute bottom-0 left-2 right-2 h-[2px] rounded-full bg-[#C49A45]" />
+              )}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

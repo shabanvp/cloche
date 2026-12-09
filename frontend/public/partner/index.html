@@ -4325,16 +4325,12 @@
           S.profileLoadError = 'Unable to restore your partner dashboard. Please retry.';
         }
         if (S.vendor && S.vendor.id && isDashboardReadyVendor(S.vendor)) {
-          if (requestedStep && requestedStep !== 'dashboard') {
-            S.step = requestedStep;
-            S.reached = Math.max(S.reached, STEPS.indexOf(requestedStep));
-          } else {
-            S.step = 'dashboard';
-          }
+          const targetRoute = getVendorCategoryRoute() || '/vendor/dashboard';
+          window.location.replace(targetRoute);
+          return;
         } else if (S.vendor && S.vendor.id && (hasExplicitVendorCategory(S.vendor) || S.cat)) {
-          S.isNewRegistration = true;
-          S.step = (requestedStep && requestedStep !== 'dashboard') ? requestedStep : 'category';
-          S.reached = Math.max(S.reached, STEPS.indexOf(S.step));
+          window.location.replace('/vendor/register');
+          return;
         } else if (S.vendor && S.vendor.id) {
           console.error('[PartnerAuth] Existing vendor record missing category metadata during boot:', S.vendor);
           S.loginVendorError = 'Your vendor profile exists, but category metadata could not be resolved. Please retry, start registration, or contact support.';
@@ -4643,16 +4639,13 @@
     const initials = n => (String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
     const evLine = q => `${q.event_type || 'Wedding'}${q.event_date ? ' on ' + fdate(q.event_date) : ''}${q.guest_count ? ' \u00b7 ' + q.guest_count + ' guests' : ''}`;
     function vDash() {
-      if (S.photoSessionReady) {
-        const q = new URLSearchParams(location.search);
-        const tabParam = q.get('p_tab') || q.get('tab');
-        const allowedTabs = ['overview', 'leads', 'inquiries', 'profile', 'services', 'portfolio', 'packages', 'reviews', 'faqs', 'messages', 'settings'];
-        const safeTab = tabParam && allowedTabs.includes(tabParam) ? tabParam : '';
-        const src = '/vendor/dashboard?host=partner' + (safeTab ? '&tab=' + encodeURIComponent(safeTab) : '');
-        return `<div style="position:fixed;inset:0;width:100%;height:100dvh;z-index:9999;background:#FFFFFF"><iframe id="universalDashboardHost" src="${src}" title="Cloche Vendor Dashboard" style="width:100%;height:100%;border:0;display:block;background:#FFFFFF"></iframe></div>`;
+      const targetRoute = getVendorCategoryRoute() || '/vendor/dashboard';
+      try {
+        window.location.replace(targetRoute);
+      } catch (e) {
+        window.location.href = targetRoute;
       }
-      if (!S.photoSessionError) ensurePhotographerSession();
-      return `<section class="screen" style="min-height:80vh;display:grid;place-items:center;padding:24px"><div class="card" style="max-width:420px;width:100%;padding:28px;text-align:center"><h2 style="font-family:var(--serif);margin:0 0 8px">Vendor Dashboard</h2><p style="color:var(--muted);font-size:13.5px;margin:0 0 16px">${S.photoSessionError ? esc(S.photoSessionError) : 'Preparing your business workspace\u2026'}</p>${S.photoSessionError ? '<button class="btn" type="button" data-act="retryPhotoDash">Retry</button>' : ''}</div></section>`;
+      return `<section class="screen" style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#0F4C45;color:#FFFFFF"><div style="max-width:420px;width:100%;padding:28px;text-align:center;background:#FFFFFF;color:#0F4C45;border-radius:16px;border:1px solid rgba(196,154,69,0.35)"><h2 style="font-family:var(--serif);margin:0 0 8px">Vendor Dashboard</h2><p style="font-size:13.5px;margin:0">Opening your Cloche Vendor Dashboard\u2026</p></div></section>`;
     }
 
     function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) }
@@ -4849,7 +4842,8 @@
         if (S.vendor && S.vendor.id) {
           if (isDashboardReadyVendor(S.vendor)) {
             S.loginVendorError = '';
-            go('dashboard');
+            const targetRoute = getVendorCategoryRoute() || '/vendor/dashboard';
+            window.location.replace(targetRoute);
             return;
           }
           if ((isRegistrationFlow || S.isNewRegistration) && !isDashboardReadyVendor(S.vendor)) {
