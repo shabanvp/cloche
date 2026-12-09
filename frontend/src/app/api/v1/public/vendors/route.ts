@@ -85,27 +85,12 @@ async function getCachedVendorCategories(): Promise<any[]> {
   }
 }
 
-let cachedPublicVendorsMap = new Map<string, { payload: any; timestamp: number }>();
-const PUBLIC_VENDORS_CACHE_TTL = 30 * 1000;
-
 export async function GET(req: Request) {
   const startTime = Date.now();
   try {
     const reqUrl = new URL(req.url);
     const { searchParams } = reqUrl;
     const vendorIdParam = searchParams.get("id") || "";
-    const cacheKey = reqUrl.searchParams.toString();
-    if (!vendorIdParam) {
-      const hit = cachedPublicVendorsMap.get(cacheKey);
-      if (hit && Date.now() - hit.timestamp < PUBLIC_VENDORS_CACHE_TTL) {
-        return NextResponse.json(hit.payload, {
-          status: 200,
-          headers: {
-            "Cache-Control": "public, max-age=15, s-maxage=30, stale-while-revalidate=120",
-          },
-        });
-      }
-    }
     const cacheKey = reqUrl.searchParams.toString();
     if (!vendorIdParam) {
       const cached = getCachedPublicVendors(cacheKey);
@@ -292,31 +277,15 @@ export async function GET(req: Request) {
       count: items.length,
     };
     if (!vendorIdParam) {
-      if (cachedPublicVendorsMap.size > 40) cachedPublicVendorsMap.clear();
-      cachedPublicVendorsMap.set(cacheKey, { payload, timestamp: Date.now() });
-    }
-
-    const payload = {
-      success: true,
-      statusCode: 200,
-      data: items,
-      count: items.length,
-    };
-    if (!vendorIdParam) {
       setCachedPublicVendors(cacheKey, payload);
     }
 
-    return NextResponse.json(
-      payload,
-      {
-        status: 200,
-        headers: {
-          "Cache-Control": vendorIdParam
-            ? "no-store, max-age=0"
-            : "public, max-age=15, s-maxage=30, stale-while-revalidate=120",
-        },
-      }
-    );
+    return NextResponse.json(payload, {
+      status: 200,
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+      },
+    });
   } catch (err: any) {
     console.error("[PUBLIC_VENDORS_API] Error:", err);
     return NextResponse.json(
