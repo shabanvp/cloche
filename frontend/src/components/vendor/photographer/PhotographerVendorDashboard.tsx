@@ -605,22 +605,22 @@ export function PhotographerVendorDashboard({
   return (
     <div className="h-dvh overflow-hidden lg:h-screen lg:overflow-hidden bg-[#0F4C45] text-[#FFFFFF] flex flex-col">
       {/* Top Royal Green Header Bar with Subtle Gold Divider */}
-      <header className="sticky top-0 z-30 h-16 shrink-0 bg-[#0F4C45] border-b border-[#C49A45]/45 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-30 h-14 lg:h-16 shrink-0 bg-[#0F4C45] border-b border-[#C49A45]/45 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2 lg:gap-3 min-w-0">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="lg:hidden p-1.5 text-[#FFFFFF]/90 hover:text-[#FFFFFF] transition-colors cursor-pointer"
+            className="lg:hidden p-1 text-[#FFFFFF]/90 hover:text-[#FFFFFF] transition-colors cursor-pointer"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" strokeWidth={1.75} />
           </button>
 
-          <Link href="/" className="inline-flex items-center gap-2.5 shrink-0">
+          <Link href="/" className="inline-flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <img
               src="/logo.png"
               alt="Cloche Logo"
-              className="h-8 w-auto object-contain"
+              className="h-7 sm:h-8 w-auto object-contain"
             />
             <span className="font-serif text-xl sm:text-2xl tracking-wide font-medium text-[#FFFFFF]">
               Cloche
@@ -829,7 +829,7 @@ export function PhotographerVendorDashboard({
         <div
           ref={mainScrollRef}
           data-vendor-main-scroll="true"
-          className={`flex-1 min-w-0 h-full relative overflow-x-hidden bg-[#0F4C45] ${
+          className={`flex-1 min-w-0 h-full relative overflow-x-hidden bg-[#0F4C45] max-lg:[scrollbar-width:none] max-lg:[-ms-overflow-style:none] max-lg:[&::-webkit-scrollbar]:hidden ${
             activeTab === "messages" ? "overflow-hidden lg:overflow-hidden" : "overflow-y-auto lg:overflow-y-auto"
           }`}
         >
@@ -844,7 +844,7 @@ export function PhotographerVendorDashboard({
             <path d="M25 340V190C25 135 68 96 118 96" stroke="currentColor" strokeWidth="1" />
           </svg>
           <main
-            className={`relative z-10 flex-1 px-4 py-5 pb-6 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
+            className={`relative z-10 flex-1 px-3.5 py-3.5 pb-5 sm:px-8 lg:px-10 sm:py-8 lg:pb-8 max-w-6xl w-full mx-auto ${
               activeTab === "messages" ? "h-full flex flex-col lg:h-full lg:flex lg:flex-col lg:py-6 lg:pb-6" : ""
             }`}
           >
@@ -996,7 +996,7 @@ export function PhotographerVendorDashboard({
       {/* Fixed Mobile Quick-Nav Footer */}
       <nav
         aria-label="Vendor Mobile Quick Navigation"
-        className="lg:hidden shrink-0 z-30 h-16 bg-[#0F4C45] border-t border-[#C49A45]/40 grid grid-cols-4 divide-x divide-[#C49A45]/20"
+        className="lg:hidden shrink-0 z-30 h-14 bg-[#0F4C45] border-t border-[#C49A45]/40 grid grid-cols-4 divide-x divide-[#C49A45]/20"
       >
         {[
           { id: "overview" as PhotographerTab, label: "Home", icon: LayoutDashboard },

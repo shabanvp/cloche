@@ -242,21 +242,21 @@ export function PhotographerOverviewSection({
   const encodedText = encodeURIComponent(`${studioName} — ${studioDesc}`);
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-3 sm:space-y-6">
       {/* Greeting Banner Directly on Royal Green Canvas */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 border-l-2 border-[#C49A45] pl-3 sm:pl-3.5 lg:border-l-0 lg:pl-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 border-l-2 border-[#C49A45] pl-3 sm:pl-3.5 lg:border-l-0 lg:pl-0">
         <div className="min-w-0">
-          <h1 className="font-serif text-[22px] sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
+          <h1 className="font-serif text-[21px] sm:text-[32px] font-medium text-[#FFFFFF] tracking-tight leading-snug">
             Welcome back, {studioName || ownerDisplayName}!
           </h1>
-          <p className="text-[11.5px] sm:text-[13.5px] font-normal text-[#FFFFFF]/75 mt-0.5 sm:mt-1 max-w-2xl">
+          <p className="text-[11px] sm:text-[13.5px] font-normal text-[#FFFFFF]/75 mt-0.5 sm:mt-1 max-w-2xl leading-snug">
             Manage your {portalMeta.businessNoun} business and connect with customers through Cloche.
           </p>
         </div>
       </div>
 
       {/* Row 1: Pure White Business Hero Card (Full Width) */}
-      <div className="rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-4 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5">
+      <div className="rounded-2xl border border-[#C49A45]/25 bg-[#FFFFFF] p-3.5 sm:p-6 relative overflow-hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-5">
         {/* Delicate Architectural Arch Watermark Inside Card */}
         <svg
           aria-hidden="true"
@@ -268,8 +268,8 @@ export function PhotographerOverviewSection({
           <path d="M40 160V82C40 56 58 38 80 38C102 38 120 56 120 82V160" stroke="currentColor" strokeWidth="1.2" />
         </svg>
 
-        <div className="relative z-10 flex flex-row items-start sm:items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
-          <div className="relative w-24 h-24 sm:w-32 sm:h-28 rounded-xl overflow-hidden border border-[#C49A45]/35 bg-[#0F4C45]/[0.04] shrink-0 flex items-center justify-center">
+        <div className="relative z-10 flex flex-row items-center gap-3.5 sm:gap-5 min-w-0 flex-1">
+          <div className="relative w-[84px] h-[84px] sm:w-32 sm:h-28 rounded-xl overflow-hidden border border-[#C49A45]/35 bg-[#0F4C45]/[0.04] shrink-0 flex items-center justify-center">
             {thumbnailUrl ? (
               <img
                 src={thumbnailUrl}
@@ -289,28 +289,38 @@ export function PhotographerOverviewSection({
           </div>
 
           <div className="min-w-0 flex-1">
-            <span className="inline-flex sm:hidden items-center gap-1 rounded-full bg-[#0F4C45]/[0.08] px-2.5 py-0.5 text-[10.5px] font-medium text-[#0F4C45] mb-1.5">
-              <CheckCircle2 className="w-3 h-3 text-[#0F4C45]" strokeWidth={2} />
+            <span className="inline-flex sm:hidden items-center gap-1.5 rounded-full bg-[#0F4C45]/[0.08] px-2.5 py-0.5 text-[10.5px] font-medium text-[#0F4C45] mb-1">
+              <CheckCircle2 className="w-3.5 h-3.5 fill-[#0F4C45] text-[#FFFFFF]" strokeWidth={2} />
               Verified Vendor
             </span>
-            <h2 className="font-serif text-lg sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
+            <h2 className="font-serif text-[17px] sm:text-2xl font-medium text-[#0F4C45] truncate leading-tight">
               {studioName}
             </h2>
-            <p className="text-[11.5px] sm:text-[13px] font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5 line-clamp-2">
+            <p className="text-[11.5px] sm:text-[13px] font-normal text-[#0F4C45]/75 mt-0.5 sm:mt-1.5 line-clamp-2">
               {studioDesc}
-            </p>
-            <div className="sm:hidden border-t border-[#0F4C45]/10 my-2" />
-            <p className="sm:hidden text-[10.5px] font-normal text-[#0F4C45]/60 line-clamp-1">
-              Your {portalMeta.businessNoun} journey is growing with Cloche.
             </p>
           </div>
         </div>
 
-        <div className="relative z-10 shrink-0 self-end sm:self-end">
+        <div className="sm:hidden relative z-10 border-t border-[#0F4C45]/10 pt-2 flex flex-col gap-2">
+          <p className="text-[11px] font-normal text-[#0F4C45]/65 leading-snug">
+            Your {portalMeta.businessNoun} journey is growing with Cloche.
+          </p>
           <button
             type="button"
             onClick={() => onNavigateTab("profile")}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/60 bg-[#FFFFFF] px-3.5 sm:px-4 py-1.5 text-xs font-medium text-[#0F4C45] hover:bg-[#C49A45]/10 transition-colors cursor-pointer"
+            className="self-end inline-flex items-center gap-1 rounded-full border border-[#C49A45]/60 bg-[#FFFFFF] px-3.5 py-1 text-[11px] font-medium text-[#0F4C45] hover:bg-[#C49A45]/10 transition-colors cursor-pointer"
+          >
+            <Pencil className="w-3 h-3 text-[#C49A45]" strokeWidth={1.7} />
+            <span>Edit Profile</span>
+          </button>
+        </div>
+
+        <div className="hidden sm:block relative z-10 shrink-0 self-end">
+          <button
+            type="button"
+            onClick={() => onNavigateTab("profile")}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#C49A45]/60 bg-[#FFFFFF] px-4 py-1.5 text-xs font-medium text-[#0F4C45] hover:bg-[#C49A45]/10 transition-colors cursor-pointer"
           >
             <Pencil className="w-3.5 h-3.5 text-[#C49A45]" strokeWidth={1.7} />
             <span>Edit Profile</span>
@@ -327,11 +337,11 @@ export function PhotographerOverviewSection({
               key={card.label}
               type="button"
               onClick={card.onClick}
-              className="group text-left rounded-2xl border border-[#C49A45]/20 bg-[#FFFFFF] p-3.5 sm:p-5 flex flex-col justify-between gap-2.5 sm:gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
+              className="group text-left rounded-2xl border border-[#C49A45]/20 bg-[#FFFFFF] p-3 sm:p-5 flex flex-col justify-between gap-1.5 sm:gap-3.5 hover:border-[#C49A45]/65 transition-all cursor-pointer"
             >
               <div className="flex items-center justify-between gap-1.5 sm:gap-2">
-                <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#C49A45]/15 text-[#C49A45] flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4" strokeWidth={1.7} />
+                <span className="w-7 h-7 sm:w-9 sm:h-9 rounded-full bg-[#C49A45]/15 text-[#C49A45] flex items-center justify-center shrink-0">
+                  <Icon className="w-3.5 h-3.5 sm:w-4 sm:h-4" strokeWidth={1.7} />
                 </span>
                 <span className="hidden sm:inline text-[11px] font-medium text-[#C49A45] truncate">
                   {card.caption}
@@ -339,10 +349,10 @@ export function PhotographerOverviewSection({
               </div>
 
               <div>
-                <p className="font-serif text-[24px] sm:text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
+                <p className="font-serif text-[22px] sm:text-[28px] font-medium text-[#0F4C45] leading-none tabular-nums">
                   {card.value}
                 </p>
-                <p className="text-xs font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5">
+                <p className="text-[11px] sm:text-xs font-normal text-[#0F4C45]/75 mt-1 sm:mt-1.5">
                   {card.label}
                 </p>
               </div>
@@ -352,9 +362,9 @@ export function PhotographerOverviewSection({
       </div>
 
       {/* Row 3: Asymmetrical Recent Leads (7 cols) + Quick Actions (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-5 items-stretch">
         {/* Recent Leads White Card */}
-        <section className={`order-2 lg:order-1 lg:col-span-7 ${ED_CARD} border-[#C49A45]/25 p-3.5 sm:p-6 space-y-3 sm:space-y-4`}>
+        <section className={`order-2 lg:order-1 lg:col-span-7 ${ED_CARD} border-[#C49A45]/25 p-3 sm:p-6 space-y-2.5 sm:space-y-4`}>
           <div className="flex items-center justify-between gap-3 pb-2.5 sm:pb-3 border-b border-[#0F4C45]/10">
             <div className="flex items-center gap-2 sm:gap-2.5">
               <span className="w-[3px] h-4 sm:h-5 rounded-full bg-[#C49A45]" />
@@ -421,8 +431,8 @@ export function PhotographerOverviewSection({
         </section>
 
         {/* Quick Actions White Card */}
-        <section className={`order-1 lg:order-2 lg:col-span-5 ${ED_CARD} border-[#C49A45]/25 p-3.5 sm:p-6 space-y-3 sm:space-y-4 flex flex-col justify-between`}>
-          <div className="flex items-center gap-2 sm:gap-2.5 pb-2.5 sm:pb-3 border-b border-[#0F4C45]/10">
+        <section className={`order-1 lg:order-2 lg:col-span-5 ${ED_CARD} border-[#C49A45]/25 p-3 sm:p-6 space-y-2.5 sm:space-y-4 flex flex-col justify-between`}>
+          <div className="flex items-center gap-2 sm:gap-2.5 pb-2 sm:pb-3 border-b border-[#0F4C45]/10">
             <span className="w-[3px] h-4 sm:h-5 rounded-full bg-[#C49A45]" />
             <h3 className="font-serif text-base sm:text-lg font-medium text-[#0F4C45]">
               Quick Actions
