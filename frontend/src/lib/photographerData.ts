@@ -3125,7 +3125,18 @@ export async function getVendorDashboardBootstrap(context: PhotographerAuthConte
 }
 
 // ---------- PUBLIC STOREFRONT ENRICHMENT ----------
-export async function getPublicPhotographerExtras(vendorId: string) {
+export async function getPublicPhotographerExtras(
+  vendorId: string
+): Promise<Awaited<ReturnType<typeof getPublicPhotographerExtrasUncached>>> {
+  const { getCachedPhotographerExtras, setCachedPhotographerExtras } = await import("./publicVendorsCache");
+  const cachedExtras = getCachedPhotographerExtras(vendorId);
+  if (cachedExtras) return cachedExtras;
+  const result = await getPublicPhotographerExtrasUncached(vendorId);
+  setCachedPhotographerExtras(vendorId, result);
+  return result;
+}
+
+async function getPublicPhotographerExtrasUncached(vendorId: string) {
   const [profile, services, portfolio, packages, reviewsData, faqsData] = await Promise.all([
     getPhotographerProfile(vendorId),
     listPhotographerServices(vendorId),
@@ -3139,7 +3150,7 @@ export async function getPublicPhotographerExtras(vendorId: string) {
   const visibleAlbums = portfolio.albums.filter((a) => a.isPublic !== false);
   const visibleVideos = portfolio.videos.filter((v) => v.isPublic !== false);
 
-  return {
+  const result = {
     profileExtras: {
       ownerName: profile.ownerName,
       businessName: profile.businessName,
@@ -3187,6 +3198,7 @@ export async function getPublicPhotographerExtras(vendorId: string) {
       .filter((f) => f.isPublished)
       .map((f) => ({ id: f.id, question: f.question, answer: f.answer })),
   };
+  return result;
 }
 
 export async function recalculateRatingAfterCustomerReview(vendorId: string) {

@@ -1790,7 +1790,7 @@ async function fetchPublicVendorProfileUncached(identifier: string, options?: { 
     versionsRes,
     faqsRes,
   ] = await Promise.all([
-    supabaseFetch(`vendor_profiles?or=(vendor_id.eq.${encodeURIComponent(vendorId)},id.eq.${encodeURIComponent(vendorId)})&select=*`),
+    supabaseFetch(`vendor_profiles?or=(vendor_id.eq.${encodeURIComponent(vendorId)},id.eq.${encodeURIComponent(vendorId)})&select=*,logo_media:media!logo_media_id(cdn_url,secure_url,file_path,url),cover_media:media!cover_media_id(cdn_url,secure_url,file_path,url)`),
     supabaseFetch(`vendor_contacts?vendor_id=eq.${encodeURIComponent(vendorId)}&order=is_primary.desc,created_at.asc&select=*`),
     supabaseFetch(`vendor_addresses?vendor_id=eq.${encodeURIComponent(vendorId)}&order=created_at.asc&select=*`),
     supabaseFetch(`vendor_business_hours?vendor_id=eq.${encodeURIComponent(vendorId)}&select=*`),
@@ -1856,14 +1856,20 @@ async function fetchPublicVendorProfileUncached(identifier: string, options?: { 
     customAttributes,
   };
 
-  const mediaIds = [profile.logo_media_id, profile.cover_media_id].filter(Boolean);
-  const mediaRes = mediaIds.length
-    ? await supabaseFetch(`media?id=in.(${mediaIds.map((m) => encodeURIComponent(String(m))).join(",")})&select=*`)
+  const joinedLogoUrl = mediaUrl(profile.logo_media);
+  const joinedCoverUrl = mediaUrl(profile.cover_media);
+  const missingMediaIds = [
+    !joinedLogoUrl && profile.logo_media_id ? profile.logo_media_id : null,
+    !joinedCoverUrl && profile.cover_media_id ? profile.cover_media_id : null,
+  ].filter(Boolean);
+  const mediaRes = missingMediaIds.length
+    ? await supabaseFetch(`media?id=in.(${missingMediaIds.map((m) => encodeURIComponent(String(m))).join(",")})&select=*`)
     : { data: [], error: null };
   const mediaById = new Map(asArray<any>(mediaRes.data).map((row) => [String(row.id), row]));
 
-  const logoUrl = mediaUrl(mediaById.get(String(profile.logo_media_id))) || profile.logo_url || profile.logo || "";
+  const logoUrl = joinedLogoUrl || mediaUrl(mediaById.get(String(profile.logo_media_id))) || profile.logo_url || profile.logo || "";
   const coverUrl =
+    joinedCoverUrl ||
     mediaUrl(mediaById.get(String(profile.cover_media_id))) ||
     profile.cover_image ||
     profile.coverImage ||

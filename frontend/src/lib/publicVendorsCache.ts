@@ -25,6 +25,7 @@ export function setCachedPublicVendors(key: string, payload: any): void {
 
 const PROFILE_CACHE_TTL_MS = 30 * 1000;
 const profileCacheMap = new Map<string, CachedEntry>();
+const photographerExtrasCacheMap = new Map<string, CachedEntry>();
 
 export function getCachedVendorProfile(key: string): any | null {
   const entry = profileCacheMap.get(key);
@@ -43,7 +44,25 @@ export function setCachedVendorProfile(key: string, payload: any): void {
   profileCacheMap.set(key, { payload, timestamp: Date.now() });
 }
 
+export function getCachedPhotographerExtras(vendorId: string): any | null {
+  const entry = photographerExtrasCacheMap.get(vendorId);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > PROFILE_CACHE_TTL_MS) {
+    photographerExtrasCacheMap.delete(vendorId);
+    return null;
+  }
+  return entry.payload;
+}
+
+export function setCachedPhotographerExtras(vendorId: string, payload: any): void {
+  if (photographerExtrasCacheMap.size > 120) {
+    photographerExtrasCacheMap.clear();
+  }
+  photographerExtrasCacheMap.set(vendorId, { payload, timestamp: Date.now() });
+}
+
 export function invalidatePublicVendorsCache(): void {
   cacheMap.clear();
   profileCacheMap.clear();
+  photographerExtrasCacheMap.clear();
 }

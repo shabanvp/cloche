@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { savePendingVendorPreview } from "@/lib/vendorPreviewStore";
 import { Star, MapPin, Heart, ArrowRight, Flame } from "lucide-react";
 import { isItemInWishlist, toggleWishlistItem } from "@/lib/wishlistStore";
 import { SAVED_EVENTS, SAVED_STORAGE_KEYS, bindCrossTabSavedListener, buildVendorProfileHref } from "@/lib/savedSync";
@@ -40,6 +42,7 @@ export function HomepageVendorCard({
   isTrending = false,
   distanceKm,
 }: HomepageVendorCardProps) {
+  const router = useRouter();
   const effectiveDistance = typeof distanceKm === "number" ? distanceKm : vendor.distanceKm;
   const [isSaved, setIsSaved] = useState(false);
   const imgSrc = vendor.coverImage || vendor.profileImage || vendor.logo || "";
@@ -83,6 +86,20 @@ export function HomepageVendorCard({
     <Link
       href={detailHref}
       prefetch={true}
+      onMouseEnter={() => router.prefetch(detailHref)}
+      onTouchStart={() => router.prefetch(detailHref)}
+      onClick={() =>
+        savePendingVendorPreview({
+          href: detailHref,
+          name: vendor.name,
+          category: vendor.category,
+          city: vendor.city,
+          image: imgSrc,
+          rating: vendor.rating,
+          reviewCount: vendor.reviewCount,
+          startingPrice: vendor.startingPrice,
+        })
+      }
       className="flex-shrink-0 w-[280px] sm:w-[300px] md:w-auto snap-start bg-white rounded-2xl overflow-hidden border border-[#C6A568]/15 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
     >
       <div>

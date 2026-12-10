@@ -2,6 +2,8 @@
 
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { savePendingVendorPreview } from "@/lib/vendorPreviewStore";
 import {
   Search,
   Heart,
@@ -56,6 +58,7 @@ export function VendorCategoryListing({
   categorySlug = "venues",
   initialCategoryConfig,
 }: VendorCategoryListingProps) {
+  const router = useRouter();
   // Resolve config based on categorySlug or fallback to correct matching category
   const categoryConfig: CategoryConfig = useMemo(() => {
     if (initialCategoryConfig) return initialCategoryConfig;
@@ -395,6 +398,20 @@ export function VendorCategoryListing({
                   key={vendor.id}
                   href={cardHref}
                   prefetch={true}
+                  onMouseEnter={() => router.prefetch(cardHref)}
+                  onTouchStart={() => router.prefetch(cardHref)}
+                  onClick={() =>
+                    savePendingVendorPreview({
+                      href: cardHref,
+                      name: vendor.name,
+                      category: vendor.specialtyTag || categoryConfig.title,
+                      city: vendor.location,
+                      image: (vendor as any).coverImage || vendor.image || "",
+                      rating: vendor.rating,
+                      reviewCount: vendor.reviewsCount,
+                      startingPrice: vendor.startingPrice,
+                    })
+                  }
                   className="bg-white rounded-2xl border border-gold/15 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
                 >
                   <div>

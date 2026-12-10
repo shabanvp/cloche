@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, useMemo, useEffect } from "react";
+import { savePendingVendorPreview } from "@/lib/vendorPreviewStore";
 import {
   ArrowLeft,
   Search,
@@ -127,6 +129,7 @@ function readVendorsListingCache(): Boutique[] | null {
 }
 
 export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingProps) {
+  const router = useRouter();
   const [search, setSearch] = useState("");
   const [activeDistrict, setActiveDistrict] = useState("");
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("All");
@@ -514,6 +517,20 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
                   key={boutique.id}
                   href={detailHref}
                   prefetch={true}
+                  onMouseEnter={() => router.prefetch(detailHref)}
+                  onTouchStart={() => router.prefetch(detailHref)}
+                  onClick={() =>
+                    savePendingVendorPreview({
+                      href: detailHref,
+                      name: bName,
+                      category: overlayTag,
+                      city: locationText,
+                      image: (boutique as any).cover_image || boutique.coverImage || boutique.logo_url || "",
+                      rating: Number(boutique.rating || 0),
+                      reviewCount: Number((boutique as any).review_count || 0),
+                      startingPrice,
+                    })
+                  }
                   className="bg-white rounded-2xl border border-gold/15 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
                 >
                   {/* Card Image Header - Single Main Image Container displaying Vendor LOGO */}

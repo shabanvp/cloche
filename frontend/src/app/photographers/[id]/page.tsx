@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/rbac";
@@ -15,11 +16,19 @@ interface Props {
   searchParams?: Promise<{ preview?: string }>;
 }
 
-async function resolvePhotographerVisibility(identifier: string) {
+const resolvePhotographerVisibility = cache(async (identifier: string, includeNonActive = false) => {
   const { data: profile } = await fetchPublicVendorProfileFromDb(identifier, {
-    includeNonActive: true,
+    includeNonActive,
   });
   if (!profile) return { profile: null, isPublished: false, ownerUserId: null };
+
+  if (!includeNonActive) {
+    const catSlug = String((profile as any)?.categorySlug || (profile as any)?.category || "");
+    if (!isPhotographerCategory(catSlug)) {
+      return { profile: null, isPublished: false, ownerUserId: null };
+    }
+    return { profile, isPublished: true, ownerUserId: (profile as any)?.user_id || null };
+  }
 
   const { data: vRows } = await supabaseFetch<any[]>(
     `vendors?id=eq.${encodeURIComponent(profile.id)}&deleted_at=is.null&select=id,user_id,status,publication_status,vendor_categories(slug,name)&limit=1`
@@ -36,11 +45,11 @@ async function resolvePhotographerVisibility(identifier: string) {
 
   const isPublished = vRow.status === "active" && vRow.publication_status === "published";
   return { profile, isPublished, ownerUserId: vRow.user_id || null };
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-  const { profile, isPublished } = await resolvePhotographerVisibility(id);
+  const { profile, isPublished } = await resolvePhotographerVisibility(id, false);
   if (!profile || !isPublished) {
     return { title: "Photographer | Cloche Luxury Weddings" };
   }
@@ -54,7 +63,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PhotographerDetailPage({ params, searchParams }: Props) {
   const { id } = await params;
   const sp = (await searchParams) || {};
-  const { profile, isPublished, ownerUserId } = await resolvePhotographerVisibility(id);
+  const isPreview = sp?.preview === "1" || sp?.preview === "true";
+  const { profile, isPublished, ownerUserId } = await resolvePhotographerVisibility(id, isPreview);
 
   if (!profile) {
     notFound();
