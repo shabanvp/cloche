@@ -70,17 +70,19 @@ export default async function PhotographerDetailPage({ params, searchParams }: P
     notFound();
   }
 
-  const cookieStore = await cookies();
-  const authUser = getAuthenticatedUser({ cookies: cookieStore });
-  const callerUserId = authUser?.userId || authUser?.id || null;
-  const isOwner = Boolean(callerUserId && ownerUserId && callerUserId === ownerUserId);
-
-  if (!isPublished && !isOwner) {
-    notFound();
+  let isOwner = false;
+  if (!isPublished) {
+    const cookieStore = await cookies();
+    const authUser = getAuthenticatedUser({ cookies: cookieStore });
+    const callerUserId = authUser?.userId || authUser?.id || null;
+    isOwner = Boolean(callerUserId && ownerUserId && callerUserId === ownerUserId);
+    if (!isOwner) {
+      notFound();
+    }
   }
 
   const enrichedProfile = await enrichPhotographerPublicProfile(profile, {
-    isDraftPreview: !isPublished && isOwner && Boolean(sp?.preview || isOwner),
+    isDraftPreview: !isPublished && isOwner,
   });
 
   return <VendorProfileDispatcher profile={enrichedProfile} forcedCategory="photographers" />;

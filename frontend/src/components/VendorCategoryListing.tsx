@@ -271,6 +271,16 @@ export function VendorCategoryListing({
     return filteredVendors.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [filteredVendors, currentPage]);
 
+  useEffect(() => {
+    if (paginatedVendors.length === 0) return;
+    const timer = setTimeout(() => {
+      paginatedVendors.slice(0, 6).forEach((v) => {
+        router.prefetch(buildVendorProfileHref(categorySlug, v.slug || v.id));
+      });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [paginatedVendors, categorySlug, router]);
+
   return (
     <div className="min-h-screen bg-[#FAF9F6] font-sans text-charcoal flex flex-col justify-between">
       <main className="flex-grow pt-3 pb-6 sm:pt-4 sm:pb-8 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">

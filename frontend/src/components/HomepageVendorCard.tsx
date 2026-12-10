@@ -63,6 +63,13 @@ export function HomepageVendorCard({
     vendor.slug || vendor.id
   );
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.prefetch(detailHref);
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [detailHref, router]);
+
   // Wishlist toggle handler with isolated event
   const handleWishlistClick = (e: React.MouseEvent) => {
     e.preventDefault();

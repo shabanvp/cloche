@@ -392,6 +392,16 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
     return filtered.slice(startIndex, startIndex + ITEMS_PER_PAGE);
   }, [filtered, currentPage]);
 
+  useEffect(() => {
+    if (paginatedBoutiques.length === 0) return;
+    const timer = setTimeout(() => {
+      paginatedBoutiques.slice(0, 6).forEach((b) => {
+        router.prefetch(resolveDetailHref(b));
+      });
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [paginatedBoutiques, router]);
+
   return (
     <div className="min-h-screen bg-[#FAF9F6] font-sans pb-24 md:pb-12 text-charcoal">
       {/* Search Header */}
