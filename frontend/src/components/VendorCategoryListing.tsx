@@ -18,6 +18,7 @@ import { PaginationControls } from "@/components/PaginationControls";
 import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
 import { getWishlistItems, toggleWishlistItem } from "@/lib/wishlistStore";
 import { SAVED_EVENTS, SAVED_STORAGE_KEYS, bindCrossTabSavedListener, buildVendorProfileHref } from "@/lib/savedSync";
+import { getSharedRawVendorsForCategory } from "@/lib/publicVendorsClientCache";
 import {
   CategoryConfig,
   VendorCategoryItem,
@@ -90,6 +91,37 @@ export function VendorCategoryListing({
         updateWishlistSet
       );
 
+      const mapApiVendorItem = (item: any, idx: number): VendorCategoryItem => {
+        const locCity = (item.city || "").trim();
+        const formattedLoc = formatLocation(locCity, item.district);
+        return {
+          id: item.id || item.slug || `api-${idx}`,
+          name: item.name || "Wedding Partner",
+          slug: item.slug || item.id || `partner-${idx}`,
+          image:
+            item.coverImage ||
+            item.cover_image ||
+            item.cover_url ||
+            item.logoUrl ||
+            item.logo ||
+            item.logo_url ||
+            item.profile_logo ||
+            item.image_url ||
+            item.image ||
+            "",
+          coverImage: item.coverImage || item.cover_image || item.cover_url || "",
+          profileImage: item.profileImage || item.logoUrl || item.logo || item.logo_url || "",
+          rating: Number(item.rating ?? 0),
+          reviewsCount: Number(item.reviewCount ?? item.reviewsCount ?? 0),
+          location: formattedLoc,
+          startingPrice: formatPrice(item.startingPrice),
+          badge: item.badge || "Verified",
+          verified: Boolean(item.isVerified),
+          specialtyTag: formatCategory(item.category || categoryConfig.title),
+          subCategory: "all",
+        } as VendorCategoryItem;
+      };
+
       const targetSlug = (categorySlug || "").toLowerCase().trim();
       const scrollKey = `cloche_cat_scroll_${window.location.pathname}${window.location.search}`;
       const cachedCat = readCategoryCache(targetSlug);
@@ -102,6 +134,12 @@ export function VendorCategoryListing({
             requestAnimationFrame(() => window.scrollTo(0, savedScroll));
           }
         } catch {}
+      } else {
+        const sharedCatRaw = getSharedRawVendorsForCategory(targetSlug);
+        if (sharedCatRaw) {
+          setAllVendors(sharedCatRaw.map(mapApiVendorItem));
+          setIsLoading(false);
+        }
       }
 
       const onScroll = () => {
@@ -119,37 +157,7 @@ export function VendorCategoryListing({
 
           let apiVendors: VendorCategoryItem[] = [];
           if (res.success && Array.isArray(res.data)) {
-            apiVendors = res.data.map((item: any, idx: number) => {
-              const locCity = (item.city || "").trim();
-              const formattedLoc = formatLocation(locCity, item.district);
-
-              return {
-                id: item.id || item.slug || `api-${idx}`,
-                name: item.name || "Wedding Partner",
-                slug: item.slug || item.id || `partner-${idx}`,
-                image:
-                  item.coverImage ||
-                  item.cover_image ||
-                  item.cover_url ||
-                  item.logoUrl ||
-                  item.logo ||
-                  item.logo_url ||
-                  item.profile_logo ||
-                  item.image_url ||
-                  item.image ||
-                  "",
-                coverImage: item.coverImage || item.cover_image || item.cover_url || "",
-                profileImage: item.profileImage || item.logoUrl || item.logo || item.logo_url || "",
-                rating: Number(item.rating ?? 0),
-                reviewsCount: Number(item.reviewCount ?? item.reviewsCount ?? 0),
-                location: formattedLoc,
-                startingPrice: formatPrice(item.startingPrice),
-                badge: item.badge || "Verified",
-                verified: Boolean(item.isVerified),
-                specialtyTag: formatCategory(item.category || categoryConfig.title),
-                subCategory: "all",
-              };
-            });
+            apiVendors = res.data.map(mapApiVendorItem);
           }
           const nextCache = { items: apiVendors, ts: Date.now() };
           memoryCatVendorsCache.set(targetSlug, nextCache);

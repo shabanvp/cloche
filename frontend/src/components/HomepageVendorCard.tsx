@@ -82,6 +82,7 @@ export function HomepageVendorCard({
   return (
     <Link
       href={detailHref}
+      prefetch={true}
       className="flex-shrink-0 w-[280px] sm:w-[300px] md:w-auto snap-start bg-white rounded-2xl overflow-hidden border border-[#C6A568]/15 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col justify-between"
     >
       <div>

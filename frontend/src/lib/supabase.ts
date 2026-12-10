@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { deleteImageFromCloudinary } from "./cloudinary";
+import { getCachedVendorProfile, setCachedVendorProfile } from "./publicVendorsCache";
 
 export interface SupabaseConfig {
   url: string;
@@ -1724,7 +1725,16 @@ async function resolvePublicVendor(identifier: string, options?: { includeNonAct
 
 const fetchPublicVendorProfileCached = cache(
   async (identifier: string, includeNonActive: boolean) => {
-    return fetchPublicVendorProfileUncached(identifier, { includeNonActive });
+    const cacheKey = `${identifier.toLowerCase().trim()}:${includeNonActive ? "1" : "0"}`;
+    if (!includeNonActive) {
+      const hit = getCachedVendorProfile(cacheKey);
+      if (hit) return hit;
+    }
+    const result = await fetchPublicVendorProfileUncached(identifier, { includeNonActive });
+    if (!includeNonActive && result?.data) {
+      setCachedVendorProfile(cacheKey, result);
+    }
+    return result;
   }
 );
 

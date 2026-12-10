@@ -17,6 +17,7 @@ import { VendorCardSkeleton } from "@/components/skeletons/VendorCardSkeleton";
 import { WeddingInspirationSection } from "@/components/WeddingInspirationSection";
 import { formatLocation, formatPrice } from "@/lib/format";
 import { mapPublicVendor } from "@/lib/vendorMapper";
+import { setSharedRawPublicVendors } from "@/lib/publicVendorsClientCache";
 
 export const dynamic = "force-dynamic";
 
@@ -120,6 +121,9 @@ export default function Home() {
       ]);
 
       if (!isMounted) return;
+      if (results[0].status === "fulfilled" && results[0].value?.success && Array.isArray(results[0].value.data)) {
+        setSharedRawPublicVendors(results[0].value.data);
+      }
       const publicData = results[0].status === "fulfilled" && results[0].value?.success && Array.isArray(results[0].value.data)
         ? results[0].value.data.map((vendor: Record<string, unknown>) => mapHomepageVendor(vendor))
         : [];

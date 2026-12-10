@@ -23,6 +23,27 @@ export function setCachedPublicVendors(key: string, payload: any): void {
   cacheMap.set(key, { payload, timestamp: Date.now() });
 }
 
+const PROFILE_CACHE_TTL_MS = 30 * 1000;
+const profileCacheMap = new Map<string, CachedEntry>();
+
+export function getCachedVendorProfile(key: string): any | null {
+  const entry = profileCacheMap.get(key);
+  if (!entry) return null;
+  if (Date.now() - entry.timestamp > PROFILE_CACHE_TTL_MS) {
+    profileCacheMap.delete(key);
+    return null;
+  }
+  return entry.payload;
+}
+
+export function setCachedVendorProfile(key: string, payload: any): void {
+  if (profileCacheMap.size > 120) {
+    profileCacheMap.clear();
+  }
+  profileCacheMap.set(key, { payload, timestamp: Date.now() });
+}
+
 export function invalidatePublicVendorsCache(): void {
   cacheMap.clear();
+  profileCacheMap.clear();
 }

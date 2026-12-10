@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNavBar } from "@/components/BottomNavBar";
-import { DelayedPageTransition } from "@/components/DelayedPageTransition";
 import { SITE_URL } from "@/lib/pageMetadata";
 
 export const metadata: Metadata = {
@@ -52,9 +50,6 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-full flex flex-col">
-        <Suspense fallback={null}>
-          <DelayedPageTransition />
-        </Suspense>
         <Header />
         {children}
         <BottomNavBar />

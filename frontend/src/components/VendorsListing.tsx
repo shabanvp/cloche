@@ -20,6 +20,7 @@ import { VendorCardImage } from "@/components/VendorCardImage";
 import { PaginationControls } from "@/components/PaginationControls";
 import { formatCategory, formatLocation, formatPrice, formatReviews } from "@/lib/format";
 import { buildVendorProfileHref } from "@/lib/savedSync";
+import { getSharedRawPublicVendors, setSharedRawPublicVendors } from "@/lib/publicVendorsClientCache";
 
 // Authoritative category resolution using verified registered database category
 function resolveCategory(boutique: Boutique): string {
@@ -163,29 +164,6 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
         }
       } catch {}
 
-      const cachedItems = readVendorsListingCache();
-      if (cachedItems && cachedItems.length > 0) {
-        setBoutiquesList(cachedItems);
-        setLoadError(false);
-        setIsLoading(false);
-        if (savedScrollY > 0) {
-          requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
-        }
-      }
-
-      const saveListingState = () => {
-        try {
-          sessionStorage.setItem(
-            stateKey,
-            JSON.stringify({ scrollY: window.scrollY })
-          );
-        } catch {}
-      };
-      window.addEventListener("scroll", saveListingState, { passive: true });
-
-      updateWishlistSet();
-      window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
-
       const mapListingVendor = (v: any): Boutique => {
         const norm = normalizeCategory(v.categorySlug || v.category_slug || v.category || v.tags);
         const catName = norm?.title || v.category || "Wedding Vendor";
@@ -194,8 +172,6 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
           id: v.id,
           slug: v.slug || v.id,
           boutique_name: v.name || v.boutique_name || "Wedding Vendor",
-          // Preserve the API's vendor-owned logo and cover fields explicitly.
-          // image_url is also populated for older consumers of Boutique records.
           logo_url: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
           profile_image: v.profileImage || v.logo || v.logoUrl || v.logo_url || "",
           cover_image: v.coverImage || v.cover_image || "",
@@ -211,6 +187,40 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
           plan: v.plan || "Verified",
         } as Boutique;
       };
+
+      const cachedItems = readVendorsListingCache();
+      if (cachedItems && cachedItems.length > 0) {
+        setBoutiquesList(cachedItems);
+        setLoadError(false);
+        setIsLoading(false);
+        if (savedScrollY > 0) {
+          requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+        }
+      } else {
+        const sharedRaw = getSharedRawPublicVendors();
+        if (sharedRaw && sharedRaw.length > 0) {
+          const seeded = sharedRaw.map(mapListingVendor);
+          setBoutiquesList(seeded);
+          setLoadError(false);
+          setIsLoading(false);
+          if (savedScrollY > 0) {
+            requestAnimationFrame(() => window.scrollTo(0, savedScrollY));
+          }
+        }
+      }
+
+      const saveListingState = () => {
+        try {
+          sessionStorage.setItem(
+            stateKey,
+            JSON.stringify({ scrollY: window.scrollY })
+          );
+        } catch {}
+      };
+      window.addEventListener("scroll", saveListingState, { passive: true });
+
+      updateWishlistSet();
+      window.addEventListener("cloche_wishlist_updated", updateWishlistSet);
 
       const loadRealDbVendors = async () => {
         try {
@@ -247,6 +257,9 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
 
           const publicRows = publicResult;
           const boutiqueRows = boutiqueResult;
+          if (publicRows.length > 0) {
+            setSharedRawPublicVendors(publicRows);
+          }
 
           if (!publicAvailable && !boutiquesAvailable) {
             if (!readVendorsListingCache()) {
