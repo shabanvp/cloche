@@ -19,8 +19,6 @@ import { formatLocation, formatPrice } from "@/lib/format";
 import { mapPublicVendor } from "@/lib/vendorMapper";
 import { setSharedRawPublicVendors } from "@/lib/publicVendorsClientCache";
 
-export const dynamic = "force-dynamic";
-
 function mapHomepageVendor(source: Record<string, unknown>): VendorCardItem {
   const vendor = mapPublicVendor(source);
   return {

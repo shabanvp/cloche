@@ -47,7 +47,7 @@ function readCategoryCache(slug: string): VendorCategoryItem[] | null {
           return parsed.items;
         }
       }
-    } catch {}
+    } catch { }
   }
   return null;
 }
@@ -81,8 +81,8 @@ export function VendorCategoryListing({
       setWishlist(new Set(getWishlistItems().map((i: any) => String(i.id))));
     };
 
-    let unbindWishlist = () => {};
-    let cleanupScroll = () => {};
+    let unbindWishlist = () => { };
+    let cleanupScroll = () => { };
     if (typeof window !== "undefined") {
       updateWishlistSet();
       unbindWishlist = bindCrossTabSavedListener(
@@ -133,7 +133,7 @@ export function VendorCategoryListing({
           if (savedScroll > 0) {
             requestAnimationFrame(() => window.scrollTo(0, savedScroll));
           }
-        } catch {}
+        } catch { }
       } else {
         const sharedCatRaw = getSharedRawVendorsForCategory(targetSlug);
         if (sharedCatRaw) {
@@ -145,7 +145,7 @@ export function VendorCategoryListing({
       const onScroll = () => {
         try {
           sessionStorage.setItem(scrollKey, String(window.scrollY));
-        } catch {}
+        } catch { }
       };
       window.addEventListener("scroll", onScroll, { passive: true });
       cleanupScroll = () => window.removeEventListener("scroll", onScroll);
@@ -163,7 +163,7 @@ export function VendorCategoryListing({
           memoryCatVendorsCache.set(targetSlug, nextCache);
           try {
             sessionStorage.setItem(`cloche_cat_vendors_v1_${targetSlug}`, JSON.stringify(nextCache));
-          } catch {}
+          } catch { }
           setAllVendors(apiVendors);
           setIsLoading(false);
         })
@@ -303,11 +303,10 @@ export function VendorCategoryListing({
               <button
                 key={filter.value}
                 onClick={() => setActiveSubFilter(filter.value)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 border ${
-                  isSelected
-                    ? "bg-[#0F4C45] text-white border-[#0F4C45] shadow-sm"
-                    : "bg-white text-charcoal/70 border-gold/20 hover:border-[#0F4C45] hover:text-[#0F4C45]"
-                }`}
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all shrink-0 border ${isSelected
+                  ? "bg-[#0F4C45] text-white border-[#0F4C45] shadow-sm"
+                  : "bg-white text-charcoal/70 border-gold/20 hover:border-[#0F4C45] hover:text-[#0F4C45]"
+                  }`}
               >
                 {filter.label}
               </button>
@@ -395,6 +394,7 @@ export function VendorCategoryListing({
                 <Link
                   key={vendor.id}
                   href={cardHref}
+                  prefetch={true}
                   className="bg-white rounded-2xl border border-gold/15 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
                 >
                   <div>
@@ -420,11 +420,10 @@ export function VendorCategoryListing({
                         type="button"
                         data-testid={`listing-vendor-heart-${vendor.id}`}
                         onClick={(e) => toggleWishlist(vendor, cardHref, e)}
-                        className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all shadow-sm cursor-pointer z-10 ${
-                          isLiked
-                            ? "bg-white text-rose-500 border border-rose-200"
-                            : "bg-white/85 text-charcoal hover:bg-white hover:text-rose-500"
-                        }`}
+                        className={`absolute top-3 right-3 p-2 rounded-full backdrop-blur-md transition-all shadow-sm cursor-pointer z-10 ${isLiked
+                          ? "bg-white text-rose-500 border border-rose-200"
+                          : "bg-white/85 text-charcoal hover:bg-white hover:text-rose-500"
+                          }`}
                         aria-label={isLiked ? `Remove ${vendor.name} from saved vendors` : `Save ${vendor.name}`}
                         title={isLiked ? "Remove from Saved Vendors" : "Save Vendor"}
                       >
@@ -471,7 +470,7 @@ export function VendorCategoryListing({
                       {/* Location */}
                       <p className="text-xs text-charcoal/60 flex items-center gap-1">
                         <MapPin className="w-3.5 h-3.5 text-gold shrink-0" />
-                          <span className="truncate">{formatLocation(vendor.location)}</span>
+                        <span className="truncate">{formatLocation(vendor.location)}</span>
                       </p>
 
                       {/* Price Tag */}

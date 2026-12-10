@@ -513,6 +513,7 @@ export function VendorsListing({ boutiques: initialBoutiques }: VendorsListingPr
                 <Link
                   key={boutique.id}
                   href={detailHref}
+                  prefetch={true}
                   className="bg-white rounded-2xl border border-gold/15 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col justify-between group"
                 >
                   {/* Card Image Header - Single Main Image Container displaying Vendor LOGO */}

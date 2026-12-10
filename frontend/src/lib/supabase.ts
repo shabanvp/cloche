@@ -1672,18 +1672,19 @@ async function resolvePublicVendor(identifier: string, options?: { includeNonAct
     ? ""
     : "&status=eq.active&publication_status=eq.published";
 
-  if (UUID_RE.test(identifier)) {
-    const byId = await supabaseFetch(`vendors?id=eq.${id}&deleted_at=is.null${statusFilter}&select=*,vendor_categories(name,slug)`);
-    const vendor = firstRow(byId.data);
-    if (vendor) return { vendor, error: null };
-  }
+  const isUuid = UUID_RE.test(identifier);
+  const [byIdRes, byCodeRes, byProfileSlugRes] = await Promise.all([
+    isUuid
+      ? supabaseFetch(`vendors?id=eq.${id}&deleted_at=is.null${statusFilter}&select=*,vendor_categories(name,slug)`).catch(() => ({ data: null, error: null }))
+      : Promise.resolve({ data: null, error: null }),
+    supabaseFetch(`vendors?vendor_code=eq.${id}&deleted_at=is.null${statusFilter}&select=*,vendor_categories(name,slug)`).catch(() => ({ data: null, error: null })),
+    supabaseFetch(`vendor_profiles?slug=eq.${id}&select=vendor_id`).catch(() => ({ data: null, error: null })),
+  ]);
 
-  const byCode = await supabaseFetch(`vendors?vendor_code=eq.${id}&deleted_at=is.null${statusFilter}&select=*,vendor_categories(name,slug)`);
-  const codeVendor = firstRow(byCode.data);
-  if (codeVendor) return { vendor: codeVendor, error: null };
+  const directVendor = firstRow(byIdRes.data) || firstRow(byCodeRes.data);
+  if (directVendor) return { vendor: directVendor, error: null };
 
-  const byProfileSlug = await supabaseFetch(`vendor_profiles?slug=eq.${id}&select=vendor_id`);
-  const profileSlug = firstRow(byProfileSlug.data);
+  const profileSlug = firstRow(byProfileSlugRes.data);
   if (profileSlug?.vendor_id) {
     const byVendorId = await supabaseFetch(`vendors?id=eq.${encodeURIComponent(profileSlug.vendor_id)}&deleted_at=is.null${statusFilter}&select=*,vendor_categories(name,slug)`);
     const vendor = firstRow(byVendorId.data);
@@ -1720,7 +1721,7 @@ async function resolvePublicVendor(identifier: string, options?: { includeNonAct
     }
   }
 
-  return { vendor: null, error: byProfileSlug.error || byCode.error || null };
+  return { vendor: null, error: (byProfileSlugRes as any)?.error || (byCodeRes as any)?.error || null };
 }
 
 const fetchPublicVendorProfileCached = cache(
