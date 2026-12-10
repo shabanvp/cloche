@@ -3,11 +3,8 @@ import { Suspense } from "react";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { BottomNavBar } from "@/components/BottomNavBar";
-import { getSession } from "@/app/actions/auth";
 import { DelayedPageTransition } from "@/components/DelayedPageTransition";
 import { SITE_URL } from "@/lib/pageMetadata";
-
-export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
@@ -37,13 +34,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const session = await getSession();
-
   return (
     <html
       lang="en"
@@ -53,14 +48,14 @@ export default async function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/google-font-display -- display=block is required for ligature icon fonts. */}
-        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+        {/* eslint-disable-next-line @next/next/google-font-display -- display=swap avoids blocking initial render while loading ligatures. */}
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-full flex flex-col">
         <Suspense fallback={null}>
           <DelayedPageTransition />
         </Suspense>
-        <Header session={session} />
+        <Header />
         {children}
         <BottomNavBar />
       </body>

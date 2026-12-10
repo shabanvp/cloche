@@ -8,20 +8,25 @@ import { formatLocation, formatPrice } from "@/lib/format";
 
 interface PhotographersForYouSectionProps {
   initialVendors?: VendorCardItem[];
+  skipSelfFetch?: boolean;
 }
 
 const isPhotographer = (vendor: VendorCardItem) =>
   (vendor.category || "").toLowerCase().includes("photo") ||
   (vendor.categorySlug || "").toLowerCase().includes("photo");
 
-export function PhotographersForYouSection({ initialVendors = [] }: PhotographersForYouSectionProps) {
+export function PhotographersForYouSection({ initialVendors = [], skipSelfFetch = false }: PhotographersForYouSectionProps) {
   const [livePhotographers, setLivePhotographers] = useState<VendorCardItem[] | null>(null);
   const photographers = livePhotographers ?? initialVendors.filter(isPhotographer);
-  const [isLoading, setIsLoading] = useState(() => initialVendors.filter(isPhotographer).length === 0);
+  const [isLoading, setIsLoading] = useState(() => !skipSelfFetch && initialVendors.filter(isPhotographer).length === 0);
   const [hasError, setHasError] = useState(false);
 
   // Fetch the real photographer directory records; never append demo/registry entries.
   useEffect(() => {
+    if (skipSelfFetch || initialVendors.length > 0) {
+      setIsLoading(false);
+      return;
+    }
     let active = true;
 
     fetch("/api/v1/public/vendors?category=photographers&limit=8")

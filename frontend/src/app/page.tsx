@@ -250,7 +250,7 @@ export default function Home() {
         <section className="relative h-[480px] md:h-[520px] w-full flex flex-col justify-end">
           <div className="absolute inset-0 overflow-hidden rounded-b-3xl bg-charcoal">
             <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkuPHXhU7sXzDUvYbDriFUJ917zikz7COlOrOswDvuY6_7v5cQOlZuew5k-nQKjcfUP1uCWfNAZ_E3pzW0ZhxB3iG_Qgee-9xeWqV3kmcxYZjS4lZH63iptxjO4EQc-c1trOo4OB45RTiLcgN_4gKPeu41g5AiHIMElHe-KXqWqvejj3L13jYUx7jf5JgJ76IE74Db2TjqXh0ocXwWUZwTja1cDHAcysRGBp85vCe6HOhaQ8V2U10qxMCfXK6vEIuyz0bq1Y5eq9PQ=s0"
+              src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkuPHXhU7sXzDUvYbDriFUJ917zikz7COlOrOswDvuY6_7v5cQOlZuew5k-nQKjcfUP1uCWfNAZ_E3pzW0ZhxB3iG_Qgee-9xeWqV3kmcxYZjS4lZH63iptxjO4EQc-c1trOo4OB45RTiLcgN_4gKPeu41g5AiHIMElHe-KXqWqvejj3L13jYUx7jf5JgJ76IE74Db2TjqXh0ocXwWUZwTja1cDHAcysRGBp85vCe6HOhaQ8V2U10qxMCfXK6vEIuyz0bq1Y5eq9PQ=w1600"
               alt="Real Wedding Celebration"
               className="w-full h-full object-cover object-center filter contrast-[1.06] brightness-[1.03] saturate-[1.05]"
               loading="eager"
@@ -390,7 +390,7 @@ export default function Home() {
         <DigitalInvitationsSection />
 
         {/* ── SECTION B: PHOTOGRAPHERS FOR YOU ── */}
-        <PhotographersForYouSection initialVendors={allVendors} />
+        <PhotographersForYouSection initialVendors={allVendors} skipSelfFetch={vendorsLoading || allVendors.length > 0} />
 
         {/* App Banner */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 my-6 md:my-8">

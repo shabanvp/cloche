@@ -14,10 +14,38 @@ type HeaderProps = {
   session?: { token: string; role?: string } | null;
 };
 
-export function Header({ session }: HeaderProps = {}) {
+function readClientSessionCookie(): { token: string; role?: string } | null {
+  if (typeof document === "undefined") return null;
+  try {
+    const cookies = document.cookie.split(";").map((c) => c.trim());
+    const getCookie = (name: string) => {
+      const prefix = `${name}=`;
+      const found = cookies.find((c) => c.startsWith(prefix));
+      return found ? decodeURIComponent(found.slice(prefix.length)) : "";
+    };
+    const role = getCookie("user_role");
+    const userData = getCookie("user_data");
+    if (!role && !userData) return null;
+    return { token: "cookie", role: role || undefined };
+  } catch {
+    return null;
+  }
+}
+
+export function Header({ session: initialSession }: HeaderProps = {}) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(1);
   const pathname = usePathname();
+  const [session, setSession] = useState<{ token: string; role?: string } | null>(initialSession ?? null);
+
+  useEffect(() => {
+    if (initialSession?.token) {
+      setSession(initialSession);
+    } else {
+      setSession(readClientSessionCookie());
+    }
+  }, [initialSession, pathname]);
+
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
   const isAuthenticated = Boolean(session?.token);
   const isVendorDashboardPortal =
